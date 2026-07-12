@@ -1,25 +1,26 @@
-CREATE TYPE "public"."interruption_type" AS ENUM('KRANKENHAUS', 'REHABILITATION', 'KURZZEITPFLEGE', 'URLAUB_KLIENT', 'SONSTIGES');--> statement-breakpoint
-CREATE TYPE "public"."care_transition_source_type" AS ENUM('hospital', 'other_service', 'self_care');--> statement-breakpoint
-CREATE TYPE "public"."care_transition_status" AS ENUM('planned', 'in_progress', 'completed', 'cancelled');--> statement-breakpoint
-CREATE TYPE "public"."care_transition_target_type" AS ENUM('home_care', 'assisted_living', 'nursing_home');--> statement-breakpoint
-CREATE TYPE "public"."hkp_genehmigung_status" AS ENUM('ausstehend', 'genehmigt', 'abgelehnt');--> statement-breakpoint
-CREATE TYPE "public"."salutation_type" AS ENUM('herr', 'frau', 'divers', 'keine_angabe');--> statement-breakpoint
-CREATE TYPE "public"."driver_license_class_type" AS ENUM('none', 'b', 'be', 'c1', 'c1e');--> statement-breakpoint
-CREATE TYPE "public"."primary_qualification_type" AS ENUM('pflegefachkraft', 'pflegehilfskraft', 'pflegeassistent', 'auszubildende', 'honorarkraft', 'sonstige');--> statement-breakpoint
-CREATE TYPE "public"."religious_affiliation_type" AS ENUM('none', 'roman_catholic', 'protestant', 'jewish', 'islamic', 'free_church', 'other');--> statement-breakpoint
-CREATE TYPE "public"."tax_class_type" AS ENUM('1', '2', '3', '4', '5', '6');--> statement-breakpoint
-CREATE TYPE "public"."pricing_model" AS ENUM('fixed', 'per_minute');--> statement-breakpoint
-CREATE TYPE "public"."impf_typ_type" AS ENUM('covid', 'hepatitis_b', 'masern', 'tuberkulose', 'influenza');--> statement-breakpoint
-CREATE TYPE "public"."qualification_category_type" AS ENUM('berufsabschluss', 'zusatzqualifikation', 'fortbildung', 'impfnachweis', 'sprachnachweis');--> statement-breakpoint
-CREATE TYPE "public"."vehicle_logbook_reason" AS ENUM('tour', 'maintenance', 'private_use', 'other');--> statement-breakpoint
-CREATE TYPE "public"."vehicle_logbook_status" AS ENUM('active', 'completed', 'cancelled');--> statement-breakpoint
-CREATE TYPE "public"."vehicle_driver_assignment_status" AS ENUM('active', 'inactive');--> statement-breakpoint
-ALTER TYPE "public"."user_role" ADD VALUE 'pflegehilfe';--> statement-breakpoint
-ALTER TYPE "public"."doc_type" ADD VALUE 'CARE_REPORT';--> statement-breakpoint
-ALTER TYPE "public"."doc_type" ADD VALUE 'FALL_REPORT';--> statement-breakpoint
-ALTER TYPE "public"."doc_type" ADD VALUE 'MEDICATION_ERROR_REPORT';--> statement-breakpoint
-ALTER TYPE "public"."doc_type" ADD VALUE 'DOCTOR_INFO';--> statement-breakpoint
-CREATE TABLE "aki_leistungen" (
+-- GRAAAAAA-11770: Idempotency fix — CREATE TYPE guards, CREATE TABLE IF NOT EXISTS, ADD COLUMN IF NOT EXISTS, ADD CONSTRAINT DO guards, CREATE INDEX IF NOT EXISTS, DROP TYPE IF EXISTS
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'interruption_type') THEN CREATE TYPE "public"."interruption_type" AS ENUM('KRANKENHAUS', 'REHABILITATION', 'KURZZEITPFLEGE', 'URLAUB_KLIENT', 'SONSTIGES'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'care_transition_source_type') THEN CREATE TYPE "public"."care_transition_source_type" AS ENUM('hospital', 'other_service', 'self_care'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'care_transition_status') THEN CREATE TYPE "public"."care_transition_status" AS ENUM('planned', 'in_progress', 'completed', 'cancelled'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'care_transition_target_type') THEN CREATE TYPE "public"."care_transition_target_type" AS ENUM('home_care', 'assisted_living', 'nursing_home'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'hkp_genehmigung_status') THEN CREATE TYPE "public"."hkp_genehmigung_status" AS ENUM('ausstehend', 'genehmigt', 'abgelehnt'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'salutation_type') THEN CREATE TYPE "public"."salutation_type" AS ENUM('herr', 'frau', 'divers', 'keine_angabe'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'driver_license_class_type') THEN CREATE TYPE "public"."driver_license_class_type" AS ENUM('none', 'b', 'be', 'c1', 'c1e'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'primary_qualification_type') THEN CREATE TYPE "public"."primary_qualification_type" AS ENUM('pflegefachkraft', 'pflegehilfskraft', 'pflegeassistent', 'auszubildende', 'honorarkraft', 'sonstige'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'religious_affiliation_type') THEN CREATE TYPE "public"."religious_affiliation_type" AS ENUM('none', 'roman_catholic', 'protestant', 'jewish', 'islamic', 'free_church', 'other'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'tax_class_type') THEN CREATE TYPE "public"."tax_class_type" AS ENUM('1', '2', '3', '4', '5', '6'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pricing_model') THEN CREATE TYPE "public"."pricing_model" AS ENUM('fixed', 'per_minute'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'impf_typ_type') THEN CREATE TYPE "public"."impf_typ_type" AS ENUM('covid', 'hepatitis_b', 'masern', 'tuberkulose', 'influenza'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'qualification_category_type') THEN CREATE TYPE "public"."qualification_category_type" AS ENUM('berufsabschluss', 'zusatzqualifikation', 'fortbildung', 'impfnachweis', 'sprachnachweis'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'vehicle_logbook_reason') THEN CREATE TYPE "public"."vehicle_logbook_reason" AS ENUM('tour', 'maintenance', 'private_use', 'other'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'vehicle_logbook_status') THEN CREATE TYPE "public"."vehicle_logbook_status" AS ENUM('active', 'completed', 'cancelled'); END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'vehicle_driver_assignment_status') THEN CREATE TYPE "public"."vehicle_driver_assignment_status" AS ENUM('active', 'inactive'); END IF; END $$;--> statement-breakpoint
+ALTER TYPE "public"."user_role" ADD VALUE IF NOT EXISTS 'pflegehilfe';--> statement-breakpoint
+ALTER TYPE "public"."doc_type" ADD VALUE IF NOT EXISTS 'CARE_REPORT';--> statement-breakpoint
+ALTER TYPE "public"."doc_type" ADD VALUE IF NOT EXISTS 'FALL_REPORT';--> statement-breakpoint
+ALTER TYPE "public"."doc_type" ADD VALUE IF NOT EXISTS 'MEDICATION_ERROR_REPORT';--> statement-breakpoint
+ALTER TYPE "public"."doc_type" ADD VALUE IF NOT EXISTS 'DOCTOR_INFO';--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "aki_leistungen" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"patient_id" text NOT NULL,
@@ -34,7 +35,7 @@ CREATE TABLE "aki_leistungen" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "aki_vertraege" (
+CREATE TABLE IF NOT EXISTS "aki_vertraege" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"krankenkasse_ik" text NOT NULL,
@@ -51,7 +52,7 @@ CREATE TABLE "aki_vertraege" (
 	CONSTRAINT "aki_vertraege_tenant_id_krankenkasse_ik_valid_from_unique" UNIQUE("tenant_id","krankenkasse_ik","valid_from")
 );
 --> statement-breakpoint
-CREATE TABLE "care_interruptions" (
+CREATE TABLE IF NOT EXISTS "care_interruptions" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"patient_id" text NOT NULL,
 	"care_period_id" text,
@@ -63,7 +64,7 @@ CREATE TABLE "care_interruptions" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "care_transitions" (
+CREATE TABLE IF NOT EXISTS "care_transitions" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"client_id" text NOT NULL,
@@ -86,7 +87,7 @@ CREATE TABLE "care_transitions" (
 	"deleted_at" timestamp with time zone
 );
 --> statement-breakpoint
-CREATE TABLE "dementia_assessments" (
+CREATE TABLE IF NOT EXISTS "dementia_assessments" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"client_id" text NOT NULL,
@@ -100,7 +101,7 @@ CREATE TABLE "dementia_assessments" (
 	"deleted_at" timestamp with time zone
 );
 --> statement-breakpoint
-CREATE TABLE "doctors" (
+CREATE TABLE IF NOT EXISTS "doctors" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"lanr" text,
@@ -117,7 +118,7 @@ CREATE TABLE "doctors" (
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "patient_doctors" (
+CREATE TABLE IF NOT EXISTS "patient_doctors" (
 	"patient_id" text NOT NULL,
 	"doctor_id" text NOT NULL,
 	"tenant_id" text NOT NULL,
@@ -129,7 +130,7 @@ CREATE TABLE "patient_doctors" (
 	CONSTRAINT "patient_doctors_unique" UNIQUE("patient_id","doctor_id")
 );
 --> statement-breakpoint
-CREATE TABLE "doctors_directory" (
+CREATE TABLE IF NOT EXISTS "doctors_directory" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"lanr" varchar(9),
 	"bsnr" varchar(9),
@@ -148,7 +149,7 @@ CREATE TABLE "doctors_directory" (
 	CONSTRAINT "doctors_directory_lanr_unique" UNIQUE("lanr")
 );
 --> statement-breakpoint
-CREATE TABLE "hkp_verordnungen" (
+CREATE TABLE IF NOT EXISTS "hkp_verordnungen" (
 	"id" uuid PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"patient_id" text NOT NULL,
@@ -165,7 +166,7 @@ CREATE TABLE "hkp_verordnungen" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "icd10_codes" (
+CREATE TABLE IF NOT EXISTS "icd10_codes" (
 	"code" text PRIMARY KEY NOT NULL,
 	"description" text NOT NULL,
 	"description_en" text,
@@ -174,7 +175,7 @@ CREATE TABLE "icd10_codes" (
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "sapv_leistungen" (
+CREATE TABLE IF NOT EXISTS "sapv_leistungen" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"patient_id" text NOT NULL,
@@ -189,7 +190,7 @@ CREATE TABLE "sapv_leistungen" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "sapv_vertraege" (
+CREATE TABLE IF NOT EXISTS "sapv_vertraege" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"kv_region" text NOT NULL,
@@ -203,7 +204,7 @@ CREATE TABLE "sapv_vertraege" (
 	CONSTRAINT "sapv_vertraege_tenant_id_kv_region_valid_from_unique" UNIQUE("tenant_id","kv_region","valid_from")
 );
 --> statement-breakpoint
-CREATE TABLE "patient_care_periods" (
+CREATE TABLE IF NOT EXISTS "patient_care_periods" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"patient_id" text NOT NULL,
@@ -213,7 +214,7 @@ CREATE TABLE "patient_care_periods" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "patient_kostentraeger" (
+CREATE TABLE IF NOT EXISTS "patient_kostentraeger" (
 	"patient_id" text NOT NULL,
 	"kostentraeger_id" text NOT NULL,
 	"sgb_type" "sgb_type" NOT NULL,
@@ -227,7 +228,7 @@ CREATE TABLE "patient_kostentraeger" (
 	CONSTRAINT "patient_kostentraeger_pk" PRIMARY KEY("patient_id","kostentraeger_id","valid_from")
 );
 --> statement-breakpoint
-CREATE TABLE "patient_assessments" (
+CREATE TABLE IF NOT EXISTS "patient_assessments" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" text NOT NULL,
 	"patient_id" text NOT NULL,
@@ -240,7 +241,7 @@ CREATE TABLE "patient_assessments" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "patient_budget_config" (
+CREATE TABLE IF NOT EXISTS "patient_budget_config" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"patient_id" text NOT NULL,
 	"valid_from" date NOT NULL,
@@ -254,7 +255,7 @@ CREATE TABLE "patient_budget_config" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "patient_budget_ledger" (
+CREATE TABLE IF NOT EXISTS "patient_budget_ledger" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"patient_id" text NOT NULL,
 	"visit_id" uuid,
@@ -266,7 +267,7 @@ CREATE TABLE "patient_budget_ledger" (
 	"recorded_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "pflegegrad_verlauf" (
+CREATE TABLE IF NOT EXISTS "pflegegrad_verlauf" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"patient_id" text NOT NULL,
 	"tenant_id" text NOT NULL,
@@ -276,7 +277,7 @@ CREATE TABLE "pflegegrad_verlauf" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "otp_codes" (
+CREATE TABLE IF NOT EXISTS "otp_codes" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"phone_number" varchar(20) NOT NULL,
 	"tenant_id" uuid NOT NULL,
@@ -288,7 +289,7 @@ CREATE TABLE "otp_codes" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "support_chat_sessions" (
+CREATE TABLE IF NOT EXISTS "support_chat_sessions" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"user_id" text NOT NULL,
 	"tenant_id" text NOT NULL,
@@ -297,7 +298,7 @@ CREATE TABLE "support_chat_sessions" (
 	"updated_at" timestamp with time zone DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "support_documents" (
+CREATE TABLE IF NOT EXISTS "support_documents" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"content" text NOT NULL,
 	"embedding" vector(1536) NOT NULL,
@@ -307,7 +308,7 @@ CREATE TABLE "support_documents" (
 	"created_at" timestamp with time zone DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "tenant_leistungskomplex_overrides" (
+CREATE TABLE IF NOT EXISTS "tenant_leistungskomplex_overrides" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"lk_id" text NOT NULL,
@@ -317,7 +318,7 @@ CREATE TABLE "tenant_leistungskomplex_overrides" (
 	CONSTRAINT "tenant_leistungskomplex_overrides_tenant_id_lk_id_unique" UNIQUE("tenant_id","lk_id")
 );
 --> statement-breakpoint
-CREATE TABLE "pflegedienst_punktwerte" (
+CREATE TABLE IF NOT EXISTS "pflegedienst_punktwerte" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"bundesland" text NOT NULL,
@@ -330,7 +331,7 @@ CREATE TABLE "pflegedienst_punktwerte" (
 	CONSTRAINT "pflegedienst_punktwerte_tenant_id_bundesland_sgb_typ_gueltig_ab_unique" UNIQUE("tenant_id","bundesland","sgb_typ","gueltig_ab")
 );
 --> statement-breakpoint
-CREATE TABLE "vehicle_logbook" (
+CREATE TABLE IF NOT EXISTS "vehicle_logbook" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"vehicle_id" text NOT NULL,
@@ -347,7 +348,7 @@ CREATE TABLE "vehicle_logbook" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "vehicle_driver_assignments" (
+CREATE TABLE IF NOT EXISTS "vehicle_driver_assignments" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"vehicle_id" text NOT NULL,
@@ -360,7 +361,7 @@ CREATE TABLE "vehicle_driver_assignments" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "trips" (
+CREATE TABLE IF NOT EXISTS "trips" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"fahrzeug_id" text,
@@ -376,7 +377,7 @@ CREATE TABLE "trips" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "patient_entlastungsbetraege" (
+CREATE TABLE IF NOT EXISTS "patient_entlastungsbetraege" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"patient_id" text NOT NULL,
@@ -391,7 +392,7 @@ CREATE TABLE "patient_entlastungsbetraege" (
 	CONSTRAINT "patient_entlastungsbetraege_tenant_id_patient_id_budget_month_unique" UNIQUE("tenant_id","patient_id","budget_month")
 );
 --> statement-breakpoint
-CREATE TABLE "relationship_biography" (
+CREATE TABLE IF NOT EXISTS "relationship_biography" (
 	"id" text PRIMARY KEY DEFAULT 'gen_random_uuid()' NOT NULL,
 	"tenant_id" text NOT NULL,
 	"client_id" text NOT NULL,
@@ -404,110 +405,110 @@ CREATE TABLE "relationship_biography" (
 );
 --> statement-breakpoint
 ALTER TABLE "vehicles" ALTER COLUMN "type" SET DATA TYPE text;--> statement-breakpoint
-DROP TYPE "public"."vehicle_type";--> statement-breakpoint
-CREATE TYPE "public"."vehicle_type" AS ENUM('pkw', 'e_pkw', 'transporter', 'kleinbus', 'roller', 'other');--> statement-breakpoint
+DROP TYPE IF EXISTS "public"."vehicle_type";--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'vehicle_type') THEN CREATE TYPE "public"."vehicle_type" AS ENUM('pkw', 'e_pkw', 'transporter', 'kleinbus', 'roller', 'other'); END IF; END $$;--> statement-breakpoint
 ALTER TABLE "vehicles" ALTER COLUMN "type" SET DATA TYPE "public"."vehicle_type" USING "type"::"public"."vehicle_type";--> statement-breakpoint
 ALTER TABLE "visits" ALTER COLUMN "staff_id" DROP NOT NULL;--> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "roles" "user_role"[] DEFAULT '{}' NOT NULL;--> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "sub_tenant_id" text;--> statement-breakpoint
-ALTER TABLE "patients" ADD COLUMN "sub_tenant_id" text;--> statement-breakpoint
-ALTER TABLE "patients" ADD COLUMN "salutation" "salutation_type" DEFAULT 'keine_angabe';--> statement-breakpoint
-ALTER TABLE "patients" ADD COLUMN "diagnoses" jsonb;--> statement-breakpoint
-ALTER TABLE "patients" ADD COLUMN "schluessel_nummer" text;--> statement-breakpoint
-ALTER TABLE "patients" ADD COLUMN "sprach_präferenz" text DEFAULT 'de';--> statement-breakpoint
-ALTER TABLE "patients" ADD COLUMN "besuchs_hinweise" text;--> statement-breakpoint
-ALTER TABLE "patients" ADD COLUMN "spoken_languages" text[] DEFAULT '{}';--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "primary_qualification" "primary_qualification_type" DEFAULT 'pflegehilfskraft' NOT NULL;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "driver_license_class" "driver_license_class_type" DEFAULT 'none' NOT NULL;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "home_latitude" double precision;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "home_longitude" double precision;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "languages" text[] DEFAULT '{}';--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "salutation" text;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "mobile_phone" varchar(20);--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "emergency_contact" jsonb;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "tax_id" varchar(20);--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "social_security_number" varchar(30);--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "tax_class" text;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "religious_affiliation" text;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "health_insurance" varchar(100);--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "iban" varchar(34);--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "bic" varchar(11);--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "gross_salary_cents" integer;--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "hourly_rate" numeric(10, 4);--> statement-breakpoint
-ALTER TABLE "staff" ADD COLUMN "cost_center" varchar(50);--> statement-breakpoint
-ALTER TABLE "leistungskomplexe" ADD COLUMN "pricing_model" "pricing_model" DEFAULT 'fixed' NOT NULL;--> statement-breakpoint
-ALTER TABLE "billing_claims" ADD COLUMN "sub_tenant_id" text;--> statement-breakpoint
-ALTER TABLE "tours" ADD COLUMN "sub_tenant_id" text;--> statement-breakpoint
-ALTER TABLE "tours" ADD COLUMN "vehicle_id" text;--> statement-breakpoint
-ALTER TABLE "shifts" ADD COLUMN "tour_id" text;--> statement-breakpoint
-ALTER TABLE "shifts" ADD COLUMN "tour_name" text;--> statement-breakpoint
-ALTER TABLE "shifts" ADD COLUMN "patient_count" integer;--> statement-breakpoint
-ALTER TABLE "staff_qualifications" ADD COLUMN "qualification_category" "qualification_category_type" DEFAULT 'berufsabschluss' NOT NULL;--> statement-breakpoint
-ALTER TABLE "staff_qualifications" ADD COLUMN "impf_typ" "impf_typ_type";--> statement-breakpoint
-ALTER TABLE "staff_qualifications" ADD COLUMN "expiry_date" date;--> statement-breakpoint
-ALTER TABLE "vehicles" ADD COLUMN "sub_tenant_id" text;--> statement-breakpoint
-ALTER TABLE "aki_leistungen" ADD CONSTRAINT "aki_leistungen_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "aki_leistungen" ADD CONSTRAINT "aki_leistungen_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "aki_leistungen" ADD CONSTRAINT "aki_leistungen_aki_vertrag_id_aki_vertraege_id_fk" FOREIGN KEY ("aki_vertrag_id") REFERENCES "public"."aki_vertraege"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "aki_leistungen" ADD CONSTRAINT "aki_leistungen_leistungsnachweis_id_leistungsnachweise_id_fk" FOREIGN KEY ("leistungsnachweis_id") REFERENCES "public"."leistungsnachweise"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "aki_vertraege" ADD CONSTRAINT "aki_vertraege_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "care_interruptions" ADD CONSTRAINT "care_interruptions_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "care_interruptions" ADD CONSTRAINT "care_interruptions_care_period_id_patient_care_periods_id_fk" FOREIGN KEY ("care_period_id") REFERENCES "public"."patient_care_periods"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "care_interruptions" ADD CONSTRAINT "care_interruptions_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "care_transitions" ADD CONSTRAINT "care_transitions_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "care_transitions" ADD CONSTRAINT "care_transitions_client_id_patients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "dementia_assessments" ADD CONSTRAINT "dementia_assessments_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "dementia_assessments" ADD CONSTRAINT "dementia_assessments_client_id_patients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "dementia_assessments" ADD CONSTRAINT "dementia_assessments_assessor_id_staff_id_fk" FOREIGN KEY ("assessor_id") REFERENCES "public"."staff"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "doctors" ADD CONSTRAINT "doctors_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_doctors" ADD CONSTRAINT "patient_doctors_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_doctors" ADD CONSTRAINT "patient_doctors_doctor_id_doctors_id_fk" FOREIGN KEY ("doctor_id") REFERENCES "public"."doctors"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_doctors" ADD CONSTRAINT "patient_doctors_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "hkp_verordnungen" ADD CONSTRAINT "hkp_verordnungen_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "hkp_verordnungen" ADD CONSTRAINT "hkp_verordnungen_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "sapv_leistungen" ADD CONSTRAINT "sapv_leistungen_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "sapv_leistungen" ADD CONSTRAINT "sapv_leistungen_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "sapv_leistungen" ADD CONSTRAINT "sapv_leistungen_sapv_vertrag_id_sapv_vertraege_id_fk" FOREIGN KEY ("sapv_vertrag_id") REFERENCES "public"."sapv_vertraege"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "sapv_leistungen" ADD CONSTRAINT "sapv_leistungen_leistungsnachweis_id_leistungsnachweise_id_fk" FOREIGN KEY ("leistungsnachweis_id") REFERENCES "public"."leistungsnachweise"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "sapv_vertraege" ADD CONSTRAINT "sapv_vertraege_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_care_periods" ADD CONSTRAINT "patient_care_periods_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_care_periods" ADD CONSTRAINT "patient_care_periods_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_kostentraeger" ADD CONSTRAINT "patient_kostentraeger_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_kostentraeger" ADD CONSTRAINT "patient_kostentraeger_kostentraeger_id_kostentraeger_id_fk" FOREIGN KEY ("kostentraeger_id") REFERENCES "public"."kostentraeger"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_assessments" ADD CONSTRAINT "patient_assessments_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_assessments" ADD CONSTRAINT "patient_assessments_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_assessments" ADD CONSTRAINT "patient_assessments_bewertet_von_staff_id_fk" FOREIGN KEY ("bewertet_von") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_budget_config" ADD CONSTRAINT "patient_budget_config_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_budget_ledger" ADD CONSTRAINT "patient_budget_ledger_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "pflegegrad_verlauf" ADD CONSTRAINT "pflegegrad_verlauf_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "pflegegrad_verlauf" ADD CONSTRAINT "pflegegrad_verlauf_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "otp_codes" ADD CONSTRAINT "otp_codes_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "support_chat_sessions" ADD CONSTRAINT "support_chat_sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "support_chat_sessions" ADD CONSTRAINT "support_chat_sessions_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "tenant_leistungskomplex_overrides" ADD CONSTRAINT "tenant_leistungskomplex_overrides_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "tenant_leistungskomplex_overrides" ADD CONSTRAINT "tenant_leistungskomplex_overrides_lk_id_leistungskomplexe_id_fk" FOREIGN KEY ("lk_id") REFERENCES "public"."leistungskomplexe"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "pflegedienst_punktwerte" ADD CONSTRAINT "pflegedienst_punktwerte_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "vehicle_logbook" ADD CONSTRAINT "vehicle_logbook_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "vehicle_logbook" ADD CONSTRAINT "vehicle_logbook_tour_id_tours_id_fk" FOREIGN KEY ("tour_id") REFERENCES "public"."tours"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "vehicle_driver_assignments" ADD CONSTRAINT "vehicle_driver_assignments_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "trips" ADD CONSTRAINT "trips_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "trips" ADD CONSTRAINT "trips_fahrzeug_id_vehicles_id_fk" FOREIGN KEY ("fahrzeug_id") REFERENCES "public"."vehicles"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "trips" ADD CONSTRAINT "trips_fahrer_id_users_id_fk" FOREIGN KEY ("fahrer_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "trips" ADD CONSTRAINT "trips_tour_id_tours_id_fk" FOREIGN KEY ("tour_id") REFERENCES "public"."tours"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_entlastungsbetraege" ADD CONSTRAINT "patient_entlastungsbetraege_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_entlastungsbetraege" ADD CONSTRAINT "patient_entlastungsbetraege_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patient_entlastungsbetraege" ADD CONSTRAINT "patient_entlastungsbetraege_pflegevertrag_id_pflegevertraege_id_fk" FOREIGN KEY ("pflegevertrag_id") REFERENCES "public"."pflegevertraege"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "relationship_biography" ADD CONSTRAINT "relationship_biography_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "relationship_biography" ADD CONSTRAINT "relationship_biography_client_id_patients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "relationship_biography" ADD CONSTRAINT "relationship_biography_bezugsperson_id_staff_id_fk" FOREIGN KEY ("bezugsperson_id") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "idx_patient_budget_config_patient" ON "patient_budget_config" USING btree ("patient_id","valid_from");--> statement-breakpoint
-CREATE INDEX "idx_budget_ledger_patient_month" ON "patient_budget_ledger" USING btree ("patient_id","budget_year","budget_month");--> statement-breakpoint
-ALTER TABLE "users" ADD CONSTRAINT "users_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "patients" ADD CONSTRAINT "patients_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "billing_claims" ADD CONSTRAINT "billing_claims_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "tours" ADD CONSTRAINT "tours_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "tours" ADD CONSTRAINT "tours_vehicle_id_vehicles_id_fk" FOREIGN KEY ("vehicle_id") REFERENCES "public"."vehicles"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "shifts" ADD CONSTRAINT "shifts_tour_id_tours_id_fk" FOREIGN KEY ("tour_id") REFERENCES "public"."tours"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "vehicles" ADD CONSTRAINT "vehicles_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-CREATE UNIQUE INDEX "einsaetze_lp_name_idx" ON "einsaetze" USING btree ("leistungsplanung_id","name");--> statement-breakpoint
-CREATE UNIQUE INDEX "einsatz_leistungen_einsatz_ul_idx" ON "einsatz_leistungen" USING btree ("einsatz_id","unverplante_leistung_id");
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "roles" "user_role"[] DEFAULT '{}' NOT NULL;--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "sub_tenant_id" text;--> statement-breakpoint
+ALTER TABLE "patients" ADD COLUMN IF NOT EXISTS "sub_tenant_id" text;--> statement-breakpoint
+ALTER TABLE "patients" ADD COLUMN IF NOT EXISTS "salutation" "salutation_type" DEFAULT 'keine_angabe';--> statement-breakpoint
+ALTER TABLE "patients" ADD COLUMN IF NOT EXISTS "diagnoses" jsonb;--> statement-breakpoint
+ALTER TABLE "patients" ADD COLUMN IF NOT EXISTS "schluessel_nummer" text;--> statement-breakpoint
+ALTER TABLE "patients" ADD COLUMN IF NOT EXISTS "sprach_präferenz" text DEFAULT 'de';--> statement-breakpoint
+ALTER TABLE "patients" ADD COLUMN IF NOT EXISTS "besuchs_hinweise" text;--> statement-breakpoint
+ALTER TABLE "patients" ADD COLUMN IF NOT EXISTS "spoken_languages" text[] DEFAULT '{}';--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "primary_qualification" "primary_qualification_type" DEFAULT 'pflegehilfskraft' NOT NULL;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "driver_license_class" "driver_license_class_type" DEFAULT 'none' NOT NULL;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "home_latitude" double precision;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "home_longitude" double precision;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "languages" text[] DEFAULT '{}';--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "salutation" text;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "mobile_phone" varchar(20);--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "emergency_contact" jsonb;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "tax_id" varchar(20);--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "social_security_number" varchar(30);--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "tax_class" text;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "religious_affiliation" text;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "health_insurance" varchar(100);--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "iban" varchar(34);--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "bic" varchar(11);--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "gross_salary_cents" integer;--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "hourly_rate" numeric(10, 4);--> statement-breakpoint
+ALTER TABLE "staff" ADD COLUMN IF NOT EXISTS "cost_center" varchar(50);--> statement-breakpoint
+ALTER TABLE "leistungskomplexe" ADD COLUMN IF NOT EXISTS "pricing_model" "pricing_model" DEFAULT 'fixed' NOT NULL;--> statement-breakpoint
+ALTER TABLE "billing_claims" ADD COLUMN IF NOT EXISTS "sub_tenant_id" text;--> statement-breakpoint
+ALTER TABLE "tours" ADD COLUMN IF NOT EXISTS "sub_tenant_id" text;--> statement-breakpoint
+ALTER TABLE "tours" ADD COLUMN IF NOT EXISTS "vehicle_id" text;--> statement-breakpoint
+ALTER TABLE "shifts" ADD COLUMN IF NOT EXISTS "tour_id" text;--> statement-breakpoint
+ALTER TABLE "shifts" ADD COLUMN IF NOT EXISTS "tour_name" text;--> statement-breakpoint
+ALTER TABLE "shifts" ADD COLUMN IF NOT EXISTS "patient_count" integer;--> statement-breakpoint
+ALTER TABLE "staff_qualifications" ADD COLUMN IF NOT EXISTS "qualification_category" "qualification_category_type" DEFAULT 'berufsabschluss' NOT NULL;--> statement-breakpoint
+ALTER TABLE "staff_qualifications" ADD COLUMN IF NOT EXISTS "impf_typ" "impf_typ_type";--> statement-breakpoint
+ALTER TABLE "staff_qualifications" ADD COLUMN IF NOT EXISTS "expiry_date" date;--> statement-breakpoint
+ALTER TABLE "vehicles" ADD COLUMN IF NOT EXISTS "sub_tenant_id" text;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'aki_leistungen_tenant_id_tenants_id_fk') THEN ALTER TABLE "aki_leistungen" ADD CONSTRAINT "aki_leistungen_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'aki_leistungen_patient_id_patients_id_fk') THEN ALTER TABLE "aki_leistungen" ADD CONSTRAINT "aki_leistungen_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE restrict ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'aki_leistungen_aki_vertrag_id_aki_vertraege_id_fk') THEN ALTER TABLE "aki_leistungen" ADD CONSTRAINT "aki_leistungen_aki_vertrag_id_aki_vertraege_id_fk" FOREIGN KEY ("aki_vertrag_id") REFERENCES "public"."aki_vertraege"("id") ON DELETE restrict ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'aki_leistungen_leistungsnachweis_id_leistungsnachweise_id_fk') THEN ALTER TABLE "aki_leistungen" ADD CONSTRAINT "aki_leistungen_leistungsnachweis_id_leistungsnachweise_id_fk" FOREIGN KEY ("leistungsnachweis_id") REFERENCES "public"."leistungsnachweise"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'aki_vertraege_tenant_id_tenants_id_fk') THEN ALTER TABLE "aki_vertraege" ADD CONSTRAINT "aki_vertraege_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'care_interruptions_patient_id_patients_id_fk') THEN ALTER TABLE "care_interruptions" ADD CONSTRAINT "care_interruptions_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'care_interruptions_care_period_id_patient_care_periods_id_fk') THEN ALTER TABLE "care_interruptions" ADD CONSTRAINT "care_interruptions_care_period_id_patient_care_periods_id_fk" FOREIGN KEY ("care_period_id") REFERENCES "public"."patient_care_periods"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'care_interruptions_tenant_id_tenants_id_fk') THEN ALTER TABLE "care_interruptions" ADD CONSTRAINT "care_interruptions_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'care_transitions_tenant_id_tenants_id_fk') THEN ALTER TABLE "care_transitions" ADD CONSTRAINT "care_transitions_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'care_transitions_client_id_patients_id_fk') THEN ALTER TABLE "care_transitions" ADD CONSTRAINT "care_transitions_client_id_patients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'dementia_assessments_tenant_id_tenants_id_fk') THEN ALTER TABLE "dementia_assessments" ADD CONSTRAINT "dementia_assessments_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'dementia_assessments_client_id_patients_id_fk') THEN ALTER TABLE "dementia_assessments" ADD CONSTRAINT "dementia_assessments_client_id_patients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'dementia_assessments_assessor_id_staff_id_fk') THEN ALTER TABLE "dementia_assessments" ADD CONSTRAINT "dementia_assessments_assessor_id_staff_id_fk" FOREIGN KEY ("assessor_id") REFERENCES "public"."staff"("id") ON DELETE restrict ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'doctors_tenant_id_tenants_id_fk') THEN ALTER TABLE "doctors" ADD CONSTRAINT "doctors_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_doctors_patient_id_patients_id_fk') THEN ALTER TABLE "patient_doctors" ADD CONSTRAINT "patient_doctors_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_doctors_doctor_id_doctors_id_fk') THEN ALTER TABLE "patient_doctors" ADD CONSTRAINT "patient_doctors_doctor_id_doctors_id_fk" FOREIGN KEY ("doctor_id") REFERENCES "public"."doctors"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_doctors_tenant_id_tenants_id_fk') THEN ALTER TABLE "patient_doctors" ADD CONSTRAINT "patient_doctors_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'hkp_verordnungen_tenant_id_tenants_id_fk') THEN ALTER TABLE "hkp_verordnungen" ADD CONSTRAINT "hkp_verordnungen_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'hkp_verordnungen_patient_id_patients_id_fk') THEN ALTER TABLE "hkp_verordnungen" ADD CONSTRAINT "hkp_verordnungen_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'sapv_leistungen_tenant_id_tenants_id_fk') THEN ALTER TABLE "sapv_leistungen" ADD CONSTRAINT "sapv_leistungen_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'sapv_leistungen_patient_id_patients_id_fk') THEN ALTER TABLE "sapv_leistungen" ADD CONSTRAINT "sapv_leistungen_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE restrict ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'sapv_leistungen_sapv_vertrag_id_sapv_vertraege_id_fk') THEN ALTER TABLE "sapv_leistungen" ADD CONSTRAINT "sapv_leistungen_sapv_vertrag_id_sapv_vertraege_id_fk" FOREIGN KEY ("sapv_vertrag_id") REFERENCES "public"."sapv_vertraege"("id") ON DELETE restrict ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'sapv_leistungen_leistungsnachweis_id_leistungsnachweise_id_fk') THEN ALTER TABLE "sapv_leistungen" ADD CONSTRAINT "sapv_leistungen_leistungsnachweis_id_leistungsnachweise_id_fk" FOREIGN KEY ("leistungsnachweis_id") REFERENCES "public"."leistungsnachweise"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'sapv_vertraege_tenant_id_tenants_id_fk') THEN ALTER TABLE "sapv_vertraege" ADD CONSTRAINT "sapv_vertraege_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_care_periods_tenant_id_tenants_id_fk') THEN ALTER TABLE "patient_care_periods" ADD CONSTRAINT "patient_care_periods_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_care_periods_patient_id_patients_id_fk') THEN ALTER TABLE "patient_care_periods" ADD CONSTRAINT "patient_care_periods_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_kostentraeger_patient_id_patients_id_fk') THEN ALTER TABLE "patient_kostentraeger" ADD CONSTRAINT "patient_kostentraeger_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_kostentraeger_kostentraeger_id_kostentraeger_id_fk') THEN ALTER TABLE "patient_kostentraeger" ADD CONSTRAINT "patient_kostentraeger_kostentraeger_id_kostentraeger_id_fk" FOREIGN KEY ("kostentraeger_id") REFERENCES "public"."kostentraeger"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_assessments_tenant_id_tenants_id_fk') THEN ALTER TABLE "patient_assessments" ADD CONSTRAINT "patient_assessments_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_assessments_patient_id_patients_id_fk') THEN ALTER TABLE "patient_assessments" ADD CONSTRAINT "patient_assessments_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_assessments_bewertet_von_staff_id_fk') THEN ALTER TABLE "patient_assessments" ADD CONSTRAINT "patient_assessments_bewertet_von_staff_id_fk" FOREIGN KEY ("bewertet_von") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_budget_config_patient_id_patients_id_fk') THEN ALTER TABLE "patient_budget_config" ADD CONSTRAINT "patient_budget_config_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_budget_ledger_patient_id_patients_id_fk') THEN ALTER TABLE "patient_budget_ledger" ADD CONSTRAINT "patient_budget_ledger_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE no action ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pflegegrad_verlauf_patient_id_patients_id_fk') THEN ALTER TABLE "pflegegrad_verlauf" ADD CONSTRAINT "pflegegrad_verlauf_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pflegegrad_verlauf_tenant_id_tenants_id_fk') THEN ALTER TABLE "pflegegrad_verlauf" ADD CONSTRAINT "pflegegrad_verlauf_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'otp_codes_tenant_id_tenants_id_fk') THEN ALTER TABLE "otp_codes" ADD CONSTRAINT "otp_codes_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'support_chat_sessions_user_id_users_id_fk') THEN ALTER TABLE "support_chat_sessions" ADD CONSTRAINT "support_chat_sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'support_chat_sessions_tenant_id_tenants_id_fk') THEN ALTER TABLE "support_chat_sessions" ADD CONSTRAINT "support_chat_sessions_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'tenant_leistungskomplex_overrides_tenant_id_tenants_id_fk') THEN ALTER TABLE "tenant_leistungskomplex_overrides" ADD CONSTRAINT "tenant_leistungskomplex_overrides_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'tenant_leistungskomplex_overrides_lk_id_leistungskomplexe_id_fk') THEN ALTER TABLE "tenant_leistungskomplex_overrides" ADD CONSTRAINT "tenant_leistungskomplex_overrides_lk_id_leistungskomplexe_id_fk" FOREIGN KEY ("lk_id") REFERENCES "public"."leistungskomplexe"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pflegedienst_punktwerte_tenant_id_tenants_id_fk') THEN ALTER TABLE "pflegedienst_punktwerte" ADD CONSTRAINT "pflegedienst_punktwerte_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vehicle_logbook_tenant_id_tenants_id_fk') THEN ALTER TABLE "vehicle_logbook" ADD CONSTRAINT "vehicle_logbook_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vehicle_logbook_tour_id_tours_id_fk') THEN ALTER TABLE "vehicle_logbook" ADD CONSTRAINT "vehicle_logbook_tour_id_tours_id_fk" FOREIGN KEY ("tour_id") REFERENCES "public"."tours"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vehicle_driver_assignments_tenant_id_tenants_id_fk') THEN ALTER TABLE "vehicle_driver_assignments" ADD CONSTRAINT "vehicle_driver_assignments_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'trips_tenant_id_tenants_id_fk') THEN ALTER TABLE "trips" ADD CONSTRAINT "trips_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'trips_fahrzeug_id_vehicles_id_fk') THEN ALTER TABLE "trips" ADD CONSTRAINT "trips_fahrzeug_id_vehicles_id_fk" FOREIGN KEY ("fahrzeug_id") REFERENCES "public"."vehicles"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'trips_fahrer_id_users_id_fk') THEN ALTER TABLE "trips" ADD CONSTRAINT "trips_fahrer_id_users_id_fk" FOREIGN KEY ("fahrer_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'trips_tour_id_tours_id_fk') THEN ALTER TABLE "trips" ADD CONSTRAINT "trips_tour_id_tours_id_fk" FOREIGN KEY ("tour_id") REFERENCES "public"."tours"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_entlastungsbetraege_tenant_id_tenants_id_fk') THEN ALTER TABLE "patient_entlastungsbetraege" ADD CONSTRAINT "patient_entlastungsbetraege_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_entlastungsbetraege_patient_id_patients_id_fk') THEN ALTER TABLE "patient_entlastungsbetraege" ADD CONSTRAINT "patient_entlastungsbetraege_patient_id_patients_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patients"("id") ON DELETE restrict ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patient_entlastungsbetraege_pflegevertrag_id_pflegevertraege_id_fk') THEN ALTER TABLE "patient_entlastungsbetraege" ADD CONSTRAINT "patient_entlastungsbetraege_pflegevertrag_id_pflegevertraege_id_fk" FOREIGN KEY ("pflegevertrag_id") REFERENCES "public"."pflegevertraege"("id") ON DELETE restrict ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'relationship_biography_tenant_id_tenants_id_fk') THEN ALTER TABLE "relationship_biography" ADD CONSTRAINT "relationship_biography_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'relationship_biography_client_id_patients_id_fk') THEN ALTER TABLE "relationship_biography" ADD CONSTRAINT "relationship_biography_client_id_patients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."patients"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'relationship_biography_bezugsperson_id_staff_id_fk') THEN ALTER TABLE "relationship_biography" ADD CONSTRAINT "relationship_biography_bezugsperson_id_staff_id_fk" FOREIGN KEY ("bezugsperson_id") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_patient_budget_config_patient" ON "patient_budget_config" USING btree ("patient_id","valid_from");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_budget_ledger_patient_month" ON "patient_budget_ledger" USING btree ("patient_id","budget_year","budget_month");--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_sub_tenant_id_sub_tenants_id_fk') THEN ALTER TABLE "users" ADD CONSTRAINT "users_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'patients_sub_tenant_id_sub_tenants_id_fk') THEN ALTER TABLE "patients" ADD CONSTRAINT "patients_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'billing_claims_sub_tenant_id_sub_tenants_id_fk') THEN ALTER TABLE "billing_claims" ADD CONSTRAINT "billing_claims_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'tours_sub_tenant_id_sub_tenants_id_fk') THEN ALTER TABLE "tours" ADD CONSTRAINT "tours_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE cascade ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'tours_vehicle_id_vehicles_id_fk') THEN ALTER TABLE "tours" ADD CONSTRAINT "tours_vehicle_id_vehicles_id_fk" FOREIGN KEY ("vehicle_id") REFERENCES "public"."vehicles"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'shifts_tour_id_tours_id_fk') THEN ALTER TABLE "shifts" ADD CONSTRAINT "shifts_tour_id_tours_id_fk" FOREIGN KEY ("tour_id") REFERENCES "public"."tours"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vehicles_sub_tenant_id_sub_tenants_id_fk') THEN ALTER TABLE "vehicles" ADD CONSTRAINT "vehicles_sub_tenant_id_sub_tenants_id_fk" FOREIGN KEY ("sub_tenant_id") REFERENCES "public"."sub_tenants"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "einsaetze_lp_name_idx" ON "einsaetze" USING btree ("leistungsplanung_id","name");--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "einsatz_leistungen_einsatz_ul_idx" ON "einsatz_leistungen" USING btree ("einsatz_id","unverplante_leistung_id");
