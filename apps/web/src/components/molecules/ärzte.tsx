@@ -483,19 +483,10 @@ function DoctorModal({ patientId, initialData, onClose, onSuccess }: DoctorModal
                           <div className="flex items-start justify-between gap-2">
                             <div className="text-sm text-gray-600 min-w-0">
                               {result.praxisName && (
-                                <span>
-                                  {result.praxisName}
-                                  {result.street || result.city || result.postalCode ? ", " : ""}
-                                </span>
+                                <span className="font-medium">{result.praxisName}, </span>
                               )}
-                              {result.street && (
-                                <span>
-                                  {result.street}
-                                  {result.city || result.postalCode ? ", " : ""}
-                                </span>
-                              )}
-                              {result.postalCode && <span>{result.postalCode}</span>}
-                              {result.postalCode && result.city && " "}
+                              {result.street && <span>{result.street} </span>}
+                              {result.postalCode && <span>{result.postalCode} </span>}
                               {result.city && <span>{result.city}</span>}
                             </div>
                             {result.bsnr && (
