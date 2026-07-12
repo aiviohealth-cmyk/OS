@@ -52,13 +52,9 @@ export function createReleasableTenantDb(tenantId: TenantId) {
   };
 }
 
-export function endAllPools(): Promise<undefined[]> {
-  const promises: Promise<undefined>[] = [queryClient.end()];
-  for (const client of tenantPools.values()) {
-    promises.push(client.end());
-  }
+export async function endAllPools(): Promise<void> {
+  await Promise.all([queryClient, ...tenantPools.values()].map((c) => c.end()));
   tenantPools.clear();
-  return Promise.all(promises);
 }
 
 export function getTenantPoolCount(): number {
