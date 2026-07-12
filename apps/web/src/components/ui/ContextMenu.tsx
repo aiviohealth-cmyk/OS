@@ -1,11 +1,11 @@
 "use client";
 
-import { Archive, MoreVertical, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Archive, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 
 export interface ContextMenuItem {
-  id: "edit" | "add-teilmandant" | "add-holding" | "archive" | "delete";
+  id: "edit" | "add-teilmandant" | "archive" | "delete";
   label: string;
   icon: ReactNode;
   variant?: "default" | "danger";
@@ -116,19 +116,15 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
 }
 
 interface OrganigrammContextMenuProps {
-  nodeType: "holding" | "mandant" | "teilmandant";
   onEdit?: () => void;
   onAddTeilmandant?: () => void;
-  onAddHolding?: () => void;
   onArchive?: () => void;
   onDelete?: () => void;
 }
 
 export function OrganigrammContextMenu({
-  nodeType,
   onEdit,
   onAddTeilmandant,
-  onAddHolding,
   onArchive,
   onDelete,
 }: OrganigrammContextMenuProps) {
@@ -147,17 +143,8 @@ export function OrganigrammContextMenu({
     items.push({
       id: "add-teilmandant",
       label: "Teilmandant hinzufügen",
-      icon: <Users className="w-5 h-5" strokeWidth={2} />,
-      onClick: onAddTeilmandant,
-    });
-  }
-
-  if (onAddHolding) {
-    items.push({
-      id: "add-holding",
-      label: "Mandanten hinzufügen",
       icon: <Plus className="w-5 h-5" strokeWidth={2} />,
-      onClick: onAddHolding,
+      onClick: onAddTeilmandant,
     });
   }
 
