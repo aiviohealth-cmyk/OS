@@ -442,10 +442,15 @@ export class DoctorsService {
     const isAfter25th = currentDay >= 26;
 
     let dismissedThisMonth = false;
+    let dismissedUntil: string | null = null;
     if (dismissedAt) {
       const dismissedDate = new Date(dismissedAt);
       dismissedThisMonth =
         dismissedDate.getFullYear() === currentYear && dismissedDate.getMonth() === currentMonth;
+      if (dismissedThisMonth) {
+        const nextCycle = new Date(currentYear, currentMonth + 1, 26);
+        dismissedUntil = nextCycle.toISOString();
+      }
     }
 
     const result = await db
@@ -496,7 +501,7 @@ export class DoctorsService {
     return {
       hasMonthlyNotification,
       outOfSyncCopiedCount: outOfSyncCount,
-      dismissedThisMonth,
+      dismissedUntil,
       isAfter25th,
       totalCopiedDoctors: result.length,
     };
@@ -551,6 +556,7 @@ export class DoctorsService {
             ort: doctor.directoryCity ?? undefined,
             vorname: doctor.directoryVorname ?? undefined,
             nachname: doctor.directoryNachname ?? undefined,
+            copiedAt: new Date(),
             updatedAt: new Date(),
           })
           .where(eq(doctors.id, doctor.id))
