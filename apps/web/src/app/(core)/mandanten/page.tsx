@@ -819,7 +819,7 @@ export default function MandantenPage() {
           message={
             confirmState.mode === "archive"
               ? confirmState.node?.type === "mandant"
-                ? `Möchten Sie den Mandanten "${confirmState.node?.name}" wirklich deaktivieren? Bestehende Daten bleiben erhalten, aber der Mandant erscheint nicht mehr in aktiven Listen.`
+                ? `Mandanten "${confirmState.node?.name}" wirklich deaktivieren? Bestehende Daten bleiben erhalten.`
                 : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich archivieren? Der Teilmandant wird inaktiv gesetzt und kann später wieder aktiviert werden.`
               : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich löschen? Wählen Sie einen Nachfolger für die Datenmigration aus.`
           }
