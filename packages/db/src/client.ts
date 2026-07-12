@@ -9,34 +9,54 @@ const connectionString =
     throw new Error("DATABASE_URL environment variable is required");
   })();
 
-// Global connection pool
-const queryClient = postgres(connectionString, { max: 10 });
+const maxConnections = Number(process.env["POSTGRESQL_MAX_CONNECTIONS"]) || 200;
+const poolMax = Math.max(4, Math.min(12, Math.floor(maxConnections / 40)));
+const tenantPoolMax = Math.max(2, Math.min(4, Math.floor(maxConnections / 80)));
+
+// Global connection pool — shared by all un-scoped queries and tenant proxies
+const queryClient = postgres(connectionString, { max: poolMax });
 export const db = drizzle(queryClient, { schema });
 
-// Create a tenant-scoped DB connection using PostgreSQL RLS
-// Sets app.current_tenant_id for the session, which RLS policies reference
+// Per-tenant pool cache — prevents unbounded pool creation (root cause of GRAAAAAA-11719)
+const tenantPools = new Map<TenantId, postgres.Sql<Record<string, unknown>>>();
+
 export function createTenantDb(tenantId: TenantId) {
-  const tenantClient = postgres(connectionString, {
-    max: 5,
-    connection: {
-      // RLS: every query in this connection will be scoped to this tenant
-      "app.current_tenant_id": tenantId,
-    },
-  });
+  let tenantClient = tenantPools.get(tenantId);
+  if (!tenantClient) {
+    tenantClient = postgres(connectionString, {
+      max: tenantPoolMax,
+      connection: {
+        "app.current_tenant_id": tenantId,
+      },
+    });
+    tenantPools.set(tenantId, tenantClient);
+  }
   return drizzle(tenantClient, { schema });
 }
 
-// Same as createTenantDb but returns a release() function to close the pool.
-// Use this in request handlers where the pool must not outlive the request.
+// Returns a tenant-scoped drizzle that releases back to the cache when done.
+// Use in request handlers — prevents leaked connections from unreleased pools.
 export function createReleasableTenantDb(tenantId: TenantId) {
   const tenantClient = postgres(connectionString, {
-    max: 5,
+    max: tenantPoolMax,
     connection: {
       "app.current_tenant_id": tenantId,
     },
   });
   return {
     db: drizzle(tenantClient, { schema }),
-    release: () => tenantClient.end(),
+    release: () => {
+      tenantClient.end();
+      tenantPools.delete(tenantId);
+    },
   };
+}
+
+export async function endAllPools(): Promise<void> {
+  await Promise.all([queryClient, ...tenantPools.values()].map((c) => c.end()));
+  tenantPools.clear();
+}
+
+export function getTenantPoolCount(): number {
+  return tenantPools.size;
 }

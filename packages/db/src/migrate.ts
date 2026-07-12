@@ -279,6 +279,9 @@ const REPAIR_SQL = [
   "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel VARCHAR(20)",
   // doctors.titel (0114) — journal-gap safety net
   "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS titel TEXT",
+  // doctors.vorname + titel nullable (0114/0119) — belt-and-suspenders; safe on any version
+  "ALTER TABLE doctors ALTER COLUMN vorname DROP NOT NULL",
+  "ALTER TABLE doctors ALTER COLUMN titel DROP NOT NULL",
   // patient_contacts address + marker fields (0109) — GRAAAAAA-8746
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS street varchar(255)",
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS postal_code varchar(10)",
@@ -361,6 +364,26 @@ const REPAIR_SQL = [
      ('606162636','554433221','Angelika','Lange','Rheumatologie','Rheumatologie Lange','Klever Straße 89','40477','Düsseldorf','+49 211 4455668','NRW'),
      ('707172737','443322110','Bernd','Schmitt','Notfallmedizin','Notfallpraxis Schmitt','Brehmstraße 5','40477','Düsseldorf','+49 211 5566779','NRW')
    ON CONFLICT (lanr) DO NOTHING`,
+  // 0118 journal-gap: Warstein/Soest/Arnsberg seed + titel UPDATE (migration registered late — idempotent fallback)
+  `ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel varchar(50)`,
+  `UPDATE doctors_directory SET titel = 'Dr.', updated_at = now() WHERE titel IS NULL AND fachgebiet IN ('Allgemeinmedizin','Innere Medizin','Pädiatrie','Gynäkologie','Orthopädie','Neurologie','Psychiatrie','Dermatologie','HNO','Augenheilkunde','Urologie','Chirurgie','Radiologie','Anästhesiologie','Gastroenterologie','Pulmologie','Onkologie','Rheumatologie','Endokrinologie','Diabetologie','Nephrologie','Angiologie','Sportmedizin','Notfallmedizin','Schmerztherapie','Psychotherapie','Kardiologie','Hausarzt','Internist')`,
+  `INSERT INTO doctors_directory (id, lanr, nachname, vorname, titel, fachgebiet, praxis_name, street, postal_code, city, phone, bundesland, active) VALUES
+   (gen_random_uuid(), '951000001', 'Krüger',   'Hans',     'Dr.', 'Allgemeinmedizin', 'Allgemeinmedizin Krüger',    'Hauptstraße 12',  '59581', 'Warstein', '+49 2902-123456', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000002', 'Schulz',   'Monika',   'Dr.', 'Innere Medizin',   'Internistische Praxis Schulz','Bahnhofstraße 5', '59581', 'Warstein', '+49 2902-234567', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000003', 'Becker',   'Wolfgang', 'Dr.', 'Kardiologie',      'Kardiologie Becker',         'Ringstraße 34',   '59581', 'Warstein', '+49 2902-345678', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000004', 'Neumann',  'Sabine',   'Dr.', 'Neurologie',       'Neurologie Neumann',         'Gartenstraße 8',  '59581', 'Warstein', '+49 2902-456789', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000005', 'Vogel',    'Andreas',  'Dr.', 'Orthopädie',       'Orthopädie Warstein',        'Bachstraße 22',   '59581', 'Warstein', '+49 2902-567890', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000006', 'Hoffmann', 'Dieter',   'Dr.', 'HNO',              'HNO-Praxis Hoffmann',        'Lindenstraße 15', '59494', 'Soest',    '+49 2921-123456', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000007', 'Lange',    'Karin',    'Dr.', 'Chirurgie',        'Chirurgie Soest',            'Feldstraße 42',   '59494', 'Soest',    '+49 2921-234567', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000008', 'Schmitt',  'Bernd',    'Dr.', 'Gynäkologie',      'Gynäkologie Schmitt',        'Dorfstraße 7',    '59494', 'Soest',    '+49 2921-345678', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000009', 'Werner',   'Angelika', 'Dr.', 'Dermatologie',     'Hautarztpraxis Soest',       'Waldstraße 19',   '59494', 'Soest',    '+49 2921-456789', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000010', 'Jäger',    'Ralf',     'Dr.', 'Radiologie',       'Radiologie am Markt',        'Marktplatz 3',    '59494', 'Soest',    '+49 2921-567890', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000011', 'Peters',   'Claudia',  'Dr.', 'Gastroenterologie','Gastroenterologie Peters',   'Ruhrstraße 28',   '59821', 'Arnsberg', '+49 2931-123456', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000012', 'Koch',     'Michael',  'Dr.', 'Geriatrie',        'Geriatrie im Sauerland',     'Möhneweg 11',     '59821', 'Arnsberg', '+49 2931-234567', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000013', 'Lehmann',  'Ute',      'Dr.', 'Pulmologie',       'Lungenpraxis Lehmann',       'Apfelweg 6',      '59821', 'Arnsberg', '+49 2931-345678', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000014', 'Böhm',     'Stefan',   'Dr.', 'Onkologie',        'Onkologie Arnsberg',         'Kirchstraße 55',  '59821', 'Arnsberg', '+49 2931-456789', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000015', 'Martin',   'Gisela',   'Dr.', 'Anästhesiologie',  'Narkosepraxis Martin',       'Schulstraße 77',  '59821', 'Arnsberg', '+49 2931-567890', 'Nordrhein-Westfalen', true)
+   ON CONFLICT (lanr) DO NOTHING`,
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
@@ -385,4 +408,3 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   await runMigrations(connectionString);
   console.log("Migrations complete.");
 }
-

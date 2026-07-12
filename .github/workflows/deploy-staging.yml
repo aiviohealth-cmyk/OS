@@ -29,7 +29,7 @@ jobs:
     environment: staging
     concurrency:
       group: staging-deploy
-      # cancel-in-progress: false — GRAAAAAA-11633 post-incident fix
+      # cancel-in-progress: false — GRAAAAAA-11633 post-incident fix (re-trigger)
       # Cancelling a mid-rollout deploy leaves k8s in degraded state (partial image
       # swap + schema already migrated). Queue instead: at most 1 in-flight + 1 pending;
       # older pending runs are dropped automatically when a newer push comes in.
@@ -295,16 +295,17 @@ jobs:
                 command:
                   - node
                   - "-e"
-                  - >-
-                    const { Pool } = require('pg');
-                    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-                    pool.query('SELECT id, hash FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1')
+                  - |-
+                    const postgres = require('postgres');
+                    const sql = postgres(process.env.DATABASE_URL, { max: 1 });
+                    sql.unsafe('SELECT id, hash FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1')
                       .then(function(r) {
-                        if (!r.rows.length) { console.log('NO_MIGRATIONS'); process.exit(0); }
-                        console.log('LATEST_MIGRATION:', JSON.stringify(r.rows[0]));
-                        pool.end();
+                        if (!r.length) { console.log('NO_MIGRATIONS'); return sql.end(); }
+                        console.log('LATEST_MIGRATION:', JSON.stringify(r[0]));
+                        return sql.end();
                       })
-                      .catch(function(e) { console.log('VERIFY_ERROR:', e.message); pool.end(); process.exit(1); });
+                      .then(function() { process.exit(0); })
+                      .catch(function(e) { console.log('VERIFY_ERROR:', e.message); sql.end().then(function() { process.exit(1); }); });
                 env:
                   - name: DATABASE_URL
                     valueFrom:
@@ -406,13 +407,12 @@ jobs:
           # Smoke test: verify patients exist after seed (GRAAAAAA-2866 regression guard)
           PATIENT_COUNT=$(kubectl exec -n aivio-staging deployment/aivio-api -- \
             node -e "
-              const { Pool } = require('pg');
-              const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-              // Set app.current_tenant_id for RLS (GRAAAAAA-3773)
-              pool.query(\"SET LOCAL app.current_tenant_id = 'sonnenschein-demo-001'\")
-                .then(() => pool.query('SELECT COUNT(*) FROM patients'))
-                .then(r => { console.log(r.rows[0].count); pool.end(); })
-                .catch(e => { console.log('SMOKE_ERROR: ' + e.message); pool.end(); });
+              const postgres = require('postgres');
+              const sql = postgres(process.env.DATABASE_URL, { max: 1 });
+              sql.unsafe(\\\"SET LOCAL app.current_tenant_id = 'sonnenschein-demo-001'\\\")
+                .then(() => sql.unsafe('SELECT COUNT(*) AS count FROM patients'))
+                .then(r => { console.log(r[0].count); return sql.end(); })
+                .catch(e => { console.log('SMOKE_ERROR: ' + e.message); sql.end(); });
             " 2>/dev/null || echo "0")
           if [ "${PATIENT_COUNT:-0}" -lt 5 ] 2>/dev/null; then
             echo "⚠️  Smoke test WARNING: patients table has only $PATIENT_COUNT rows after seed (expected >= 5). Check seed-demo.ts."
