@@ -1,5 +1,13 @@
-CREATE TYPE IF NOT EXISTS "public"."pflege_grad" AS ENUM('pg1', 'pg2', 'pg3', 'pg4', 'pg5');--> statement-breakpoint
-CREATE TYPE IF NOT EXISTS "public"."user_role" AS ENUM('admin', 'coordinator', 'caregiver', 'billing', 'readonly');--> statement-breakpoint
+DO $$ BEGIN
+  CREATE TYPE "public"."pflege_grad" AS ENUM('pg1', 'pg2', 'pg3', 'pg4', 'pg5');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;--> statement-breakpoint
+DO $$ BEGIN
+  CREATE TYPE "public"."user_role" AS ENUM('admin', 'coordinator', 'caregiver', 'billing', 'readonly');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "tenants" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(255) NOT NULL,
