@@ -1,6 +1,6 @@
-CREATE TYPE "public"."pflege_grad" AS ENUM('pg1', 'pg2', 'pg3', 'pg4', 'pg5');--> statement-breakpoint
-CREATE TYPE "public"."user_role" AS ENUM('admin', 'coordinator', 'caregiver', 'billing', 'readonly');--> statement-breakpoint
-CREATE TABLE "tenants" (
+CREATE TYPE IF NOT EXISTS "public"."pflege_grad" AS ENUM('pg1', 'pg2', 'pg3', 'pg4', 'pg5');--> statement-breakpoint
+CREATE TYPE IF NOT EXISTS "public"."user_role" AS ENUM('admin', 'coordinator', 'caregiver', 'billing', 'readonly');--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "tenants" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(255) NOT NULL,
 	"slug" varchar(100) NOT NULL,
@@ -12,7 +12,7 @@ CREATE TABLE "tenants" (
 	CONSTRAINT "tenants_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
-CREATE TABLE "users" (
+CREATE TABLE IF NOT EXISTS "users" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" text NOT NULL,
 	"email" varchar(255) NOT NULL,
@@ -27,7 +27,7 @@ CREATE TABLE "users" (
 	CONSTRAINT "users_email_unique" UNIQUE("email")
 );
 --> statement-breakpoint
-CREATE TABLE "patients" (
+CREATE TABLE IF NOT EXISTS "patients" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" text NOT NULL,
 	"first_name" varchar(100) NOT NULL,
