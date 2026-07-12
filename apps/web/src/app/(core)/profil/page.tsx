@@ -202,17 +202,17 @@ export default function ProfilPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
+    <div className="w-full max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-8">
       <h1 className="text-2xl font-bold text-[var(--brand-ink)] mb-6 flex items-center gap-2">
         <User className="w-6 h-6" aria-hidden="true" />
         Mein Profil
       </h1>
 
-      {/* ── Desktop: stacked cards (existing behavior) ── */}
-      <div className="hidden md:block space-y-6">
-        {/* Sektion 1: Persönliche Daten + Passwort + Rolle */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white border border-gray-200 rounded-xl p-6">
+      {/* ── Desktop: responsive grid ── */}
+      <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {/* Persönliche Daten */}
+        <div className="md:col-span-1">
+          <div className="bg-white border border-gray-200 rounded-xl p-6 h-full">
             <h2 className="text-lg font-semibold text-[var(--brand-ink)] mb-4">
               Persönliche Daten
             </h2>
@@ -275,8 +275,11 @@ export default function ProfilPage() {
               </button>
             </form>
           </div>
+        </div>
 
-          <div className="bg-white border border-gray-200 rounded-xl p-6">
+        {/* Passwort ändern */}
+        <div className="md:col-span-1">
+          <div className="bg-white border border-gray-200 rounded-xl p-6 h-full">
             <h2 className="text-lg font-semibold text-[var(--brand-ink)] mb-4 flex items-center gap-2">
               <Key className="w-5 h-5" aria-hidden="true" />
               Passwort ändern
@@ -341,78 +344,95 @@ export default function ProfilPage() {
               </button>
             </form>
           </div>
+        </div>
 
-          <div className="md:col-span-2">
-            <div className="bg-white border border-gray-200 rounded-xl p-6">
-              <h2 className="text-lg font-semibold text-[var(--brand-ink)] mb-4 flex items-center gap-2">
-                <Shield className="w-5 h-5" aria-hidden="true" />
-                Meine Rolle
-              </h2>
-              <div className="flex items-center gap-4 p-4 bg-[var(--brand-mist)] rounded-lg">
-                <div className="w-12 h-12 rounded-full bg-[var(--brand-slate)] text-white flex items-center justify-center text-lg font-semibold shrink-0">
-                  <Lock className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-[var(--brand-ink)] capitalize">
-                    {user.role === "super_admin"
-                      ? "Administrator"
-                      : user.role === "admin"
-                        ? "Geschäftsführung"
-                        : user.role === "coordinator"
-                          ? "Pflegedienstleitung"
-                          : user.role === "caregiver"
-                            ? "Pflegefachkraft"
-                            : user.role === "pflegehilfe"
-                              ? "Pflegehilfskraft"
-                              : user.role === "billing"
-                                ? "Verwaltung"
-                                : user.role}
-                  </p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <RechteprofilBadge role={roleMarker} size="sm" />
-                    <span className="text-xs text-gray-500">Nur durch Administrator änderbar</span>
-                  </div>
+        {/* Meine Rolle — col-span-2 */}
+        <div className="md:col-span-2 lg:col-span-2 xl:col-span-2">
+          <div className="bg-white border border-gray-200 rounded-xl p-6 h-full">
+            <h2 className="text-lg font-semibold text-[var(--brand-ink)] mb-4 flex items-center gap-2">
+              <Shield className="w-5 h-5" aria-hidden="true" />
+              Meine Rolle
+            </h2>
+            <div className="flex items-center gap-4 p-4 bg-[var(--brand-mist)] rounded-lg">
+              <div className="w-12 h-12 rounded-full bg-[var(--brand-slate)] text-white flex items-center justify-center text-lg font-semibold shrink-0">
+                <Lock className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-[var(--brand-ink)] capitalize">
+                  {user.role === "super_admin"
+                    ? "Administrator"
+                    : user.role === "admin"
+                      ? "Geschäftsführung"
+                      : user.role === "coordinator"
+                        ? "Pflegedienstleitung"
+                        : user.role === "caregiver"
+                          ? "Pflegefachkraft"
+                          : user.role === "pflegehilfe"
+                            ? "Pflegehilfskraft"
+                            : user.role === "billing"
+                              ? "Verwaltung"
+                              : user.role}
+                </p>
+                <div className="flex items-center gap-2 mt-1">
+                  <RechteprofilBadge role={roleMarker} size="sm" />
+                  <span className="text-xs text-gray-500">Nur durch Administrator änderbar</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Sektion 2: Kontaktdaten */}
-        <KontaktdatenSection staff={staff} loading={staffLoading} onUpdated={loadStaffData} />
+        {/* Kontaktdaten */}
+        <div className="md:col-span-1">
+          <KontaktdatenSection staff={staff} loading={staffLoading} onUpdated={loadStaffData} />
+        </div>
 
-        {/* Sektion 3: Privatadresse */}
-        <PrivatadresseSection staff={staff} loading={staffLoading} onUpdated={loadStaffData} />
+        {/* Privatadresse */}
+        <div className="md:col-span-1">
+          <PrivatadresseSection staff={staff} loading={staffLoading} onUpdated={loadStaffData} />
+        </div>
 
-        {/* Sektion 4: Notfallkontakt */}
-        <NotfallkontaktSection staff={staff} loading={staffLoading} onUpdated={loadStaffData} />
+        {/* Notfallkontakt */}
+        <div className="md:col-span-1">
+          <NotfallkontaktSection staff={staff} loading={staffLoading} onUpdated={loadStaffData} />
+        </div>
 
-        {/* Sektion 5: Persönliche Angaben */}
-        <PersoenlicheAngabenSection
-          staff={staff}
-          loading={staffLoading}
-          onUpdated={loadStaffData}
-        />
+        {/* Persönliche Angaben */}
+        <div className="md:col-span-1">
+          <PersoenlicheAngabenSection
+            staff={staff}
+            loading={staffLoading}
+            onUpdated={loadStaffData}
+          />
+        </div>
 
-        {/* Sektion 6: Lohndaten (readonly) */}
-        <LohndatenSection staff={staff} loading={staffLoading} />
+        {/* Lohndaten (readonly) */}
+        <div className="md:col-span-1">
+          <LohndatenSection staff={staff} loading={staffLoading} />
+        </div>
 
-        {/* Sektion 7: Beschäftigung (readonly) */}
-        <BeschaeftigungSection staff={staff} loading={staffLoading} />
+        {/* Beschäftigung (readonly) */}
+        <div className="md:col-span-1">
+          <BeschaeftigungSection staff={staff} loading={staffLoading} />
+        </div>
 
-        {/* Sektion 8: Qualifikationen (readonly) */}
-        <QualifikationenSection
-          qualifications={qualifications}
-          loading={qualificationsLoading}
-          staffId={staff?.id || null}
-        />
+        {/* Qualifikationen (col-span-2) */}
+        <div className="md:col-span-2 lg:col-span-2 xl:col-span-2">
+          <QualifikationenSection
+            qualifications={qualifications}
+            loading={qualificationsLoading}
+            staffId={staff?.id || null}
+          />
+        </div>
 
-        {/* Sektion 9: Dokumente (readonly) */}
-        <DokumenteSection
-          documents={documents}
-          loading={documentsLoading}
-          staffId={staff?.id || null}
-        />
+        {/* Dokumente (col-span-2) */}
+        <div className="md:col-span-2 lg:col-span-2 xl:col-span-2">
+          <DokumenteSection
+            documents={documents}
+            loading={documentsLoading}
+            staffId={staff?.id || null}
+          />
+        </div>
       </div>
 
       {/* ── Mobile (<md): accordion pattern ── */}

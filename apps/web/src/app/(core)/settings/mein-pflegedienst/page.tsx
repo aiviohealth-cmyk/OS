@@ -387,190 +387,194 @@ function OrgTab({
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
-      <Card>
-        <CardHeader>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Pflegedienst</h2>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4 mb-4">
-            <div className="space-y-1">
-              <label
-                htmlFor="form-name"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                Name <span className="text-red-600">*</span>
-              </label>
-              <Input
-                id="form-name"
-                value={form.name}
-                onChange={(e) => {
-                  set("name", e.target.value);
-                  if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
-                }}
-                placeholder="Pflegedienst Name"
-              />
-              {fieldErrors.name && <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Pflegedienst</h2>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4 mb-4">
+              <div className="space-y-1">
+                <label
+                  htmlFor="form-name"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  Name <span className="text-red-600">*</span>
+                </label>
+                <Input
+                  id="form-name"
+                  value={form.name}
+                  onChange={(e) => {
+                    set("name", e.target.value);
+                    if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
+                  }}
+                  placeholder="Pflegedienst Name"
+                />
+                {fieldErrors.name && <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>}
+              </div>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <p className="text-sm text-gray-500">Bundesland</p>
-              <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
-                {tenant?.bundesland ?? "–"}
-              </p>
-              <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <p className="text-sm text-gray-500">Bundesland</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
+                  {tenant?.bundesland ?? "–"}
+                </p>
+                <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="form-ik-nummer"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  IK-Nummer <span className="text-red-600">*</span>
+                </label>
+                <Input
+                  id="form-ik-nummer"
+                  value={form.ikNummer}
+                  onChange={(e) => {
+                    setWithIkValidation(e.target.value);
+                    if (fieldErrors.ikNummer) setFieldErrors({ ...fieldErrors, ikNummer: undefined });
+                  }}
+                  placeholder="123456789"
+                  maxLength={9}
+                />
+                {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
+                {fieldErrors.ikNummer && !ikError && (
+                  <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
+                )}
+              </div>
             </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="form-ik-nummer"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                IK-Nummer <span className="text-red-600">*</span>
-              </label>
-              <Input
-                id="form-ik-nummer"
-                value={form.ikNummer}
-                onChange={(e) => {
-                  setWithIkValidation(e.target.value);
-                  if (fieldErrors.ikNummer) setFieldErrors({ ...fieldErrors, ikNummer: undefined });
-                }}
-                placeholder="123456789"
-                maxLength={9}
-              />
-              {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
-              {fieldErrors.ikNummer && !ikError && (
-                <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Kontaktdaten</h2>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="space-y-1">
-              <label
-                htmlFor="form-strasse-hausnummer"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                Straße & Hausnummer <span className="text-red-600">*</span>
-              </label>
-              <AddressAutocomplete
-                inputId="form-strasse-hausnummer"
-                value={form.strasseHausnummer}
-                inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                placeholder="Musterstraße 1"
-                onChange={(value) => {
-                  set("strasseHausnummer", value);
-                  if (fieldErrors.strasseHausnummer)
-                    setFieldErrors({
-                      ...fieldErrors,
-                      strasseHausnummer: undefined,
-                    });
-                }}
-                onSelect={(address) => {
-                  const fullStreet = `${address.street} ${address.houseNumber}`.trim();
-                  const plzOrtValue = `${address.postalCode} ${address.city}`.trim();
-                  setForm((f) => ({
-                    ...f,
-                    strasseHausnummer: fullStreet,
-                    plzOrt: plzOrtValue,
-                  }));
-                }}
-              />
-              {fieldErrors.strasseHausnummer && (
-                <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
-              )}
-            </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="form-plz-ort"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                PLZ & Ort <span className="text-red-600">*</span>
-              </label>
+        <Card>
+          <CardHeader>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Kontaktdaten</h2>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="space-y-1">
+                <label
+                  htmlFor="form-strasse-hausnummer"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  Straße & Hausnummer <span className="text-red-600">*</span>
+                </label>
+                <AddressAutocomplete
+                  inputId="form-strasse-hausnummer"
+                  value={form.strasseHausnummer}
+                  inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  placeholder="Musterstraße 1"
+                  onChange={(value) => {
+                    set("strasseHausnummer", value);
+                    if (fieldErrors.strasseHausnummer)
+                      setFieldErrors({
+                        ...fieldErrors,
+                        strasseHausnummer: undefined,
+                      });
+                  }}
+                  onSelect={(address) => {
+                    const fullStreet = `${address.street} ${address.houseNumber}`.trim();
+                    const plzOrtValue = `${address.postalCode} ${address.city}`.trim();
+                    setForm((f) => ({
+                      ...f,
+                      strasseHausnummer: fullStreet,
+                      plzOrt: plzOrtValue,
+                    }));
+                  }}
+                />
+                {fieldErrors.strasseHausnummer && (
+                  <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="form-plz-ort"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  PLZ & Ort <span className="text-red-600">*</span>
+                </label>
+                <Input
+                  id="form-plz-ort"
+                  value={form.plzOrt}
+                  onChange={(e) => {
+                    set("plzOrt", e.target.value);
+                    if (fieldErrors.plzOrt) setFieldErrors({ ...fieldErrors, plzOrt: undefined });
+                  }}
+                  placeholder="12345 Musterstadt"
+                />
+                {fieldErrors.plzOrt && (
+                  <p className="text-xs text-red-600 mt-1">{fieldErrors.plzOrt}</p>
+                )}
+              </div>
               <Input
-                id="form-plz-ort"
-                value={form.plzOrt}
-                onChange={(e) => {
-                  set("plzOrt", e.target.value);
-                  if (fieldErrors.plzOrt) setFieldErrors({ ...fieldErrors, plzOrt: undefined });
-                }}
-                placeholder="12345 Musterstadt"
+                label="Telefon"
+                type="tel"
+                value={form.telefon}
+                onChange={(e) => set("telefon", e.target.value)}
+                placeholder="+49 221 123456"
               />
-              {fieldErrors.plzOrt && (
-                <p className="text-xs text-red-600 mt-1">{fieldErrors.plzOrt}</p>
-              )}
+              <Input
+                label="E-Mail"
+                type="email"
+                value={form.email}
+                onChange={(e) => set("email", e.target.value)}
+                placeholder="kontakt@pflegedienst.de"
+              />
             </div>
-            <Input
-              label="Telefon"
-              type="tel"
-              value={form.telefon}
-              onChange={(e) => set("telefon", e.target.value)}
-              placeholder="+49 221 123456"
-            />
-            <Input
-              label="E-Mail"
-              type="email"
-              value={form.email}
-              onChange={(e) => set("email", e.target.value)}
-              placeholder="kontakt@pflegedienst.de"
-            />
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Logo</h2>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <LogoPreviewSection form={form} />
-            <label className="block">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Logo hochladen (PNG, JPG, SVG — max. 5 MB)
-              </span>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/svg+xml"
-                onChange={handleLogoFileChange}
-                disabled={logoUploading}
-                className="mt-1 block w-full text-sm text-gray-500 file:mr-3 file:rounded file:border-0 file:bg-gray-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 dark:file:bg-gray-700 dark:file:text-gray-300 disabled:opacity-50"
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Logo</h2>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <LogoPreviewSection form={form} />
+              <label className="block">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Logo hochladen (PNG, JPG, SVG — max. 5 MB)
+                </span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml"
+                  onChange={handleLogoFileChange}
+                  disabled={logoUploading}
+                  className="mt-1 block w-full text-sm text-gray-500 file:mr-3 file:rounded file:border-0 file:bg-gray-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 dark:file:bg-gray-700 dark:file:text-gray-300 disabled:opacity-50"
+                />
+              </label>
+              {logoUploading && <p className="text-sm text-gray-500">Wird hochgeladen…</p>}
+              {logoUploadError && <p className="text-sm text-red-600">{logoUploadError}</p>}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Datenschutz</h2>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <Input
+                label="Datenschutzbeauftragte(r) – Name"
+                value={form.datenschutzbeauftragterName}
+                onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
+                placeholder="Max Mustermann"
               />
-            </label>
-            {logoUploading && <p className="text-sm text-gray-500">Wird hochgeladen…</p>}
-            {logoUploadError && <p className="text-sm text-red-600">{logoUploadError}</p>}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Datenschutz</h2>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <Input
-              label="Datenschutzbeauftragte(r) – Name"
-              value={form.datenschutzbeauftragterName}
-              onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
-              placeholder="Max Mustermann"
-            />
-            <Input
-              label="Datenschutzbeauftragte(r) – E-Mail"
-              type="email"
-              value={form.datenschutzbeauftragterEmail}
-              onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
-              placeholder="dsb@pflegedienst.de"
-            />
-          </div>
-        </CardContent>
-      </Card>
+              <Input
+                label="Datenschutzbeauftragte(r) – E-Mail"
+                type="email"
+                value={form.datenschutzbeauftragterEmail}
+                onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
+                placeholder="dsb@pflegedienst.de"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
@@ -2990,7 +2994,7 @@ function MeinPflegedienstContent({
   const showSelector = tenants.length > 1;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 space-y-0">
+    <div className="w-full max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-0">
       <div className="mb-6">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm mb-2">
           <span className="text-gray-400 dark:text-gray-500">Mein Pflegedienst</span>
