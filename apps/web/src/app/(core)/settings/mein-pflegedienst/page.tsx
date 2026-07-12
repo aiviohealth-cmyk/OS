@@ -390,7 +390,9 @@ function OrgTab({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <Card>
           <CardHeader>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Pflegedienst</h2>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+              Pflegedienst
+            </h2>
           </CardHeader>
           <CardContent>
             <div className="space-y-4 mb-4">
@@ -410,7 +412,9 @@ function OrgTab({
                   }}
                   placeholder="Pflegedienst Name"
                 />
-                {fieldErrors.name && <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>}
+                {fieldErrors.name && (
+                  <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>
+                )}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -433,7 +437,8 @@ function OrgTab({
                   value={form.ikNummer}
                   onChange={(e) => {
                     setWithIkValidation(e.target.value);
-                    if (fieldErrors.ikNummer) setFieldErrors({ ...fieldErrors, ikNummer: undefined });
+                    if (fieldErrors.ikNummer)
+                      setFieldErrors({ ...fieldErrors, ikNummer: undefined });
                   }}
                   placeholder="123456789"
                   maxLength={9}
@@ -449,7 +454,9 @@ function OrgTab({
 
         <Card>
           <CardHeader>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Kontaktdaten</h2>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+              Kontaktdaten
+            </h2>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
