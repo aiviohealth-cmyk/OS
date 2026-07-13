@@ -22,6 +22,7 @@ import {
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Building2, GitBranch, Network, X } from "lucide-react";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -445,6 +446,7 @@ export default function MandantenPage() {
   const isPDLView = isPDL;
 
   const isAdmin = user?.role === ROLES.GF;
+  const [showInactive, setShowInactive] = useState(false);
 
   const router = useRouter();
   const [holdingApiId, setHoldingApiId] = useState<string | null>(null);
@@ -674,10 +676,13 @@ export default function MandantenPage() {
     const mandantenNodes = tenants.map((tenant) => {
       const tenantSubTenants =
         tenants.length === 1 || tenant.id === activeTenantId ? subTenantsData : [];
+      const filteredSubTenants = showInactive
+        ? tenantSubTenants
+        : tenantSubTenants.filter((st) => st.status !== "inactive");
       return buildTreeNode(
         tenant.name,
         "mandant",
-        tenantSubTenants.map((st) =>
+        filteredSubTenants.map((st) =>
           buildTreeNode(st.name, "teilmandant", undefined, st.status, st.id)
         ),
         "active"
@@ -688,14 +693,17 @@ export default function MandantenPage() {
     holdingNode = holdingApiId ? { ...holdingTreeNode, holdingApiId } : holdingTreeNode;
   } else if (isPDL && activeTenantId) {
     const activeTenant = tenants.find((t) => t.id === activeTenantId);
-    const teilmandantenNodes = subTenantsData.map((st) =>
+    const allSubTenants = subTenantsData.map((st) =>
       buildTreeNode(st.name, "teilmandant", undefined, st.status, st.id)
     );
+    const filteredSubTenants = showInactive
+      ? allSubTenants
+      : allSubTenants.filter((st) => st.status !== "inactive");
 
     holdingNode = buildTreeNode(
       activeTenant?.name || "Mandant",
       "mandant",
-      teilmandantenNodes,
+      filteredSubTenants,
       "active"
     );
   } else {
@@ -714,6 +722,12 @@ export default function MandantenPage() {
                 : "Übersicht Ihrer Teilmandanten"}
             </p>
           </div>
+          <ToggleSwitch
+            id="show-inactive-toggle"
+            checked={showInactive}
+            onCheckedChange={setShowInactive}
+            label="Inaktive anzeigen"
+          />
         </div>
 
         <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-visible">
