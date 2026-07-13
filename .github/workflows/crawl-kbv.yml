@@ -8,7 +8,7 @@ on:
         required: false
         default: ''
       plz_prefix:
-        description: 'Single 2-digit PLZ prefix for test run (e.g. "10"). Leave empty for full crawl.'
+        description: 'Single 5-digit PLZ code for test run (e.g. "10115"). Leave empty for full crawl.'
         required: false
         default: ''
   schedule:
@@ -47,7 +47,7 @@ jobs:
           # Build optional --plz argument for single-prefix test runs
           PLZ_ARG=""
           if [ -n "$PLZ_PREFIX" ]; then
-            PLZ_ARG='["--", "--plz", "'${PLZ_PREFIX}'000"]'
+            PLZ_ARG='["--", "--plz", "'${PLZ_PREFIX}'"]'
           else
             PLZ_ARG='[]'
           fi
