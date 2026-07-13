@@ -431,7 +431,7 @@ export async function registerDoctorsRoutes(fastify: any) {
     {
       onRequest: [fastify.authenticate],
       schema: {
-        description: "Get sync summary for dashboard badge",
+        description: "Get monthly sync summary for dashboard notification badge",
         tags: ["Ärzte"],
       },
     },
@@ -440,25 +440,10 @@ export async function registerDoctorsRoutes(fastify: any) {
         const tenantId = (request.user as any).tenantId;
         const service = new DoctorsService(tenantId);
 
-        const result = await service.list(1, 10000, {});
-
-        let outOfSyncCount = 0;
-        let totalWithLanR = 0;
-
-        for (const doctor of result.data) {
-          if (doctor.lanr) {
-            totalWithLanR++;
-            if (doctor.syncStatus === "out_of_sync") {
-              outOfSyncCount++;
-            }
-          }
-        }
+        const summary = await service.getSyncSummary();
 
         return reply.code(200).send({
-          data: {
-            outOfSyncCount,
-            totalWithLanR,
-          },
+          data: summary,
         });
       } catch (error) {
         return reply.code(400).send({
@@ -501,6 +486,68 @@ export async function registerDoctorsRoutes(fastify: any) {
           error: {
             code: "SYNC_DIFF_ERROR",
             message: error instanceof Error ? error.message : "Failed to get sync diff",
+          },
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/doctors/sync/adopt-all - Adopt all out-of-sync copied doctors
+  fastify.post(
+    "/api/v1/doctors/sync/adopt-all",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Bulk sync all out-of-sync copied doctors from central directory",
+        tags: ["Ärzte"],
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const service = new DoctorsService(tenantId);
+
+        const result = await service.adoptAll();
+
+        return reply.code(200).send({
+          data: result,
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "ADOPT_ALL_ERROR",
+            message: error instanceof Error ? error.message : "Failed to adopt all doctors",
+          },
+        });
+      }
+    }
+  );
+
+  // POST /api/v1/doctors/sync/dismiss - Dismiss monthly notification
+  fastify.post(
+    "/api/v1/doctors/sync/dismiss",
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        description: "Dismiss the monthly doctor sync notification for this tenant",
+        tags: ["Ärzte"],
+      },
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const tenantId = (request.user as any).tenantId;
+        const service = new DoctorsService(tenantId);
+
+        const result = await service.dismissNotification();
+
+        return reply.code(200).send({
+          data: result,
+        });
+      } catch (error) {
+        return reply.code(400).send({
+          error: {
+            code: "DISMISS_ERROR",
+            message: error instanceof Error ? error.message : "Failed to dismiss notification",
           },
         });
       }

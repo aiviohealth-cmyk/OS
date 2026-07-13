@@ -120,6 +120,7 @@ interface OrganigrammContextMenuProps {
   onAddTeilmandant?: () => void;
   onArchive?: () => void;
   onDelete?: () => void;
+  nodeType?: "holding" | "mandant" | "teilmandant";
 }
 
 export function OrganigrammContextMenu({
@@ -127,6 +128,7 @@ export function OrganigrammContextMenu({
   onAddTeilmandant,
   onArchive,
   onDelete,
+  nodeType,
 }: OrganigrammContextMenuProps) {
   const items: ContextMenuItem[] = [];
 
@@ -142,22 +144,22 @@ export function OrganigrammContextMenu({
   if (onAddTeilmandant) {
     items.push({
       id: "add-teilmandant",
-      label: "Teilmandant hinzufügen",
+      label: "+ Teilmandant",
       icon: <Plus className="w-5 h-5" strokeWidth={2} />,
       onClick: onAddTeilmandant,
     });
   }
 
-  if (onArchive) {
+  if (onArchive && nodeType === "mandant") {
     items.push({
       id: "archive",
-      label: "Archivieren",
+      label: "Deaktivieren",
       icon: <Archive className="w-5 h-5" strokeWidth={2} />,
       onClick: onArchive,
     });
   }
 
-  if (onDelete) {
+  if (onDelete && nodeType === "teilmandant") {
     items.push({
       id: "delete",
       label: "Löschen",
