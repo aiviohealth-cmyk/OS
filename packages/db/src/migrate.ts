@@ -77,6 +77,9 @@ const REPAIR_SQL = [
   "CREATE TABLE IF NOT EXISTS sub_tenants (id text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL, tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name varchar(255) NOT NULL, address jsonb, contact_person varchar(255), phone_number varchar(20), email varchar(255), is_active boolean NOT NULL DEFAULT true, is_draft boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())",
   // GRAAAAAA-11601: clear all draft sub-tenants — Entwurfstatus vollständig verworfen
   "UPDATE sub_tenants SET is_draft = false, updated_at = NOW() WHERE is_draft = true",
+  // GRAAAAAA-12045: sub_tenants organisationsdaten — journal-gap safety net
+  "ALTER TABLE sub_tenants ADD COLUMN IF NOT EXISTS rechtsform varchar(100)",
+  "ALTER TABLE sub_tenants ADD COLUMN IF NOT EXISTS ik_nummer varchar(20)",
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE billing_claims ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE tours ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
