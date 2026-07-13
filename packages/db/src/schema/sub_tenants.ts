@@ -11,6 +11,8 @@ export const subTenants = pgTable("sub_tenants", {
   contactPerson: varchar("contact_person", { length: 255 }),
   phoneNumber: varchar("phone_number", { length: 20 }),
   email: varchar("email", { length: 255 }),
+  rechtsform: varchar("rechtsform", { length: 100 }),
+  ikNummer: varchar("ik_nummer", { length: 20 }),
   isActive: boolean("is_active").notNull().default(true),
   isDraft: boolean("is_draft").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),

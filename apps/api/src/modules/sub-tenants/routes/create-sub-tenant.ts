@@ -5,6 +5,19 @@ import { z } from "zod";
 const CreateSubTenantSchema = z.object({
   name: z.string().min(1).max(255),
   status: z.enum(["draft", "active", "inactive"]).optional().default("active"),
+  rechtsform: z.string().max(100).optional().nullable(),
+  ikNummer: z.string().max(20).optional().nullable(),
+  address: z
+    .object({
+      strasse: z.string().optional(),
+      plz: z.string().optional(),
+      ort: z.string().optional(),
+    })
+    .optional()
+    .nullable(),
+  phoneNumber: z.string().max(20).optional().nullable(),
+  email: z.string().email().max(255).optional().nullable(),
+  contactPerson: z.string().max(255).optional().nullable(),
 });
 
 export async function registerCreateSubTenantRoute(fastify: any) {
@@ -40,7 +53,8 @@ export async function registerCreateSubTenantRoute(fastify: any) {
           });
         }
 
-        const { name, status } = validation.data;
+        const { name, status, rechtsform, ikNummer, address, phoneNumber, email, contactPerson } =
+          validation.data;
         const db = await createTenantDb(tenantId);
 
         const [newSubTenant] = await db
@@ -50,6 +64,12 @@ export async function registerCreateSubTenantRoute(fastify: any) {
             name,
             isDraft: status === "draft",
             isActive: status === "active",
+            rechtsform: rechtsform ?? null,
+            ikNummer: ikNummer ?? null,
+            address: address ?? null,
+            phoneNumber: phoneNumber ?? null,
+            email: email ?? null,
+            contactPerson: contactPerson ?? null,
           })
           .returning();
 

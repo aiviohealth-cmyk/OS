@@ -1,8 +1,20 @@
 import { apiClient } from "@/lib/api/client";
 
+export interface SubTenantAddress {
+  strasse?: string;
+  plz?: string;
+  ort?: string;
+}
+
 export interface SubTenant {
   id: string;
   name: string;
+  address: SubTenantAddress | null;
+  contactPerson: string | null;
+  phoneNumber: string | null;
+  email: string | null;
+  rechtsform: string | null;
+  ikNummer: string | null;
   type: "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
   description: string | null;
   status: "draft" | "active" | "inactive";
@@ -36,13 +48,28 @@ export async function createSubTenant(input: {
   type?: SubTenant["type"];
   description?: string;
   status?: SubTenant["status"];
+  rechtsform?: string | null;
+  ikNummer?: string | null;
+  address?: SubTenantAddress | null;
+  phoneNumber?: string | null;
+  email?: string | null;
+  contactPerson?: string | null;
 }): Promise<SubTenant> {
   return apiClient.post<SubTenant>("/api/v1/sub-tenants", input);
 }
 
 export async function updateSubTenant(
   id: string,
-  input: { name?: string; status?: "draft" | "active" | "inactive" }
+  input: {
+    name?: string;
+    status?: "draft" | "active" | "inactive";
+    rechtsform?: string | null;
+    ikNummer?: string | null;
+    address?: SubTenantAddress | null;
+    phoneNumber?: string | null;
+    email?: string | null;
+    contactPerson?: string | null;
+  }
 ): Promise<SubTenant> {
   return apiClient.patch<SubTenant>(`/api/v1/sub-tenants/${id}`, input);
 }

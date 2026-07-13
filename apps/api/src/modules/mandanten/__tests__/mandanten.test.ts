@@ -1,4 +1,4 @@
-import { createTenantDb, db, eq, subTenants, tenants } from "@orai/db";
+import { createTenantDb, db, eq, subTenants, tenants, type TenantId } from "@orai/db";
 import { build } from "../../../app.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
@@ -59,12 +59,17 @@ beforeAll(async () => {
     loginRes.statusCode === 200 ? (loginRes.json().data?.token ?? loginRes.json().token ?? "") : "";
 
   if (!ADMIN_TOKEN && TEST_TENANT_ID) {
-    ADMIN_TOKEN = app.jwt.sign({ userId: "system", tenantId: TEST_TENANT_ID, role: "admin" });
+    ADMIN_TOKEN = app.jwt.sign({
+      id: "system",
+      email: "system@test.example",
+      tenantId: TEST_TENANT_ID,
+      role: "admin",
+    });
   }
 });
 
 afterAll(async () => {
-  const tdb = await createTenantDb(TEST_TENANT_ID);
+  const tdb = createTenantDb(TEST_TENANT_ID as TenantId);
   await tdb.delete(subTenants).where(eq(subTenants.tenantId, TEST_TENANT_ID));
   try {
     await db.delete(tenants).where(eq(tenants.id, TEST_TENANT_ID));
