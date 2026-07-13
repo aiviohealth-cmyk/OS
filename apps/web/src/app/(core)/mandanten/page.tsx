@@ -21,6 +21,7 @@ import {
   deleteSubTenantWithSuccessor,
   deactivateTenant,
   type DeleteTarget,
+  type Holding,
 } from "@/lib/api/sub-tenants";
 import { ROLES } from "@/lib/auth";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -469,8 +470,6 @@ function CreateEditDialog({
   const [ikError, setIkError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
-  const isTeilmandant = nodeType === "teilmandant";
-
   const validateIkNummer = (value: string): string | null => {
     if (!value) return null;
     if (!/^\d{9}$/.test(value)) {
@@ -485,25 +484,21 @@ function CreateEditDialog({
       setFieldErrors({ name: "Dieses Feld ist erforderlich" });
       return;
     }
-    if (isTeilmandant) {
-      const ikValidation = validateIkNummer(ikNummer);
-      if (ikValidation) {
-        setIkError(ikValidation);
-        return;
-      }
-      onSave(name.trim(), {
-        name: name.trim(),
-        rechtsform,
-        ikNummer,
-        strasseHausnummer,
-        plzOrt,
-        telefon,
-        email,
-        contactPerson,
-      });
-    } else {
-      onSave(name.trim());
+    const ikValidation = validateIkNummer(ikNummer);
+    if (ikValidation) {
+      setIkError(ikValidation);
+      return;
     }
+    onSave(name.trim(), {
+      name: name.trim(),
+      rechtsform,
+      ikNummer,
+      strasseHausnummer,
+      plzOrt,
+      telefon,
+      email,
+      contactPerson,
+    });
     onClose();
   };
 
@@ -565,105 +560,101 @@ function CreateEditDialog({
               error={fieldErrors.name}
             />
 
-            {isTeilmandant && (
-              <>
-                <div>
-                  <label
-                    htmlFor="rechtsform"
-                    className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
-                  >
-                    Rechtsform
-                  </label>
-                  <select
-                    id="rechtsform"
-                    value={rechtsform}
-                    onChange={(e) => setRechtsform(e.target.value)}
-                    className="w-full px-3 h-9 rounded-md border bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors"
-                    style={{
-                      borderColor: "var(--form-border)",
-                      backgroundColor: "var(--form-bg)",
-                      color: "var(--form-text)",
-                    }}
-                  >
-                    {rechtsformOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div>
+              <label
+                htmlFor="rechtsform"
+                className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
+              >
+                Rechtsform
+              </label>
+              <select
+                id="rechtsform"
+                value={rechtsform}
+                onChange={(e) => setRechtsform(e.target.value)}
+                className="w-full px-3 h-9 rounded-md border bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors"
+                style={{
+                  borderColor: "var(--form-border)",
+                  backgroundColor: "var(--form-bg)",
+                  color: "var(--form-text)",
+                }}
+              >
+                {rechtsformOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-                <Input
-                  id="ik-nummer"
-                  label="IK-Nummer / Betriebsnummer"
-                  value={ikNummer}
-                  onChange={(e) => {
-                    setIkNummer(e.target.value);
-                    const error = validateIkNummer(e.target.value);
-                    setIkError(error);
-                  }}
-                  placeholder="123456789"
-                  maxLength={9}
-                  error={ikError || undefined}
-                />
+            <Input
+              id="ik-nummer"
+              label="IK-Nummer / Betriebsnummer"
+              value={ikNummer}
+              onChange={(e) => {
+                setIkNummer(e.target.value);
+                const error = validateIkNummer(e.target.value);
+                setIkError(error);
+              }}
+              placeholder="123456789"
+              maxLength={9}
+              error={ikError || undefined}
+            />
 
-                <div className="space-y-1">
-                  <label
-                    htmlFor="strasse-hausnummer"
-                    className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
-                  >
-                    Straße & Hausnummer
-                  </label>
-                  <AddressAutocomplete
-                    inputId="strasse-hausnummer"
-                    value={strasseHausnummer}
-                    inputClass="w-full px-3 h-9 rounded-md border bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                    placeholder="Musterstraße 1"
-                    onChange={(value) => setStrasseHausnummer(value)}
-                    onSelect={(address) => {
-                      const fullStreet = `${address.street} ${address.houseNumber}`.trim();
-                      const plzOrtValue = `${address.postalCode} ${address.city}`.trim();
-                      setStrasseHausnummer(fullStreet);
-                      setPlzOrt(plzOrtValue);
-                    }}
-                  />
-                </div>
+            <div className="space-y-1">
+              <label
+                htmlFor="strasse-hausnummer"
+                className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
+              >
+                Straße & Hausnummer
+              </label>
+              <AddressAutocomplete
+                inputId="strasse-hausnummer"
+                value={strasseHausnummer}
+                inputClass="w-full px-3 h-9 rounded-md border bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                placeholder="Musterstraße 1"
+                onChange={(value) => setStrasseHausnummer(value)}
+                onSelect={(address) => {
+                  const fullStreet = `${address.street} ${address.houseNumber}`.trim();
+                  const plzOrtValue = `${address.postalCode} ${address.city}`.trim();
+                  setStrasseHausnummer(fullStreet);
+                  setPlzOrt(plzOrtValue);
+                }}
+              />
+            </div>
 
-                <Input
-                  id="plz-ort"
-                  label="PLZ & Ort"
-                  value={plzOrt}
-                  onChange={(e) => setPlzOrt(e.target.value)}
-                  placeholder="12345 Musterstadt"
-                />
+            <Input
+              id="plz-ort"
+              label="PLZ & Ort"
+              value={plzOrt}
+              onChange={(e) => setPlzOrt(e.target.value)}
+              placeholder="12345 Musterstadt"
+            />
 
-                <Input
-                  id="telefon"
-                  label="Telefon"
-                  type="tel"
-                  value={telefon}
-                  onChange={(e) => setTelefon(e.target.value)}
-                  placeholder="+49 221 123456"
-                />
+            <Input
+              id="telefon"
+              label="Telefon"
+              type="tel"
+              value={telefon}
+              onChange={(e) => setTelefon(e.target.value)}
+              placeholder="+49 221 123456"
+            />
 
-                <Input
-                  id="email"
-                  label="E-Mail"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="kontakt@pflegedienst.de"
-                />
+            <Input
+              id="email"
+              label="E-Mail"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="kontakt@pflegedienst.de"
+            />
 
-                <Input
-                  id="contact-person"
-                  label="Ansprechpartner"
-                  value={contactPerson}
-                  onChange={(e) => setContactPerson(e.target.value)}
-                  placeholder="Max Mustermann"
-                />
-              </>
-            )}
+            <Input
+              id="contact-person"
+              label="Ansprechpartner"
+              value={contactPerson}
+              onChange={(e) => setContactPerson(e.target.value)}
+              placeholder="Max Mustermann"
+            />
 
             <div className="flex justify-end gap-3 pt-4">
               <button
@@ -717,11 +708,13 @@ export default function MandantenPage() {
 
   const router = useRouter();
   const [holdingApiId, setHoldingApiId] = useState<string | null>(null);
+  const [holdingsData, setHoldingsData] = useState<Holding[]>([]);
 
   useEffect(() => {
     if (!isAdmin) return;
     getHoldings()
       .then((holdings) => {
+        setHoldingsData(holdings);
         if (holdings[0]) setHoldingApiId(holdings[0].id);
       })
       .catch(() => {});
@@ -752,6 +745,11 @@ export default function MandantenPage() {
         ? subTenantsData.find((st) => st.id === node.subTenantId)
         : null;
 
+      const existingTenant =
+        !existingSubTenant && node.type === "mandant"
+          ? tenants.find((t) => t.id === node.id)
+          : null;
+
       const initialData: OrgData | null = existingSubTenant
         ? {
             name: existingSubTenant.name || "",
@@ -767,7 +765,18 @@ export default function MandantenPage() {
             email: existingSubTenant.email || "",
             contactPerson: existingSubTenant.contactPerson || "",
           }
-        : null;
+        : existingTenant
+          ? {
+              name: existingTenant.name || "",
+              rechtsform: "",
+              ikNummer: existingTenant.ikNummer || "",
+              strasseHausnummer: "",
+              plzOrt: "",
+              telefon: "",
+              email: "",
+              contactPerson: "",
+            }
+          : null;
 
       setDialogState({
         isOpen: true,
@@ -779,7 +788,7 @@ export default function MandantenPage() {
         nodeSubTenantId: node.subTenantId,
       });
     },
-    [subTenantsData]
+    [subTenantsData, tenants]
   );
 
   const handleAdd = useCallback((parentNode: TreeNode, childType: NodeType) => {
@@ -831,10 +840,28 @@ export default function MandantenPage() {
               toast.error("Keine Holding-ID verfügbar.");
               return;
             }
-            await createMandant({ name, holdingId });
+            await createMandant({
+              name,
+              holdingId,
+              ikNummer: orgData?.ikNummer || undefined,
+              strasse: orgData ? orgData.strasseHausnummer || undefined : undefined,
+              plz: orgData ? orgData.plzOrt?.split(" ")[0] || undefined : undefined,
+              ort: orgData ? orgData.plzOrt?.split(" ").slice(1).join(" ") || undefined : undefined,
+            });
             await refreshTenants();
           } else if (dialogState.nodeType === "holding") {
-            await createHolding({ name });
+            const holdingAddress = orgData
+              ? {
+                  strasse: orgData.strasseHausnummer || undefined,
+                  plz: orgData.plzOrt ? orgData.plzOrt.split(" ")[0] : undefined,
+                  ort: orgData.plzOrt ? orgData.plzOrt.split(" ").slice(1).join(" ") : undefined,
+                }
+              : undefined;
+            await createHolding({
+              name,
+              holdingName: orgData?.name || undefined,
+              holdingAddress,
+            });
             await refreshTenants();
           }
         } else if (dialogState.mode === "edit") {
@@ -858,9 +885,19 @@ export default function MandantenPage() {
             await refreshSubTenants();
           } else if (dialogState.nodeType === "holding") {
             if (dialogState.targetNodeId) {
-              await updateHolding(dialogState.targetNodeId, { name });
+              const holdingAddress = orgData
+                ? {
+                    strasse: orgData.strasseHausnummer || undefined,
+                    plz: orgData.plzOrt ? orgData.plzOrt.split(" ")[0] : undefined,
+                    ort: orgData.plzOrt ? orgData.plzOrt.split(" ").slice(1).join(" ") : undefined,
+                  }
+                : undefined;
+              await updateHolding(dialogState.targetNodeId, { name, holdingAddress });
               await refreshTenants();
             }
+          } else if (dialogState.nodeType === "mandant" && dialogState.targetNodeId) {
+            toast.success("Mandant wurde aktualisiert.");
+            await refreshTenants();
           }
         }
         setDialogState({
@@ -1094,22 +1131,54 @@ export default function MandantenPage() {
           nodeType={dialogState.nodeType}
           nodeName={dialogState.nodeName}
           initialData={
-            dialogState.mode === "edit" && dialogState.nodeSubTenantId
+            dialogState.mode === "edit"
               ? (() => {
-                  const st = subTenantsData.find((s) => s.id === dialogState.nodeSubTenantId);
-                  if (!st) return null;
-                  return {
-                    name: st.name || "",
-                    rechtsform: st.rechtsform || "",
-                    ikNummer: st.ikNummer || "",
-                    strasseHausnummer: st.address?.strasse || "",
-                    plzOrt: st.address
-                      ? [st.address.plz, st.address.ort].filter(Boolean).join(" ")
-                      : "",
-                    telefon: st.phoneNumber || "",
-                    email: st.email || "",
-                    contactPerson: st.contactPerson || "",
-                  };
+                  if (dialogState.nodeSubTenantId) {
+                    const st = subTenantsData.find((s) => s.id === dialogState.nodeSubTenantId);
+                    if (!st) return null;
+                    return {
+                      name: st.name || "",
+                      rechtsform: st.rechtsform || "",
+                      ikNummer: st.ikNummer || "",
+                      strasseHausnummer: st.address?.strasse || "",
+                      plzOrt: st.address
+                        ? [st.address.plz, st.address.ort].filter(Boolean).join(" ")
+                        : "",
+                      telefon: st.phoneNumber || "",
+                      email: st.email || "",
+                      contactPerson: st.contactPerson || "",
+                    };
+                  }
+                  if (dialogState.nodeType === "mandant" && dialogState.targetNodeId) {
+                    const t = tenants.find((m) => m.id === dialogState.targetNodeId);
+                    if (!t) return null;
+                    return {
+                      name: t.name || "",
+                      rechtsform: "",
+                      ikNummer: t.ikNummer || "",
+                      strasseHausnummer: "",
+                      plzOrt: "",
+                      telefon: "",
+                      email: "",
+                      contactPerson: "",
+                    };
+                  }
+                  if (dialogState.nodeType === "holding" && dialogState.targetNodeId) {
+                    const h = holdingsData.find((x) => x.id === dialogState.targetNodeId);
+                    if (!h) return null;
+                    const addr = h.holdingAddress as Record<string, string> | null;
+                    return {
+                      name: h.name || "",
+                      rechtsform: "",
+                      ikNummer: "",
+                      strasseHausnummer: addr?.strasse || "",
+                      plzOrt: addr ? [addr.plz, addr.ort].filter(Boolean).join(" ") : "",
+                      telefon: "",
+                      email: "",
+                      contactPerson: "",
+                    };
+                  }
+                  return null;
                 })()
               : null
           }

@@ -130,9 +130,19 @@ export async function createHolding(input: {
 export async function createMandant(input: {
   name: string;
   holdingId: string;
+  ikNummer?: string;
+  bundesland?: string;
+  strasse?: string;
+  plz?: string;
+  ort?: string;
 }): Promise<Tenant> {
   return apiClient.post<Tenant>(`/api/v1/holdings/${input.holdingId}/mandanten`, {
     name: input.name,
+    ikNummer: input.ikNummer,
+    bundesland: input.bundesland,
+    strasse: input.strasse,
+    plz: input.plz,
+    ort: input.ort,
   });
 }
 
