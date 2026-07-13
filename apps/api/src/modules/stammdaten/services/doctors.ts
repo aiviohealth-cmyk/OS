@@ -121,7 +121,7 @@ export class DoctorsService {
             WHEN doctors.lanr IS NULL THEN 'not_found'
             WHEN doctors_directory.lanr IS NULL THEN 'not_found'
             WHEN doctors.strasse IS DISTINCT FROM doctors_directory.street
-              OR doctors.plz IS DISTINCT FROM doctors_directory.postalcode
+              OR doctors.plz IS DISTINCT FROM doctors_directory.postal_code
               OR doctors.ort IS DISTINCT FROM doctors_directory.city
               OR doctors.vorname IS DISTINCT FROM doctors_directory.vorname
               OR doctors.nachname IS DISTINCT FROM doctors_directory.nachname
