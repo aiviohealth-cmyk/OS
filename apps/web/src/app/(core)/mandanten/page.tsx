@@ -112,7 +112,7 @@ function NodeCard({
       <button
         type="button"
         onClick={onClick}
-        className={`flex-1 p-3 ${hasKebab ? "pr-10" : "pr-3"} rounded-lg border transition-all text-left shadow-sm ${
+        className={`flex-1 p-3 ${hasKebab ? "pr-12" : "pr-3"} rounded-lg border transition-all text-left shadow-sm ${
           isActive
             ? "border-l-[3px] border-l-[var(--brand-ink)] border-gray-200 dark:border-gray-700 bg-[var(--brand-mist)]"
             : isReadOnly
@@ -143,7 +143,7 @@ function NodeCard({
                 />
               )}
               <h3
-                className="text-[13px] font-semibold text-[var(--brand-ink)] dark:text-white truncate text-left flex-1 min-w-0"
+                className="text-[13px] font-semibold text-[var(--brand-ink)] dark:text-white truncate text-left flex-1 min-w-0 pr-10"
                 title={node.name}
               >
                 {node.name}
@@ -155,7 +155,7 @@ function NodeCard({
       </button>
 
       {hasKebab && (
-        <div className="absolute top-1.5 right-1.5">
+        <div className="absolute top-1.5 right-1.5 z-10">
           <OrganigrammContextMenu
             onEdit={onEdit}
             onAddChild={
@@ -213,32 +213,74 @@ function OrgchartConnectorRow({
     }
   }, [parentRef]);
 
-  const getLineStyle = useCallback((): React.CSSProperties => {
-    if (nodes.length <= 1) return { visibility: "hidden" } as React.CSSProperties;
-    const firstNode = nodes[0];
-    const lastNode = nodes[nodes.length - 1];
-    if (!firstNode || !lastNode) return { visibility: "hidden" } as React.CSSProperties;
-    const firstEl = nodeRefs.current.get(firstNode.id);
-    const lastEl = nodeRefs.current.get(lastNode.id);
-    if (!firstEl || !lastEl) return { visibility: "hidden" } as React.CSSProperties;
-    const containerRect = firstEl.parentElement?.parentElement?.getBoundingClientRect();
-    if (!containerRect) return { visibility: "hidden" } as React.CSSProperties;
-    const firstRect = firstEl.getBoundingClientRect();
-    const lastRect = lastEl.getBoundingClientRect();
-    const left = firstRect.left + firstRect.width / 2 - containerRect.left;
-    const right = containerRect.width - (lastRect.left + lastRect.width / 2 - containerRect.left);
-    return {
-      left: `${left}px`,
-      right: `${right}px`,
+  const [svgPaths, setSvgPaths] = useState<{ d: string; key: string }[]>([]);
+
+  useEffect(() => {
+    if (nodes.length <= 1) {
+      setSvgPaths([]);
+      return;
+    }
+
+    const updatePaths = () => {
+      const paths: { d: string; key: string }[] = [];
+      const firstNode = nodes[0];
+      const lastNode = nodes[nodes.length - 1];
+      if (!firstNode || !lastNode) return;
+      const firstEl = nodeRefs.current.get(firstNode.id);
+      const lastEl = nodeRefs.current.get(lastNode.id);
+      if (!firstEl || !lastEl) return;
+      const containerEl = rowRef.current;
+      if (!containerEl) return;
+      const containerRect = containerEl.getBoundingClientRect();
+      const firstRect = firstEl.getBoundingClientRect();
+      const lastRect = lastEl.getBoundingClientRect();
+
+      const firstCenterX = firstRect.left + firstRect.width / 2 - containerRect.left;
+      const lastCenterX = lastRect.left + lastRect.width / 2 - containerRect.left;
+      const horizontalY = stemHeight;
+
+      paths.push({
+        key: "horizontal",
+        d: `M ${firstCenterX} ${horizontalY} L ${lastCenterX} ${horizontalY}`,
+      });
+
+      for (const node of nodes) {
+        const nodeEl = nodeRefs.current.get(node.id);
+        if (!nodeEl) continue;
+        const nodeRect = nodeEl.getBoundingClientRect();
+        const nodeCenterX = nodeRect.left + nodeRect.width / 2 - containerRect.left;
+        paths.push({
+          key: `stem-${node.id}`,
+          d: `M ${nodeCenterX} ${0} L ${nodeCenterX} ${horizontalY}`,
+        });
+      }
+
+      setSvgPaths(paths);
     };
-  }, [nodes]);
+
+    updatePaths();
+  }, [nodes, stemHeight]);
 
   return (
     <div ref={rowRef} className="flex items-start justify-center relative">
-      <div
-        className="absolute h-px bg-gray-200 dark:bg-gray-600"
-        style={{ ...getLineStyle(), top: `${stemHeight}px` }}
-      />
+      <div className="relative w-full h-[32px]">
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none z-0"
+          aria-hidden="true"
+          title="Verbindungslinien"
+        >
+          {svgPaths.map((path) => (
+            <path
+              key={path.key}
+              d={path.d}
+              stroke="currentColor"
+              className="text-gray-200 dark:text-gray-600"
+              strokeWidth="1"
+              fill="none"
+            />
+          ))}
+        </svg>
+      </div>
       {nodes.map((node) => {
         return (
           <div key={node.id} className="flex flex-col items-center px-3 relative">
@@ -567,7 +609,9 @@ export default function MandantenPage() {
             const parentId =
               dialogState.parentNode?.type === "teilmandant" && dialogState.parentNode.subTenantId
                 ? dialogState.parentNode.subTenantId
-                : activeTenantId!;
+                : dialogState.parentNode?.type === "mandant" && dialogState.parentNode.id
+                  ? dialogState.parentNode.id
+                  : activeTenantId!;
             await createSubTenant({
               name,
               tenantId: parentId,
@@ -576,8 +620,7 @@ export default function MandantenPage() {
             });
             await refreshSubTenants();
           } else if (dialogState.nodeType === "mandant") {
-            const holdingId =
-              dialogState.parentNode?.holdingApiId || dialogState.parentNode?.id || holdingApiId;
+            const holdingId = dialogState.parentNode?.holdingApiId || holdingApiId;
             if (!holdingId) {
               toast.error("Keine Holding-ID verfügbar.");
               return;
