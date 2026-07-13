@@ -5,6 +5,19 @@ import { z } from "zod";
 const UpdateSubTenantSchema = z.object({
   name: z.string().min(1).max(255).optional(),
   status: z.enum(["draft", "active", "inactive"]).optional(),
+  rechtsform: z.string().max(100).optional().nullable(),
+  ikNummer: z.string().max(20).optional().nullable(),
+  address: z
+    .object({
+      strasse: z.string().optional(),
+      plz: z.string().optional(),
+      ort: z.string().optional(),
+    })
+    .optional()
+    .nullable(),
+  phoneNumber: z.string().max(20).optional().nullable(),
+  email: z.string().email().max(255).optional().nullable(),
+  contactPerson: z.string().max(255).optional().nullable(),
 });
 
 export async function registerUpdateSubTenantRoute(fastify: any) {
@@ -41,7 +54,8 @@ export async function registerUpdateSubTenantRoute(fastify: any) {
           });
         }
 
-        const { name, status } = validation.data;
+        const { name, status, rechtsform, ikNummer, address, phoneNumber, email, contactPerson } =
+          validation.data;
         const db = await createTenantDb(tenantId);
 
         const existing = await db
@@ -55,18 +69,22 @@ export async function registerUpdateSubTenantRoute(fastify: any) {
           });
         }
 
-        const updateData: any = {};
-        if (name !== undefined) {
-          updateData.name = name;
-        }
+        const updateData: Record<string, unknown> = {};
+        if (name !== undefined) updateData.name = name;
         if (status !== undefined) {
           updateData.isDraft = status === "draft";
           updateData.isActive = status === "active";
         }
+        if (rechtsform !== undefined) updateData.rechtsform = rechtsform;
+        if (ikNummer !== undefined) updateData.ikNummer = ikNummer;
+        if (address !== undefined) updateData.address = address;
+        if (phoneNumber !== undefined) updateData.phoneNumber = phoneNumber;
+        if (email !== undefined) updateData.email = email;
+        if (contactPerson !== undefined) updateData.contactPerson = contactPerson;
 
         const [updatedSubTenant] = await db
           .update(subTenants)
-          .set({ ...updateData, updatedAt: new Date() })
+          .set({ ...updateData, updatedAt: new Date() } as any)
           .where(and(eq(subTenants.id, id), eq(subTenants.tenantId, tenantId)))
           .returning();
 

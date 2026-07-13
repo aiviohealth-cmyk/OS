@@ -27,6 +27,12 @@ export async function registerListSubTenantsRoute(fastify: any) {
             name: subTenants.name,
             isActive: subTenants.isActive,
             isDraft: subTenants.isDraft,
+            address: subTenants.address,
+            contactPerson: subTenants.contactPerson,
+            phoneNumber: subTenants.phoneNumber,
+            email: subTenants.email,
+            rechtsform: subTenants.rechtsform,
+            ikNummer: subTenants.ikNummer,
           })
           .from(subTenants)
           .where(whereClause)
@@ -35,6 +41,12 @@ export async function registerListSubTenantsRoute(fastify: any) {
         const result = rows.map((st) => ({
           id: st.id,
           name: st.name,
+          address: st.address,
+          contactPerson: st.contactPerson,
+          phoneNumber: st.phoneNumber,
+          email: st.email,
+          rechtsform: st.rechtsform,
+          ikNummer: st.ikNummer,
           type: "ambulant" as const,
           description: null as string | null,
           status: st.isDraft ? "draft" : st.isActive ? "active" : "inactive",
