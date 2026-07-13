@@ -156,7 +156,7 @@ export function OrganigrammContextMenu({
       if (childType === "holding") {
         items.push({
           id: "add-holding",
-          label: "+ Holding",
+          label: "Holding",
           icon: <Plus className="w-5 h-5" strokeWidth={2} />,
           onClick: () => onAddChild("holding"),
         });
@@ -164,7 +164,7 @@ export function OrganigrammContextMenu({
       if (childType === "mandant") {
         items.push({
           id: "add-mandant",
-          label: "+ Mandant",
+          label: "Mandant",
           icon: <Plus className="w-5 h-5" strokeWidth={2} />,
           onClick: () => onAddChild("mandant"),
         });
@@ -172,7 +172,7 @@ export function OrganigrammContextMenu({
       if (childType === "teilmandant") {
         items.push({
           id: "add-teilmandant",
-          label: "+ Teilmandant",
+          label: "Teilmandant",
           icon: <Plus className="w-5 h-5" strokeWidth={2} />,
           onClick: () => onAddChild("teilmandant"),
         });
