@@ -4,6 +4,8 @@ import { OrganigrammContextMenu } from "@/components/ui/ContextMenu";
 import { ConfirmModal } from "@/components/organisms/ConfirmModal";
 import { Modal } from "@/components/molecules/Modal";
 import { Button } from "@/components/atoms/Button";
+import { Input } from "@/components/atoms/Input";
+import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { toast } from "@/hooks/useToast";
 import { useSubTenant } from "@/contexts/SubTenantContext";
 import { useTenant } from "@/contexts/TenantContext";
@@ -426,13 +428,25 @@ function OrgchartView({
   );
 }
 
+interface OrgData {
+  name: string;
+  rechtsform: string;
+  ikNummer: string;
+  strasseHausnummer: string;
+  plzOrt: string;
+  telefon: string;
+  email: string;
+  contactPerson: string;
+}
+
 interface CreateEditDialogProps {
   isOpen: boolean;
   onClose: () => void;
   mode: "create" | "edit";
   nodeType: NodeType;
   nodeName?: string;
-  onSave: (name: string) => void;
+  initialData?: Partial<OrgData> | null;
+  onSave: (name: string, orgData?: OrgData) => void;
 }
 
 function CreateEditDialog({
@@ -441,16 +455,56 @@ function CreateEditDialog({
   mode,
   nodeType,
   nodeName,
+  initialData,
   onSave,
 }: CreateEditDialogProps) {
-  const [name, setName] = useState(nodeName || "");
+  const [name, setName] = useState(initialData?.name || nodeName || "");
+  const [rechtsform, setRechtsform] = useState(initialData?.rechtsform || "");
+  const [ikNummer, setIkNummer] = useState(initialData?.ikNummer || "");
+  const [strasseHausnummer, setStrasseHausnummer] = useState(initialData?.strasseHausnummer || "");
+  const [plzOrt, setPlzOrt] = useState(initialData?.plzOrt || "");
+  const [telefon, setTelefon] = useState(initialData?.telefon || "");
+  const [email, setEmail] = useState(initialData?.email || "");
+  const [contactPerson, setContactPerson] = useState(initialData?.contactPerson || "");
+  const [ikError, setIkError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
+
+  const isTeilmandant = nodeType === "teilmandant";
+
+  const validateIkNummer = (value: string): string | null => {
+    if (!value) return null;
+    if (!/^\d{9}$/.test(value)) {
+      return "IK-Nummer muss genau 9 Ziffern enthalten";
+    }
+    return null;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim()) {
-      onSave(name.trim());
-      onClose();
+    if (!name.trim()) {
+      setFieldErrors({ name: "Dieses Feld ist erforderlich" });
+      return;
     }
+    if (isTeilmandant) {
+      const ikValidation = validateIkNummer(ikNummer);
+      if (ikValidation) {
+        setIkError(ikValidation);
+        return;
+      }
+      onSave(name.trim(), {
+        name: name.trim(),
+        rechtsform,
+        ikNummer,
+        strasseHausnummer,
+        plzOrt,
+        telefon,
+        email,
+        contactPerson,
+      });
+    } else {
+      onSave(name.trim());
+    }
+    onClose();
   };
 
   const getTypeLabel = (type: NodeType) => {
@@ -464,11 +518,25 @@ function CreateEditDialog({
     }
   };
 
+  const rechtsformOptions = [
+    { value: "", label: "Bitte wählen" },
+    { value: "GmbH", label: "GmbH" },
+    { value: "gGmbH", label: "gGmbH" },
+    { value: "GbR", label: "GbR" },
+    { value: "e.V.", label: "e.V." },
+    { value: "gUG", label: "gUG (haftungsbeschränkt)" },
+    { value: "UG", label: "UG (haftungsbeschränkt)" },
+    { value: "AG", label: "AG" },
+    { value: "KG", label: "KG" },
+    { value: "OHG", label: "OHG" },
+    { value: "Einzelunternehmen", label: "Einzelunternehmen" },
+  ];
+
   return (
     <Dialog.Root open={isOpen} onOpenChange={onClose}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-xl bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 max-h-[90vh] overflow-y-auto">
           <div className="flex items-center justify-between mb-4">
             <Dialog.Title className="text-lg font-semibold text-gray-900 dark:text-white">
               {mode === "create"
@@ -485,22 +553,118 @@ function CreateEditDialog({
             </button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label
-                htmlFor="name"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Name
-              </label>
-              <input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)] dark:bg-gray-700 dark:text-white"
-                placeholder="Name eingeben"
-              />
-            </div>
+            <Input
+              id="name"
+              label="Name"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
+              }}
+              placeholder="Name eingeben"
+              error={fieldErrors.name}
+            />
+
+            {isTeilmandant && (
+              <>
+                <div>
+                  <label
+                    htmlFor="rechtsform"
+                    className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
+                  >
+                    Rechtsform
+                  </label>
+                  <select
+                    id="rechtsform"
+                    value={rechtsform}
+                    onChange={(e) => setRechtsform(e.target.value)}
+                    className="w-full px-3 h-9 rounded-md border bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors"
+                    style={{
+                      borderColor: "var(--form-border)",
+                      backgroundColor: "var(--form-bg)",
+                      color: "var(--form-text)",
+                    }}
+                  >
+                    {rechtsformOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <Input
+                  id="ik-nummer"
+                  label="IK-Nummer / Betriebsnummer"
+                  value={ikNummer}
+                  onChange={(e) => {
+                    setIkNummer(e.target.value);
+                    const error = validateIkNummer(e.target.value);
+                    setIkError(error);
+                  }}
+                  placeholder="123456789"
+                  maxLength={9}
+                  error={ikError || undefined}
+                />
+
+                <div className="space-y-1">
+                  <label
+                    htmlFor="strasse-hausnummer"
+                    className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2"
+                  >
+                    Straße & Hausnummer
+                  </label>
+                  <AddressAutocomplete
+                    inputId="strasse-hausnummer"
+                    value={strasseHausnummer}
+                    inputClass="w-full px-3 h-9 rounded-md border bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    placeholder="Musterstraße 1"
+                    onChange={(value) => setStrasseHausnummer(value)}
+                    onSelect={(address) => {
+                      const fullStreet = `${address.street} ${address.houseNumber}`.trim();
+                      const plzOrtValue = `${address.postalCode} ${address.city}`.trim();
+                      setStrasseHausnummer(fullStreet);
+                      setPlzOrt(plzOrtValue);
+                    }}
+                  />
+                </div>
+
+                <Input
+                  id="plz-ort"
+                  label="PLZ & Ort"
+                  value={plzOrt}
+                  onChange={(e) => setPlzOrt(e.target.value)}
+                  placeholder="12345 Musterstadt"
+                />
+
+                <Input
+                  id="telefon"
+                  label="Telefon"
+                  type="tel"
+                  value={telefon}
+                  onChange={(e) => setTelefon(e.target.value)}
+                  placeholder="+49 221 123456"
+                />
+
+                <Input
+                  id="email"
+                  label="E-Mail"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="kontakt@pflegedienst.de"
+                />
+
+                <Input
+                  id="contact-person"
+                  label="Ansprechpartner"
+                  value={contactPerson}
+                  onChange={(e) => setContactPerson(e.target.value)}
+                  placeholder="Max Mustermann"
+                />
+              </>
+            )}
+
             <div className="flex justify-end gap-3 pt-4">
               <button
                 type="button"
@@ -582,17 +746,41 @@ export default function MandantenPage() {
 
   const loading = authLoading || tenantLoading || subTenantLoading;
 
-  const handleEdit = useCallback((node: TreeNode) => {
-    setDialogState({
-      isOpen: true,
-      mode: "edit",
-      nodeType: node.type,
-      nodeName: node.name,
-      parentNode: node,
-      targetNodeId: node.id,
-      nodeSubTenantId: node.subTenantId,
-    });
-  }, []);
+  const handleEdit = useCallback(
+    (node: TreeNode) => {
+      const existingSubTenant = node.subTenantId
+        ? subTenantsData.find((st) => st.id === node.subTenantId)
+        : null;
+
+      const initialData: OrgData | null = existingSubTenant
+        ? {
+            name: existingSubTenant.name || "",
+            rechtsform: existingSubTenant.rechtsform || "",
+            ikNummer: existingSubTenant.ikNummer || "",
+            strasseHausnummer: existingSubTenant.address?.strasse || "",
+            plzOrt: existingSubTenant.address
+              ? [existingSubTenant.address.plz, existingSubTenant.address.ort]
+                  .filter(Boolean)
+                  .join(" ")
+              : "",
+            telefon: existingSubTenant.phoneNumber || "",
+            email: existingSubTenant.email || "",
+            contactPerson: existingSubTenant.contactPerson || "",
+          }
+        : null;
+
+      setDialogState({
+        isOpen: true,
+        mode: "edit",
+        nodeType: node.type,
+        nodeName: node.name,
+        parentNode: node,
+        targetNodeId: node.id,
+        nodeSubTenantId: node.subTenantId,
+      });
+    },
+    [subTenantsData]
+  );
 
   const handleAdd = useCallback((parentNode: TreeNode, childType: NodeType) => {
     setDialogState({
@@ -605,7 +793,7 @@ export default function MandantenPage() {
   }, []);
 
   const handleSave = useCallback(
-    async (name: string) => {
+    async (name: string, orgData?: OrgData) => {
       try {
         if (dialogState.mode === "create") {
           if (dialogState.nodeType === "teilmandant") {
@@ -615,11 +803,26 @@ export default function MandantenPage() {
                 : dialogState.parentNode?.type === "mandant" && dialogState.parentNode.id
                   ? dialogState.parentNode.id
                   : activeTenantId!;
+            const address = orgData
+              ? {
+                  strasse: orgData.strasseHausnummer || undefined,
+                  plz: orgData.plzOrt ? orgData.plzOrt.split(" ")[0] : undefined,
+                  ort: orgData.plzOrt ? orgData.plzOrt.split(" ").slice(1).join(" ") : undefined,
+                }
+              : null;
             await createSubTenant({
               name,
               tenantId: parentId,
               type: "ambulant",
               status: "active",
+              rechtsform: orgData?.rechtsform || null,
+              ikNummer: orgData?.ikNummer || null,
+              address: address
+                ? { strasse: address.strasse, plz: address.plz, ort: address.ort }
+                : null,
+              phoneNumber: orgData?.telefon || null,
+              email: orgData?.email || null,
+              contactPerson: orgData?.contactPerson || null,
             });
             await refreshSubTenants();
           } else if (dialogState.nodeType === "mandant") {
@@ -636,7 +839,22 @@ export default function MandantenPage() {
           }
         } else if (dialogState.mode === "edit") {
           if (dialogState.nodeSubTenantId && dialogState.nodeType === "teilmandant") {
-            await updateSubTenant(dialogState.nodeSubTenantId, { name });
+            const address = orgData
+              ? {
+                  strasse: orgData.strasseHausnummer || undefined,
+                  plz: orgData.plzOrt ? orgData.plzOrt.split(" ")[0] : undefined,
+                  ort: orgData.plzOrt ? orgData.plzOrt.split(" ").slice(1).join(" ") : undefined,
+                }
+              : undefined;
+            await updateSubTenant(dialogState.nodeSubTenantId, {
+              name,
+              rechtsform: orgData?.rechtsform || null,
+              ikNummer: orgData?.ikNummer || null,
+              address,
+              phoneNumber: orgData?.telefon || null,
+              email: orgData?.email || null,
+              contactPerson: orgData?.contactPerson || null,
+            });
             await refreshSubTenants();
           } else if (dialogState.nodeType === "holding") {
             if (dialogState.targetNodeId) {
@@ -875,6 +1093,26 @@ export default function MandantenPage() {
           mode={dialogState.mode}
           nodeType={dialogState.nodeType}
           nodeName={dialogState.nodeName}
+          initialData={
+            dialogState.mode === "edit" && dialogState.nodeSubTenantId
+              ? (() => {
+                  const st = subTenantsData.find((s) => s.id === dialogState.nodeSubTenantId);
+                  if (!st) return null;
+                  return {
+                    name: st.name || "",
+                    rechtsform: st.rechtsform || "",
+                    ikNummer: st.ikNummer || "",
+                    strasseHausnummer: st.address?.strasse || "",
+                    plzOrt: st.address
+                      ? [st.address.plz, st.address.ort].filter(Boolean).join(" ")
+                      : "",
+                    telefon: st.phoneNumber || "",
+                    email: st.email || "",
+                    contactPerson: st.contactPerson || "",
+                  };
+                })()
+              : null
+          }
           onSave={handleSave}
         />
       )}
