@@ -289,9 +289,11 @@ const REPAIR_SQL = [
   // doctors.vorname + titel nullable (0114/0119) — belt-and-suspenders; safe on any version
   "ALTER TABLE doctors ALTER COLUMN vorname DROP NOT NULL",
   "ALTER TABLE doctors ALTER COLUMN titel DROP NOT NULL",
-  // doctors.praxis_name + unique index (0125) — GRAAAAAA-11853
+  // doctors.praxis_name + unique index (0125/0126) — GRAAAAAA-11853
+  // 0126 replaces partial index (WHERE lanr IS NOT NULL) with non-partial so ON CONFLICT (tenant_id, lanr) works
   "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS praxis_name TEXT",
-  "CREATE UNIQUE INDEX IF NOT EXISTS doctors_tenant_lanr_unique ON doctors (tenant_id, lanr) WHERE lanr IS NOT NULL",
+  "DROP INDEX IF EXISTS doctors_tenant_lanr_unique",
+  "CREATE UNIQUE INDEX IF NOT EXISTS doctors_tenant_lanr_unique ON doctors (tenant_id, lanr)",
   // doctors.central_directory_id + copied_at (0123) — GRAAAAAA-9206 journal-gap safety net
   "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS central_directory_id text REFERENCES doctors_directory(id) ON DELETE SET NULL",
   "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS copied_at timestamptz",
