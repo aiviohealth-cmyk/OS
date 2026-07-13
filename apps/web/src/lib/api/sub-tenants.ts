@@ -100,6 +100,15 @@ export async function createHolding(input: {
   return apiClient.post<Holding>("/api/v1/holdings", input);
 }
 
+export async function createMandant(input: {
+  name: string;
+  holdingId: string;
+}): Promise<Tenant> {
+  return apiClient.post<Tenant>(`/api/v1/holdings/${input.holdingId}/mandanten`, {
+    name: input.name,
+  });
+}
+
 export async function updateHolding(
   id: string,
   input: {

@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 
 export interface ContextMenuItem {
-  id: "edit" | "add-teilmandant" | "archive" | "delete";
+  id: string;
   label: string;
   icon: ReactNode;
   variant?: "default" | "danger";
@@ -125,7 +125,8 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
 
 interface OrganigrammContextMenuProps {
   onEdit?: () => void;
-  onAddTeilmandant?: () => void;
+  onAddChild?: (childType: "holding" | "mandant" | "teilmandant") => void;
+  addableTypes?: string[];
   onArchive?: () => void;
   onDelete?: () => void;
   nodeType?: "holding" | "mandant" | "teilmandant";
@@ -133,7 +134,8 @@ interface OrganigrammContextMenuProps {
 
 export function OrganigrammContextMenu({
   onEdit,
-  onAddTeilmandant,
+  onAddChild,
+  addableTypes = [],
   onArchive,
   onDelete,
   nodeType,
@@ -149,13 +151,33 @@ export function OrganigrammContextMenu({
     });
   }
 
-  if (onAddTeilmandant) {
-    items.push({
-      id: "add-teilmandant",
-      label: "+ Teilmandant",
-      icon: <Plus className="w-5 h-5" strokeWidth={2} />,
-      onClick: onAddTeilmandant,
-    });
+  if (onAddChild) {
+    for (const childType of addableTypes) {
+      if (childType === "holding") {
+        items.push({
+          id: "add-holding",
+          label: "Holding",
+          icon: <Plus className="w-5 h-5" strokeWidth={2} />,
+          onClick: () => onAddChild("holding"),
+        });
+      }
+      if (childType === "mandant") {
+        items.push({
+          id: "add-mandant",
+          label: "Mandant",
+          icon: <Plus className="w-5 h-5" strokeWidth={2} />,
+          onClick: () => onAddChild("mandant"),
+        });
+      }
+      if (childType === "teilmandant") {
+        items.push({
+          id: "add-teilmandant",
+          label: "Teilmandant",
+          icon: <Plus className="w-5 h-5" strokeWidth={2} />,
+          onClick: () => onAddChild("teilmandant"),
+        });
+      }
+    }
   }
 
   if (onArchive && nodeType === "mandant") {

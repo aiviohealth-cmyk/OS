@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   createSubTenant,
   createHolding,
+  createMandant,
   getHoldings,
   updateSubTenant,
   updateHolding,
@@ -73,9 +74,8 @@ function canAddChild(parentType: NodeType, childType: NodeType): boolean {
 function getAddableChildTypes(parentType: NodeType): NodeType[] {
   const types: NodeType[] = [];
   if (parentType === "holding") {
-    // Only allow adding holdings under holdings (for multi-holding setups)
-    // Mandanten cannot be created via UI - they are created during signup
     types.push("holding");
+    types.push("mandant");
   }
   if (parentType === "mandant" || parentType === "teilmandant") {
     types.push("teilmandant");
@@ -112,7 +112,7 @@ function NodeCard({
       <button
         type="button"
         onClick={onClick}
-        className={`flex-1 p-3 pr-10 rounded-lg border transition-all text-left shadow-sm ${
+        className={`flex-1 p-3 ${hasKebab ? "pr-12" : "pr-3"} rounded-lg border transition-all text-left shadow-sm ${
           isActive
             ? "border-l-[3px] border-l-[var(--brand-ink)] border-gray-200 dark:border-gray-700 bg-[var(--brand-mist)]"
             : isReadOnly
@@ -123,7 +123,7 @@ function NodeCard({
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
               {node.type === "holding" && (
                 <Network
                   className="w-[18px] h-[18px] flex-shrink-0 text-gray-700"
@@ -143,7 +143,7 @@ function NodeCard({
                 />
               )}
               <h3
-                className="text-[13px] font-semibold text-[var(--brand-ink)] dark:text-white truncate text-left"
+                className="text-[13px] font-semibold text-[var(--brand-ink)] dark:text-white truncate text-left flex-1 min-w-0 pr-10"
                 title={node.name}
               >
                 {node.name}
@@ -155,15 +155,16 @@ function NodeCard({
       </button>
 
       {hasKebab && (
-        <div className="absolute top-1/2 -translate-y-1/2 right-1.5">
+        <div className="absolute top-1.5 right-1.5 z-10">
           <OrganigrammContextMenu
             onEdit={onEdit}
-            onAddTeilmandant={
-              onAdd && addableTypes.includes("teilmandant") ? () => onAdd("teilmandant") : undefined
+            onAddChild={
+              onAdd && addableTypes.length > 0 ? (childType) => onAdd(childType) : undefined
             }
+            addableTypes={addableTypes}
+            nodeType={node.type}
             onArchive={onArchive}
             onDelete={onDelete}
-            nodeType={node.type}
           />
         </div>
       )}
@@ -180,6 +181,7 @@ function OrgchartConnectorRow({
   onAdd,
   onArchive,
   onDelete,
+  parentRef,
 }: {
   nodes: TreeNode[];
   isReadOnly?: boolean;
@@ -189,46 +191,107 @@ function OrgchartConnectorRow({
   onAdd?: (node: TreeNode, childType: NodeType) => void;
   onArchive?: (node: TreeNode) => void;
   onDelete?: (node: TreeNode) => void;
+  parentRef?: React.RefObject<HTMLDivElement | null>;
 }) {
   const nodeRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const rowRef = useRef<HTMLDivElement>(null);
   const [, setRenderTick] = useState(0);
+  const [stemHeight, setStemHeight] = useState(16);
 
   useEffect(() => {
     const timer = requestAnimationFrame(() => setRenderTick((t) => t + 1));
     return () => cancelAnimationFrame(timer);
   }, []);
 
-  const getLineStyle = useCallback((): React.CSSProperties => {
-    if (nodes.length <= 1) return { visibility: "hidden" } as React.CSSProperties;
-    const firstNode = nodes[0];
-    const lastNode = nodes[nodes.length - 1];
-    if (!firstNode || !lastNode) return { visibility: "hidden" } as React.CSSProperties;
-    const firstEl = nodeRefs.current.get(firstNode.id);
-    const lastEl = nodeRefs.current.get(lastNode.id);
-    if (!firstEl || !lastEl) return { visibility: "hidden" } as React.CSSProperties;
-    const containerRect = firstEl.parentElement?.parentElement?.getBoundingClientRect();
-    if (!containerRect) return { visibility: "hidden" } as React.CSSProperties;
-    const firstRect = firstEl.getBoundingClientRect();
-    const lastRect = lastEl.getBoundingClientRect();
-    const left = firstRect.left + firstRect.width / 2 - containerRect.left;
-    const right = containerRect.width - (lastRect.left + lastRect.width / 2 - containerRect.left);
-    return {
-      left: `${left}px`,
-      right: `${right}px`,
+  useEffect(() => {
+    if (!rowRef.current || !parentRef?.current) return;
+    const parentRect = parentRef.current.getBoundingClientRect();
+    const rowRect = rowRef.current.getBoundingClientRect();
+    const distance = rowRect.top - parentRect.bottom;
+    if (distance > 0 && distance < 200) {
+      setStemHeight(Math.max(8, distance));
+    }
+  }, [parentRef]);
+
+  const [svgPaths, setSvgPaths] = useState<{ d: string; key: string }[]>([]);
+
+  useEffect(() => {
+    if (nodes.length <= 1) {
+      setSvgPaths([]);
+      return;
+    }
+
+    const updatePaths = () => {
+      const paths: { d: string; key: string }[] = [];
+      const firstNode = nodes[0];
+      const lastNode = nodes[nodes.length - 1];
+      if (!firstNode || !lastNode) return;
+      const firstEl = nodeRefs.current.get(firstNode.id);
+      const lastEl = nodeRefs.current.get(lastNode.id);
+      if (!firstEl || !lastEl) return;
+      const containerEl = rowRef.current;
+      if (!containerEl) return;
+      const containerRect = containerEl.getBoundingClientRect();
+      const firstRect = firstEl.getBoundingClientRect();
+      const lastRect = lastEl.getBoundingClientRect();
+
+      const firstCenterX = firstRect.left + firstRect.width / 2 - containerRect.left;
+      const lastCenterX = lastRect.left + lastRect.width / 2 - containerRect.left;
+      const horizontalY = stemHeight;
+
+      paths.push({
+        key: "horizontal",
+        d: `M ${firstCenterX} ${horizontalY} L ${lastCenterX} ${horizontalY}`,
+      });
+
+      for (const node of nodes) {
+        const nodeEl = nodeRefs.current.get(node.id);
+        if (!nodeEl) continue;
+        const nodeRect = nodeEl.getBoundingClientRect();
+        const nodeCenterX = nodeRect.left + nodeRect.width / 2 - containerRect.left;
+        paths.push({
+          key: `stem-${node.id}`,
+          d: `M ${nodeCenterX} ${0} L ${nodeCenterX} ${horizontalY}`,
+        });
+      }
+
+      setSvgPaths(paths);
     };
-  }, [nodes]);
+
+    updatePaths();
+  }, [nodes, stemHeight]);
 
   return (
-    <div className="flex items-start justify-center relative">
-      <div
-        className="absolute top-[16px] h-px bg-gray-200 dark:bg-gray-600"
-        style={getLineStyle()}
-      />
+    <div ref={rowRef} className="flex items-start justify-center relative">
+      <div className="relative w-full h-[32px]">
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none z-0"
+          aria-hidden="true"
+          role="presentation"
+        >
+          {svgPaths.map((path) => (
+            <path
+              key={path.key}
+              d={path.d}
+              stroke="currentColor"
+              className="text-gray-200 dark:text-gray-600"
+              strokeWidth="1"
+              fill="none"
+            />
+          ))}
+        </svg>
+      </div>
       {nodes.map((node) => {
         return (
           <div key={node.id} className="flex flex-col items-center px-3 relative">
-            <div className="relative w-full flex justify-center h-[32px]">
-              <div className="absolute top-[16px] left-1/2 -translate-x-1/2 w-px h-[16px] bg-gray-200 dark:bg-gray-600" />
+            <div
+              className="relative w-full flex justify-center"
+              style={{ height: `${stemHeight}px` }}
+            >
+              <div
+                className="absolute left-1/2 -translate-x-1/2 w-px bg-gray-200 dark:bg-gray-600"
+                style={{ top: 0, height: `${stemHeight}px` }}
+              />
             </div>
             <div
               ref={(el) => {
@@ -248,7 +311,15 @@ function OrgchartConnectorRow({
             </div>
             {node.children && node.children.length > 0 && (
               <>
-                <div className="w-px h-4 bg-gray-200 dark:bg-gray-600" />
+                <div
+                  ref={(el) => {
+                    if (el) {
+                      const parentEl = el.previousElementSibling?.querySelector?.("[ref]");
+                    }
+                  }}
+                  className="w-px bg-gray-200 dark:bg-gray-600"
+                  style={{ height: `${stemHeight}px` }}
+                />
                 <OrgchartConnectorRow
                   nodes={node.children}
                   isReadOnly={isReadOnly}
@@ -258,6 +329,7 @@ function OrgchartConnectorRow({
                   onAdd={onAdd}
                   onArchive={onArchive}
                   onDelete={onDelete}
+                  parentRef={rowRef}
                 />
               </>
             )}
@@ -284,28 +356,55 @@ function OrgchartView({
   onDelete?: (node: TreeNode) => void;
 }) {
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
+  const rootNodeRef = useRef<HTMLDivElement>(null);
+  const [, setRenderTick] = useState(0);
+
+  useEffect(() => {
+    const timer = requestAnimationFrame(() => setRenderTick((t) => t + 1));
+    return () => cancelAnimationFrame(timer);
+  }, []);
 
   const handleNodeClick = (nodeId: string) => {
     setActiveNodeId((prev) => (prev === nodeId ? null : nodeId));
   };
 
+  const [stemHeight, setStemHeight] = useState(32);
+
+  useEffect(() => {
+    if (!rootNodeRef.current) return;
+    const containerEl = rootNodeRef.current;
+    const childRow = containerEl.nextElementSibling;
+    if (!childRow) return;
+    const containerRect = containerEl.getBoundingClientRect();
+    const childRect = childRow.getBoundingClientRect();
+    const distance = childRect.top - containerRect.bottom;
+    if (distance > 0 && distance < 200) {
+      setStemHeight(Math.max(8, distance));
+    }
+  }, []);
+
   return (
     <div className="w-full">
       <div className="min-w-max p-6 flex flex-col items-center">
-        <NodeCard
-          node={groupNode}
-          isReadOnly={isPDLView}
-          isActive={activeNodeId === groupNode.id}
-          onClick={() => handleNodeClick(groupNode.id)}
-          onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
-          onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
-          onArchive={!isPDLView && onArchive ? () => onArchive(groupNode) : undefined}
-          onDelete={!isPDLView && onDelete ? () => onDelete(groupNode) : undefined}
-        />
+        <div ref={rootNodeRef}>
+          <NodeCard
+            node={groupNode}
+            isReadOnly={isPDLView}
+            isActive={activeNodeId === groupNode.id}
+            onClick={() => handleNodeClick(groupNode.id)}
+            onEdit={!isPDLView && onEdit ? () => onEdit(groupNode) : undefined}
+            onAdd={!isPDLView && onAdd ? (type) => onAdd(groupNode, type) : undefined}
+            onArchive={!isPDLView && onArchive ? () => onArchive(groupNode) : undefined}
+            onDelete={!isPDLView && onDelete ? () => onDelete(groupNode) : undefined}
+          />
+        </div>
 
         {groupNode.children && groupNode.children.length > 0 && (
           <>
-            <div className="w-px h-8 bg-gray-200 dark:bg-gray-600" />
+            <div
+              className="w-px bg-gray-200 dark:bg-gray-600"
+              style={{ height: `${stemHeight}px` }}
+            />
             <OrgchartConnectorRow
               nodes={groupNode.children}
               isReadOnly={isPDLView}
@@ -315,6 +414,7 @@ function OrgchartView({
               onAdd={onAdd}
               onArchive={onArchive}
               onDelete={onDelete}
+              parentRef={rootNodeRef}
             />
           </>
         )}
@@ -506,13 +606,27 @@ export default function MandantenPage() {
       try {
         if (dialogState.mode === "create") {
           if (dialogState.nodeType === "teilmandant") {
+            const parentId =
+              dialogState.parentNode?.type === "teilmandant" && dialogState.parentNode.subTenantId
+                ? dialogState.parentNode.subTenantId
+                : dialogState.parentNode?.type === "mandant" && dialogState.parentNode.id
+                  ? dialogState.parentNode.id
+                  : activeTenantId!;
             await createSubTenant({
               name,
-              tenantId: activeTenantId!,
+              tenantId: parentId,
               type: "ambulant",
               status: "active",
             });
             await refreshSubTenants();
+          } else if (dialogState.nodeType === "mandant") {
+            const holdingId = dialogState.parentNode?.holdingApiId || holdingApiId;
+            if (!holdingId) {
+              toast.error("Keine Holding-ID verfügbar.");
+              return;
+            }
+            await createMandant({ name, holdingId });
+            await refreshTenants();
           } else if (dialogState.nodeType === "holding") {
             await createHolding({ name });
             await refreshTenants();
@@ -546,7 +660,9 @@ export default function MandantenPage() {
       dialogState.nodeType,
       dialogState.targetNodeId,
       dialogState.nodeSubTenantId,
+      dialogState.parentNode,
       activeTenantId,
+      holdingApiId,
       refreshSubTenants,
       refreshTenants,
     ]
