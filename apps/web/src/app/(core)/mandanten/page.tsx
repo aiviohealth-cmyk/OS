@@ -267,7 +267,7 @@ function OrgchartConnectorRow({
         <svg
           className="absolute inset-0 w-full h-full pointer-events-none z-0"
           aria-hidden="true"
-          title="Verbindungslinien"
+          role="presentation"
         >
           {svgPaths.map((path) => (
             <path
