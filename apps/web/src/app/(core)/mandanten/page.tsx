@@ -104,11 +104,14 @@ function NodeCard({
 }) {
   const router = useRouter();
   const addableTypes = onAdd ? getAddableChildTypes(node.type) : [];
+  const isInactive = node.status === "inactive";
 
-  const hasKebab = !isReadOnly && !!(onEdit || onAdd || onArchive || onDelete);
+  const hasKebab = !isReadOnly && !isInactive && !!(onEdit || onAdd || onArchive || onDelete);
 
   return (
-    <div className="relative inline-flex w-fit min-w-[160px] max-w-[260px]">
+    <div
+      className={`relative inline-flex w-fit min-w-[160px] max-w-[260px] ${isInactive ? "opacity-50" : ""}`}
+    >
       <button
         type="button"
         onClick={onClick}
@@ -842,7 +845,7 @@ export default function MandantenPage() {
             id="show-inactive-toggle"
             checked={showInactive}
             onCheckedChange={setShowInactive}
-            label="Inaktive anzeigen"
+            label={showInactive ? "Archivierte ausblenden" : "Archivierte einblenden"}
           />
         </div>
 
