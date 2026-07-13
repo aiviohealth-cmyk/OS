@@ -14,9 +14,9 @@ import {
   getHoldings,
   updateSubTenant,
   updateHolding,
-  deleteSubTenant,
   getDeleteTargets,
   deleteSubTenantWithSuccessor,
+  deactivateTenant,
   type DeleteTarget,
 } from "@/lib/api/sub-tenants";
 import { ROLES } from "@/lib/auth";
@@ -162,6 +162,7 @@ function NodeCard({
             }
             onArchive={onArchive}
             onDelete={onDelete}
+            nodeType={node.type}
           />
         </div>
       )}
@@ -461,7 +462,7 @@ export default function MandantenPage() {
 
   const [confirmState, setConfirmState] = useState<{
     isOpen: boolean;
-    mode: "archive" | "delete" | null;
+    mode: "deactivate" | "delete" | null;
     node: TreeNode | null;
     isLoading: boolean;
   }>({
@@ -471,6 +472,7 @@ export default function MandantenPage() {
     isLoading: false,
   });
   const [deleteTargets, setDeleteTargets] = useState<DeleteTarget[]>([]);
+  const [deleteTargetsLoading, setDeleteTargetsLoading] = useState(false);
   const [selectedSuccessorId, setSelectedSuccessorId] = useState<string>("");
 
   const loading = authLoading || tenantLoading || subTenantLoading;
@@ -548,10 +550,10 @@ export default function MandantenPage() {
     ]
   );
 
-  const handleOpenArchiveConfirm = useCallback((node: TreeNode) => {
+  const handleOpenDeactivateConfirm = useCallback((node: TreeNode) => {
     setConfirmState({
       isOpen: true,
-      mode: "archive",
+      mode: "deactivate",
       node,
       isLoading: false,
     });
@@ -566,10 +568,13 @@ export default function MandantenPage() {
         isLoading: false,
       });
       setSelectedSuccessorId("");
+      setDeleteTargets([]);
       if (node.type === "teilmandant" && activeTenantId) {
+        setDeleteTargetsLoading(true);
         getDeleteTargets(activeTenantId)
-          .then((targets) => setDeleteTargets(targets))
-          .catch(() => setDeleteTargets([]));
+          .then((targets) => setDeleteTargets(targets.filter((t) => t.id !== node.subTenantId)))
+          .catch(() => setDeleteTargets([]))
+          .finally(() => setDeleteTargetsLoading(false));
       }
     },
     [activeTenantId]
@@ -582,30 +587,27 @@ export default function MandantenPage() {
     setConfirmState((prev) => ({ ...prev, isLoading: true }));
 
     try {
-      if (mode === "archive") {
-        if (node.type === "mandant") {
-          toast.success("Archivieren von Mandanten ist derzeit nicht über die API verfügbar.");
-        } else if (node.type === "teilmandant" && node.subTenantId) {
-          await updateSubTenant(node.subTenantId, { status: "inactive" });
-          await refreshSubTenants();
-          toast.success(`Teilmandant "${node.name}" wurde archiviert.`);
+      if (mode === "deactivate") {
+        if (node.type === "mandant" && activeTenantId) {
+          await deactivateTenant(activeTenantId);
+          await refreshTenants();
+          toast.success(`Mandant "${node.name}" wurde deaktiviert.`);
         }
       } else if (mode === "delete") {
-        if (node.type === "teilmandant" && node.subTenantId) {
-          if (selectedSuccessorId) {
-            await deleteSubTenantWithSuccessor(node.subTenantId, selectedSuccessorId);
-          } else {
-            await deleteSubTenant(node.subTenantId);
+        if (node.type === "teilmandant" && node.subTenantId && activeTenantId) {
+          if (!selectedSuccessorId) {
+            toast.error("Bitte wählen Sie einen Nachfolger-Teilmandanten aus.");
+            setConfirmState((prev) => ({ ...prev, isLoading: false }));
+            return;
           }
+          await deleteSubTenantWithSuccessor(activeTenantId, node.subTenantId, selectedSuccessorId);
           await refreshSubTenants();
           toast.success(`Teilmandant "${node.name}" wurde gelöscht.`);
-        } else if (node.type === "mandant") {
-          toast.success("Löschen von Mandanten ist derzeit nur durch Deaktivierung möglich.");
         }
       }
     } catch (error) {
       console.error(`Failed to ${mode}:`, error);
-      toast.error(`${mode === "archive" ? "Archivieren" : "Löschen"} fehlgeschlagen.`);
+      toast.error(`${mode === "deactivate" ? "Deaktivieren" : "Löschen"} fehlgeschlagen.`);
     } finally {
       setConfirmState({
         isOpen: false,
@@ -616,7 +618,7 @@ export default function MandantenPage() {
       setDeleteTargets([]);
       setSelectedSuccessorId("");
     }
-  }, [confirmState, refreshSubTenants, selectedSuccessorId]);
+  }, [confirmState, refreshSubTenants, refreshTenants, selectedSuccessorId, activeTenantId]);
 
   const handleCancelConfirm = useCallback(() => {
     setConfirmState({
@@ -720,7 +722,7 @@ export default function MandantenPage() {
             isPDLView={isPDLView}
             onEdit={!isPDLView ? handleEdit : undefined}
             onAdd={!isPDLView ? handleAdd : undefined}
-            onArchive={!isPDLView ? handleOpenArchiveConfirm : undefined}
+            onArchive={!isPDLView ? handleOpenDeactivateConfirm : undefined}
             onDelete={!isPDLView ? handleOpenDeleteConfirm : undefined}
           />
         </div>
@@ -744,9 +746,20 @@ export default function MandantenPage() {
         />
       )}
 
-      {confirmState.mode === "delete" &&
-      confirmState.node?.type === "teilmandant" &&
-      deleteTargets.length > 0 ? (
+      {confirmState.mode === "deactivate" && (
+        <ConfirmModal
+          isOpen={confirmState.isOpen}
+          title="Mandant deaktivieren"
+          message={`Mandanten "${confirmState.node?.name}" wirklich deaktivieren? Bestehende Daten bleiben erhalten.`}
+          confirmText="Deaktivieren"
+          variant="danger"
+          isLoading={confirmState.isLoading}
+          onConfirm={handleConfirmAction}
+          onCancel={handleCancelConfirm}
+        />
+      )}
+
+      {confirmState.mode === "delete" && confirmState.node?.type === "teilmandant" && (
         <Modal
           isOpen={confirmState.isOpen}
           onClose={handleCancelConfirm}
@@ -765,6 +778,7 @@ export default function MandantenPage() {
                 variant="danger"
                 onClick={handleConfirmAction}
                 isLoading={confirmState.isLoading}
+                disabled={!selectedSuccessorId || deleteTargetsLoading}
               >
                 Löschen
               </Button>
@@ -772,58 +786,49 @@ export default function MandantenPage() {
           }
         >
           <p className="text-sm text-gray-700 dark:text-gray-300 mb-4">
-            Möchten Sie den Teilmandanten "{confirmState.node?.name}" wirklich löschen? Wählen Sie
-            einen Nachfolger für die zugeordneten Daten aus.
+            Welchem Mandanten/Teilmandanten sollen die Datensätze von "{confirmState.node?.name}"
+            zugeordnet werden?
           </p>
-          <div>
-            <label
-              htmlFor="successor"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-            >
-              Nachfolger für Datenmigration
-            </label>
-            <select
-              id="successor"
-              value={selectedSuccessorId}
-              onChange={(e) => setSelectedSuccessorId(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)] dark:bg-gray-700 dark:text-white"
-            >
-              <option value="">-- Kein Nachfolger (Daten gehen verloren) --</option>
-              {deleteTargets.map((target) => (
-                <option key={target.id} value={target.id}>
-                  {target.name}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Die zugeordneten Klienten, Mitarbeiter und Einstellungen werden zum ausgewählten
-              Nachfolger übertragen.
-            </p>
-          </div>
+          {deleteTargetsLoading ? (
+            <div className="flex items-center justify-center py-4">
+              <div className="w-5 h-5 border-2 border-[var(--brand-ink)] border-t-transparent rounded-full animate-spin" />
+              <span className="ml-2 text-sm text-gray-500">Lade verfügbare Ziele...</span>
+            </div>
+          ) : deleteTargets.length === 0 ? (
+            <div className="py-3 px-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+              <p className="text-sm text-amber-800 dark:text-amber-200">
+                Keine weiteren Teilmandanten als Nachfolger verfügbar. Erstellen Sie zuerst einen
+                weiteren Teilmandanten, bevor Sie diesen löschen.
+              </p>
+            </div>
+          ) : (
+            <div>
+              <label
+                htmlFor="successor"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
+                Nachfolger für Datenmigration
+              </label>
+              <select
+                id="successor"
+                value={selectedSuccessorId}
+                onChange={(e) => setSelectedSuccessorId(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-[var(--brand-ink)] focus:border-[var(--brand-ink)] dark:bg-gray-700 dark:text-white"
+              >
+                <option value="">-- Bitte wählen --</option>
+                {deleteTargets.map((target) => (
+                  <option key={target.id} value={target.id}>
+                    {target.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Alle Klienten, Mitarbeiter, Touren und Einstellungen werden zum ausgewählten
+                Nachfolger übertragen.
+              </p>
+            </div>
+          )}
         </Modal>
-      ) : (
-        <ConfirmModal
-          isOpen={confirmState.isOpen}
-          title={
-            confirmState.mode === "archive"
-              ? `${confirmState.node?.type === "mandant" ? "Mandant" : "Teilmandant"} archivieren`
-              : "Teilmandant löschen"
-          }
-          message={
-            confirmState.mode === "archive"
-              ? `Möchten Sie "${confirmState.node?.name}" wirklich archivieren? ${
-                  confirmState.node?.type === "mandant"
-                    ? "(Archivierung über die API derzeit nicht verfügbar.)"
-                    : "Der Teilmandant wird inaktiv gesetzt und kann später wieder aktiviert werden."
-                }`
-              : `Möchten Sie den Teilmandanten "${confirmState.node?.name}" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden. Alle zugehörigen Daten gehen verloren.`
-          }
-          confirmText={confirmState.mode === "archive" ? "Archivieren" : "Löschen"}
-          variant={confirmState.mode === "delete" ? "danger" : "primary"}
-          isLoading={confirmState.isLoading}
-          onConfirm={handleConfirmAction}
-          onCancel={handleCancelConfirm}
-        />
       )}
     </div>
   );

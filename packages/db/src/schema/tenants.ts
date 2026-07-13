@@ -22,6 +22,9 @@ export const tenants = pgTable("tenants", {
     onDelete: "set null",
   }),
   billingInvoiceTarget: varchar("billing_invoice_target", { length: 10 }).notNull().default("self"),
+  doctorSyncNotificationDismissedAt: timestamp("doctor_sync_notification_dismissed_at", {
+    withTimezone: true,
+  }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
