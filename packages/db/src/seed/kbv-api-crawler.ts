@@ -9,7 +9,7 @@
  * No browser required — standard Node.js fetch() with the correct auth headers.
  *
  * Strategy:
- *   - Iterates German 2-digit PLZ prefixes (01–99) with r=50km
+ *   - Iterates 95 valid German PLZ codes (one per geographic region) with r=50km
  *   - Paginates each PLZ until moreResults=false
  *   - Upserts via LANR conflict key; skips entries with no LANR (uses name+plz dedup)
  *   - Rate limit: 200ms delay between requests (~5 req/s, ~25k requests total)
@@ -31,103 +31,104 @@ const PAGE_SIZE = 120;
 const RATE_LIMIT_MS = 200;
 const BATCH_SIZE = 500;
 
-// 2-digit PLZ prefixes that exist in Germany (skips 00, sparse regions)
-const PLZ_PREFIXES = [
-  "01",
-  "02",
-  "03",
-  "04",
-  "06",
-  "07",
-  "08",
-  "09",
-  "10",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20",
-  "21",
-  "22",
-  "23",
-  "24",
-  "25",
-  "26",
-  "27",
-  "28",
-  "29",
-  "30",
-  "31",
-  "32",
-  "33",
-  "34",
-  "35",
-  "36",
-  "37",
-  "38",
-  "39",
-  "40",
-  "41",
-  "42",
-  "44",
-  "45",
-  "46",
-  "47",
-  "48",
-  "49",
-  "50",
-  "51",
-  "52",
-  "53",
-  "54",
-  "55",
-  "56",
-  "57",
-  "58",
-  "59",
-  "60",
-  "61",
-  "63",
-  "64",
-  "65",
-  "66",
-  "67",
-  "68",
-  "69",
-  "70",
-  "71",
-  "72",
-  "73",
-  "74",
-  "75",
-  "76",
-  "77",
-  "78",
-  "79",
-  "80",
-  "81",
-  "82",
-  "83",
-  "84",
-  "85",
-  "86",
-  "87",
-  "88",
-  "89",
-  "90",
-  "91",
-  "92",
-  "93",
-  "94",
-  "95",
-  "96",
-  "97",
-  "98",
-  "99",
+// One valid PLZ per geographic region (one per 2-digit prefix).
+// XX000 codes are invalid; the API cannot geocode them and returns empty results.
+const PLZ_TARGETS = [
+  "01067", // Dresden
+  "02625", // Bautzen
+  "03046", // Cottbus
+  "04103", // Leipzig
+  "06108", // Halle (Saale)
+  "07743", // Jena
+  "08056", // Zwickau
+  "09111", // Chemnitz
+  "10115", // Berlin-Mitte
+  "12043", // Berlin-Neukölln
+  "13051", // Berlin-Weißensee
+  "14467", // Potsdam
+  "15234", // Frankfurt (Oder)
+  "16321", // Bernau bei Berlin
+  "17033", // Neubrandenburg
+  "18055", // Rostock
+  "19053", // Schwerin
+  "20095", // Hamburg-Mitte
+  "21073", // Hamburg-Harburg
+  "22041", // Hamburg-Wandsbek
+  "23552", // Lübeck
+  "24103", // Kiel
+  "25335", // Elmshorn
+  "26122", // Oldenburg (Oldb)
+  "27568", // Bremerhaven
+  "28195", // Bremen
+  "29221", // Celle
+  "30159", // Hannover
+  "31134", // Hildesheim
+  "32052", // Herford
+  "33098", // Paderborn
+  "34117", // Kassel
+  "35390", // Gießen
+  "36037", // Fulda
+  "37073", // Göttingen
+  "38100", // Braunschweig
+  "39104", // Magdeburg
+  "40210", // Düsseldorf
+  "41061", // Mönchengladbach
+  "42103", // Wuppertal
+  "44135", // Dortmund
+  "45127", // Essen
+  "46045", // Oberhausen
+  "47051", // Duisburg
+  "48143", // Münster
+  "49074", // Osnabrück
+  "50667", // Köln
+  "51373", // Leverkusen
+  "52062", // Aachen
+  "53111", // Bonn
+  "54290", // Trier
+  "55116", // Mainz
+  "56068", // Koblenz
+  "57072", // Siegen
+  "58089", // Hagen
+  "59065", // Hamm
+  "60311", // Frankfurt am Main
+  "61169", // Friedberg (Hessen)
+  "63450", // Hanau
+  "64283", // Darmstadt
+  "65183", // Wiesbaden
+  "66111", // Saarbrücken
+  "67059", // Ludwigshafen am Rhein
+  "68159", // Mannheim
+  "69115", // Heidelberg
+  "70173", // Stuttgart
+  "71332", // Waiblingen
+  "72070", // Tübingen
+  "73728", // Esslingen am Neckar
+  "74072", // Heilbronn
+  "75172", // Pforzheim
+  "76133", // Karlsruhe
+  "77652", // Offenburg
+  "78050", // Villingen-Schwenningen
+  "79098", // Freiburg im Breisgau
+  "80331", // München-Mitte
+  "81369", // München-Schwanthalerhöhe
+  "82319", // Starnberg
+  "83022", // Rosenheim
+  "84028", // Landshut
+  "85049", // Ingolstadt
+  "86150", // Augsburg
+  "87435", // Kempten (Allgäu)
+  "88045", // Friedrichshafen
+  "89073", // Ulm
+  "90402", // Nürnberg
+  "91052", // Erlangen
+  "92224", // Amberg
+  "93047", // Regensburg
+  "94032", // Passau
+  "95028", // Hof (Saale)
+  "96052", // Bamberg
+  "97070", // Würzburg
+  "98527", // Suhl
+  "99084", // Erfurt
 ];
 
 interface ApiDoctor {
@@ -201,16 +202,19 @@ async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<A
     });
 
     if (!resp.ok) {
+      console.error(`  [warn] PLZ ${plz} p${page}: HTTP ${resp.status} ${resp.statusText}`);
       return null;
     }
 
     const body = await resp.text();
     if (!body.startsWith("{")) {
+      console.error(`  [warn] PLZ ${plz} p${page}: non-JSON response: ${body.slice(0, 80)}`);
       return null;
     }
 
     return JSON.parse(body) as ApiResponse;
-  } catch {
+  } catch (err) {
+    console.error(`  [warn] PLZ ${plz} p${page}: fetch error: ${err}`);
     return null;
   }
 }
@@ -300,7 +304,7 @@ async function main() {
   const singlePlz = args.includes("--plz") ? args[args.indexOf("--plz") + 1] : null;
   const radiusKm = singlePlz ? 5 : 50;
 
-  const targets = singlePlz ? [singlePlz] : PLZ_PREFIXES.map((p) => `${p}000`);
+  const targets = singlePlz ? [singlePlz] : PLZ_TARGETS;
 
   console.log(`KBV API Crawler — ${dryRun ? "DRY RUN" : "LIVE"}`);
   console.log(`Targets: ${targets.length} PLZ codes | Radius: ${radiusKm}km`);
