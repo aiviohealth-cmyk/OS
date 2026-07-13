@@ -22,11 +22,18 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const ref = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     function handleOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        ref.current &&
+        !ref.current.contains(target) &&
+        menuRef.current &&
+        !menuRef.current.contains(target)
+      ) {
         setOpen(false);
       }
     }
@@ -74,6 +81,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
       {open &&
         ReactDOM.createPortal(
           <div
+            ref={menuRef}
             role="menu"
             aria-label="Aktionen"
             className="absolute bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg py-1 z-[9999] animate-in fade-in-0 duration-200"

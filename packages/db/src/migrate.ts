@@ -277,14 +277,28 @@ const REPAIR_SQL = [
   "CREATE INDEX IF NOT EXISTS doctors_directory_gin_idx ON doctors_directory USING GIN(search_vector)",
   // doctors_directory.titel (0115) — journal-gap safety net
   "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel VARCHAR(20)",
+  // doctors + patient_doctors (0064) — journal-gap safety net: table may not exist if migration
+  // hash was recorded but CREATE TABLE never executed on staging (GRAAAAAA-9206 root cause)
+  "CREATE TABLE IF NOT EXISTS doctors (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, lanr TEXT, nachname TEXT NOT NULL, vorname TEXT, fachgebiet TEXT, strasse TEXT, plz TEXT, ort TEXT, telefon TEXT, fax TEXT, bsnr TEXT, created_at TIMESTAMP NOT NULL DEFAULT now(), updated_at TIMESTAMP NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS doctors_tenant_id_idx ON doctors (tenant_id)",
+  "CREATE TABLE IF NOT EXISTS patient_doctors (patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, doctor_id TEXT NOT NULL REFERENCES doctors(id) ON DELETE CASCADE, tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, is_hausarzt BOOLEAN NOT NULL DEFAULT false, gueltig_von DATE, gueltig_bis DATE, created_at TIMESTAMP NOT NULL DEFAULT now(), updated_at TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT patient_doctors_unique UNIQUE (patient_id, doctor_id))",
+  "CREATE INDEX IF NOT EXISTS patient_doctors_patient_id_idx ON patient_doctors (patient_id)",
+  "CREATE INDEX IF NOT EXISTS patient_doctors_doctor_id_idx ON patient_doctors (doctor_id)",
   // doctors.titel (0114) — journal-gap safety net
   "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS titel TEXT",
   // doctors.vorname + titel nullable (0114/0119) — belt-and-suspenders; safe on any version
   "ALTER TABLE doctors ALTER COLUMN vorname DROP NOT NULL",
   "ALTER TABLE doctors ALTER COLUMN titel DROP NOT NULL",
-  // doctors.praxis_name + unique index (0122) — GRAAAAAA-11853
+  // doctors.praxis_name + unique index (0125) — GRAAAAAA-11853
   "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS praxis_name TEXT",
   "CREATE UNIQUE INDEX IF NOT EXISTS doctors_tenant_lanr_unique ON doctors (tenant_id, lanr) WHERE lanr IS NOT NULL",
+  // doctors.central_directory_id + copied_at (0123) — GRAAAAAA-9206 journal-gap safety net
+  "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS central_directory_id text REFERENCES doctors_directory(id) ON DELETE SET NULL",
+  "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS copied_at timestamptz",
+  "CREATE INDEX IF NOT EXISTS idx_doctors_central_directory_id ON doctors (central_directory_id) WHERE central_directory_id IS NOT NULL",
+  // tenants.doctor_sync_notification_dismissed_at (0124) — GRAAAAAA-9206 journal-gap safety net
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS doctor_sync_notification_dismissed_at timestamptz",
+  "CREATE INDEX IF NOT EXISTS idx_tenants_doctor_sync_dismissed ON tenants (doctor_sync_notification_dismissed_at)",
   // patient_contacts address + marker fields (0109) — GRAAAAAA-8746
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS street varchar(255)",
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS postal_code varchar(10)",
