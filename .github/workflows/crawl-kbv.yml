@@ -36,7 +36,7 @@ jobs:
           chmod 600 ~/.ssh/staging_key
           ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
 
-      - name: Run KBV crawler inside aivio-api container
+      - name: Run KBV crawler as k8s Job (hostNetwork bypasses pod egress restrictions)
         id: crawl
         env:
           PLZ_PREFIX: ${{ inputs.plz_prefix }}
@@ -47,25 +47,95 @@ jobs:
           # Build optional --plz argument for single-prefix test runs
           PLZ_ARG=""
           if [ -n "$PLZ_PREFIX" ]; then
-            PLZ_ARG="-- --plz ${PLZ_PREFIX}000"
+            PLZ_ARG='["--", "--plz", "'${PLZ_PREFIX}'000"]'
+          else
+            PLZ_ARG='[]'
           fi
 
-          # Run the compiled TypeScript crawler from packages/db/dist inside the container.
-          # The compiled script at /app/packages/db/dist/seed/kbv-api-crawler.js uses Drizzle ORM
-          # and resolves its deps correctly from /app/packages/db/node_modules (direct pnpm deps).
-          SSH_OUT=$(ssh -i ~/.ssh/staging_key \
+          JOB_NAME="kbv-crawl-${{ github.run_id }}"
+
+          # Get the current API image from the running deployment
+          API_IMAGE=$(ssh -i ~/.ssh/staging_key \
+            -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
+            root@${{ env.DEPLOY_HOST }} \
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get deployment -n aivio-staging aivio-api \
+             -o jsonpath='{.spec.template.spec.containers[0].image}'" 2>&1)
+
+          echo "Using image: $API_IMAGE"
+          echo "Job name: $JOB_NAME"
+          echo "PLZ_ARG: $PLZ_ARG"
+
+          # Create a k8s Job with hostNetwork: true so the pod uses the host's network stack
+          # (bypasses Flannel pod-CIDR egress issues and allows reaching arztsuche.116117.de)
+          SSH_RESULT=$(ssh -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no \
             -o ConnectTimeout=30 \
             -o ServerAliveInterval=60 \
             -o ServerAliveCountMax=360 \
-            root@${{ env.DEPLOY_HOST }} \
-            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl exec -n aivio-staging deployment/aivio-api -- \
-             node /app/packages/db/dist/seed/kbv-api-crawler.js ${PLZ_ARG} 2>&1")
+            root@${{ env.DEPLOY_HOST }} "
+              set -e
+              KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-          echo "$SSH_OUT"
+              # Apply the crawler Job
+              cat <<EOF | kubectl apply -f -
+          apiVersion: batch/v1
+          kind: Job
+          metadata:
+            name: ${JOB_NAME}
+            namespace: aivio-staging
+          spec:
+            ttlSecondsAfterFinished: 3600
+            backoffLimit: 0
+            template:
+              spec:
+                hostNetwork: true
+                dnsPolicy: ClusterFirstWithHostNet
+                restartPolicy: Never
+                imagePullSecrets:
+                  - name: ghcr-pull-secret
+                containers:
+                  - name: crawler
+                    image: ${API_IMAGE}
+                    command: [\"node\", \"/app/packages/db/dist/seed/kbv-api-crawler.js\"]
+                    args: ${PLZ_ARG}
+                    env:
+                      - name: NODE_ENV
+                        value: staging
+                      - name: DATABASE_URL
+                        valueFrom:
+                          secretKeyRef:
+                            name: aivio-secrets
+                            key: database-url
+          EOF
 
-          if echo "$SSH_OUT" | grep -q "Done! Total fetched"; then
-            FETCHED=$(echo "$SSH_OUT" | grep "Done! Total fetched" | grep -oP 'Total fetched: \K[\d,]+')
+              echo 'Job applied, waiting for completion (up to 6h)...'
+
+              # Stream logs and wait
+              kubectl wait job/${JOB_NAME} -n aivio-staging \
+                --for=condition=Complete --timeout=360m 2>/dev/null &
+              WAIT_PID=\$!
+              kubectl logs -n aivio-staging -l job-name=${JOB_NAME} -f 2>/dev/null &
+              wait \$WAIT_PID
+              WAIT_EXIT=\$?
+
+              # Capture full logs for success check
+              CRAWLER_OUTPUT=\$(kubectl logs -n aivio-staging job/${JOB_NAME} 2>/dev/null)
+              echo \"\$CRAWLER_OUTPUT\"
+
+              # Cleanup
+              kubectl delete job/${JOB_NAME} -n aivio-staging --ignore-not-found 2>/dev/null
+
+              exit \$WAIT_EXIT
+          " 2>&1)
+
+          echo "$SSH_RESULT"
+
+          if echo "$SSH_RESULT" | grep -q "Done! Total fetched"; then
+            FETCHED=$(echo "$SSH_RESULT" | grep "Done! Total fetched" | grep -oP 'Total fetched: \K[\d,]+')
+            if [ "$FETCHED" = "0" ]; then
+              echo "CRAWL_RESULT=⚠️ KBV crawl ran but fetched 0 doctors. API may be unreachable." >> $GITHUB_ENV
+              exit 1
+            fi
             echo "CRAWL_RESULT=✅ KBV crawl complete. Fetched ${FETCHED} Einträge." >> $GITHUB_ENV
           else
             echo "CRAWL_RESULT=❌ KBV crawl did not complete. See run logs." >> $GITHUB_ENV
