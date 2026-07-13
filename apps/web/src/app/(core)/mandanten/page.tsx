@@ -111,7 +111,7 @@ function NodeCard({
       <button
         type="button"
         onClick={onClick}
-        className={`flex-1 p-3 pr-7 rounded-lg border transition-all text-left shadow-sm ${
+        className={`flex-1 p-3 pr-10 rounded-lg border transition-all text-left shadow-sm ${
           isActive
             ? "border-l-[3px] border-l-[var(--brand-ink)] border-gray-200 dark:border-gray-700 bg-[var(--brand-mist)]"
             : isReadOnly
@@ -154,7 +154,7 @@ function NodeCard({
       </button>
 
       {hasKebab && (
-        <div className="absolute top-1.5 right-1.5">
+        <div className="absolute top-1/2 -translate-y-1/2 right-1.5">
           <OrganigrammContextMenu
             onEdit={onEdit}
             onAddTeilmandant={
