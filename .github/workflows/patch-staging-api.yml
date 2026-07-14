@@ -1,0 +1,62 @@
+name: Patch Staging API Image (One-off)
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_image:
+        description: "Full GHCR image reference for aivio-api"
+        required: true
+      waiting_issue_id:
+        description: "Paperclip issue ID to notify when done"
+        required: false
+        default: ""
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  patch-api:
+    name: Patch aivio-api image on staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+
+    steps:
+      - name: Patch deployment image
+        uses: appleboy/ssh-action@v1
+        env:
+          API_IMAGE: ${{ inputs.api_image }}
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          envs: API_IMAGE
+          timeout: 30s
+          command_timeout: 300s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            echo "Patching aivio-api to image: $API_IMAGE"
+            kubectl set image deployment/aivio-api -n aivio-staging aivio-api="$API_IMAGE"
+            echo "Waiting for rollout..."
+            kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=5m
+            echo "Rollout complete."
+            kubectl get pods -n aivio-staging -l app=aivio-api -o wide
+
+      - name: Notify Paperclip
+        if: always() && inputs.waiting_issue_id != ''
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+        run: |
+          STATUS="${{ job.status }}"
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          MSG_SUCCESS="Staging API patched to ${{ inputs.api_image }}. Rollout complete. CI: $RUN_URL"
+          MSG_FAIL="Staging API patch failed. CI: $RUN_URL"
+          MSG=$([ "$STATUS" = "success" ] && echo "$MSG_SUCCESS" || echo "$MSG_FAIL")
+          HTTPS_URL=$(echo "$PAPERCLIP_API_URL" | sed 's|^http://|https://|')
+          curl -s -X POST "$HTTPS_URL/api/issues/${{ inputs.waiting_issue_id }}/comments" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"body\": \"$MSG\"}"
+

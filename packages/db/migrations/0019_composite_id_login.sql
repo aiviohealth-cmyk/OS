@@ -4,11 +4,17 @@
 
 ALTER TABLE "tenants" ADD COLUMN IF NOT EXISTS "tenant_number" serial;
 --> statement-breakpoint
+DO $$ BEGIN
 ALTER TABLE "tenants" ADD CONSTRAINT "tenants_tenant_number_unique" UNIQUE("tenant_number");
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "employee_number" integer;
 --> statement-breakpoint
+DO $$ BEGIN
 ALTER TABLE "users" ADD CONSTRAINT "users_employee_tenant_unique" UNIQUE("tenant_id", "employee_number");
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 WITH ranked AS (
   SELECT id, tenant_id,
