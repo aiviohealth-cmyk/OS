@@ -34,10 +34,10 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
-    "playwright": "^1.49.0",
     "postgres": "^3.4.5"
   },
   "devDependencies": {
+    "playwright": "^1.49.0",
     "@biomejs/biome": "^1.9.4",
     "@types/node": "^22.19.17",
     "biome": "^0.3.3",
