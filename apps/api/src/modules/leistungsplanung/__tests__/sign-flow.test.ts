@@ -13,7 +13,11 @@ function createMockJwt(payload: object, secret: string): string {
 function decodeJwtPayload(token: string): Record<string, unknown> {
   const parts = token.split(".");
   if (parts.length !== 3) throw new Error("Invalid JWT");
-  return JSON.parse(Buffer.from(parts[1], "base64url").toString("utf-8"));
+  try {
+    return JSON.parse(Buffer.from(parts[1], "base64url").toString("utf-8"));
+  } catch {
+    return {};
+  }
 }
 
 function isTokenExpired(expiresAt: Date): boolean {
