@@ -249,14 +249,14 @@ export function Sidebar() {
 
       {/* Navigation Groups */}
       <nav
-        className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent"
+        className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none]"
         style={{ paddingTop: 0, paddingBottom: 0 }}
       >
         {groups.map((group, index) => (
           <div key={group.label}>
             {/* Group label — always rendered, invisible in collapsed as height placeholder */}
             <h3
-              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-2" : "mt-0"} ${!isExpanded ? "invisible" : ""}`}
+              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-2" : "mt-3"} ${!isExpanded ? "invisible" : ""}`}
             >
               {group.label}
             </h3>
@@ -304,18 +304,14 @@ export function Sidebar() {
       <div className="shrink-0 border-t border-gray-200 dark:border-[var(--surface-overlay)] bg-white dark:bg-[var(--surface-raised)]">
         {isExpanded ? (
           <div className="px-4 py-2 flex items-center gap-1.5">
-            <div
-              className={`w-1.5 h-1.5 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`}
-            />
+            <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
             <span className="text-[11px] text-[#9CA3AF] dark:text-gray-500 font-normal">
               {isOnline ? `Online · ${pingMs ?? "..."}ms` : "Offline"}
             </span>
           </div>
         ) : (
           <div className="h-11 flex items-center justify-center">
-            <div
-              className={`w-1.5 h-1.5 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`}
-            />
+            <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
           </div>
         )}
       </div>
