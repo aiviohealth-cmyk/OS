@@ -64,6 +64,8 @@ export { billingPeriodsService } from "./services/billing-periods.js";
 export { dtaExportService } from "./services/dta-export.js";
 export { elnwSubmissionsService } from "./services/elnw-submissions.js";
 export { elnwGenerator } from "./services/elnw-generator.js";
+export { EdifactEncoder, buildEdifactExport } from "./services/edifact-encoder.js";
+export { elnwBundleBuilder } from "./services/elnw-bundle-builder.js";
 export { elnwClearinghouse } from "./services/elnw-clearinghouse.js";
 export type { IElnwClearinghouse } from "./services/elnw-clearinghouse.js";
 export { groupInvoiceService } from "./services/group-invoice.js";
