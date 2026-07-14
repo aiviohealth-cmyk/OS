@@ -89,9 +89,12 @@ async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<A
     page,
   };
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30_000);
   try {
     const resp = await fetch(API_URL, {
       method: "POST",
+      signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -111,12 +114,14 @@ async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<A
     }
 
     const body = await resp.text();
+    clearTimeout(timer);
     if (!body.startsWith("{")) {
       return null;
     }
 
     return JSON.parse(body) as ApiResponse;
   } catch (err) {
+    clearTimeout(timer);
     console.error(`  [warn] PLZ ${plz} p${page}: fetch error: ${err}`);
     return null;
   }
