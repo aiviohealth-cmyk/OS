@@ -25,8 +25,8 @@ jobs:
     name: Import KBV Arztverzeichnis via 116117.de API
     runs-on: ubuntu-latest
     environment: staging
-    # Full crawl ~8,250 PLZ codes at ~200ms each with pagination takes 3–6h (GRAAAAAA-12137)
-    timeout-minutes: 360
+    # Full crawl ~10,813 PLZ codes at ~200ms each ≈ 36min + pagination ≈ 45–90min (GRAAAAAA-12148)
+    timeout-minutes: 180
 
     steps:
       - name: Setup SSH for staging access
@@ -108,11 +108,11 @@ jobs:
                             key: database-url
           EOF
 
-              echo 'Job applied, waiting for completion (up to 6h)...'
+              echo 'Job applied, waiting for completion (up to 3h)...'
 
               # Stream logs and wait
               kubectl wait job/${JOB_NAME} -n aivio-staging \
-                --for=condition=Complete --timeout=360m 2>/dev/null &
+                --for=condition=Complete --timeout=180m 2>/dev/null &
               WAIT_PID=\$!
               kubectl logs -n aivio-staging -l job-name=${JOB_NAME} -f 2>/dev/null &
               wait \$WAIT_PID
