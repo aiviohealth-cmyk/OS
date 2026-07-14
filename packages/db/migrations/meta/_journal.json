@@ -848,6 +848,34 @@
       "when": 1784073600001,
       "tag": "0126_sub_tenants_organisationsdaten",
       "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1784054709001,
+      "tag": "0127_ti_connectivity",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1784059341640,
+      "tag": "0129_employee_qualification_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1784059428699,
+      "tag": "0130_tenant_vollkostensaetze",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1784059500000,
+      "tag": "0131_qualifications_catalog_seed",
+      "breakpoints": true
     }
   ]
 }
