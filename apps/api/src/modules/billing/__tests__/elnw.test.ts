@@ -25,6 +25,7 @@ import { ElnwSubmissionsService } from "../services/elnw-submissions.js";
 let TENANT_ID: TenantId;
 let CLAIM_ID: string;
 let PERIOD_ID: string;
+let LK_ID: string;
 
 describe("eLNW XML Generator + Clearinghouse Submission", () => {
   beforeAll(async () => {
@@ -89,6 +90,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
         validFrom: "2026-01-01",
       })
       .returning();
+    LK_ID = lk!.id;
 
     const [period] = await db
       .insert(billingPeriods)
@@ -147,6 +149,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
     await db.delete(patients).where(eq(patients.tenantId, TENANT_ID));
     await db.delete(staff).where(eq(staff.tenantId, TENANT_ID));
     await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, TENANT_ID));
+    if (LK_ID) await db.delete(leistungskomplexe).where(eq(leistungskomplexe.id, LK_ID));
     await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
   });
 
