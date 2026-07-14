@@ -1,6 +1,22 @@
-import { boolean, pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  jsonb,
+  pgEnum,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  varchar,
+} from "drizzle-orm/pg-core";
 import { subscriptionStatusEnum } from "./stripe_subscriptions.js";
 import { holdings } from "./holdings.js";
+
+export const tiGatewayProviderEnum = pgEnum("ti_gateway_provider", [
+  "rise",
+  "famedly",
+  "akquinet",
+  "eigener",
+]);
 
 // Tenants (Pflegedienste)
 export const tenants = pgTable("tenants", {
@@ -25,6 +41,13 @@ export const tenants = pgTable("tenants", {
   doctorSyncNotificationDismissedAt: timestamp("doctor_sync_notification_dismissed_at", {
     withTimezone: true,
   }),
+  // TI connectivity fields (GRAAAAAA-12298)
+  kimAddress: varchar("kim_address", { length: 255 }),
+  tiGatewayProvider: tiGatewayProviderEnum("ti_gateway_provider"),
+  smcbCardId: varchar("smcb_card_id", { length: 255 }),
+  approvedKassen: jsonb("approved_kassen").$type<string[]>().default([]),
+  billingAgencyName: varchar("billing_agency_name", { length: 255 }),
+  billingAgencyIk: varchar("billing_agency_ik", { length: 9 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

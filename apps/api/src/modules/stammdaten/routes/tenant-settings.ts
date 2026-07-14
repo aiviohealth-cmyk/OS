@@ -11,6 +11,7 @@ import {
 } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { getPresignedUrl, uploadFile } from "../../documentation/services/storage.js";
+import { TenantSettingsUpdateSchema } from "../../../schemas/stammdaten.js";
 
 export async function registerTenantSettingsRoutes(fastify: any) {
   // GET /api/v1/settings/tenant — tenant info + config merged
@@ -38,6 +39,12 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           name: tenant.name,
           bundesland: tenant.bundesland,
           ikNummer: tenant.ikNummer,
+          kimAddress: tenant.kimAddress,
+          tiGatewayProvider: tenant.tiGatewayProvider,
+          smcbCardId: tenant.smcbCardId,
+          approvedKassen: tenant.approvedKassen,
+          billingAgencyName: tenant.billingAgencyName,
+          billingAgencyIk: tenant.billingAgencyIk,
           config: config ?? null,
           leistungsgrundlagen: config?.leistungsgrundlagen ?? ["sgb_xi", "sgb_v"],
         });
@@ -49,42 +56,29 @@ export async function registerTenantSettingsRoutes(fastify: any) {
     }
   );
 
-  // PUT /api/v1/settings/tenant/config — upsert Organisationsdaten (+ name/ikNummer on tenants table)
+  // PUT /api/v1/settings/tenant/config — upsert Organisationsdaten (+ name/ikNummer + TI connectivity on tenants table)
   fastify.put(
     "/api/v1/settings/tenant/config",
     {
       onRequest: [fastify.authenticate],
-      schema: {
-        body: {
-          type: "object",
-          properties: {
-            name: { type: "string", nullable: true },
-            ikNummer: { type: "string", nullable: true },
-            logoUrl: { type: "string", nullable: true },
-            strasseHausnummer: { type: "string", nullable: true },
-            plzOrt: { type: "string", nullable: true },
-            telefon: { type: "string", nullable: true },
-            email: { type: "string", nullable: true },
-            datenschutzbeauftragterName: { type: "string", nullable: true },
-            datenschutzbeauftragterEmail: { type: "string", nullable: true },
-          },
-        },
-      },
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const tenantId = (request.user as any).tenantId;
-        const body = request.body as {
-          name?: string | null;
-          ikNummer?: string | null;
-          logoUrl?: string | null;
-          strasseHausnummer?: string | null;
-          plzOrt?: string | null;
-          telefon?: string | null;
-          email?: string | null;
-          datenschutzbeauftragterName?: string | null;
-          datenschutzbeauftragterEmail?: string | null;
-        };
+        const body = request.body as Record<string, unknown>;
+
+        const parseResult = TenantSettingsUpdateSchema.safeParse(body);
+        if (!parseResult.success) {
+          return reply.code(400).send({
+            error: {
+              code: "VALIDATION_ERROR",
+              message: "Ungültige Eingabedaten",
+              fields: parseResult.error.flatten().fieldErrors,
+            },
+          });
+        }
+
+        const validated = parseResult.data;
 
         const [tenantCheck] = await db.select().from(tenants).where(eq(tenants.id, tenantId));
 
@@ -95,8 +89,18 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         }
 
         const tenantUpdates: Record<string, unknown> = {};
-        if (body.name !== undefined) tenantUpdates.name = body.name;
-        if (body.ikNummer !== undefined) tenantUpdates.ikNummer = body.ikNummer;
+        if (validated.name !== undefined) tenantUpdates.name = validated.name;
+        if (validated.ikNummer !== undefined) tenantUpdates.ikNummer = validated.ikNummer;
+        if (validated.kimAddress !== undefined) tenantUpdates.kimAddress = validated.kimAddress;
+        if (validated.tiGatewayProvider !== undefined)
+          tenantUpdates.tiGatewayProvider = validated.tiGatewayProvider;
+        if (validated.smcbCardId !== undefined) tenantUpdates.smcbCardId = validated.smcbCardId;
+        if (validated.approvedKassen !== undefined)
+          tenantUpdates.approvedKassen = validated.approvedKassen;
+        if (validated.billingAgencyName !== undefined)
+          tenantUpdates.billingAgencyName = validated.billingAgencyName;
+        if (validated.billingAgencyIk !== undefined)
+          tenantUpdates.billingAgencyIk = validated.billingAgencyIk;
         if (Object.keys(tenantUpdates).length > 0) {
           const tenantResult = await db
             .update(tenants)
@@ -113,16 +117,16 @@ export async function registerTenantSettingsRoutes(fastify: any) {
         }
 
         const configUpdates: Record<string, unknown> = {};
-        if (body.logoUrl !== undefined) configUpdates.logoUrl = body.logoUrl;
-        if (body.strasseHausnummer !== undefined)
-          configUpdates.strasseHausnummer = body.strasseHausnummer;
-        if (body.plzOrt !== undefined) configUpdates.plzOrt = body.plzOrt;
-        if (body.telefon !== undefined) configUpdates.telefon = body.telefon;
-        if (body.email !== undefined) configUpdates.email = body.email;
-        if (body.datenschutzbeauftragterName !== undefined)
-          configUpdates.datenschutzbeauftragterName = body.datenschutzbeauftragterName;
-        if (body.datenschutzbeauftragterEmail !== undefined)
-          configUpdates.datenschutzbeauftragterEmail = body.datenschutzbeauftragterEmail;
+        if (validated.logoUrl !== undefined) configUpdates.logoUrl = validated.logoUrl;
+        if (validated.strasseHausnummer !== undefined)
+          configUpdates.strasseHausnummer = validated.strasseHausnummer;
+        if (validated.plzOrt !== undefined) configUpdates.plzOrt = validated.plzOrt;
+        if (validated.telefon !== undefined) configUpdates.telefon = validated.telefon;
+        if (validated.email !== undefined) configUpdates.email = validated.email;
+        if (validated.datenschutzbeauftragterName !== undefined)
+          configUpdates.datenschutzbeauftragterName = validated.datenschutzbeauftragterName;
+        if (validated.datenschutzbeauftragterEmail !== undefined)
+          configUpdates.datenschutzbeauftragterEmail = validated.datenschutzbeauftragterEmail;
 
         const [existingConfig] = await db
           .select({ tenantId: tenantConfig.tenantId })
@@ -168,6 +172,12 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           name: updatedTenant.name,
           bundesland: updatedTenant.bundesland,
           ikNummer: updatedTenant.ikNummer,
+          kimAddress: updatedTenant.kimAddress,
+          tiGatewayProvider: updatedTenant.tiGatewayProvider,
+          smcbCardId: updatedTenant.smcbCardId,
+          approvedKassen: updatedTenant.approvedKassen,
+          billingAgencyName: updatedTenant.billingAgencyName,
+          billingAgencyIk: updatedTenant.billingAgencyIk,
           config: updatedConfig ?? null,
           leistungsgrundlagen: updatedConfig?.leistungsgrundlagen ?? ["sgb_xi", "sgb_v"],
         });
