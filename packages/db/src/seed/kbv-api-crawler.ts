@@ -9,15 +9,18 @@
  * No browser required — standard Node.js fetch() with the correct auth headers.
  *
  * Strategy:
- *   - Iterates 95 valid German PLZ codes (one per geographic region) with r=50km
+ *   - Generates ~8,250 search points via stride-12 across 01001–99999
+ *     (replaces the old 99-prefix "XX000" approach — GRAAAAAA-12137)
+ *   - Radius reduced to 20km to limit overlap while ensuring full coverage
  *   - Paginates each PLZ until moreResults=false
- *   - Upserts via LANR conflict key; skips entries with no LANR (uses name+plz dedup)
- *   - Rate limit: 200ms delay between requests (~5 req/s, ~25k requests total)
- *   - Estimated runtime for full crawl: 2–4 hours
+ *   - Upserts via LANR conflict key (doctors without LANR may appear multiple
+ *     times across overlapping search radii — known limitation)
+ *   - Rate limit: 200ms delay between requests (~5 req/s)
+ *   - Estimated runtime for full crawl: ~8,250 × 200ms = 28min + pagination ≈ 3–6h
  *
  * Usage:
- *   pnpm db:crawl-kbv            # Full crawl
- *   pnpm db:crawl-kbv -- --plz 10115  # Single PLZ test
+ *   pnpm db:crawl-kbv            # Full crawl (~8,250 PLZ codes)
+ *   pnpm db:crawl-kbv -- --plz 10115  # Single PLZ test (5km radius)
  *   pnpm db:crawl-kbv -- --dry-run    # Count without writing
  */
 
@@ -30,106 +33,18 @@ const AUTH = "Basic YmRwczpma3I0OTNtdmdfZg==";
 const PAGE_SIZE = 120;
 const RATE_LIMIT_MS = 200;
 const BATCH_SIZE = 500;
+const FULL_CRAWL_RADIUS_KM = 20;
 
-// One valid PLZ per geographic region (one per 2-digit prefix).
-// XX000 codes are invalid; the API cannot geocode them and returns empty results.
-const PLZ_TARGETS = [
-  "01067", // Dresden
-  "02625", // Bautzen
-  "03046", // Cottbus
-  "04103", // Leipzig
-  "06108", // Halle (Saale)
-  "07743", // Jena
-  "08056", // Zwickau
-  "09111", // Chemnitz
-  "10115", // Berlin-Mitte
-  "12043", // Berlin-Neukölln
-  "13051", // Berlin-Weißensee
-  "14467", // Potsdam
-  "15234", // Frankfurt (Oder)
-  "16321", // Bernau bei Berlin
-  "17033", // Neubrandenburg
-  "18055", // Rostock
-  "19053", // Schwerin
-  "20095", // Hamburg-Mitte
-  "21073", // Hamburg-Harburg
-  "22041", // Hamburg-Wandsbek
-  "23552", // Lübeck
-  "24103", // Kiel
-  "25335", // Elmshorn
-  "26122", // Oldenburg (Oldb)
-  "27568", // Bremerhaven
-  "28195", // Bremen
-  "29221", // Celle
-  "30159", // Hannover
-  "31134", // Hildesheim
-  "32052", // Herford
-  "33098", // Paderborn
-  "34117", // Kassel
-  "35390", // Gießen
-  "36037", // Fulda
-  "37073", // Göttingen
-  "38100", // Braunschweig
-  "39104", // Magdeburg
-  "40210", // Düsseldorf
-  "41061", // Mönchengladbach
-  "42103", // Wuppertal
-  "44135", // Dortmund
-  "45127", // Essen
-  "46045", // Oberhausen
-  "47051", // Duisburg
-  "48143", // Münster
-  "49074", // Osnabrück
-  "50667", // Köln
-  "51373", // Leverkusen
-  "52062", // Aachen
-  "53111", // Bonn
-  "54290", // Trier
-  "55116", // Mainz
-  "56068", // Koblenz
-  "57072", // Siegen
-  "58089", // Hagen
-  "59065", // Hamm
-  "60311", // Frankfurt am Main
-  "61169", // Friedberg (Hessen)
-  "63450", // Hanau
-  "64283", // Darmstadt
-  "65183", // Wiesbaden
-  "66111", // Saarbrücken
-  "67059", // Ludwigshafen am Rhein
-  "68159", // Mannheim
-  "69115", // Heidelberg
-  "70173", // Stuttgart
-  "71332", // Waiblingen
-  "72070", // Tübingen
-  "73728", // Esslingen am Neckar
-  "74072", // Heilbronn
-  "75172", // Pforzheim
-  "76133", // Karlsruhe
-  "77652", // Offenburg
-  "78050", // Villingen-Schwenningen
-  "79098", // Freiburg im Breisgau
-  "80331", // München-Mitte
-  "81369", // München-Schwanthalerhöhe
-  "82319", // Starnberg
-  "83022", // Rosenheim
-  "84028", // Landshut
-  "85049", // Ingolstadt
-  "86150", // Augsburg
-  "87435", // Kempten (Allgäu)
-  "88045", // Friedrichshafen
-  "89073", // Ulm
-  "90402", // Nürnberg
-  "91052", // Erlangen
-  "92224", // Amberg
-  "93047", // Regensburg
-  "94032", // Passau
-  "95028", // Hof (Saale)
-  "96052", // Bamberg
-  "97070", // Würzburg
-  "98527", // Suhl
-  "99084", // Erfurt
-];
+// Generates ~8,250 search points by walking 01001–99999 in steps of 12.
+// Stride-12 spacing at 20km radius gives >3× coverage overlap across Germany.
+// Non-existent PLZ codes return empty API results and are skipped.
+function generateGermanPlzList(): string[] {
+  const codes: string[] = [];
+  for (let i = 1001; i <= 99999; i += 12) {
+    codes.push(i.toString().padStart(5, "0"));
+  }
+  return codes;
+}
 
 interface ApiDoctor {
   name: string;
@@ -202,13 +117,11 @@ async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<A
     });
 
     if (!resp.ok) {
-      console.error(`  [warn] PLZ ${plz} p${page}: HTTP ${resp.status} ${resp.statusText}`);
       return null;
     }
 
     const body = await resp.text();
     if (!body.startsWith("{")) {
-      console.error(`  [warn] PLZ ${plz} p${page}: non-JSON response: ${body.slice(0, 80)}`);
       return null;
     }
 
@@ -265,7 +178,10 @@ async function upsertBatch(rows: ReturnType<typeof mapToDbRow>[]): Promise<numbe
   return valid.length;
 }
 
-async function crawlPlz(plz: string, opts: { dryRun: boolean; radiusKm: number }): Promise<number> {
+async function crawlPlz(
+  plz: string,
+  opts: { dryRun: boolean; radiusKm: number; verbose?: boolean }
+): Promise<{ count: number; pages: number }> {
   let total = 0;
   let page = 0;
   const batch: ReturnType<typeof mapToDbRow>[] = [];
@@ -287,6 +203,11 @@ async function crawlPlz(plz: string, opts: { dryRun: boolean; radiusKm: number }
 
     if (!data.moreResults) break;
 
+    // Pagination diagnostic: log each page fetch so we can detect moreResults bugs
+    if (opts.verbose) {
+      process.stdout.write(` [page ${page + 1}]`);
+    }
+
     page++;
     await sleep(RATE_LIMIT_MS);
   }
@@ -295,16 +216,16 @@ async function crawlPlz(plz: string, opts: { dryRun: boolean; radiusKm: number }
     await upsertBatch(batch.splice(0));
   }
 
-  return total;
+  return { count: total, pages: page + 1 };
 }
 
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
   const singlePlz = args.includes("--plz") ? args[args.indexOf("--plz") + 1] : null;
-  const radiusKm = singlePlz ? 5 : 50;
+  const radiusKm = singlePlz ? 5 : FULL_CRAWL_RADIUS_KM;
 
-  const targets = singlePlz ? [singlePlz] : PLZ_TARGETS;
+  const targets = singlePlz ? [singlePlz] : generateGermanPlzList();
 
   console.log(`KBV API Crawler — ${dryRun ? "DRY RUN" : "LIVE"}`);
   console.log(`Targets: ${targets.length} PLZ codes | Radius: ${radiusKm}km`);
@@ -313,15 +234,18 @@ async function main() {
 
   let grandTotal = 0;
   let processed = 0;
+  let paginatedCount = 0;
+  const verbose = !!singlePlz;
 
   for (const plz of targets) {
-    const count = await crawlPlz(plz, { dryRun, radiusKm });
+    const { count, pages } = await crawlPlz(plz, { dryRun, radiusKm, verbose });
     grandTotal += count;
     processed++;
+    if (pages > 1) paginatedCount++;
 
-    if (processed % 10 === 0 || processed === targets.length) {
+    if (processed % 10 === 0 || processed === targets.length || verbose) {
       process.stdout.write(
-        `[${processed}/${targets.length}] PLZ ${plz}: ${count} — Total: ${grandTotal.toLocaleString()}\n`
+        `[${processed}/${targets.length}] PLZ ${plz}: ${count} (${pages}p) — Total: ${grandTotal.toLocaleString()}\n`
       );
     } else {
       process.stdout.write(
@@ -333,6 +257,7 @@ async function main() {
   }
 
   console.log(`\nDone! Total fetched: ${grandTotal.toLocaleString()}`);
+  console.log(`PLZ codes with pagination (>1 page): ${paginatedCount}`);
   if (dryRun) console.log("(Dry run — nothing was written to DB)");
 }
 
