@@ -848,6 +848,13 @@
       "when": 1784073600001,
       "tag": "0126_sub_tenants_organisationsdaten",
       "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1784054709001,
+      "tag": "0127_ti_connectivity",
+      "breakpoints": true
     }
   ]
 }
