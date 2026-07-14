@@ -5,19 +5,25 @@
 
 BEGIN;
 
--- Create enum types for qualifications
-CREATE TYPE IF NOT EXISTS "bundesland_type" AS ENUM (
-  'BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV',
-  'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'
-);
+-- Create enum types for qualifications (idempotent DO block — GRAAAAAA-4886 pattern)
+DO $$ BEGIN
+  CREATE TYPE "bundesland_type" AS ENUM (
+    'BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV',
+    'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'
+  );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 
-CREATE TYPE IF NOT EXISTS "qualification_category_type" AS ENUM (
-  'berufsabschluss',
-  'zusatzqualifikation',
-  'fortbildung',
-  'basiskompetenzen',
-  'spezialkompetenzen'
-);
+DO $$ BEGIN
+  CREATE TYPE "qualification_category_type" AS ENUM (
+    'berufsabschluss',
+    'zusatzqualifikation',
+    'fortbildung',
+    'basiskompetenzen',
+    'spezialkompetenzen'
+  );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 
 -- Create qualifications table (catalog of qualifications by state)
 CREATE TABLE IF NOT EXISTS qualifications (

@@ -859,19 +859,33 @@
     {
       "idx": 122,
       "version": "7",
+      "when": 1784054800000,
+      "tag": "0128_elnw_bundles",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1784054900000,
+      "tag": "0128_qualifications_catalog_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
       "when": 1784059341640,
       "tag": "0129_employee_qualification_documents",
       "breakpoints": true
     },
     {
-      "idx": 123,
+      "idx": 125,
       "version": "7",
       "when": 1784059428699,
       "tag": "0130_tenant_vollkostensaetze",
       "breakpoints": true
     },
     {
-      "idx": 124,
+      "idx": 126,
       "version": "7",
       "when": 1784059500000,
       "tag": "0131_qualifications_catalog_seed",
