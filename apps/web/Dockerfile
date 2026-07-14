@@ -21,7 +21,7 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-RUN pnpm --filter @orai/db build
+RUN pnpm --filter @orai/db clean && pnpm --filter @orai/db build
 RUN pnpm --filter @aivio/ui build 2>/dev/null || true
 RUN pnpm --filter @orai/web build
 
