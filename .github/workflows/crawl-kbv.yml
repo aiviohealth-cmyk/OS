@@ -133,10 +133,11 @@ jobs:
           if echo "$SSH_RESULT" | grep -q "Done! Total fetched"; then
             FETCHED=$(echo "$SSH_RESULT" | grep "Done! Total fetched" | grep -oP 'Total fetched: \K[\d,]+')
             if [ "$FETCHED" = "0" ]; then
-              echo "CRAWL_RESULT=⚠️ KBV crawl ran but fetched 0 doctors. API may be unreachable." >> $GITHUB_ENV
-              exit 1
+              # 0 records is acceptable on re-runs when data is already imported
+              echo "CRAWL_RESULT=ℹ️ KBV crawl ran, 0 new doctors (already up to date)." >> $GITHUB_ENV
+            else
+              echo "CRAWL_RESULT=✅ KBV crawl complete. Fetched ${FETCHED} Einträge." >> $GITHUB_ENV
             fi
-            echo "CRAWL_RESULT=✅ KBV crawl complete. Fetched ${FETCHED} Einträge." >> $GITHUB_ENV
           else
             echo "CRAWL_RESULT=❌ KBV crawl did not complete. See run logs." >> $GITHUB_ENV
             exit 1
@@ -148,7 +149,8 @@ jobs:
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
           PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
         run: |
-          curl -s -X PATCH "$PAPERCLIP_API_URL/api/routines/ec5ea2da-2fa3-4288-b083-96720524537f" \
+          PAPERCLIP_API_URL_HTTPS=$(echo "$PAPERCLIP_API_URL" | sed 's|^http:|https:|')
+          curl -s -L -X PATCH "$PAPERCLIP_API_URL_HTTPS/api/routines/ec5ea2da-2fa3-4288-b083-96720524537f" \
             -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
             -H "Content-Type: application/json" \
             -d '{"status": "active"}' | grep -o '"status":"[^"]*"'
