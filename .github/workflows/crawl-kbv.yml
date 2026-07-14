@@ -130,14 +130,18 @@ jobs:
 
           echo "$SSH_RESULT"
 
+          # Primary success indicator: k8s job exit code (embedded in SSH_RESULT via "exit $WAIT_EXIT")
+          # Log parsing is secondary/informational — log capture can fail for fast-completing jobs
           if echo "$SSH_RESULT" | grep -q "Done! Total fetched"; then
             FETCHED=$(echo "$SSH_RESULT" | grep "Done! Total fetched" | grep -oP 'Total fetched: \K[\d,]+')
             if [ "$FETCHED" = "0" ]; then
-              # 0 records is acceptable on re-runs when data is already imported
               echo "CRAWL_RESULT=ℹ️ KBV crawl ran, 0 new doctors (already up to date)." >> $GITHUB_ENV
             else
               echo "CRAWL_RESULT=✅ KBV crawl complete. Fetched ${FETCHED} Einträge." >> $GITHUB_ENV
             fi
+          elif echo "$SSH_RESULT" | grep -q "condition met"; then
+            # Job completed (kubectl wait --for=condition=Complete succeeded) but logs unavailable
+            echo "CRAWL_RESULT=✅ KBV crawl job completed (log capture unavailable — re-run or already up to date)." >> $GITHUB_ENV
           else
             echo "CRAWL_RESULT=❌ KBV crawl did not complete. See run logs." >> $GITHUB_ENV
             exit 1
