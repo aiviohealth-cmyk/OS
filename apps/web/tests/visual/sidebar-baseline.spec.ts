@@ -151,6 +151,8 @@ test.describe("Sidebar Baseline — Desktop Expanded", () => {
   test("expanded — online-status with text label", async ({ page }) => {
     const statusArea = page.locator("aside").first().locator(".shrink-0.border-t").first();
     await expect(statusArea).toBeVisible();
+    // Text "Online" should be rendered in expanded state
+    await expect(statusArea).toContainText("Online");
     await expect(statusArea).toHaveScreenshot("sidebar-expanded-status-area-baseline.png", {
       maxDiffPixelRatio: 0.1,
     });
@@ -210,7 +212,6 @@ test.describe("Sidebar Baseline — Mandantenauswahl Dropdown", () => {
 // ---------------------------------------------------------------------------
 test.describe("Sidebar Baseline — Tablet 768×1024", () => {
   test.use({ viewport: { width: 768, height: 1024 } });
-  test.setTimeout(120_000);
 
   test.beforeEach(async ({ page }) => {
     await login(page);
