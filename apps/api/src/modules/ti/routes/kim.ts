@@ -1,12 +1,20 @@
 import { createReleasableTenantDb } from "@orai/db";
 import type { TenantId } from "@orai/db";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { SmtpKimAdapter } from "../gateway/smtp-kim.adapter.js";
 import { StubTiGatewayAdapter, TiGatewayNotConfiguredError } from "../gateway/stub.adapter.js";
+import type { TiGatewayAdapter } from "../gateway/ti-gateway.interface.js";
 import { KimSendSchema } from "../schemas/index.js";
 import { KimService } from "../services/kim.service.js";
 
-const gateway = new StubTiGatewayAdapter();
-const svc = new KimService(gateway);
+function getGateway(): TiGatewayAdapter {
+  if (process.env["KIM_SMTP_HOST"] || process.env["KIM_GATEWAY_PROVIDER"]) {
+    return new SmtpKimAdapter();
+  }
+  return new StubTiGatewayAdapter();
+}
+
+const svc = new KimService(getGateway());
 
 export async function registerKimRoutes(fastify: FastifyInstance) {
   const auth = { onRequest: [fastify.authenticate] };

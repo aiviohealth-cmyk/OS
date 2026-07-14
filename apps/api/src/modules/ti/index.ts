@@ -21,5 +21,6 @@ export {
   StubTiGatewayAdapter,
   TiGatewayNotConfiguredError,
 } from "./gateway/stub.adapter.js";
+export { SmtpKimAdapter, parseDienstkennung } from "./gateway/smtp-kim.adapter.js";
 export type { TiGatewayAdapter } from "./gateway/ti-gateway.interface.js";
 export * from "./schemas/index.js";

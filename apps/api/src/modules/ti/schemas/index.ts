@@ -47,6 +47,7 @@ export const KimSendSchema = z.object({
   empfaengerKim: z.string().email("Ungültige KIM-Adresse"),
   betreff: z.string().min(1).max(500),
   nachrichtBody: z.string().min(1),
+  dienstkennung: z.string().max(100).optional(),
   anhaenge: z
     .array(
       z.object({

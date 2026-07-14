@@ -40,6 +40,9 @@ export const tiKimNachrichten = pgTable("ti_kim_nachrichten", {
       }>
     >(),
 
+  // Service identifier (Dienstkennung) from X-KIM-Dienstkennung header
+  dienstkennung: varchar("dienstkennung", { length: 100 }),
+
   // Gateway tracking
   gatewayMessageId: varchar("gateway_message_id", { length: 255 }),
   gatewayFehlerCode: varchar("gateway_fehler_code", { length: 50 }),

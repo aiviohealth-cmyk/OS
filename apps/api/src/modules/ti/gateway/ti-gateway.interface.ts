@@ -6,6 +6,7 @@ export interface KimSendRequest {
   empfaengerKim: string;
   betreff: string;
   nachrichtBody: string;
+  dienstkennung?: string;
   anhaenge?: Array<{
     dateiname: string;
     mimeType: string;
@@ -24,6 +25,7 @@ export interface KimInboxMessage {
   betreff: string;
   nachrichtBody: string;
   empfangenAm: Date;
+  dienstkennung?: string;
   anhaenge: Array<{
     dateiname: string;
     mimeType: string;

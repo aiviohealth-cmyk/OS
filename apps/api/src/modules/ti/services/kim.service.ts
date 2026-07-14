@@ -30,6 +30,7 @@ export class KimService {
         empfaengerKim: data.empfaengerKim,
         betreff: data.betreff,
         nachrichtBody: data.nachrichtBody,
+        dienstkennung: data.dienstkennung ?? null,
         anhaenge: data.anhaenge
           ? data.anhaenge.map((a) => ({
               dateiname: a.dateiname ?? "",
@@ -48,6 +49,7 @@ export class KimService {
         empfaengerKim: data.empfaengerKim,
         betreff: data.betreff,
         nachrichtBody: data.nachrichtBody,
+        dienstkennung: data.dienstkennung,
         anhaenge: data.anhaenge as any,
       });
 
@@ -118,6 +120,7 @@ export class KimService {
             betreff: msg.betreff,
             nachrichtBody: msg.nachrichtBody,
             gatewayMessageId: msg.gatewayMessageId,
+            dienstkennung: msg.dienstkennung ?? null,
             empfangenAm: msg.empfangenAm,
             anhaenge: msg.anhaenge.map((a) => ({ ...a, s3Key: "" })),
             sendeVersucheAnzahl: 0,
