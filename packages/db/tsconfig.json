@@ -6,5 +6,10 @@
     "rootDir": "src"
   },
   "include": ["src"],
-  "exclude": ["node_modules", "dist", "src/seed/kbv-crawler.ts"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/seed/kbv-crawler.ts",
+    "src/seeds/qualifikationskatalog-seed.ts"
+  ]
 }
