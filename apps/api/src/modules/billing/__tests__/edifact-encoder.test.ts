@@ -19,6 +19,7 @@ import { EdifactEncoder, buildEdifactExport } from "../services/edifact-encoder.
 let TENANT_ID: TenantId;
 let CLAIM_ID: string;
 let PERIOD_ID: string;
+let LK_ID: string;
 
 describe("EDIFACT Encoder Service (§105 SGB XI DTA-Format)", () => {
   beforeAll(async () => {
@@ -75,14 +76,15 @@ describe("EDIFACT Encoder Service (§105 SGB XI DTA-Format)", () => {
       .insert(leistungskomplexe)
       .values({
         bundesland: "NRW",
-        lkNumber: "LK21",
-        name: "Grundpflege",
+        lkNumber: "LK99-ENC",
+        name: "Grundpflege (CI Test)",
         sgbType: "XI",
         basePriceCents: 2500,
         timeMinutes: 30,
         validFrom: "2026-01-01",
       })
       .returning();
+    LK_ID = lk!.id;
 
     const [period] = await db
       .insert(billingPeriods)
@@ -133,13 +135,14 @@ describe("EDIFACT Encoder Service (§105 SGB XI DTA-Format)", () => {
   });
 
   afterAll(async () => {
-    await db.delete(billingPositions).where(eq(billingPositions.claimId, CLAIM_ID));
+    if (CLAIM_ID) await db.delete(billingPositions).where(eq(billingPositions.claimId, CLAIM_ID));
     await db.delete(billingClaims).where(eq(billingClaims.tenantId, TENANT_ID));
     await db.delete(serviceRecords).where(eq(serviceRecords.tenantId, TENANT_ID));
     await db.delete(billingPeriods).where(eq(billingPeriods.tenantId, TENANT_ID));
     await db.delete(patients).where(eq(patients.tenantId, TENANT_ID));
     await db.delete(staff).where(eq(staff.tenantId, TENANT_ID));
     await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, TENANT_ID));
+    if (LK_ID) await db.delete(leistungskomplexe).where(eq(leistungskomplexe.id, LK_ID));
     await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
   });
 
