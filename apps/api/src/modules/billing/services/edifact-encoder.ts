@@ -194,11 +194,7 @@ export function buildEdifactExport(input: EdifactExportInput): EdifactExportResu
 }
 
 function escapeEdifact(str: string): string {
-  return str
-    .replace(/[?]/g, "??")
-    .replace(/[']/g, "?'")
-    .replace(/[+]/g, "?+")
-    .replace(/[:]/g, "?:");
+  return str.replace(/[?]/g, "??").replace(/[:]/g, "?:");
 }
 
 export const edifactEncoder = new EdifactEncoder({
