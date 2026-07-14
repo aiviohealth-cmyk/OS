@@ -15,6 +15,7 @@ import {
   updateLpVersionSchema,
 } from "../schemas/leistungsplanung-version.schema.js";
 import { confirmSignatureSchema } from "../schemas/sign-flow.schema.js";
+import type { CreateVersionInput, UpsertBlockInput } from "../services/LpVersionService.js";
 import { LpVersionService } from "../services/LpVersionService.js";
 
 export async function lpVersionenRoutes(fastify: FastifyInstance) {
@@ -42,7 +43,11 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
         const { patientId } = request.params as { patientId: string };
         const body = createLpVersionSchema.parse(request.body);
         const svc = new LpVersionService(tenantId);
-        const result = await svc.createVersion(patientId, body, request.user?.sub);
+        const result = await svc.createVersion(
+          patientId,
+          body as CreateVersionInput,
+          request.user?.id
+        );
         return reply.status(201).send(result);
       } catch (err) {
         return reply.status(400).send({ error: String(err) });
@@ -68,7 +73,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
         });
 
         if (body.blocks) {
-          await svc.upsertBlocks(id, body.blocks);
+          await svc.upsertBlocks(id, body.blocks as UpsertBlockInput[]);
         }
 
         return reply.send(updated);
@@ -99,7 +104,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
         tenantId,
         purpose: "kv_sign",
       };
-      const token = fastify.jwt.sign(payload, { expiresIn: "7d" });
+      const token = fastify.jwt.sign(payload as any, { expiresIn: "7d" });
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
       await db
