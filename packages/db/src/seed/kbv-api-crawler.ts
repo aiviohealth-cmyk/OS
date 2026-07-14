@@ -9,17 +9,17 @@
  * No browser required — standard Node.js fetch() with the correct auth headers.
  *
  * Strategy:
- *   - Generates ~8,250 search points via stride-12 across 01001–99999
- *     (replaces the old 99-prefix "XX000" approach — GRAAAAAA-12137)
- *   - Radius reduced to 20km to limit overlap while ensuring full coverage
+ *   - Uses 10,813 official German PLZ codes from Geonames DE.txt (CC Attribution)
+ *     (replaces stride-12 generator — GRAAAAAA-12148)
+ *   - Radius 8km: each doctor has exactly one Praxis-PLZ, 8km guarantees the hit
  *   - Paginates each PLZ until moreResults=false
  *   - Upserts via LANR conflict key (doctors without LANR may appear multiple
  *     times across overlapping search radii — known limitation)
  *   - Rate limit: 200ms delay between requests (~5 req/s)
- *   - Estimated runtime for full crawl: ~8,250 × 200ms = 28min + pagination ≈ 3–6h
+ *   - Estimated runtime for full crawl: ~10,813 × 200ms = 36min + pagination ≈ 45–90min
  *
  * Usage:
- *   pnpm db:crawl-kbv            # Full crawl (~8,250 PLZ codes)
+ *   pnpm db:crawl-kbv            # Full crawl (~10,813 PLZ codes)
  *   pnpm db:crawl-kbv -- --plz 10115  # Single PLZ test (5km radius)
  *   pnpm db:crawl-kbv -- --dry-run    # Count without writing
  */
@@ -27,24 +27,14 @@
 import { db } from "../client.js";
 import { doctorsDirectory } from "../schema/index.js";
 import { sql } from "drizzle-orm";
+import { GERMAN_PLZ_LIST } from "./plz-list.js";
 
 const API_URL = "https://arztsuche.116117.de/api/data";
 const AUTH = "Basic YmRwczpma3I0OTNtdmdfZg==";
 const PAGE_SIZE = 120;
 const RATE_LIMIT_MS = 200;
 const BATCH_SIZE = 500;
-const FULL_CRAWL_RADIUS_KM = 20;
-
-// Generates ~8,250 search points by walking 01001–99999 in steps of 12.
-// Stride-12 spacing at 20km radius gives >3× coverage overlap across Germany.
-// Non-existent PLZ codes return empty API results and are skipped.
-function generateGermanPlzList(): string[] {
-  const codes: string[] = [];
-  for (let i = 1001; i <= 99999; i += 12) {
-    codes.push(i.toString().padStart(5, "0"));
-  }
-  return codes;
-}
+const FULL_CRAWL_RADIUS_KM = 8;
 
 interface ApiDoctor {
   name: string;
@@ -225,7 +215,7 @@ async function main() {
   const singlePlz = args.includes("--plz") ? args[args.indexOf("--plz") + 1] : null;
   const radiusKm = singlePlz ? 5 : FULL_CRAWL_RADIUS_KM;
 
-  const targets = singlePlz ? [singlePlz] : generateGermanPlzList();
+  const targets = singlePlz ? [singlePlz] : [...GERMAN_PLZ_LIST];
 
   console.log(`KBV API Crawler — ${dryRun ? "DRY RUN" : "LIVE"}`);
   console.log(`Targets: ${targets.length} PLZ codes | Radius: ${radiusKm}km`);
