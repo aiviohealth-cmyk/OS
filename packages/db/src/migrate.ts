@@ -75,8 +75,11 @@ const REPAIR_SQL = [
   "ALTER TABLE gkv_directory ADD COLUMN IF NOT EXISTS city VARCHAR(100)",
   // sub_tenants (0059) — missing from staging; hash may be recorded without table creation
   "CREATE TABLE IF NOT EXISTS sub_tenants (id text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL, tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name varchar(255) NOT NULL, address jsonb, contact_person varchar(255), phone_number varchar(20), email varchar(255), is_active boolean NOT NULL DEFAULT true, is_draft boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())",
-    // GRAAAAAA-11601: clear all draft sub-tenants — Entwurfstatus vollständig verworfen
+  // GRAAAAAA-11601: clear all draft sub-tenants — Entwurfstatus vollständig verworfen
   "UPDATE sub_tenants SET is_draft = false, updated_at = NOW() WHERE is_draft = true",
+  // GRAAAAAA-12045: sub_tenants organisationsdaten — journal-gap safety net
+  "ALTER TABLE sub_tenants ADD COLUMN IF NOT EXISTS rechtsform varchar(100)",
+  "ALTER TABLE sub_tenants ADD COLUMN IF NOT EXISTS ik_nummer varchar(20)",
   "ALTER TABLE patients ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE billing_claims ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
   "ALTER TABLE tours ADD COLUMN IF NOT EXISTS sub_tenant_id text REFERENCES sub_tenants(id) ON DELETE CASCADE",
@@ -277,8 +280,30 @@ const REPAIR_SQL = [
   "CREATE INDEX IF NOT EXISTS doctors_directory_gin_idx ON doctors_directory USING GIN(search_vector)",
   // doctors_directory.titel (0115) — journal-gap safety net
   "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel VARCHAR(20)",
+  // doctors + patient_doctors (0064) — journal-gap safety net: table may not exist if migration
+  // hash was recorded but CREATE TABLE never executed on staging (GRAAAAAA-9206 root cause)
+  "CREATE TABLE IF NOT EXISTS doctors (id TEXT PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, lanr TEXT, nachname TEXT NOT NULL, vorname TEXT, fachgebiet TEXT, strasse TEXT, plz TEXT, ort TEXT, telefon TEXT, fax TEXT, bsnr TEXT, created_at TIMESTAMP NOT NULL DEFAULT now(), updated_at TIMESTAMP NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS doctors_tenant_id_idx ON doctors (tenant_id)",
+  "CREATE TABLE IF NOT EXISTS patient_doctors (patient_id TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE, doctor_id TEXT NOT NULL REFERENCES doctors(id) ON DELETE CASCADE, tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, is_hausarzt BOOLEAN NOT NULL DEFAULT false, gueltig_von DATE, gueltig_bis DATE, created_at TIMESTAMP NOT NULL DEFAULT now(), updated_at TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT patient_doctors_unique UNIQUE (patient_id, doctor_id))",
+  "CREATE INDEX IF NOT EXISTS patient_doctors_patient_id_idx ON patient_doctors (patient_id)",
+  "CREATE INDEX IF NOT EXISTS patient_doctors_doctor_id_idx ON patient_doctors (doctor_id)",
   // doctors.titel (0114) — journal-gap safety net
   "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS titel TEXT",
+  // doctors.vorname + titel nullable (0114/0119) — belt-and-suspenders; safe on any version
+  "ALTER TABLE doctors ALTER COLUMN vorname DROP NOT NULL",
+  "ALTER TABLE doctors ALTER COLUMN titel DROP NOT NULL",
+  // doctors.praxis_name + unique index (0125/0126) — GRAAAAAA-11853
+  // 0126 replaces partial index (WHERE lanr IS NOT NULL) with non-partial so ON CONFLICT (tenant_id, lanr) works
+  "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS praxis_name TEXT",
+  "DROP INDEX IF EXISTS doctors_tenant_lanr_unique",
+  "CREATE UNIQUE INDEX IF NOT EXISTS doctors_tenant_lanr_unique ON doctors (tenant_id, lanr)",
+  // doctors.central_directory_id + copied_at (0123) — GRAAAAAA-9206 journal-gap safety net
+  "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS central_directory_id text REFERENCES doctors_directory(id) ON DELETE SET NULL",
+  "ALTER TABLE doctors ADD COLUMN IF NOT EXISTS copied_at timestamptz",
+  "CREATE INDEX IF NOT EXISTS idx_doctors_central_directory_id ON doctors (central_directory_id) WHERE central_directory_id IS NOT NULL",
+  // tenants.doctor_sync_notification_dismissed_at (0124) — GRAAAAAA-9206 journal-gap safety net
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS doctor_sync_notification_dismissed_at timestamptz",
+  "CREATE INDEX IF NOT EXISTS idx_tenants_doctor_sync_dismissed ON tenants (doctor_sync_notification_dismissed_at)",
   // patient_contacts address + marker fields (0109) — GRAAAAAA-8746
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS street varchar(255)",
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS postal_code varchar(10)",
@@ -361,6 +386,26 @@ const REPAIR_SQL = [
      ('606162636','554433221','Angelika','Lange','Rheumatologie','Rheumatologie Lange','Klever Straße 89','40477','Düsseldorf','+49 211 4455668','NRW'),
      ('707172737','443322110','Bernd','Schmitt','Notfallmedizin','Notfallpraxis Schmitt','Brehmstraße 5','40477','Düsseldorf','+49 211 5566779','NRW')
    ON CONFLICT (lanr) DO NOTHING`,
+  // 0118 journal-gap: Warstein/Soest/Arnsberg seed + titel UPDATE (migration registered late — idempotent fallback)
+  "ALTER TABLE doctors_directory ADD COLUMN IF NOT EXISTS titel varchar(50)",
+  `UPDATE doctors_directory SET titel = 'Dr.', updated_at = now() WHERE titel IS NULL AND fachgebiet IN ('Allgemeinmedizin','Innere Medizin','Pädiatrie','Gynäkologie','Orthopädie','Neurologie','Psychiatrie','Dermatologie','HNO','Augenheilkunde','Urologie','Chirurgie','Radiologie','Anästhesiologie','Gastroenterologie','Pulmologie','Onkologie','Rheumatologie','Endokrinologie','Diabetologie','Nephrologie','Angiologie','Sportmedizin','Notfallmedizin','Schmerztherapie','Psychotherapie','Kardiologie','Hausarzt','Internist')`,
+  `INSERT INTO doctors_directory (id, lanr, nachname, vorname, titel, fachgebiet, praxis_name, street, postal_code, city, phone, bundesland, active) VALUES
+   (gen_random_uuid(), '951000001', 'Krüger',   'Hans',     'Dr.', 'Allgemeinmedizin', 'Allgemeinmedizin Krüger',    'Hauptstraße 12',  '59581', 'Warstein', '+49 2902-123456', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000002', 'Schulz',   'Monika',   'Dr.', 'Innere Medizin',   'Internistische Praxis Schulz','Bahnhofstraße 5', '59581', 'Warstein', '+49 2902-234567', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000003', 'Becker',   'Wolfgang', 'Dr.', 'Kardiologie',      'Kardiologie Becker',         'Ringstraße 34',   '59581', 'Warstein', '+49 2902-345678', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000004', 'Neumann',  'Sabine',   'Dr.', 'Neurologie',       'Neurologie Neumann',         'Gartenstraße 8',  '59581', 'Warstein', '+49 2902-456789', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000005', 'Vogel',    'Andreas',  'Dr.', 'Orthopädie',       'Orthopädie Warstein',        'Bachstraße 22',   '59581', 'Warstein', '+49 2902-567890', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000006', 'Hoffmann', 'Dieter',   'Dr.', 'HNO',              'HNO-Praxis Hoffmann',        'Lindenstraße 15', '59494', 'Soest',    '+49 2921-123456', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000007', 'Lange',    'Karin',    'Dr.', 'Chirurgie',        'Chirurgie Soest',            'Feldstraße 42',   '59494', 'Soest',    '+49 2921-234567', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000008', 'Schmitt',  'Bernd',    'Dr.', 'Gynäkologie',      'Gynäkologie Schmitt',        'Dorfstraße 7',    '59494', 'Soest',    '+49 2921-345678', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000009', 'Werner',   'Angelika', 'Dr.', 'Dermatologie',     'Hautarztpraxis Soest',       'Waldstraße 19',   '59494', 'Soest',    '+49 2921-456789', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000010', 'Jäger',    'Ralf',     'Dr.', 'Radiologie',       'Radiologie am Markt',        'Marktplatz 3',    '59494', 'Soest',    '+49 2921-567890', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000011', 'Peters',   'Claudia',  'Dr.', 'Gastroenterologie','Gastroenterologie Peters',   'Ruhrstraße 28',   '59821', 'Arnsberg', '+49 2931-123456', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000012', 'Koch',     'Michael',  'Dr.', 'Geriatrie',        'Geriatrie im Sauerland',     'Möhneweg 11',     '59821', 'Arnsberg', '+49 2931-234567', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000013', 'Lehmann',  'Ute',      'Dr.', 'Pulmologie',       'Lungenpraxis Lehmann',       'Apfelweg 6',      '59821', 'Arnsberg', '+49 2931-345678', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000014', 'Böhm',     'Stefan',   'Dr.', 'Onkologie',        'Onkologie Arnsberg',         'Kirchstraße 55',  '59821', 'Arnsberg', '+49 2931-456789', 'Nordrhein-Westfalen', true),
+   (gen_random_uuid(), '951000015', 'Martin',   'Gisela',   'Dr.', 'Anästhesiologie',  'Narkosepraxis Martin',       'Schulstraße 77',  '59821', 'Arnsberg', '+49 2931-567890', 'Nordrhein-Westfalen', true)
+   ON CONFLICT (lanr) DO NOTHING`,
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
@@ -385,4 +430,3 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   await runMigrations(connectionString);
   console.log("Migrations complete.");
 }
-

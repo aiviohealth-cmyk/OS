@@ -1,8 +1,20 @@
 import { apiClient } from "@/lib/api/client";
 
+export interface SubTenantAddress {
+  strasse?: string;
+  plz?: string;
+  ort?: string;
+}
+
 export interface SubTenant {
   id: string;
   name: string;
+  address: SubTenantAddress | null;
+  contactPerson: string | null;
+  phoneNumber: string | null;
+  email: string | null;
+  rechtsform: string | null;
+  ikNummer: string | null;
   type: "ambulant" | "wg" | "tagespflege" | "intensiv" | "sonstiges";
   description: string | null;
   status: "draft" | "active" | "inactive";
@@ -36,19 +48,61 @@ export async function createSubTenant(input: {
   type?: SubTenant["type"];
   description?: string;
   status?: SubTenant["status"];
+  rechtsform?: string | null;
+  ikNummer?: string | null;
+  address?: SubTenantAddress | null;
+  phoneNumber?: string | null;
+  email?: string | null;
+  contactPerson?: string | null;
 }): Promise<SubTenant> {
   return apiClient.post<SubTenant>("/api/v1/sub-tenants", input);
 }
 
 export async function updateSubTenant(
   id: string,
-  input: { name?: string; status?: "draft" | "active" | "inactive" }
+  input: {
+    name?: string;
+    status?: "draft" | "active" | "inactive";
+    rechtsform?: string | null;
+    ikNummer?: string | null;
+    address?: SubTenantAddress | null;
+    phoneNumber?: string | null;
+    email?: string | null;
+    contactPerson?: string | null;
+  }
 ): Promise<SubTenant> {
   return apiClient.patch<SubTenant>(`/api/v1/sub-tenants/${id}`, input);
 }
 
 export async function deleteSubTenant(id: string): Promise<void> {
   await apiClient.delete<unknown>(`/api/v1/sub-tenants/${id}`);
+}
+
+export interface DeleteTarget {
+  id: string;
+  name: string;
+  isActive?: boolean;
+}
+
+export async function getDeleteTargets(mandantId: string): Promise<DeleteTarget[]> {
+  const response = await apiClient.get<{ data: DeleteTarget[] }>(
+    `/api/v1/mandanten/${mandantId}/teilmandanten/delete-targets`
+  );
+  return response.data;
+}
+
+export async function deleteSubTenantWithSuccessor(
+  mandantId: string,
+  subTenantId: string,
+  successorId: string
+): Promise<void> {
+  await apiClient.delete(`/api/v1/mandanten/${mandantId}/teilmandanten/${subTenantId}`, {
+    body: JSON.stringify({ successorId }),
+  });
+}
+
+export async function deactivateTenant(mandantId: string): Promise<void> {
+  await apiClient.delete(`/api/v1/mandanten/${mandantId}`);
 }
 
 export interface Holding {
@@ -71,6 +125,15 @@ export async function createHolding(input: {
   holdingAddress?: Record<string, unknown>;
 }): Promise<Holding> {
   return apiClient.post<Holding>("/api/v1/holdings", input);
+}
+
+export async function createMandant(input: {
+  name: string;
+  holdingId: string;
+}): Promise<Tenant> {
+  return apiClient.post<Tenant>(`/api/v1/holdings/${input.holdingId}/mandanten`, {
+    name: input.name,
+  });
 }
 
 export async function updateHolding(

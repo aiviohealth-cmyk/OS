@@ -5,6 +5,7 @@ import {
   doctorsDirectory,
   patientDoctors,
   patients,
+  tenants,
 } from "@orai/db";
 import { and, desc, eq, sql } from "@orai/db";
 import type {
@@ -23,21 +24,51 @@ export class DoctorsService {
   async create(data: DoctorCreate) {
     const db = await createTenantDb(this.tenantId);
 
+    const insertValues = {
+      tenantId: this.tenantId,
+      lanr: data.lanr ?? null,
+      nachname: data.nachname,
+      vorname: data.vorname ?? null,
+      titel: data.titel ?? null,
+      fachgebiet: data.fachgebiet ?? null,
+      praxisName: data.praxisName ?? null,
+      strasse: data.strasse ?? null,
+      plz: data.plz ?? null,
+      ort: data.ort ?? null,
+      telefon: data.telefon ?? null,
+      fax: data.fax ?? null,
+      bsnr: data.bsnr ?? null,
+      ...(data.centralDirectoryId && {
+        centralDirectoryId: data.centralDirectoryId,
+        copiedAt: new Date(),
+      }),
+    };
+
+    const updateSet = {
+      nachname: data.nachname,
+      vorname: data.vorname ?? null,
+      titel: data.titel ?? null,
+      fachgebiet: data.fachgebiet ?? null,
+      praxisName: data.praxisName ?? null,
+      strasse: data.strasse ?? null,
+      plz: data.plz ?? null,
+      ort: data.ort ?? null,
+      telefon: data.telefon ?? null,
+      fax: data.fax ?? null,
+      bsnr: data.bsnr ?? null,
+      updatedAt: new Date(),
+      ...(data.centralDirectoryId && {
+        centralDirectoryId: data.centralDirectoryId,
+        copiedAt: new Date(),
+      }),
+    };
+
     const result = await db
       .insert(doctors)
-      .values({
-        tenantId: this.tenantId,
-        lanr: data.lanr,
-        nachname: data.nachname,
-        vorname: data.vorname,
-        titel: data.titel,
-        fachgebiet: data.fachgebiet,
-        strasse: data.strasse,
-        plz: data.plz,
-        ort: data.ort,
-        telefon: data.telefon,
-        fax: data.fax,
-        bsnr: data.bsnr,
+      .values(insertValues)
+      .onConflictDoUpdate({
+        target: [doctors.tenantId, doctors.lanr],
+        set: updateSet,
       })
       .returning();
 
@@ -75,19 +106,22 @@ export class DoctorsService {
           vorname: doctors.vorname,
           titel: doctors.titel,
           fachgebiet: doctors.fachgebiet,
+          praxisName: doctors.praxisName,
           strasse: doctors.strasse,
           plz: doctors.plz,
           ort: doctors.ort,
           telefon: doctors.telefon,
           fax: doctors.fax,
           bsnr: doctors.bsnr,
+          centralDirectoryId: doctors.centralDirectoryId,
+          copiedAt: doctors.copiedAt,
           createdAt: doctors.createdAt,
           updatedAt: doctors.updatedAt,
           syncStatus: sql<`in_sync` | `out_of_sync` | `not_found`>`CASE
             WHEN doctors.lanr IS NULL THEN 'not_found'
             WHEN doctors_directory.lanr IS NULL THEN 'not_found'
             WHEN doctors.strasse IS DISTINCT FROM doctors_directory.street
-              OR doctors.plz IS DISTINCT FROM doctors_directory.postalcode
+              OR doctors.plz IS DISTINCT FROM doctors_directory.postal_code
               OR doctors.ort IS DISTINCT FROM doctors_directory.city
               OR doctors.vorname IS DISTINCT FROM doctors_directory.vorname
               OR doctors.nachname IS DISTINCT FROM doctors_directory.nachname
@@ -125,6 +159,7 @@ export class DoctorsService {
     if (data.vorname !== undefined) updateData.vorname = data.vorname;
     if (data.titel !== undefined) updateData.titel = data.titel;
     if (data.fachgebiet !== undefined) updateData.fachgebiet = data.fachgebiet;
+    if (data.praxisName !== undefined) updateData.praxisName = data.praxisName;
     if (data.strasse !== undefined) updateData.strasse = data.strasse;
     if (data.plz !== undefined) updateData.plz = data.plz;
     if (data.ort !== undefined) updateData.ort = data.ort;
@@ -144,7 +179,6 @@ export class DoctorsService {
   async delete(id: string) {
     const db = await createTenantDb(this.tenantId);
 
-    // Check if doctor is in use
     const inUse = await db
       .select({ count: sql<number>`COUNT(*)` })
       .from(patientDoctors)
@@ -163,7 +197,6 @@ export class DoctorsService {
     return result[0];
   }
 
-  // Patient-Doctor relationship methods
   async findPatientDoctors(patientId: string) {
     const db = await createTenantDb(this.tenantId);
 
@@ -181,7 +214,6 @@ export class DoctorsService {
   async assignDoctorToPatient(patientId: string, data: PatientDoctorAssign) {
     const db = await createTenantDb(this.tenantId);
 
-    // Verify patient exists and belongs to tenant
     const patient = await db.query.patients?.findFirst({
       where: and(eq(patients.id, patientId), eq(patients.tenantId, this.tenantId)),
     });
@@ -190,7 +222,6 @@ export class DoctorsService {
       throw new Error("Patient not found");
     }
 
-    // Verify doctor exists and belongs to tenant
     const doctor = await db.query.doctors?.findFirst({
       where: and(eq(doctors.id, data.doctorId), eq(doctors.tenantId, this.tenantId)),
     });
@@ -365,7 +396,7 @@ export class DoctorsService {
 
     const dirEntry = directoryEntry[0];
 
-    const updateData: Partial<typeof doctors.$inferInsert> = {
+    const updateData: Partial<typeof doctors.$inferInsert> & Record<string, unknown> = {
       strasse: dirEntry.street,
       plz: dirEntry.postalCode,
       ort: dirEntry.city,
@@ -375,10 +406,185 @@ export class DoctorsService {
       updatedAt: new Date(),
     };
 
+    if (!tenantDoctor.copiedAt) {
+      updateData.copiedAt = new Date();
+    }
+
+    if (!tenantDoctor.centralDirectoryId && dirEntry.id) {
+      updateData.centralDirectoryId = dirEntry.id;
+    }
+
     const result = await db
       .update(doctors)
       .set(updateData)
       .where(and(eq(doctors.id, doctorId), eq(doctors.tenantId, this.tenantId)))
+      .returning();
+
+    return result[0];
+  }
+
+  async getSyncSummary() {
+    const db = await createTenantDb(this.tenantId);
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+    const currentDay = now.getDate();
+
+    const tenantResult = await db
+      .select()
+      .from(tenants)
+      .where(eq(tenants.id, this.tenantId))
+      .limit(1);
+
+    if (!tenantResult || tenantResult.length === 0) {
+      throw new Error("Tenant not found");
+    }
+
+    const tenantData = tenantResult[0];
+    const dismissedAt = tenantData.doctorSyncNotificationDismissedAt;
+
+    const isAfter25th = currentDay >= 26;
+
+    let dismissedThisMonth = false;
+    let dismissedUntil: string | null = null;
+    if (dismissedAt) {
+      const dismissedDate = new Date(dismissedAt);
+      dismissedThisMonth =
+        dismissedDate.getFullYear() === currentYear && dismissedDate.getMonth() === currentMonth;
+      if (dismissedThisMonth) {
+        const nextCycle = new Date(currentYear, currentMonth + 1, 26);
+        dismissedUntil = nextCycle.toISOString();
+      }
+    }
+
+    const result = await db
+      .select({
+        id: doctors.id,
+        lanr: doctors.lanr,
+        copiedAt: doctors.copiedAt,
+        centralDirectoryId: doctors.centralDirectoryId,
+        street: doctors.strasse,
+        postalCode: doctors.plz,
+        city: doctors.ort,
+        vorname: doctors.vorname,
+        nachname: doctors.nachname,
+        directoryStreet: doctorsDirectory.street,
+        directoryPostalCode: doctorsDirectory.postalCode,
+        directoryCity: doctorsDirectory.city,
+        directoryVorname: doctorsDirectory.vorname,
+        directoryNachname: doctorsDirectory.nachname,
+        directoryUpdatedAt: doctorsDirectory.updatedAt,
+      })
+      .from(doctors)
+      .leftJoin(doctorsDirectory, eq(doctorsDirectory.lanr, doctors.lanr))
+      .where(
+        and(
+          eq(doctors.tenantId, this.tenantId),
+          sql`${doctors.copiedAt} IS NOT NULL`,
+          sql`${doctorsDirectory.lanr} IS NOT NULL`
+        )
+      );
+
+    let outOfSyncCount = 0;
+
+    for (const doctor of result) {
+      const hasDiff =
+        doctor.street !== doctor.directoryStreet ||
+        doctor.postalCode !== doctor.directoryPostalCode ||
+        doctor.city !== doctor.directoryCity ||
+        doctor.vorname !== doctor.directoryVorname ||
+        doctor.nachname !== doctor.directoryNachname;
+
+      if (hasDiff) {
+        outOfSyncCount++;
+      }
+    }
+
+    const hasMonthlyNotification = isAfter25th && !dismissedThisMonth && outOfSyncCount > 0;
+
+    return {
+      hasMonthlyNotification,
+      outOfSyncCopiedCount: outOfSyncCount,
+      dismissedUntil,
+      isAfter25th,
+      totalCopiedDoctors: result.length,
+    };
+  }
+
+  async adoptAll() {
+    const db = await createTenantDb(this.tenantId);
+
+    const result = await db
+      .select({
+        id: doctors.id,
+        lanr: doctors.lanr,
+        copiedAt: doctors.copiedAt,
+        centralDirectoryId: doctors.centralDirectoryId,
+        street: doctors.strasse,
+        plz: doctors.plz,
+        ort: doctors.ort,
+        vorname: doctors.vorname,
+        nachname: doctors.nachname,
+        directoryStreet: doctorsDirectory.street,
+        directoryPostalCode: doctorsDirectory.postalCode,
+        directoryCity: doctorsDirectory.city,
+        directoryVorname: doctorsDirectory.vorname,
+        directoryNachname: doctorsDirectory.nachname,
+      })
+      .from(doctors)
+      .leftJoin(doctorsDirectory, eq(doctorsDirectory.lanr, doctors.lanr))
+      .where(
+        and(
+          eq(doctors.tenantId, this.tenantId),
+          sql`${doctors.copiedAt} IS NOT NULL`,
+          sql`${doctorsDirectory.lanr} IS NOT NULL`
+        )
+      );
+
+    const adopted: any[] = [];
+
+    for (const doctor of result) {
+      const hasDiff =
+        doctor.street !== doctor.directoryStreet ||
+        doctor.plz !== doctor.directoryPostalCode ||
+        doctor.ort !== doctor.directoryCity ||
+        doctor.vorname !== doctor.directoryVorname ||
+        doctor.nachname !== doctor.directoryNachname;
+
+      if (hasDiff) {
+        const updated = await db
+          .update(doctors)
+          .set({
+            strasse: doctor.directoryStreet ?? undefined,
+            plz: doctor.directoryPostalCode ?? undefined,
+            ort: doctor.directoryCity ?? undefined,
+            vorname: doctor.directoryVorname ?? undefined,
+            nachname: doctor.directoryNachname ?? undefined,
+            copiedAt: new Date(),
+            updatedAt: new Date(),
+          })
+          .where(eq(doctors.id, doctor.id))
+          .returning();
+
+        if (updated[0]) {
+          adopted.push(updated[0]);
+        }
+      }
+    }
+
+    return { adopted, count: adopted.length };
+  }
+
+  async dismissNotification() {
+    const db = await createTenantDb(this.tenantId);
+
+    const result = await db
+      .update(tenants)
+      .set({
+        doctorSyncNotificationDismissedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(tenants.id, this.tenantId))
       .returning();
 
     return result[0];

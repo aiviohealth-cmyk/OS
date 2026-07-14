@@ -1,11 +1,11 @@
 "use client";
 
-import { Archive, MoreVertical, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Archive, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 
 export interface ContextMenuItem {
-  id: "edit" | "add-teilmandant" | "add-holding" | "archive" | "delete";
+  id: string;
   label: string;
   icon: ReactNode;
   variant?: "default" | "danger";
@@ -22,11 +22,18 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const ref = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     function handleOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        ref.current &&
+        !ref.current.contains(target) &&
+        menuRef.current &&
+        !menuRef.current.contains(target)
+      ) {
         setOpen(false);
       }
     }
@@ -74,6 +81,7 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
       {open &&
         ReactDOM.createPortal(
           <div
+            ref={menuRef}
             role="menu"
             aria-label="Aktionen"
             className="absolute bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg py-1 z-[9999] animate-in fade-in-0 duration-200"
@@ -116,21 +124,21 @@ export function ContextMenu({ items, side = "right" }: ContextMenuProps) {
 }
 
 interface OrganigrammContextMenuProps {
-  nodeType: "holding" | "mandant" | "teilmandant";
   onEdit?: () => void;
-  onAddTeilmandant?: () => void;
-  onAddHolding?: () => void;
+  onAddChild?: (childType: "holding" | "mandant" | "teilmandant") => void;
+  addableTypes?: string[];
   onArchive?: () => void;
   onDelete?: () => void;
+  nodeType?: "holding" | "mandant" | "teilmandant";
 }
 
 export function OrganigrammContextMenu({
-  nodeType,
   onEdit,
-  onAddTeilmandant,
-  onAddHolding,
+  onAddChild,
+  addableTypes = [],
   onArchive,
   onDelete,
+  nodeType,
 }: OrganigrammContextMenuProps) {
   const items: ContextMenuItem[] = [];
 
@@ -143,34 +151,45 @@ export function OrganigrammContextMenu({
     });
   }
 
-  if (onAddTeilmandant) {
-    items.push({
-      id: "add-teilmandant",
-      label: "Teilmandant hinzufügen",
-      icon: <Users className="w-5 h-5" strokeWidth={2} />,
-      onClick: onAddTeilmandant,
-    });
+  if (onAddChild) {
+    for (const childType of addableTypes) {
+      if (childType === "holding") {
+        items.push({
+          id: "add-holding",
+          label: "Holding",
+          icon: <Plus className="w-5 h-5" strokeWidth={2} />,
+          onClick: () => onAddChild("holding"),
+        });
+      }
+      if (childType === "mandant") {
+        items.push({
+          id: "add-mandant",
+          label: "Mandant",
+          icon: <Plus className="w-5 h-5" strokeWidth={2} />,
+          onClick: () => onAddChild("mandant"),
+        });
+      }
+      if (childType === "teilmandant") {
+        items.push({
+          id: "add-teilmandant",
+          label: "Teilmandant",
+          icon: <Plus className="w-5 h-5" strokeWidth={2} />,
+          onClick: () => onAddChild("teilmandant"),
+        });
+      }
+    }
   }
 
-  if (onAddHolding) {
-    items.push({
-      id: "add-holding",
-      label: "Mandanten hinzufügen",
-      icon: <Plus className="w-5 h-5" strokeWidth={2} />,
-      onClick: onAddHolding,
-    });
-  }
-
-  if (onArchive) {
+  if (onArchive && nodeType === "mandant") {
     items.push({
       id: "archive",
-      label: "Archivieren",
+      label: "Deaktivieren",
       icon: <Archive className="w-5 h-5" strokeWidth={2} />,
       onClick: onArchive,
     });
   }
 
-  if (onDelete) {
+  if (onDelete && nodeType === "teilmandant") {
     items.push({
       id: "delete",
       label: "Löschen",

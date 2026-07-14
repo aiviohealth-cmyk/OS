@@ -394,12 +394,14 @@ export const DoctorCreateSchema = z.object({
   vorname: z.string().nullable().optional().default(""),
   titel: z.string().nullable().optional().default(""),
   fachgebiet: z.string().optional(),
+  praxisName: z.string().optional().nullable(),
   strasse: z.string().optional(),
   plz: z.string().optional(),
   ort: z.string().optional(),
   telefon: z.string().optional(),
   fax: z.string().optional(),
   bsnr: z.string().optional(),
+  centralDirectoryId: z.string().uuid().optional(),
 });
 
 export const DoctorUpdateSchema = DoctorCreateSchema.partial();

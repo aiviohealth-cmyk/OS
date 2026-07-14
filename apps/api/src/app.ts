@@ -33,6 +33,7 @@ import { registerUsersModule } from "./modules/users/index.js";
 import { registerSubTenantsModule } from "./modules/sub-tenants/index.js";
 import { registerImportModule } from "./modules/import/index.js";
 import { registerHoldingsModule } from "./modules/holdings/index.js";
+import { registerMandantenModule } from "./modules/mandanten/index.js";
 import { registerReportsModule } from "./modules/reports/index.js";
 import { registerReportingModule } from "./modules/reporting/index.js";
 import { registerCareTransitionsModule } from "./modules/care_transitions/index.js";
@@ -157,6 +158,7 @@ export async function build(opts: BuildOptions = {}) {
   await registerSubTenantsModule(app);
   await registerImportModule(app);
   await registerHoldingsModule(app);
+  await registerMandantenModule(app);
   await registerReportsModule(app);
   await registerReportingModule(app);
   await registerTasksModule(app);
