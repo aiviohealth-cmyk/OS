@@ -14,6 +14,15 @@ export { dtaExportService, DTAExportService } from "./dta-export.js";
 export { ruleEngine, RuleEngine } from "./rule-engine.js";
 export { elnwGenerator, ElnwGenerator } from "./elnw-generator.js";
 export {
+  EdifactEncoder,
+  buildEdifactExport,
+  edifactEncoder,
+} from "./edifact-encoder.js";
+export type {
+  EdifactExportInput,
+  EdifactExportResult,
+} from "./edifact-encoder.js";
+export {
   elnwClearinghouse,
   NClearinghouseConnector,
   StubElnwClearinghouse,
@@ -31,3 +40,7 @@ export {
   gkvExportValidator,
   GkvExportValidator,
 } from "./gkv-export-validator.js";
+export {
+  elnwBundleBuilder,
+  ElnwBundleBuilder,
+} from "./elnw-bundle-builder.js";

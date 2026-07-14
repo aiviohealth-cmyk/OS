@@ -31,6 +31,13 @@ interface TenantConfig {
   datenschutzbeauftragterName?: string | null;
   datenschutzbeauftragterEmail?: string | null;
   leistungsgrundlagen?: LeistungsgrundlagenConfig | null;
+  ikNumber?: string | null;
+  kimAddress?: string | null;
+  tiGatewayProvider?: "rise" | "famedly" | "akquinet" | "eigener" | null;
+  smcbCardId?: string | null;
+  approvedKassen?: string | null;
+  billingAgencyName?: string | null;
+  billingAgencyIk?: string | null;
 }
 
 interface TenantData {
@@ -112,7 +119,7 @@ interface ImpactPreviewData {
   };
 }
 
-type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter";
+type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter" | "ti-abrechnung";
 
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
 
@@ -167,6 +174,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "leistungen", label: "Leistungskataloge" },
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
   { key: "mitarbeiter", label: "Mitarbeiter:innen" },
+  { key: "ti-abrechnung", label: "TI & Abrechnung" },
 ];
 
 function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
@@ -2824,6 +2832,386 @@ function MitarbeiterTab({
   );
 }
 
+// ─── Tab 5: TI & Abrechnung ───────────────────────────────────────────────────
+
+interface TiAbrechnungFormData {
+  ikNumber: string;
+  kimAddress: string;
+  tiGatewayProvider: "rise" | "famedly" | "akquinet" | "eigener" | "";
+  smcbCardId: string;
+  approvedKassen: string;
+  billingAgencyName: string;
+  billingAgencyIk: string;
+}
+
+function validateIkNummerModulo10(value: string): string | null {
+  if (!value) return null;
+  if (!/^\d{9}$/.test(value)) {
+    return "IK-Nummer muss genau 9 Ziffern enthalten";
+  }
+
+  const digits = value.split("").map((d) => Number.parseInt(d, 10));
+  const checkDigit = digits[8];
+  const sum = digits.slice(0, 8).reduce((acc, digit, index) => {
+    const weight = index % 2 === 0 ? 2 : 1;
+    const product = digit * weight;
+    return acc + (product > 9 ? product - 9 : product);
+  }, 0);
+
+  const calculatedCheckDigit = (10 - (sum % 10)) % 10;
+
+  if (calculatedCheckDigit !== checkDigit) {
+    return `Ungültige IK-Nummer: Prüfziffer sollte ${calculatedCheckDigit} sein, ist aber ${checkDigit}`;
+  }
+
+  return null;
+}
+
+function validateKimAddress(value: string): string | null {
+  if (!value) return null;
+  const kimRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.kim\.telematik$/;
+  if (!kimRegex.test(value)) {
+    return "KIM-Adresse muss das Format <name>@<domain>.kim.telematik haben";
+  }
+  return null;
+}
+
+function TiAbrechnungTab({
+  tenant,
+  onSaved,
+}: {
+  tenant: TenantData | null;
+  onSaved: (msg: string) => void;
+}) {
+  const cfg = tenant?.config;
+  const [form, setForm] = useState<TiAbrechnungFormData>({
+    ikNumber: tenant?.ikNummer ?? cfg?.ikNumber ?? "",
+    kimAddress: (cfg?.kimAddress as string) ?? "",
+    tiGatewayProvider:
+      (cfg?.tiGatewayProvider as "rise" | "famedly" | "akquinet" | "eigener") ?? "",
+    smcbCardId: (cfg?.smcbCardId as string) ?? "",
+    approvedKassen: (cfg?.approvedKassen as string) ?? "",
+    billingAgencyName: (cfg?.billingAgencyName as string) ?? "",
+    billingAgencyIk: (cfg?.billingAgencyIk as string) ?? "",
+  });
+  const [initialSnapshot, setInitialSnapshot] = useState<TiAbrechnungFormData | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
+
+  useEffect(() => {
+    if (tenant && initialSnapshot === null) {
+      const snapshot = {
+        ikNumber: tenant?.ikNummer ?? "",
+        kimAddress: (cfg?.kimAddress as string) ?? "",
+        tiGatewayProvider:
+          (cfg?.tiGatewayProvider as "rise" | "famedly" | "akquinet" | "eigener") ?? "",
+        smcbCardId: (cfg?.smcbCardId as string) ?? "",
+        approvedKassen: (cfg?.approvedKassen as string) ?? "",
+        billingAgencyName: (cfg?.billingAgencyName as string) ?? "",
+        billingAgencyIk: (cfg?.billingAgencyIk as string) ?? "",
+      };
+      setInitialSnapshot(snapshot);
+      setForm(snapshot);
+    }
+  }, [tenant, cfg, initialSnapshot]);
+
+  const isDirty =
+    initialSnapshot !== null &&
+    (form.ikNumber !== initialSnapshot.ikNumber ||
+      form.kimAddress !== initialSnapshot.kimAddress ||
+      form.tiGatewayProvider !== initialSnapshot.tiGatewayProvider ||
+      form.smcbCardId !== initialSnapshot.smcbCardId ||
+      form.approvedKassen !== initialSnapshot.approvedKassen ||
+      form.billingAgencyName !== initialSnapshot.billingAgencyName ||
+      form.billingAgencyIk !== initialSnapshot.billingAgencyIk);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+        return "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
+
+  function set(field: keyof TiAbrechnungFormData, value: string) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setFieldErrors({});
+
+    const errors: Record<string, string | undefined> = {};
+
+    if (!form.ikNumber) {
+      errors.ikNumber = "Dieses Feld ist erforderlich";
+    } else {
+      const ikError = validateIkNummerModulo10(form.ikNumber);
+      if (ikError) errors.ikNumber = ikError;
+    }
+
+    if (!form.kimAddress) {
+      errors.kimAddress = "Dieses Feld ist erforderlich";
+    } else {
+      const kimError = validateKimAddress(form.kimAddress);
+      if (kimError) errors.kimAddress = kimError;
+    }
+
+    if (!form.tiGatewayProvider) {
+      errors.tiGatewayProvider = "Dieses Feld ist erforderlich";
+    }
+
+    if (!form.smcbCardId) {
+      errors.smcbCardId = "Dieses Feld ist erforderlich";
+    }
+
+    if (!form.approvedKassen) {
+      errors.approvedKassen = "Dieses Feld ist erforderlich";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await apiClient.put("/api/v1/settings/tenant/config", {
+        ikNumber: form.ikNumber || null,
+        kimAddress: form.kimAddress || null,
+        tiGatewayProvider: form.tiGatewayProvider || null,
+        smcbCardId: form.smcbCardId || null,
+        approvedKassen: form.approvedKassen || null,
+        billingAgencyName: form.billingAgencyName || null,
+        billingAgencyIk: form.billingAgencyIk || null,
+      });
+      setInitialSnapshot(form);
+      onSaved("TI & Abrechnung Daten gespeichert");
+    } catch {
+      setError("Fehler beim Speichern. Bitte erneut versuchen.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const tiGatewayOptions = [
+    { value: "rise", label: "Rise Health" },
+    { value: "famedly", label: "Famedly" },
+    { value: "akquinet", label: "akquinet" },
+    { value: "eigener", label: "Eigener Gateway" },
+  ];
+
+  return (
+    <form onSubmit={handleSave} className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+              TI-Konnektivität
+            </h2>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-1">
+              <label
+                htmlFor="ik-number"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                IK-Nummer <span className="text-red-600">*</span>
+              </label>
+              <Input
+                id="ik-number"
+                value={form.ikNumber}
+                onChange={(e) => {
+                  set("ikNumber", e.target.value);
+                  if (fieldErrors.ikNumber) setFieldErrors({ ...fieldErrors, ikNumber: undefined });
+                }}
+                placeholder="123456789"
+                maxLength={9}
+                pattern="\d{9}"
+              />
+              {fieldErrors.ikNumber && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNumber}</p>
+              )}
+              <p className="text-xs text-gray-500">
+                9-stellige IK-Nummer mit Prüfziffer (Modulo-10-Verfahren)
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="kim-address"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                KIM-Adresse <span className="text-red-600">*</span>
+              </label>
+              <Input
+                id="kim-address"
+                value={form.kimAddress}
+                onChange={(e) => {
+                  set("kimAddress", e.target.value);
+                  if (fieldErrors.kimAddress)
+                    setFieldErrors({ ...fieldErrors, kimAddress: undefined });
+                }}
+                placeholder="praxis@domain.kim.telematik"
+              />
+              {fieldErrors.kimAddress && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.kimAddress}</p>
+              )}
+              <p className="text-xs text-gray-500">Format: name@domain.kim.telematik</p>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="ti-gateway-provider"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                TI-Gateway-Provider <span className="text-red-600">*</span>
+              </label>
+              <select
+                id="ti-gateway-provider"
+                value={form.tiGatewayProvider}
+                onChange={(e) => {
+                  set("tiGatewayProvider", e.target.value);
+                  if (fieldErrors.tiGatewayProvider)
+                    setFieldErrors({ ...fieldErrors, tiGatewayProvider: undefined });
+                }}
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+              >
+                <option value="">Bitte auswählen</option>
+                {tiGatewayOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.tiGatewayProvider && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.tiGatewayProvider}</p>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="smcb-card-id"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                SMC-B-Karten-ID <span className="text-red-600">*</span>
+              </label>
+              <Input
+                id="smcb-card-id"
+                value={form.smcbCardId}
+                onChange={(e) => {
+                  set("smcbCardId", e.target.value);
+                  if (fieldErrors.smcbCardId)
+                    setFieldErrors({ ...fieldErrors, smcbCardId: undefined });
+                }}
+                placeholder="SMC-B Karten-ID"
+              />
+              {fieldErrors.smcbCardId && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.smcbCardId}</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Abrechnung</h2>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-1">
+              <label
+                htmlFor="approved-kassen"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Zugelassene Kassen <span className="text-red-600">*</span>
+              </label>
+              <textarea
+                id="approved-kassen"
+                value={form.approvedKassen}
+                onChange={(e) => {
+                  set("approvedKassen", e.target.value);
+                  if (fieldErrors.approvedKassen)
+                    setFieldErrors({ ...fieldErrors, approvedKassen: undefined });
+                }}
+                placeholder="IK-Nummern durch Komma getrennt (z.B. 123456789, 987654321)"
+                rows={4}
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] resize-none"
+              />
+              {fieldErrors.approvedKassen && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.approvedKassen}</p>
+              )}
+              <p className="text-xs text-gray-500">
+                IK-Nummern der zugelassenen Krankenkassen (kommagetrennt)
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="billing-agency-name"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Abrechnungsstelle
+              </label>
+              <Input
+                id="billing-agency-name"
+                value={form.billingAgencyName}
+                onChange={(e) => set("billingAgencyName", e.target.value)}
+                placeholder="Name der Abrechnungsstelle"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="billing-agency-ik"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Abrechnungsstelle IK
+              </label>
+              <Input
+                id="billing-agency-ik"
+                value={form.billingAgencyIk}
+                onChange={(e) => set("billingAgencyIk", e.target.value)}
+                placeholder="IK-Nummer der Abrechnungsstelle"
+                maxLength={9}
+                pattern="\d{9}"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+      <div className="flex items-center justify-end gap-3">
+        {isDirty && (
+          <output aria-live="polite" className="flex items-center gap-1.5 text-sm">
+            <span className="w-2 h-2 rounded-full bg-[var(--status-warning-text-light)] dark:bg-[var(--status-warning-text-dark)]" />
+            <span className="text-[var(--status-warning-text-light)] dark:text-[var(--status-warning-text-dark)] font-medium">
+              Nicht gespeicherte Änderungen
+            </span>
+          </output>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          isLoading={saving}
+          disabled={!isDirty}
+          aria-disabled={!isDirty}
+        >
+          Speichern
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 // ─── Tenant Selector ──────────────────────────────────────────────────────────
 
 function TenantSelector({
@@ -3063,6 +3451,7 @@ function MeinPflegedienstContent({
           {activeTab === "mitarbeiter" && (
             <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
           )}
+          {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
         </div>
       </div>
 

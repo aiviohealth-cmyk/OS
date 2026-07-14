@@ -15,8 +15,9 @@
  *   - Paginates each PLZ until moreResults=false
  *   - Upserts via LANR conflict key (doctors without LANR may appear multiple
  *     times across overlapping search radii — known limitation)
- *   - Rate limit: 200ms delay between requests (~5 req/s)
- *   - Estimated runtime for full crawl: ~10,813 × 200ms = 36min + pagination ≈ 45–90min
+ *   - Rate limit: 2s delay between requests (~0.5 req/s) to avoid 116117.de WAF blocks
+ *   - Retries: 3 attempts with 10s backoff on HTTP 500 (GRAAAAAA-12135)
+ *   - Estimated runtime for full crawl: ~10,813 × 2s = ~6h
  *
  * Usage:
  *   pnpm db:crawl-kbv            # Full crawl (~10,813 PLZ codes)
@@ -32,7 +33,9 @@ import { GERMAN_PLZ_LIST } from "./plz-list.js";
 const API_URL = "https://arztsuche.116117.de/api/data";
 const AUTH = "Basic YmRwczpma3I0OTNtdmdfZg==";
 const PAGE_SIZE = 120;
-const RATE_LIMIT_MS = 200;
+const RATE_LIMIT_MS = 2_000; // 2s between PLZ codes → ~0.5 req/s, avoids 116117.de WAF block
+const RETRY_DELAY_MS = 10_000; // 10s backoff on HTTP 500 before retry
+const MAX_RETRIES = 3;
 const BATCH_SIZE = 500;
 const FULL_CRAWL_RADIUS_KM = 8;
 
@@ -73,7 +76,12 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<ApiResponse | null> {
+async function fetchDoctors(
+  plz: string,
+  page: number,
+  radiusKm = 50,
+  attempt = 0
+): Promise<ApiResponse | null> {
   const payload = {
     r: radiusKm,
     locType: "PLZ",
@@ -110,6 +118,17 @@ async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<A
     });
 
     if (!resp.ok) {
+      clearTimeout(timer);
+      if (attempt < MAX_RETRIES) {
+        process.stderr.write(
+          `  [retry ${attempt + 1}/${MAX_RETRIES}] PLZ ${plz} p${page}: HTTP ${resp.status} — waiting ${RETRY_DELAY_MS}ms\n`
+        );
+        await sleep(RETRY_DELAY_MS);
+        return fetchDoctors(plz, page, radiusKm, attempt + 1);
+      }
+      process.stderr.write(
+        `  [skip] PLZ ${plz} p${page}: HTTP ${resp.status} after ${MAX_RETRIES} retries\n`
+      );
       return null;
     }
 
