@@ -4,6 +4,7 @@
 
 -- ── Enums ────────────────────────────────────────────────────────────────────
 
+DO $$ BEGIN
 CREATE TYPE "public"."shift_type" AS ENUM(
   'morning',
   'afternoon',
@@ -12,16 +13,22 @@ CREATE TYPE "public"."shift_type" AS ENUM(
   'on_call',
   'custom'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE TYPE "public"."shift_status" AS ENUM(
   'draft',
   'published',
   'confirmed',
   'cancelled'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE TYPE "public"."availability_type" AS ENUM(
   'available',
   'unavailable',
@@ -30,11 +37,13 @@ CREATE TYPE "public"."availability_type" AS ENUM(
   'training',
   'requested_off'
 );
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
 --> statement-breakpoint
 
 -- ── shifts ───────────────────────────────────────────────────────────────────
 
-CREATE TABLE "shifts" (
+CREATE TABLE IF NOT EXISTS "shifts" (
   "id"           text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id"    text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "staff_id"     text NOT NULL REFERENCES "staff"("id") ON DELETE RESTRICT,
@@ -51,43 +60,55 @@ CREATE TABLE "shifts" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "idx_shifts_tenant_date" ON "shifts"("tenant_id", "shift_date") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_shifts_tenant_date" ON "shifts"("tenant_id", "shift_date") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX "idx_shifts_tenant_staff" ON "shifts"("tenant_id", "staff_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_shifts_tenant_staff" ON "shifts"("tenant_id", "staff_id") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX "idx_shifts_tenant_status" ON "shifts"("tenant_id", "status") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_shifts_tenant_status" ON "shifts"("tenant_id", "status") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
 
 ALTER TABLE "shifts" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_shifts_select" ON "shifts"
   FOR SELECT USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_shifts_insert" ON "shifts"
   FOR INSERT WITH CHECK (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_shifts_update" ON "shifts"
   FOR UPDATE
   USING ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text))
   WITH CHECK ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_shifts_delete" ON "shifts"
   FOR DELETE USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
 -- ── shift_templates ──────────────────────────────────────────────────────────
 
-CREATE TABLE "shift_templates" (
+CREATE TABLE IF NOT EXISTS "shift_templates" (
   "id"                      text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id"               text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "name"                    varchar(100) NOT NULL,
@@ -101,39 +122,51 @@ CREATE TABLE "shift_templates" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "idx_shift_templates_tenant" ON "shift_templates"("tenant_id") WHERE "is_active" = true;
+CREATE INDEX IF NOT EXISTS "idx_shift_templates_tenant" ON "shift_templates"("tenant_id") WHERE "is_active" = true;
 --> statement-breakpoint
 
 ALTER TABLE "shift_templates" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_shift_templates_select" ON "shift_templates"
   FOR SELECT USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_shift_templates_insert" ON "shift_templates"
   FOR INSERT WITH CHECK (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_shift_templates_update" ON "shift_templates"
   FOR UPDATE
   USING ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text))
   WITH CHECK ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_shift_templates_delete" ON "shift_templates"
   FOR DELETE USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
 -- ── availability ─────────────────────────────────────────────────────────────
 
-CREATE TABLE "availability" (
+CREATE TABLE IF NOT EXISTS "availability" (
   "id"                text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id"         text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "staff_id"          text NOT NULL REFERENCES "staff"("id") ON DELETE CASCADE,
@@ -147,41 +180,53 @@ CREATE TABLE "availability" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "idx_availability_tenant_staff_date" ON "availability"("tenant_id", "staff_id", "availability_date");
+CREATE INDEX IF NOT EXISTS "idx_availability_tenant_staff_date" ON "availability"("tenant_id", "staff_id", "availability_date");
 --> statement-breakpoint
-CREATE INDEX "idx_availability_tenant_date" ON "availability"("tenant_id", "availability_date");
+CREATE INDEX IF NOT EXISTS "idx_availability_tenant_date" ON "availability"("tenant_id", "availability_date");
 --> statement-breakpoint
 
 ALTER TABLE "availability" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_availability_select" ON "availability"
   FOR SELECT USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_availability_insert" ON "availability"
   FOR INSERT WITH CHECK (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_availability_update" ON "availability"
   FOR UPDATE
   USING ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text))
   WITH CHECK ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_availability_delete" ON "availability"
   FOR DELETE USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
 -- ── qualification_constraints ─────────────────────────────────────────────────
 
-CREATE TABLE "qualification_constraints" (
+CREATE TABLE IF NOT EXISTS "qualification_constraints" (
   "id"                       text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id"                text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "shift_type"               "shift_type" NOT NULL,
@@ -193,31 +238,43 @@ CREATE TABLE "qualification_constraints" (
 );
 --> statement-breakpoint
 
-CREATE INDEX "idx_qualification_constraints_tenant_shift_type" ON "qualification_constraints"("tenant_id", "shift_type");
+CREATE INDEX IF NOT EXISTS "idx_qualification_constraints_tenant_shift_type" ON "qualification_constraints"("tenant_id", "shift_type");
 --> statement-breakpoint
 
 ALTER TABLE "qualification_constraints" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_qualification_constraints_select" ON "qualification_constraints"
   FOR SELECT USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_qualification_constraints_insert" ON "qualification_constraints"
   FOR INSERT WITH CHECK (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_qualification_constraints_update" ON "qualification_constraints"
   FOR UPDATE
   USING ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text))
   WITH CHECK ("tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text));
+EXCEPTION WHEN others THEN null;
+END $$;
 --> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "rls_qualification_constraints_delete" ON "qualification_constraints"
   FOR DELETE USING (
     "tenant_id" = COALESCE(current_setting('app.current_tenant_id', true), ''::text)
   );
+EXCEPTION WHEN others THEN null;
+END $$;

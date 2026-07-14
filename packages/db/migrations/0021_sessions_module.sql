@@ -1,10 +1,18 @@
 -- Session API: Einsatz-Sessions for smartwatch voice documentation
 -- Supports start/stop, transcription chunks, offline sync, and doc release
 
-CREATE TYPE "public"."session_status" AS ENUM('active', 'stopped', 'released', 'synced');--> statement-breakpoint
-CREATE TYPE "public"."session_end_reason" AS ENUM('geofence_exit', 'manual');--> statement-breakpoint
+DO $$ BEGIN
+CREATE TYPE "public"."session_status" AS ENUM('active', 'stopped', 'released', 'synced');
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+CREATE TYPE "public"."session_end_reason" AS ENUM('geofence_exit', 'manual');
+EXCEPTION WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
 
-CREATE TABLE "sessions" (
+CREATE TABLE IF NOT EXISTS "sessions" (
   "id" text PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "patient_id" text NOT NULL REFERENCES "patients"("id") ON DELETE RESTRICT,
@@ -24,7 +32,7 @@ CREATE TABLE "sessions" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now()
 );--> statement-breakpoint
 
-CREATE TABLE "session_transcription_chunks" (
+CREATE TABLE IF NOT EXISTS "session_transcription_chunks" (
   "id" text PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "session_id" text NOT NULL REFERENCES "sessions"("id") ON DELETE CASCADE,
@@ -41,15 +49,23 @@ CREATE TABLE "session_transcription_chunks" (
 ALTER TABLE "sessions" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "session_transcription_chunks" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "tenant_isolation" ON "sessions"
-  USING (tenant_id = current_setting('app.current_tenant_id', true));--> statement-breakpoint
+  USING (tenant_id = current_setting('app.current_tenant_id', true));
+EXCEPTION WHEN others THEN null;
+END $$;
+--> statement-breakpoint
 
+DO $$ BEGIN
 CREATE POLICY "tenant_isolation" ON "session_transcription_chunks"
-  USING (tenant_id = current_setting('app.current_tenant_id', true));--> statement-breakpoint
+  USING (tenant_id = current_setting('app.current_tenant_id', true));
+EXCEPTION WHEN others THEN null;
+END $$;
+--> statement-breakpoint
 
-CREATE INDEX "sessions_tenant_id_idx" ON "sessions" ("tenant_id");--> statement-breakpoint
-CREATE INDEX "sessions_patient_id_idx" ON "sessions" ("patient_id");--> statement-breakpoint
-CREATE INDEX "sessions_staff_id_idx" ON "sessions" ("staff_id");--> statement-breakpoint
-CREATE INDEX "sessions_status_idx" ON "sessions" ("status");--> statement-breakpoint
-CREATE INDEX "sessions_tour_id_idx" ON "sessions" ("tour_id");--> statement-breakpoint
-CREATE INDEX "session_chunks_session_id_idx" ON "session_transcription_chunks" ("session_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_tenant_id_idx" ON "sessions" ("tenant_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_patient_id_idx" ON "sessions" ("patient_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_staff_id_idx" ON "sessions" ("staff_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_status_idx" ON "sessions" ("status");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_tour_id_idx" ON "sessions" ("tour_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "session_chunks_session_id_idx" ON "session_transcription_chunks" ("session_id");--> statement-breakpoint
