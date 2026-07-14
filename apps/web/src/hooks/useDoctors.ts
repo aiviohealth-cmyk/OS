@@ -22,6 +22,27 @@ export interface Doctor {
   syncStatus?: "in_sync" | "out_of_sync" | "not_found";
 }
 
+function mapDoctor(d: any): Doctor {
+  return {
+    id: d.id,
+    firstName: d.firstName ?? d.vorname ?? "",
+    lastName: d.lastName ?? d.nachname ?? "",
+    title: d.title ?? d.titel ?? undefined,
+    fachgebiet: d.fachgebiet ?? undefined,
+    lanr: d.lanr ?? undefined,
+    bsnr: d.bsnr ?? undefined,
+    practiceName: d.practiceName ?? d.praxisName ?? undefined,
+    street: d.street ?? d.strasse ?? undefined,
+    postalCode: d.postalCode ?? d.plz ?? undefined,
+    city: d.city ?? d.ort ?? undefined,
+    phone: d.phone ?? d.telefon ?? undefined,
+    email: d.email ?? undefined,
+    createdAt: d.createdAt,
+    updatedAt: d.updatedAt,
+    syncStatus: d.syncStatus,
+  };
+}
+
 export interface DoctorInput {
   firstName: string;
   lastName: string;
@@ -46,8 +67,8 @@ export function useDoctors(patientId?: string) {
     setIsLoading(true);
     try {
       const url = patientId ? `/api/v1/doctors?patientId=${patientId}` : "/api/v1/doctors";
-      const data = await apiClient.get<{ data?: Doctor[] }>(url);
-      setDoctors(data.data || []);
+      const data = await apiClient.get<{ data?: any[] }>(url);
+      setDoctors((data.data || []).map(mapDoctor));
     } catch (err) {
       setError(err instanceof Error ? err : new Error("Failed to fetch doctors"));
     } finally {

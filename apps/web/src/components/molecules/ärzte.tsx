@@ -4,6 +4,7 @@ import { type Doctor, formatDoctorName, useDoctors } from "@/hooks/useDoctors";
 import { useDoctorSync, type SyncDiff } from "@/hooks/useDoctorSync";
 import { apiClient } from "@/lib/api/client";
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
+import { ClipboardList, PenLine, Trash2 } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -204,24 +205,24 @@ export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
                         className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
                         aria-label="Unterschiede anzeigen"
                       >
-                        📋
+                        <ClipboardList className="w-4 h-4" />
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => handleEdit(doctor)}
-                      className="text-xs text-[var(--brand-ink)] hover:text-[var(--brand-ink)] font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                      className="text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
                       aria-label="Arzt bearbeiten"
                     >
-                      ✏
+                      <PenLine className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(doctor.id)}
-                      className="text-xs text-red-600 hover:text-red-700 font-medium min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                      className="text-red-600 hover:text-red-700 min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
                       aria-label="Arzt löschen"
                     >
-                      🗑
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
