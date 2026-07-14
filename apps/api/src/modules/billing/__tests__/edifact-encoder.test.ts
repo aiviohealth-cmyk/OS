@@ -76,7 +76,7 @@ describe("EDIFACT Encoder Service (§105 SGB XI DTA-Format)", () => {
       .insert(leistungskomplexe)
       .values({
         bundesland: "NRW",
-lkNumber: "LK99-EDIFACT-CI",
+lkNumber: "LK99-ENC",
         name: "Grundpflege (CI Test)",
         sgbType: "XI",
         basePriceCents: 2500,
