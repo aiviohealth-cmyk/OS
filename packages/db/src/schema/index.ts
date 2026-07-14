@@ -74,6 +74,7 @@ export * from "./payments.js";
 export * from "./payment_matches.js";
 export * from "./factoring_assignments.js";
 export * from "./elnw_submissions.js";
+export * from "./elnw_bundles.js";
 export * from "./holdings.js";
 export * from "./user_holding_memberships.js";
 export * from "./dunning_cases.js";
