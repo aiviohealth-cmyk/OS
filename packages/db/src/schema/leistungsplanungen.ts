@@ -46,6 +46,10 @@ export const leistungsplanungen = pgTable("leistungsplanungen", {
   }>(),
   signatureDocumentType: text("signature_document_type").default("kv"),
   signedDocumentId: text("signed_document_id"),
+  // Added migration 0128
+  kvStatus: text("kv_status").default("entwurf"),
+  signaturToken: text("signatur_token"),
+  signaturExpiresAt: timestamp("signatur_expires_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
