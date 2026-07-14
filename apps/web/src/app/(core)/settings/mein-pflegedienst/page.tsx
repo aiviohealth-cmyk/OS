@@ -2853,7 +2853,7 @@ function validateIkNummerModulo10(value: string): string | null {
   const digits = value.split("").map((d) => Number.parseInt(d, 10));
   const checkDigit = digits[8];
   const sum = digits.slice(0, 8).reduce((acc, digit, index) => {
-    const weight = index % 2 === 0 ? 1 : 2;
+    const weight = index % 2 === 0 ? 2 : 1;
     const product = digit * weight;
     return acc + (product > 9 ? product - 9 : product);
   }, 0);

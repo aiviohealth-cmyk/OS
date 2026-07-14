@@ -220,6 +220,18 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 
 **Schema:** `packages/db/src/schema/holdings.ts`, `packages/db/src/schema/tenants.ts`
 
+### eLNW & EDIFACT (Bundles)
+
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `POST /api/v1/billing/bundles/generate` | `apps/api/src/modules/billing/routes/elnw.ts` | Authenticated |
+| `GET /api/v1/billing/bundles` | `apps/api/src/modules/billing/routes/elnw.ts` | Authenticated |
+| `GET /api/v1/billing/bundles/:id` | `apps/api/src/modules/billing/routes/elnw.ts` | Authenticated |
+
+**Service Layer:** `apps/api/src/modules/billing/services/edifact-encoder.ts`, `apps/api/src/modules/billing/services/elnw-bundle-builder.ts`
+
+**Schema:** `packages/db/src/schema/elnw_bundles.ts`
+
 ---
 
 ## H · Versionierung
