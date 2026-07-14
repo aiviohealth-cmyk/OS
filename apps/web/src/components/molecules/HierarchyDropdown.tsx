@@ -47,7 +47,12 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
   useEffect(() => {
     if (!open) return;
     function handleOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (ref.current && !ref.current.contains(target)) {
+        const panel = document.querySelector("[data-hierarchy-dropdown-panel]");
+        if (panel?.contains(target)) return;
+        setOpen(false);
+      }
     }
     document.addEventListener("mousedown", handleOutside);
     return () => document.removeEventListener("mousedown", handleOutside);
@@ -189,6 +194,7 @@ function DropdownPanel({
     <div
       role="listbox"
       aria-label="Hierarchie"
+      data-hierarchy-dropdown-panel
       tabIndex={0}
       className="fixed z-50 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg py-1 max-h-[80vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
       style={{ width: "280px", left: "0px", top: "0px" }}

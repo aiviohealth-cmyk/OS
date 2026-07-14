@@ -275,9 +275,11 @@ export function Sidebar() {
                           ? "h-11 px-[var(--sidebar-section-padding)] py-[var(--sidebar-item-spacing)]"
                           : "justify-center px-0 min-h-[44px] py-1.5"
                       } ${
-                        active
+                        active && isExpanded
                           ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-l-[3px] border-[var(--brand-ink)]"
-                          : "text-[var(--text-secondary)] dark:text-[var(--gray-500)] hover:bg-[var(--brand-mist)] dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
+                          : active
+                            ? "bg-[var(--brand-mist)] text-[var(--brand-ink)]"
+                            : "text-[var(--text-secondary)] dark:text-[var(--gray-500)] hover:bg-[var(--brand-mist)] dark:hover:bg-[var(--surface-overlay)] border-l-[3px] border-transparent"
                       }`}
                     >
                       {!isExpanded && active && (
@@ -310,7 +312,7 @@ export function Sidebar() {
             </span>
           </div>
         ) : (
-          <div className="h-11 flex items-center justify-center">
+          <div className="px-4 py-2 flex items-center justify-center">
             <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#10B981]" : "bg-[#EF4444]"}`} />
           </div>
         )}
