@@ -29,8 +29,8 @@
     "seed-staging": "pnpm dlx tsx src/seed-staging.ts",
     "seed-dienstplanung": "pnpm dlx tsx src/seeds/dienstplanung-demo.ts",
     "seed-board-demo": "pnpm dlx tsx src/seeds/board-demo.ts",
-    "db:crawl-kbv": "tsx src/seed/kbv-api-crawler.ts",
-    "db:import-kbv": "tsx src/seed/kbv-bulk-import.ts import"
+    "db:crawl-kbv": "pnpm dlx tsx src/seed/kbv-api-crawler.ts",
+    "db:import-kbv": "pnpm dlx tsx src/seed/kbv-bulk-import.ts import"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
