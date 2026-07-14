@@ -25,8 +25,8 @@ jobs:
     name: Import KBV Arztverzeichnis via 116117.de API
     runs-on: ubuntu-latest
     environment: staging
-    # Full crawl ~10,813 PLZ codes at ~200ms each ≈ 36min + pagination ≈ 45–90min (GRAAAAAA-12148)
-    timeout-minutes: 180
+    # Full crawl ~10,813 PLZ codes at 2s each ≈ 6h (rate-limited to avoid 116117.de WAF — GRAAAAAA-12135)
+    timeout-minutes: 420
 
     steps:
       - name: Checkout repository
