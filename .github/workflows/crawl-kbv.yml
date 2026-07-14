@@ -72,12 +72,12 @@ jobs:
           echo "Internal DB host: $DB_INTERNAL_HOST  port: $DB_INTERNAL_PORT"
 
           # Resolve cluster IP from staging host (DNS not resolvable outside the cluster)
+          # Use kubectl jsonpath instead of jq to avoid dependency on jq being in PATH
           DB_CLUSTER_IP=$(ssh -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
             root@${{ env.DEPLOY_HOST }} \
-            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get svc -n aivio-staging \
-             -o json | jq -r '[.items[] | select(.metadata.name | test(\"postgres|db\")) | \
-             .spec.clusterIP] | first // empty'" 2>/dev/null)
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get svc -n aivio-staging aivio-pg-postgresql \
+             -o jsonpath='{.spec.clusterIP}'" 2>/dev/null) || true
 
           # Fallback: let the staging host resolve the DNS name for us
           if [ -z "$DB_CLUSTER_IP" ]; then
