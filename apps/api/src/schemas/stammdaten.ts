@@ -1,5 +1,30 @@
 import { z } from "zod";
 
+export const TiGatewayProviderEnum = z.enum(["rise", "famedly", "akquinet", "eigener"]);
+
+export function validateIkNumber(ik: string): boolean {
+  if (!/^\d{9}$/.test(ik)) return false;
+  const weights = [2, 1, 2, 1, 2, 1, 2, 1] as const;
+  const digits = ik.split("").map(Number);
+  const sum = weights.reduce((acc, w, i) => {
+    const d = digits[i]!;
+    const product = d * w;
+    return acc + (product > 9 ? product - 9 : product);
+  }, 0);
+  const checkDigit = digits[8]!;
+  return (10 - (sum % 10)) % 10 === checkDigit;
+}
+
+const ikNumberSchema = z
+  .string()
+  .length(9, { message: "IK-Nummer muss genau 9 Ziffern haben" })
+  .regex(/^\d{9}$/, { message: "IK-Nummer muss 9-stellig numerisch sein" })
+  .refine((val) => validateIkNumber(val), { message: "IK-Nummer Prüfziffer ist ungültig" });
+
+const kimAddressSchema = z.string().regex(/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.kim\.telematik$/, {
+  message: "KIM-Adresse muss auf .kim.telematik enden",
+});
+
 // Enums
 export const PflegeGradEnum = z.enum([
   "pg0", // Beantragt
@@ -453,3 +478,33 @@ export const EquipmentChecklistUpdateSchema = z.object({
 
 export type EquipmentChecklistItem = z.infer<typeof EquipmentChecklistItemSchema>;
 export type EquipmentChecklistUpdate = z.infer<typeof EquipmentChecklistUpdateSchema>;
+
+export const TenantTiConnectivitySchema = z.object({
+  ikNummer: z.string().nullable().optional(),
+  kimAddress: z.string().nullable().optional(),
+  tiGatewayProvider: TiGatewayProviderEnum.nullable().optional(),
+  smcbCardId: z.string().nullable().optional(),
+  approvedKassen: z.array(z.string()).optional(),
+  billingAgencyName: z.string().nullable().optional(),
+  billingAgencyIk: z.string().nullable().optional(),
+});
+
+export const TenantSettingsUpdateSchema = z.object({
+  name: z.string().nullable().optional(),
+  logoUrl: z.string().nullable().optional(),
+  strasseHausnummer: z.string().nullable().optional(),
+  plzOrt: z.string().nullable().optional(),
+  telefon: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
+  datenschutzbeauftragterName: z.string().nullable().optional(),
+  datenschutzbeauftragterEmail: z.string().nullable().optional(),
+  ikNummer: ikNumberSchema.nullable().optional(),
+  kimAddress: kimAddressSchema.nullable().optional(),
+  tiGatewayProvider: TiGatewayProviderEnum.nullable().optional(),
+  smcbCardId: z.string().nullable().optional(),
+  approvedKassen: z.array(ikNumberSchema).optional(),
+  billingAgencyName: z.string().nullable().optional(),
+  billingAgencyIk: ikNumberSchema.nullable().optional(),
+});
+
+export type TenantSettingsUpdate = z.infer<typeof TenantSettingsUpdateSchema>;
