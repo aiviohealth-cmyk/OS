@@ -7,6 +7,26 @@ function requireAdminOrCoordinator(user: any): boolean {
 }
 
 export async function registerQualificationDocumentRoutes(fastify: any) {
+  // GET /api/v1/staff/:staffId/qualifications/:assignmentId/documents
+  fastify.get(
+    "/api/v1/staff/:staffId/qualifications/:assignmentId/documents",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const user = request.user as any;
+      const { assignmentId } = request.params as { staffId: string; assignmentId: string };
+
+      if (!requireAdminOrCoordinator(user)) {
+        return reply.code(403).send({
+          error: { code: "FORBIDDEN", message: "Insufficient role" },
+        });
+      }
+
+      const service = new EmployeeQualificationDocumentsService(user.tenantId);
+      const docs = await service.findByEmployeeQualificationId(assignmentId);
+      return reply.code(200).send({ data: docs });
+    }
+  );
+
   fastify.post(
     "/api/v1/staff/:staffId/qualifications/:assignmentId/documents",
     {
