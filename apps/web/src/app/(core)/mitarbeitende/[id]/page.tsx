@@ -45,7 +45,9 @@ export default function StaffDetailPage() {
   }, [staffId]);
 
   function handleEditSaved() {
-    getStaffMember(staffId).then(setStaff).catch(() => {});
+    getStaffMember(staffId)
+      .then(setStaff)
+      .catch(() => {});
   }
 
   if (loading) {
@@ -71,23 +73,14 @@ export default function StaffDetailPage() {
       <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => router.back()}
-              aria-label="Zurück"
-            >
+            <Button variant="secondary" size="sm" onClick={() => router.back()} aria-label="Zurück">
               <ArrowLeft className="w-4 h-4" />
             </Button>
             <h1 className="text-h2 font-bold">
               {staff?.firstName} {staff?.lastName}
             </h1>
           </div>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setEditModalOpen(true)}
-          >
+          <Button variant="primary" size="sm" onClick={() => setEditModalOpen(true)}>
             <Pencil className="w-4 h-4 mr-1" />
             Bearbeiten
           </Button>

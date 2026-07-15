@@ -80,7 +80,8 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
   const [selectedBundesland, setSelectedBundesland] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isCatalogOpen, setIsCatalogOpen] = useState(false);
-  const [selectedAssignment, setSelectedAssignment] = useState<CatalogQualificationAssignment | null>(null);
+  const [selectedAssignment, setSelectedAssignment] =
+    useState<CatalogQualificationAssignment | null>(null);
 
   useEffect(() => {
     if (staffId) {
@@ -102,7 +103,7 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
     }
   };
 
-  const loadCatalog = async () => {
+  const loadCatalog = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await getCatalogQualifications(selectedBundesland || undefined);
@@ -112,7 +113,7 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [selectedBundesland]);
 
   useEffect(() => {
     if (isCatalogOpen) {
@@ -242,7 +243,10 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
         <div className="space-y-4">
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" htmlFor="bundesland-select">
+              <label
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                htmlFor="bundesland-select"
+              >
                 Bundesland
               </label>
               <select
@@ -262,7 +266,10 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
               </select>
             </div>
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" htmlFor="catalog-search">
+              <label
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                htmlFor="catalog-search"
+              >
                 Suche
               </label>
               <Input
@@ -292,9 +299,7 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
-                      <h5 className="font-medium text-gray-900 dark:text-gray-50">
-                        {qual.name}
-                      </h5>
+                      <h5 className="font-medium text-gray-900 dark:text-gray-50">{qual.name}</h5>
                       {qual.description && (
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                           {qual.description}
@@ -395,7 +400,10 @@ function DocumentsModal({ assignment, staffId, onClose }: DocumentsModalProps) {
     >
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" htmlFor="document-upload">
+          <label
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            htmlFor="document-upload"
+          >
             Neues Dokument hochladen
           </label>
           <input

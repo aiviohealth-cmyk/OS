@@ -24,7 +24,12 @@ interface StaffDocumentsTabProps {
 
 type TabId = "qualifikationsnachweise" | "weitere-dokumente";
 
-type DocumentTypeValue = "arbeitsvertrag" | "lohnabrechnung" | "zeugnis" | "zertifikat" | "sonstiges";
+type DocumentTypeValue =
+  | "arbeitsvertrag"
+  | "lohnabrechnung"
+  | "zeugnis"
+  | "zertifikat"
+  | "sonstiges";
 
 const DOCUMENT_TYPE_LABELS: Record<string, string> = {
   arbeitsvertrag: "Arbeitsvertrag",
@@ -75,12 +80,12 @@ export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
 
   const personalakteDocs = useMemo(
     () => documents.filter((d: AllDocumentItem) => d.kind === "personalakte"),
-    [documents],
+    [documents]
   );
 
   const qualNachweisDocs = useMemo(
     () => documents.filter((d: AllDocumentItem) => d.kind === "qualifikation_nachweis"),
-    [documents],
+    [documents]
   );
 
   const groupedQualDocs = useMemo(() => groupByQualification(qualNachweisDocs), [qualNachweisDocs]);
@@ -226,9 +231,7 @@ export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
                             <p className="text-sm text-gray-900 dark:text-gray-50 truncate">
                               {doc.filename || "Nachweis"}
                             </p>
-                            <p className="text-xs text-gray-500">
-                              {formatDate(doc.uploadedAt)}
-                            </p>
+                            <p className="text-xs text-gray-500">{formatDate(doc.uploadedAt)}</p>
                           </div>
                         </div>
                         <Button
@@ -302,14 +305,11 @@ export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
                     isLoading={uploading}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <FileUp className="w-4 h-4 mr-1" />
-                    + Dokument hochladen
+                    <FileUp className="w-4 h-4 mr-1" />+ Dokument hochladen
                   </Button>
                 </div>
               </div>
-              <p className="text-xs text-gray-500 mt-2">
-                PDF, JPG, PNG, DOC/DOCX — Max. 20 MB
-              </p>
+              <p className="text-xs text-gray-500 mt-2">PDF, JPG, PNG, DOC/DOCX — Max. 20 MB</p>
             </CardContent>
           </Card>
 
@@ -356,9 +356,7 @@ export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
                               </span>
                             )}
                             {doc.versionNumber != null && doc.versionNumber > 1 && (
-                              <span className="text-xs text-gray-400">
-                                v{doc.versionNumber}
-                              </span>
+                              <span className="text-xs text-gray-400">v{doc.versionNumber}</span>
                             )}
                           </div>
                         </div>
