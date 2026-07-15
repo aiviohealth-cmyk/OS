@@ -117,7 +117,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
         tenantId: TENANT_ID,
         patientId: patient!.id,
         staffId: staffMember!.id,
-        lkId: lk!.id,
+        lkId: LK_ID,
         performedAt: new Date("2026-04-10T08:00:00Z"),
         durationMinutes: 30,
         status: "confirmed",
@@ -141,7 +141,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
     await db.insert(billingPositions).values({
       claimId: CLAIM_ID,
       serviceRecordId: sr!.id,
-      lkId: lk!.id,
+      lkId: LK_ID,
       quantity: 2,
       unitCents: 2500,
       totalCents: 5000,
