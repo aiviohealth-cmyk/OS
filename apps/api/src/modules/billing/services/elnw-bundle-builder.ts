@@ -1,11 +1,17 @@
 import { createHash } from "node:crypto";
 import { db } from "@orai/db";
-import { type ElnwBundle, billingClaims, elnwBundles, elnwSubmissions } from "@orai/db";
+import {
+  type ElnwBundle,
+  type NewElnwBundle,
+  billingPeriods,
+  elnwBundles,
+  elnwSubmissions,
+} from "@orai/db";
 import { and, eq } from "@orai/db";
 import { buildEdifactExport, type EdifactExportInput } from "./edifact-encoder.js";
 import type { ElnwXmlResult } from "./elnw-generator.js";
 
-interface ContainerInput {
+export interface ContainerInput {
   tenantId: string;
   senderIK: string;
   senderName: string;
@@ -16,25 +22,27 @@ interface ContainerInput {
   elnwDocuments: ElnwXmlResult[];
 }
 
-interface ContainerResult {
+export interface ContainerResult {
   xml: string;
   checksum: string;
-  bundleId: string;
   fileName: string;
 }
 
 /**
- * Bundle-Builder — Constructs TA1_6.4.0 Container-XML packaging EDIFACT data and
- * Base64-encoded eLNW documents into a single file ready for KIM dispatch (per §105 SGB XI).
+ * Bundle-Builder — Constructs TA1_6.4.0 Container-XML packaging EDIFACT DTA content
+ * and Base64-encoded eLNW documents into a single file ready for KIM dispatch (per §105 SGB XI).
  *
- * Container structure:
+ * Container structure (TA1_6.4.0, Abschnitt 5.3):
  *   <Container>
  *     <Kopf/>                    — metadata header
  *     <EDIFACT>                  — embedded EDIFACT DTA content
- *     <eLNW-Dokumente>           — one or more Base64-encoded eLNW XML docs
+ *     <eLNW-Dokumente anzahl="N"> — one or more Base64-encoded eLNW XML docs
  *       <Dokument fileName="..." ik="...">base64...</Dokument>
  *     </eLNW-Dokumente>
  *   </Container>
+ *
+ * The EDIFACT content is NOT XML-escaped because it is enclosed in a CDATA section
+ * to preserve the segment structure (pipe delimiters, line endings) intact.
  */
 export class ElnwBundleBuilder {
   build(input: ContainerInput): ContainerResult {
@@ -71,7 +79,7 @@ export class ElnwBundleBuilder {
     <Version>6.4</Version>
     <Dateiname>${escapeXml(fileName)}</Dateiname>
   </Kopf>
-  <EDIFACT>${escapeXml(edifactResult.content)}</EDIFACT>
+  <EDIFACT><![CDATA[${edifactResult.content}]]></EDIFACT>
   <eLNW-Dokumente anzahl="${elnwDocuments.length}">
 ${elnwDocsXml}
   </eLNW-Dokumente>
@@ -82,30 +90,33 @@ ${elnwDocsXml}
     return {
       xml: containerXml,
       checksum,
-      bundleId: "",
       fileName,
     };
   }
 
-  async buildAndPersist(input: ContainerInput): Promise<ElnwBundle> {
+  /**
+   * Generate and persist a bundle with full type-safe insert. Requires an explicit
+   * billingPeriodId (fetched upstream via buildBundle or caller-provided).
+   */
+  async buildAndPersist(input: ContainerInput, billingPeriodId: string): Promise<ElnwBundle> {
     const result = this.build(input);
 
-    const [bundle] = await db
-      .insert(elnwBundles)
-      .values({
-        tenantId: input.tenantId,
-        billingPeriodId: "",
-        leistungserbringerIk: input.senderIK,
-        kostentraegerIk: input.receiverIK,
-        fileName: result.fileName,
-        containerXml: result.xml,
-        edifactContent: input.edifactData.claims.map((c) => c.claimId).join(","),
-        elnwDocumentCount: input.elnwDocuments.length,
-        checksumSha256: result.checksum,
-        fileSizeBytes: Buffer.byteLength(result.xml, "utf-8"),
-        submissionCount: 0,
-      } as any)
-      .returning();
+    const edifactResult = buildEdifactExport(input.edifactData);
+
+    const insertValues: NewElnwBundle = {
+      tenantId: input.tenantId,
+      billingPeriodId,
+      leistungserbringerIk: input.senderIK,
+      kostentraegerIk: input.receiverIK,
+      fileName: result.fileName,
+      containerXml: result.xml,
+      edifactContent: edifactResult.content,
+      elnwDocumentCount: input.elnwDocuments.length,
+      checksumSha256: result.checksum,
+      fileSizeBytes: Buffer.byteLength(result.xml, "utf-8"),
+    };
+
+    const [bundle] = await db.insert(elnwBundles).values(insertValues).returning();
 
     return bundle!;
   }
@@ -130,27 +141,51 @@ ${elnwDocsXml}
       .where(and(eq(elnwSubmissions.tenantId, tenantId), eq(elnwSubmissions.claimId, claimIds[0])))
       .then((r) => r[0]);
 
-    const bundle = await this.buildAndPersist({
-      tenantId,
-      senderIK,
-      senderName: "",
-      receiverIK,
-      receiverName: "",
-      billingPeriod: { year, month },
-      edifactData,
-      elnwDocuments,
-    });
+    const periodId = periodEntry?.billingPeriodId;
 
-    if (periodEntry?.billingPeriodId) {
-      await db
-        .update(elnwBundles)
-        .set({
-          billingPeriodId: periodEntry.billingPeriodId,
-        } as any)
-        .where(eq(elnwBundles.id, bundle.id));
+    if (!periodId) {
+      const period = await db
+        .select({ id: billingPeriods.id })
+        .from(billingPeriods)
+        .where(
+          and(
+            eq(billingPeriods.tenantId, tenantId),
+            eq(billingPeriods.year, year),
+            eq(billingPeriods.month, month)
+          )
+        )
+        .then((r) => r[0]);
+
+      if (!period)
+        throw new Error(`Billing period ${year}-${String(month).padStart(2, "0")} not found`);
+      return this.buildAndPersist(
+        {
+          tenantId,
+          senderIK,
+          senderName: "",
+          receiverIK,
+          receiverName: "",
+          billingPeriod: { year, month },
+          edifactData,
+          elnwDocuments,
+        },
+        period.id
+      );
     }
 
-    return { ...bundle, billingPeriodId: periodEntry?.billingPeriodId ?? "" } as ElnwBundle;
+    return this.buildAndPersist(
+      {
+        tenantId,
+        senderIK,
+        senderName: "",
+        receiverIK,
+        receiverName: "",
+        billingPeriod: { year, month },
+        edifactData,
+        elnwDocuments,
+      },
+      periodId
+    );
   }
 }
 
