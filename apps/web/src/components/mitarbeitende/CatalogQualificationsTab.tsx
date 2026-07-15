@@ -18,7 +18,7 @@ import {
   deleteQualificationDocument,
 } from "@/lib/api/staff";
 import { useEffect, useState, useCallback } from "react";
-import { GraduationCap, FileText, Trash2 } from "lucide-react";
+import { GraduationCap, FileText, Trash2, Search } from "lucide-react";
 
 interface CatalogQualificationsTabProps {
   staffId: string;
@@ -176,7 +176,7 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
         </div>
       ) : qualifications.length === 0 ? (
         <EmptyState
-          icon={<GraduationCap className="w-10 h-10" />}
+          icon={GraduationCap}
           title="Keine Qualifikationen"
           description="Weisen Sie Qualifikationen aus dem Katalog zu"
         />
@@ -287,6 +287,7 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
             </div>
           ) : filteredCatalog.length === 0 ? (
             <EmptyState
+              icon={Search}
               title="Keine Qualifikationen gefunden"
               description="Passen Sie Ihre Suche an"
             />
@@ -435,7 +436,7 @@ function DocumentsModal({ assignment, staffId, onClose }: DocumentsModalProps) {
           </div>
         ) : documents.length === 0 ? (
           <EmptyState
-            icon={<FileText className="w-10 h-10" />}
+            icon={FileText}
             title="Keine Nachweise"
             description="Laden Sie einen Nachweis hoch"
           />

@@ -9,6 +9,7 @@ import {
   type SalutationValue,
   type GenderValue,
 } from "@/components/ui/SalutationGenderWidget";
+import { CatalogQualificationsTab } from "@/components/mitarbeitende/CatalogQualificationsTab";
 import {
   type Qualification,
   type StaffMember,
