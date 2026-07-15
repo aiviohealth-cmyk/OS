@@ -3694,6 +3694,260 @@ function VollkostensätzeTab({
   );
 }
 
+// ─── Tab: Tageszeit-Blöcke ───────────────────────────────────────────────────
+
+function TagesblöckeTab({
+  onSaved,
+  selectedTenantId,
+}: {
+  onSaved: (msg: string) => void;
+  selectedTenantId: string | null;
+}) {
+  const [items, setItems] = useState<BlockConfig[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newBlock, setNewBlock] = useState<BlockConfigFormData>({
+    name: "",
+    zeitfensterVon: "08:00",
+    zeitfensterBis: "12:00",
+    isAktiviert: true,
+  });
+
+  useEffect(() => {
+    if (!selectedTenantId) return;
+    setLoading(true);
+    apiClient
+      .get<BlockConfig[]>(`/api/v1/companies/${selectedTenantId}/leistungsplanung-config`)
+      .then((data) => setItems(data || []))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedTenantId]);
+
+  async function handlePatch(id: string, field: Partial<BlockConfig>) {
+    if (!selectedTenantId) return;
+    setSavingId(id);
+    try {
+      const updated = await apiClient.patch<BlockConfig>(
+        `/api/v1/companies/${selectedTenantId}/leistungsplanung-config/${id}`,
+        field
+      );
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...updated } : i)));
+      onSaved("Gespeichert");
+    } catch {
+      onSaved("Fehler beim Speichern");
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    if (!selectedTenantId || !confirm("Block wirklich löschen?")) return;
+    try {
+      await apiClient.delete(`/api/v1/companies/${selectedTenantId}/leistungsplanung-config/${id}`);
+      setItems((prev) => prev.filter((i) => i.id !== id));
+      onSaved("Block gelöscht");
+    } catch {
+      onSaved("Fehler beim Löschen");
+    }
+  }
+
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedTenantId) return;
+    setAdding(true);
+    try {
+      const created = await apiClient.put<BlockConfig>(
+        `/api/v1/companies/${selectedTenantId}/leistungsplanung-config`,
+        { ...newBlock, sortOrder: items.length }
+      );
+      setItems((prev) => [...prev, created]);
+      setNewBlock({
+        name: "",
+        zeitfensterVon: "08:00",
+        zeitfensterBis: "12:00",
+        isAktiviert: true,
+      });
+      onSaved("Block hinzugefügt");
+    } catch {
+      onSaved("Fehler beim Erstellen");
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  if (loading) {
+    return <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+          Tageszeit-Blöcke
+        </h2>
+        <p className="text-sm text-gray-500 mt-1">
+          Definieren Sie die Zeitfenster für die Leistungsplanung.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        {items.length === 0 && (
+          <p className="text-sm text-gray-400 py-4 text-center">Noch keine Blöcke definiert.</p>
+        )}
+        {items.map((item) => (
+          <BlockRow
+            key={item.id}
+            item={item}
+            saving={savingId === item.id}
+            onPatch={(field) => handlePatch(item.id, field)}
+            onDelete={() => handleDelete(item.id)}
+          />
+        ))}
+      </div>
+
+      <form
+        onSubmit={handleAdd}
+        className="border border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-4 space-y-3"
+      >
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+          Neuen Block hinzufügen
+        </p>
+        <div className="flex flex-wrap gap-3 items-end">
+          <div className="flex-1 min-w-[140px]">
+            <label
+              htmlFor="new-block-name"
+              className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            >
+              Name
+            </label>
+            <input
+              id="new-block-name"
+              type="text"
+              required
+              value={newBlock.name}
+              onChange={(e) => setNewBlock((p) => ({ ...p, name: e.target.value }))}
+              placeholder="z.B. Frühdienst"
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="new-block-von"
+              className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            >
+              Von
+            </label>
+            <input
+              id="new-block-von"
+              type="time"
+              required
+              value={newBlock.zeitfensterVon}
+              onChange={(e) => setNewBlock((p) => ({ ...p, zeitfensterVon: e.target.value }))}
+              className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="new-block-bis"
+              className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            >
+              Bis
+            </label>
+            <input
+              id="new-block-bis"
+              type="time"
+              required
+              value={newBlock.zeitfensterBis}
+              onChange={(e) => setNewBlock((p) => ({ ...p, zeitfensterBis: e.target.value }))}
+              className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+            />
+          </div>
+          <Button type="submit" variant="primary" isLoading={adding} className="min-h-[44px]">
+            + Block hinzufügen
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function BlockRow({
+  item,
+  saving,
+  onPatch,
+  onDelete,
+}: {
+  item: BlockConfig;
+  saving: boolean;
+  onPatch: (field: Partial<BlockConfig>) => void;
+  onDelete: () => void;
+}) {
+  const [name, setName] = useState(item.name);
+  const [von, setVon] = useState(item.zeitfensterVon);
+  const [bis, setBis] = useState(item.zeitfensterBis);
+
+  return (
+    <div className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+      <input
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onBlur={() => name !== item.name && onPatch({ name })}
+        className="flex-1 min-w-[120px] rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+        aria-label="Name des Blocks"
+      />
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-gray-500">Von</span>
+        <input
+          type="time"
+          value={von}
+          onChange={(e) => setVon(e.target.value)}
+          onBlur={() => von !== item.zeitfensterVon && onPatch({ zeitfensterVon: von })}
+          className="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+          aria-label="Zeitfenster von"
+        />
+        <span className="text-xs text-gray-500">Bis</span>
+        <input
+          type="time"
+          value={bis}
+          onChange={(e) => setBis(e.target.value)}
+          onBlur={() => bis !== item.zeitfensterBis && onPatch({ zeitfensterBis: bis })}
+          className="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+          aria-label="Zeitfenster bis"
+        />
+      </div>
+      <ToggleSwitch
+        checked={item.isAktiviert}
+        onCheckedChange={(v) => onPatch({ isAktiviert: v })}
+        label="Aktiv"
+      />
+      {saving && <span className="text-xs text-gray-400">…</span>}
+      <button
+        type="button"
+        onClick={onDelete}
+        className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+        aria-label="Block löschen"
+      >
+        <svg
+          className="w-4 h-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 function MeinPflegedienstContent({
@@ -3843,6 +4097,9 @@ function MeinPflegedienstContent({
           {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
           {activeTab === "vollkostensaetze" && (
             <VollkostensätzeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+          )}
+          {activeTab === "tageszeit-blöcke" && (
+            <TagesblöckeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
           )}
         </div>
       </div>

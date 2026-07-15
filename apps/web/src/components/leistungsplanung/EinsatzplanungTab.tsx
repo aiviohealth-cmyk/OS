@@ -19,12 +19,15 @@ import { useCallback, useEffect, useState } from "react";
 
 const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] as const;
 
+type WunschzeitTyp = "fix" | "flexibel" | "beliebig";
+
 interface EinsatzLeistung {
   leistungId: string;
   description: string;
   basePriceCents: number;
   timeMinutes?: number;
   sgbType?: string;
+  wunschzeitTyp?: WunschzeitTyp;
   wochentage: number[];
 }
 
@@ -228,6 +231,7 @@ interface EinsatzplanungTabProps {
 export function EinsatzplanungTab({ patientId, planId, poolLeistungen }: EinsatzplanungTabProps) {
   const [einsaetze, setEinsaetze] = useState<Einsatz[]>(STANDARD_EINSAETZE);
   const [activeItem, setActiveItem] = useState<UnverplanteLeistung | null>(null);
+  const [fixKonfliktWarning, setFixKonfliktWarning] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     type: "success" | "error";
     msg: string;
@@ -302,6 +306,13 @@ export function EinsatzplanungTab({ patientId, planId, poolLeistungen }: Einsatz
       const targetEinsatzId = over.id as string;
 
       setEinsaetze((prev) => {
+        const targetEinsatz = prev.find((e) => e.id === targetEinsatzId);
+        if (
+          item.wunschzeitTyp === "fix" &&
+          targetEinsatz?.leistungen.some((l) => l.wunschzeitTyp === "fix")
+        ) {
+          setFixKonfliktWarning(targetEinsatzId);
+        }
         const next = prev.map((einsatz) => {
           if (einsatz.id !== targetEinsatzId) return einsatz;
           if (einsatz.leistungen.some((l) => l.leistungId === item.id)) return einsatz;
@@ -315,6 +326,7 @@ export function EinsatzplanungTab({ patientId, planId, poolLeistungen }: Einsatz
                 basePriceCents: item.basePriceCents,
                 timeMinutes: item.timeMinutes,
                 sgbType: item.sgbType ?? undefined,
+                wunschzeitTyp: item.wunschzeitTyp,
                 wochentage: [1, 2, 3, 4, 5],
               },
             ],
@@ -399,12 +411,29 @@ export function EinsatzplanungTab({ patientId, planId, poolLeistungen }: Einsatz
 
         <div className="flex-1 flex flex-col gap-3">
           {einsaetze.map((einsatz) => (
-            <EinsatzDropZone
-              key={einsatz.id}
-              einsatz={einsatz}
-              onRemoveLeistung={handleRemoveLeistung}
-              onUpdateWochentage={handleUpdateWochentage}
-            />
+            <div key={einsatz.id} className="flex flex-col gap-1">
+              <EinsatzDropZone
+                einsatz={einsatz}
+                onRemoveLeistung={handleRemoveLeistung}
+                onUpdateWochentage={handleUpdateWochentage}
+              />
+              {fixKonfliktWarning === einsatz.id && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                  <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 text-amber-500" />
+                  <span className="flex-1">
+                    Beide Einsätze haben Fixzeiten — bitte Reihenfolge prüfen.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFixKonfliktWarning(null)}
+                    className="flex-shrink-0 p-1 hover:bg-amber-100 rounded transition-colors"
+                    aria-label="Warnung schließen"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+            </div>
           ))}
         </div>
       </div>
