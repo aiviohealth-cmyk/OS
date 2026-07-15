@@ -1,4 +1,5 @@
 import {
+  and,
   asTenantId,
   billingClaims,
   billingPeriods,
@@ -89,8 +90,15 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
         timeMinutes: 30,
         validFrom: "2026-01-01",
       })
+      .onConflictDoNothing()
       .returning();
-    LK_ID = lk!.id;
+    LK_ID =
+      lk?.id ??
+      (await db
+        .select({ id: leistungskomplexe.id })
+        .from(leistungskomplexe)
+        .where(and(eq(leistungskomplexe.lkNumber, "LK21"), eq(leistungskomplexe.bundesland, "NRW")))
+        .then((r) => r[0]!.id));
 
     const [period] = await db
       .insert(billingPeriods)
@@ -141,6 +149,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
   });
 
   afterAll(async () => {
+    if (!TENANT_ID) return;
     await db.delete(elnwSubmissions).where(eq(elnwSubmissions.tenantId, TENANT_ID));
     await db.delete(billingPositions).where(eq(billingPositions.claimId, CLAIM_ID));
     await db.delete(billingClaims).where(eq(billingClaims.tenantId, TENANT_ID));

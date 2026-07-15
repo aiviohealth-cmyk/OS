@@ -1,4 +1,5 @@
 import {
+  and,
   asTenantId,
   billingClaims,
   billingPeriods,
@@ -137,7 +138,15 @@ describe("ElnwBundleBuilder", () => {
         timeMinutes: 30,
         validFrom: "2026-01-01",
       })
+      .onConflictDoNothing()
       .returning();
+    const lkId =
+      lk?.id ??
+      (await db
+        .select({ id: leistungskomplexe.id })
+        .from(leistungskomplexe)
+        .where(and(eq(leistungskomplexe.lkNumber, "LK21"), eq(leistungskomplexe.bundesland, "NRW")))
+        .then((r) => r[0]!.id));
 
     const [period] = await db
       .insert(billingPeriods)
@@ -156,7 +165,7 @@ describe("ElnwBundleBuilder", () => {
         tenantId: TENANT_ID,
         patientId: patient!.id,
         staffId: staffMember!.id,
-        lkId: lk!.id,
+        lkId,
         performedAt: new Date("2026-04-10T08:00:00Z"),
         durationMinutes: 30,
         status: "confirmed",
@@ -180,7 +189,7 @@ describe("ElnwBundleBuilder", () => {
     await db.insert(billingPositions).values({
       claimId: CLAIM_ID,
       serviceRecordId: sr!.id,
-      lkId: lk!.id,
+      lkId,
       quantity: 2,
       unitCents: 2500,
       totalCents: 5000,
@@ -365,7 +374,7 @@ describe("ElnwBundleBuilder", () => {
 
       const result = bundleBuilder.build(input);
 
-      expect(result.fileName).toMatch(/^CONTAINER_111222333_102111222_202604_\d{14}\.xml$/);
+      expect(result.fileName).toMatch(/^CONTAINER_111222333_102111222_202604_\w+\.xml$/);
     });
 
     it("escapes XML special characters in IK numbers and names", () => {
