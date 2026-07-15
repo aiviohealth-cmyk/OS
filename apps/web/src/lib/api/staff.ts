@@ -134,3 +134,198 @@ export async function createStaffQualification(
 export async function deleteStaffQualification(staffId: string, qualId: string): Promise<void> {
   await apiClient.delete(`/api/v1/staff/${staffId}/qualifications/${qualId}`);
 }
+
+export interface CatalogQualification {
+  id: string;
+  bundesland: string;
+  name: string;
+  description: string | null;
+  category: string;
+  recommendedVollkostensatzEurPerHour: number | null;
+}
+
+export interface CatalogQualificationAssignment {
+  id: string;
+  staffId: string;
+  qualificationId: string;
+  qualificationName: string;
+  qualificationDescription: string | null;
+  bundesland: string;
+  assignedAt: string;
+  documentCount: number;
+}
+
+export interface QualificationDocument {
+  id: string;
+  employeeQualificationId: string;
+  storageKey: string;
+  filename: string;
+  mimetype: string | null;
+  uploadedAt: string;
+}
+
+export async function getCatalogQualifications(
+  bundesland?: string
+): Promise<CatalogQualification[]> {
+  const params = bundesland ? `?bundesland=${encodeURIComponent(bundesland)}` : "";
+  const response = await apiClient.get<{ data: CatalogQualification[] }>(
+    `/api/v1/qualifications${params}`
+  );
+  return response.data;
+}
+
+export async function getStaffCatalogQualifications(
+  staffId: string
+): Promise<CatalogQualificationAssignment[]> {
+  const response = await apiClient.get<{ data: CatalogQualificationAssignment[] }>(
+    `/api/v1/staff/${staffId}/catalog-qualifications`
+  );
+  return response.data;
+}
+
+export async function assignCatalogQualification(
+  staffId: string,
+  qualificationId: string
+): Promise<CatalogQualificationAssignment> {
+  const response = await apiClient.post<{ data: CatalogQualificationAssignment }>(
+    `/api/v1/staff/${staffId}/catalog-qualifications`,
+    { qualificationId }
+  );
+  return response.data;
+}
+
+export async function unassignCatalogQualification(
+  staffId: string,
+  assignmentId: string
+): Promise<void> {
+  await apiClient.delete(`/api/v1/staff/${staffId}/catalog-qualifications/${assignmentId}`);
+}
+
+export async function getQualificationDocuments(
+  staffId: string,
+  assignmentId: string
+): Promise<QualificationDocument[]> {
+  const response = await apiClient.get<{ data: QualificationDocument[] }>(
+    `/api/v1/staff/${staffId}/qualifications/${assignmentId}/documents`
+  );
+  return response.data;
+}
+
+export async function uploadQualificationDocument(
+  staffId: string,
+  assignmentId: string,
+  file: File
+): Promise<QualificationDocument> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await apiClient.post<{ data: QualificationDocument }>(
+    `/api/v1/staff/${staffId}/qualifications/${assignmentId}/documents`,
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+  return response.data;
+}
+
+export async function deleteQualificationDocument(
+  staffId: string,
+  assignmentId: string,
+  docId: string
+): Promise<void> {
+  await apiClient.delete(
+    `/api/v1/staff/${staffId}/qualifications/${assignmentId}/documents/${docId}`
+  );
+}
+
+export async function downloadQualificationDocument(
+  staffId: string,
+  assignmentId: string,
+  docId: string
+): Promise<{ url: string; fileName: string; mimeType: string }> {
+  const response = await apiClient.get<{ url: string; fileName: string; mimeType: string }>(
+    `/api/v1/staff/${staffId}/qualifications/${assignmentId}/documents/${docId}/download`
+  );
+  return response;
+}
+
+export interface AllDocumentItem {
+  kind: "personalakte" | "qualifikation_nachweis";
+  id: string;
+  storageKey: string;
+  uploadedAt: string;
+  qualificationName?: string;
+  qualificationId?: string;
+  assignmentId?: string;
+  filename?: string;
+  mimetype?: string;
+  mimeType?: string;
+  fileName?: string;
+  sizeBytes?: number;
+  versionNumber?: number;
+  documentType?: string;
+}
+
+export async function getAllDocuments(staffId: string): Promise<AllDocumentItem[]> {
+  const response = await apiClient.get<{ data: AllDocumentItem[] }>(
+    `/api/v1/staff/${staffId}/all-documents`
+  );
+  return response.data;
+}
+
+export interface EmployeeDocumentData {
+  documentType: "arbeitsvertrag" | "lohnabrechnung" | "zeugnis" | "zertifikat" | "sonstiges";
+  fileName: string;
+  mimeType: string;
+  data: string;
+}
+
+export interface EmployeeDocument {
+  id: string;
+  staffId: string;
+  documentType: string;
+  fileName: string;
+  storageKey: string;
+  mimeType: string;
+  sizeBytes: number;
+  versionNumber: number;
+  createdAt: string;
+  uploadedBy: string | null;
+}
+
+export async function uploadEmployeeDocument(
+  staffId: string,
+  file: File,
+  documentType: EmployeeDocumentData["documentType"]
+): Promise<EmployeeDocument> {
+  const buffer = await file.arrayBuffer();
+  const base64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
+
+  const response = await apiClient.post<{ data: EmployeeDocument }>(
+    `/api/v1/staff/${staffId}/documents`,
+    {
+      documentType,
+      fileName: file.name,
+      mimeType: file.type,
+      data: base64,
+    }
+  );
+  return response.data;
+}
+
+export async function deleteEmployeeDocument(staffId: string, docId: string): Promise<void> {
+  await apiClient.delete(`/api/v1/staff/${staffId}/documents/${docId}`);
+}
+
+export async function downloadEmployeeDocument(
+  staffId: string,
+  docId: string
+): Promise<{ url: string; fileName: string; mimeType: string }> {
+  const response = await apiClient.get<{ url: string; fileName: string; mimeType: string }>(
+    `/api/v1/staff/${staffId}/documents/${docId}/download`
+  );
+  return response;
+}
