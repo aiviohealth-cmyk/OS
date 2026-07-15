@@ -17,7 +17,7 @@ import {
   uploadQualificationDocument,
   deleteQualificationDocument,
 } from "@/lib/api/staff";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { GraduationCap, FileText, Trash2 } from "lucide-react";
 
 interface CatalogQualificationsTabProps {
@@ -118,7 +118,7 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
     if (isCatalogOpen) {
       loadCatalog();
     }
-  }, [isCatalogOpen]);
+  }, [isCatalogOpen, loadCatalog]);
 
   const handleAssign = async (qualificationId: string) => {
     if (!staffId) return;
@@ -164,12 +164,7 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
         <h4 className="font-semibold text-gray-900 dark:text-gray-50">
           Zugewiesene Qualifikationen
         </h4>
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          onClick={() => setIsCatalogOpen(true)}
-        >
+        <Button type="button" variant="primary" size="sm" onClick={() => setIsCatalogOpen(true)}>
           + Qualifikation zuweisen
         </Button>
       </div>
@@ -187,7 +182,8 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
       ) : (
         <div className="space-y-3">
           {qualifications.map((assignment) => {
-            const bundeslandLabel = BUNDESLAND_LABELS[assignment.bundesland] || assignment.bundesland;
+            const bundeslandLabel =
+              BUNDESLAND_LABELS[assignment.bundesland] || assignment.bundesland;
 
             return (
               <div
@@ -246,10 +242,11 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
         <div className="space-y-4">
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" htmlFor="bundesland-select">
                 Bundesland
               </label>
               <select
+                id="bundesland-select"
                 value={selectedBundesland}
                 onChange={(e) => {
                   setSelectedBundesland(e.target.value);
@@ -265,10 +262,11 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
               </select>
             </div>
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" htmlFor="catalog-search">
                 Suche
               </label>
               <Input
+                id="catalog-search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Name oder Beschreibung"
@@ -346,11 +344,7 @@ function DocumentsModal({ assignment, staffId, onClose }: DocumentsModalProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    loadDocuments();
-  }, [assignment.id]);
-
-  const loadDocuments = async () => {
+  const loadDocuments = useCallback(async () => {
     setIsLoading(true);
     try {
       const docs = await getQualificationDocuments(staffId, assignment.id);
@@ -361,7 +355,11 @@ function DocumentsModal({ assignment, staffId, onClose }: DocumentsModalProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [staffId, assignment.id]);
+
+  useEffect(() => {
+    loadDocuments();
+  }, [loadDocuments]);
 
   const handleUpload = async (file: File) => {
     setIsUploading(true);
@@ -397,10 +395,11 @@ function DocumentsModal({ assignment, staffId, onClose }: DocumentsModalProps) {
     >
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" htmlFor="document-upload">
             Neues Dokument hochladen
           </label>
           <input
+            id="document-upload"
             type="file"
             accept=".pdf,.jpg,.jpeg,.png"
             onChange={(e) => {
