@@ -3,8 +3,10 @@ import {
   billingClaims,
   billingPeriods,
   billingPositions,
+  kostentraeger,
   leistungskomplexe,
   patients,
+  serviceRecords,
   tenants,
 } from "@orai/db";
 import { and, eq } from "@orai/db";
@@ -24,11 +26,36 @@ export interface ElnwXmlResult {
   gesamtbetragCents: number;
 }
 
+const SGB_PARAGRAPH_MAP: Record<string, string> = {
+  XI_pg2: "§36",
+  XI_pg3: "§36",
+  XI_pg4: "§36",
+  XI_pg5: "§36",
+  XI_pg1: "§38a",
+  V: "§37",
+} as const;
+
+function mapSgbParagraph(sgbType: string, pflegeGrad: string): string {
+  if (sgbType === "V") return "§37";
+  const pg = pflegeGrad.replace("pg", "");
+  const key = `XI_pg${pg}`;
+  return SGB_PARAGRAPH_MAP[key] ?? "§36";
+}
+
+function formatPflegegrad(pflegeGrad: string): string {
+  return pflegeGrad.replace("pg", "");
+}
+
+function formatDate(date: Date | string): string {
+  if (date instanceof Date) return date.toISOString().slice(0, 10);
+  return String(date).slice(0, 10);
+}
+
 /**
- * eLNW XML generator per §105 SGB XI Technische Anlage Version 6.x.
+ * eLNW XML generator per §105 SGB XI Technische Anlage Version 6.4.0 (Stand 07.07.2025).
  *
- * Produces XML for submission to a Pflegekasse via nCara Solutions Cloud.
- * Schema: http://www.gkv-datenaustausch.de/schemas/elnw/6.0
+ * Produces XML for submission to a Pflegekasse via arvato Systems TI KIM.
+ * Schema: http://www.gkv-datenaustausch.de/schemas/elnw/6.4
  */
 export class ElnwGenerator {
   async generateXml(tenantId: string, claimId: string): Promise<ElnwXmlResult> {
@@ -51,12 +78,15 @@ export class ElnwGenerator {
     const positions = await db
       .select({
         lkNumber: leistungskomplexe.lkNumber,
+        sgbType: leistungskomplexe.sgbType,
         quantity: billingPositions.quantity,
         unitCents: billingPositions.unitCents,
         totalCents: billingPositions.totalCents,
+        performedAt: serviceRecords.performedAt,
       })
       .from(billingPositions)
       .leftJoin(leistungskomplexe, eq(billingPositions.lkId, leistungskomplexe.id))
+      .leftJoin(serviceRecords, eq(billingPositions.serviceRecordId, serviceRecords.id))
       .where(eq(billingPositions.claimId, claimId));
 
     if (positions.length === 0) throw new Error(`No positions for claim ${claimId}`);
@@ -78,6 +108,14 @@ export class ElnwGenerator {
     if (!tenant) throw new Error("Tenant not found");
     if (!tenant.ikNummer) throw new Error("Tenant IK-Nummer not configured");
 
+    const pflegekasse = await db
+      .select({ ikNummer: kostentraeger.ikNummer })
+      .from(kostentraeger)
+      .where(
+        and(eq(kostentraeger.id, patient.kostentraegerId), eq(kostentraeger.tenantId, tenantId))
+      )
+      .then((r) => r[0]);
+
     const period = await db
       .select()
       .from(billingPeriods)
@@ -91,27 +129,34 @@ export class ElnwGenerator {
     const leistungszeitraumBis = `${period.year}-${String(period.month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
 
     const creationDate = new Date().toISOString().slice(0, 10);
-    const dateiname = `ELNW_${tenant.ikNummer}_${period.year}${String(period.month).padStart(2, "0")}_${claim.id.slice(0, 8)}.xml`;
+    const dateiname = `ELNW_${tenant.ikNummer}_${period.year}${String(period.month).padStart(2, "0")}_LSNW.xml`;
 
     const positionsXml = positions
-      .map(
-        (p) => `      <Leistung>
+      .map((p) => {
+        const paragraphRef = mapSgbParagraph(p.sgbType ?? "XI", patient.pflegeGrad);
+        const leistungsdatum = p.performedAt ? formatDate(p.performedAt) : leistungszeitraumVon;
+        return `      <Leistung>
         <LKNummer>${escapeXml(p.lkNumber ?? "UNKNOWN")}</LKNummer>
+        <Leistungsart>${escapeXml(p.sgbType ?? "XI")}</Leistungsart>
+        <SGBParagraph>${escapeXml(paragraphRef)}</SGBParagraph>
+        <Leistungsdatum>${leistungsdatum}</Leistungsdatum>
         <Anzahl>${p.quantity}</Anzahl>
         <Einzelbetrag>${centsToEuro(p.unitCents)}</Einzelbetrag>
         <Gesamtbetrag>${centsToEuro(p.totalCents)}</Gesamtbetrag>
-      </Leistung>`
-      )
+      </Leistung>`;
+      })
       .join("\n");
 
+    const pflegegradStr = formatPflegegrad(patient.pflegeGrad);
+
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<ELNW xmlns="http://www.gkv-datenaustausch.de/schemas/elnw/6.0"
+<ELNW xmlns="http://www.gkv-datenaustausch.de/schemas/elnw/6.4"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.gkv-datenaustausch.de/schemas/elnw/6.0 ELNW_6.0.xsd">
+      xsi:schemaLocation="http://www.gkv-datenaustausch.de/schemas/elnw/6.4 ELNW_6.4.xsd">
   <Nutzdaten>
     <Kopf>
       <Erstellungsdatum>${creationDate}</Erstellungsdatum>
-      <Version>6.0</Version>
+      <Version>6.4</Version>
       <Dateiname>${escapeXml(dateiname)}</Dateiname>
     </Kopf>
     <Leistungserbringer>
@@ -120,6 +165,7 @@ export class ElnwGenerator {
     </Leistungserbringer>
     <Empfaenger>
       <IK>${escapeXml(claim.kostentraegerIk)}</IK>
+      ${pflegekasse?.ikNummer ? `<IKPflegekasse>${escapeXml(pflegekasse.ikNummer)}</IKPflegekasse>` : ""}
     </Empfaenger>
     <Leistungsnachweis>
       <Versicherter>
@@ -127,11 +173,16 @@ export class ElnwGenerator {
         <Nachname>${escapeXml(patient.lastName)}</Nachname>
         <Vorname>${escapeXml(patient.firstName)}</Vorname>
         <Geburtsdatum>${escapeXml(String(patient.dateOfBirth))}</Geburtsdatum>
+        <Pflegegrad>${pflegegradStr}</Pflegegrad>
       </Versicherter>
       <Leistungszeitraum>
         <Von>${leistungszeitraumVon}</Von>
         <Bis>${leistungszeitraumBis}</Bis>
       </Leistungszeitraum>
+      <Abrechnungszeitraum>
+        <Monat>${String(period.month).padStart(2, "0")}</Monat>
+        <Jahr>${String(period.year)}</Jahr>
+      </Abrechnungszeitraum>
       <Leistungen>
 ${positionsXml}
       </Leistungen>

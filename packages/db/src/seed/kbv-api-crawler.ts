@@ -15,9 +15,9 @@
  *   - Paginates each PLZ until moreResults=false
  *   - Upserts via LANR conflict key (doctors without LANR may appear multiple
  *     times across overlapping search radii — known limitation)
- *   - Rate limit: 2s delay between requests (~0.5 req/s) to avoid 116117.de WAF blocks
+ *   - Rate limit: 1.5s delay between requests (~0.67 req/s) to avoid 116117.de WAF blocks
  *   - Retries: 3 attempts with 10s backoff on HTTP 500 (GRAAAAAA-12135)
- *   - Estimated runtime for full crawl: ~10,813 × 2s = ~6h
+ *   - Estimated runtime for full crawl: ~10,813 × 1.5s = ~4.5h (fits in GH Actions 6h cap)
  *
  * Usage:
  *   pnpm db:crawl-kbv            # Full crawl (~10,813 PLZ codes)
@@ -33,7 +33,7 @@ import { GERMAN_PLZ_LIST } from "./plz-list.js";
 const API_URL = "https://arztsuche.116117.de/api/data";
 const AUTH = "Basic YmRwczpma3I0OTNtdmdfZg==";
 const PAGE_SIZE = 120;
-const RATE_LIMIT_MS = 2_000; // 2s between PLZ codes → ~0.5 req/s, avoids 116117.de WAF block
+const RATE_LIMIT_MS = 1_500; // 1.5s between PLZ codes → ~0.67 req/s, avoids 116117.de WAF; fits in 6h GH Actions cap
 const RETRY_DELAY_MS = 10_000; // 10s backoff on HTTP 500 before retry
 const MAX_RETRIES = 3;
 const BATCH_SIZE = 500;

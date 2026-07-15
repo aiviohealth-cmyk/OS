@@ -1,4 +1,5 @@
 import {
+  and,
   asTenantId,
   billingClaims,
   billingPeriods,
@@ -25,6 +26,7 @@ import { ElnwSubmissionsService } from "../services/elnw-submissions.js";
 let TENANT_ID: TenantId;
 let CLAIM_ID: string;
 let PERIOD_ID: string;
+let LK_ID: string;
 
 describe("eLNW XML Generator + Clearinghouse Submission", () => {
   beforeAll(async () => {
@@ -88,7 +90,15 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
         timeMinutes: 30,
         validFrom: "2026-01-01",
       })
+      .onConflictDoNothing()
       .returning();
+    LK_ID =
+      lk?.id ??
+      (await db
+        .select({ id: leistungskomplexe.id })
+        .from(leistungskomplexe)
+        .where(and(eq(leistungskomplexe.lkNumber, "LK21"), eq(leistungskomplexe.bundesland, "NRW")))
+        .then((r) => r[0]!.id));
 
     const [period] = await db
       .insert(billingPeriods)
@@ -107,7 +117,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
         tenantId: TENANT_ID,
         patientId: patient!.id,
         staffId: staffMember!.id,
-        lkId: lk!.id,
+        lkId: LK_ID,
         performedAt: new Date("2026-04-10T08:00:00Z"),
         durationMinutes: 30,
         status: "confirmed",
@@ -131,7 +141,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
     await db.insert(billingPositions).values({
       claimId: CLAIM_ID,
       serviceRecordId: sr!.id,
-      lkId: lk!.id,
+      lkId: LK_ID,
       quantity: 2,
       unitCents: 2500,
       totalCents: 5000,
@@ -139,6 +149,7 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
   });
 
   afterAll(async () => {
+    if (!TENANT_ID) return;
     await db.delete(elnwSubmissions).where(eq(elnwSubmissions.tenantId, TENANT_ID));
     await db.delete(billingPositions).where(eq(billingPositions.claimId, CLAIM_ID));
     await db.delete(billingClaims).where(eq(billingClaims.tenantId, TENANT_ID));
@@ -147,24 +158,48 @@ describe("eLNW XML Generator + Clearinghouse Submission", () => {
     await db.delete(patients).where(eq(patients.tenantId, TENANT_ID));
     await db.delete(staff).where(eq(staff.tenantId, TENANT_ID));
     await db.delete(kostentraeger).where(eq(kostentraeger.tenantId, TENANT_ID));
+    if (LK_ID) await db.delete(leistungskomplexe).where(eq(leistungskomplexe.id, LK_ID));
     await db.delete(tenants).where(eq(tenants.id, TENANT_ID));
   });
 
   describe("ElnwGenerator", () => {
-    it("generates valid XML with required §105 SGB XI fields", async () => {
+    it("generates valid XML with required §105 SGB XI TA1 v6.4.0 fields", async () => {
       const generator = new ElnwGenerator();
       const result = await generator.generateXml(TENANT_ID, CLAIM_ID);
 
-      expect(result.xml).toContain('xmlns="http://www.gkv-datenaustausch.de/schemas/elnw/6.0"');
-      expect(result.xml).toContain("<Version>6.0</Version>");
+      // v6.4.0 schema namespace + version
+      expect(result.xml).toContain('xmlns="http://www.gkv-datenaustausch.de/schemas/elnw/6.4"');
+      expect(result.xml).toContain("<Version>6.4</Version>");
+
+      // Dateiname-Konvention TA1_6.4.0
+      expect(result.xml).toContain("<Dateiname>ELNW_111222333_202604_LSNW.xml</Dateiname>");
+
+      // Leistungserbringer + Pflegekasse IK
       expect(result.xml).toContain("<IK>111222333</IK>");
       expect(result.xml).toContain("<IK>102111222</IK>");
+      expect(result.xml).toContain("<IKPflegekasse>102111222</IKPflegekasse>");
+
+      // Versichertenstammdaten
       expect(result.xml).toContain("<Versichertennummer>M123456789</Versichertennummer>");
       expect(result.xml).toContain("<Nachname>Müller</Nachname>");
       expect(result.xml).toContain("<Vorname>Gerta</Vorname>");
+
+      // Pflegegrad (new in v6.4)
+      expect(result.xml).toContain("<Pflegegrad>3</Pflegegrad>");
+
+      // Leistungszeitraum
       expect(result.xml).toContain("<Von>2026-04-01</Von>");
       expect(result.xml).toContain("<Bis>2026-04-30</Bis>");
+
+      // Abrechnungszeitraum (new in v6.4)
+      expect(result.xml).toContain("<Monat>04</Monat>");
+      expect(result.xml).toContain("<Jahr>2026</Jahr>");
+
+      // Leistungsposition with new v6.4 fields
       expect(result.xml).toContain("<LKNummer>LK21</LKNummer>");
+      expect(result.xml).toContain("<Leistungsart>XI</Leistungsart>");
+      expect(result.xml).toContain("<SGBParagraph>§36</SGBParagraph>");
+      expect(result.xml).toContain("<Leistungsdatum>2026-04-10</Leistungsdatum>");
       expect(result.xml).toContain("<Anzahl>2</Anzahl>");
       expect(result.xml).toContain("<Einzelbetrag>25.00</Einzelbetrag>");
       expect(result.xml).toContain("<Gesamtbetrag>50.00</Gesamtbetrag>");
