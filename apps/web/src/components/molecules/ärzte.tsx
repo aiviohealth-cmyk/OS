@@ -211,10 +211,11 @@ export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
                     <button
                       type="button"
                       onClick={() => handleEdit(doctor)}
-                      className="text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
+                      className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-brand-ink hover:bg-[var(--brand-mist)] transition-colors"
                       aria-label="Arzt bearbeiten"
                     >
                       <PenLine className="w-3.5 h-3.5" />
+                      <span className="sr-only">Bearbeiten</span>
                     </button>
                     <button
                       type="button"
