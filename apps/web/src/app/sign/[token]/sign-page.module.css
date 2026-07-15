@@ -256,32 +256,8 @@
   padding: 1rem;
 }
 
-/* Dark mode overrides for SignatureCapture canvas */
+/* Keep signature canvas white so strokes are visible on dark page background */
 .signatureSection canvas {
-  background: #f9fafb !important;
-}
-
-/* Override SignatureCapture text colors for dark background */
-.signatureSection :global(.text-gray-600),
-.signatureSection :global(.text-gray-400) {
-  color: rgba(255, 255, 255, 0.6) !important;
-}
-
-.signatureSection :global(.dark\:text-gray-600),
-.signatureSection :global(.dark\:text-gray-400) {
-  color: rgba(255, 255, 255, 0.6) !important;
-}
-
-.signatureSection :global(.border-dashed) {
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-.signatureSection :global(.dark\:border-gray-600) {
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-.signatureSection :global(.bg-white),
-.signatureSection :global(.dark\:bg-gray-900) {
   background: #f9fafb !important;
 }
 
