@@ -3410,18 +3410,18 @@ function VollkostensätzeTab({
       };
 
       if (editingId) {
-        const result = await apiClient.put(
+        const result = await apiClient.put<{ data: Vollkostensatz }>(
           `/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${editingId}`,
           payload
         );
         setItems((prev) => prev.map((i) => (i.id === editingId ? { ...i, ...result.data } : i)));
         onSaved("Eintrag aktualisiert");
       } else {
-        const result = await apiClient.post(
+        const result = await apiClient.post<{ data: Vollkostensatz }>(
           `/api/v1/tenants/${selectedTenantId}/vollkostensaetze`,
           payload
         );
-        setItems((prev) => [...prev, result.data as Vollkostensatz]);
+        setItems((prev) => [...prev, result.data]);
         onSaved("Eintrag erstellt");
       }
       setShowModal(false);

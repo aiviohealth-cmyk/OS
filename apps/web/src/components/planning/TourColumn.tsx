@@ -7,9 +7,15 @@ import type React from "react";
 import { TourMetrics } from "./TourMetrics";
 import { VisitDragCard } from "./VisitDragCard";
 
+interface WunschzeitenConflict {
+  timeWindows: string[];
+}
+
 interface TourColumnProps {
   tour: PlanningTour;
   isOver?: boolean;
+  conflict?: WunschzeitenConflict;
+  onDismissConflict?: () => void;
 }
 
 const statusLabel = {
@@ -19,7 +25,7 @@ const statusLabel = {
   completed: "Abgeschlossen",
 };
 
-export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
+export const TourColumn: React.FC<TourColumnProps> = ({ tour, conflict, onDismissConflict }) => {
   const { setNodeRef, isOver } = useDroppable({ id: tour.id });
   const visitIds = tour.visits.map((v) => v.id);
 
@@ -58,6 +64,44 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour }) => {
               </span>
             )}
           </div>
+        )}
+
+        {conflict && (
+          <output
+            className="mx-2 mt-2 rounded bg-orange-100 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-700 px-3 py-2 block"
+            aria-label="Konflikt: mehrere Pflichtzeiten in dieser Tour"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <span aria-hidden="true" className="text-sm">
+                  ⏰
+                </span>
+                <span className="text-xs font-medium text-orange-800 dark:text-orange-200">
+                  Mehrere Pflichtzeiten
+                </span>
+              </div>
+              {onDismissConflict && (
+                <button
+                  type="button"
+                  onClick={onDismissConflict}
+                  className="text-orange-600 hover:text-orange-800 dark:text-orange-400 dark:hover:text-orange-300 text-xs font-medium underline"
+                  aria-label="Warnung ausblenden"
+                >
+                  Ausblenden
+                </button>
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {conflict.timeWindows.map((tw) => (
+                <span
+                  key={tw}
+                  className="inline-block rounded bg-orange-200 dark:bg-orange-800/50 px-1.5 py-0.5 text-[10px] font-medium text-orange-900 dark:text-orange-300"
+                >
+                  {tw}
+                </span>
+              ))}
+            </div>
+          </output>
         )}
       </header>
 
