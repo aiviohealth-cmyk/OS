@@ -411,11 +411,10 @@ function KlientenContent() {
             <h1 className="text-base font-bold text-gray-900">Klienten</h1>
             <Link
               href="/klienten/neu"
-              className="flex items-center gap-1 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+              className="flex items-center justify-center bg-[var(--brand-ink)] text-white min-h-[44px] min-w-[44px] rounded-lg active:scale-95 transition-transform"
               aria-label="Neuen Klienten anlegen"
             >
               <Plus className="w-3.5 h-3.5" />
-              Klient
             </Link>
           </div>
 
@@ -1026,10 +1025,11 @@ function StammdatenTab({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-brand-ink hover:bg-[var(--brand-mist)] transition-colors"
             aria-label="Basisdaten bearbeiten"
           >
             <PenLine className="w-3.5 h-3.5" />
+            <span className="sr-only">Bearbeiten</span>
           </button>
         }
       >
@@ -1560,7 +1560,7 @@ function PflegerischeInfoSection({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
+            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-brand-ink hover:bg-[var(--brand-mist)] transition-colors"
             aria-label="Pflegerische Informationen bearbeiten"
           >
             <PenLine className="w-3.5 h-3.5" />
@@ -1766,7 +1766,7 @@ function AbrechnungSection({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1 text-xs font-medium text-brand-ink hover:text-brand-ink min-h-[44px]"
+            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-brand-ink hover:bg-[var(--brand-mist)] transition-colors"
             aria-label="Abrechnung und Kostenträger bearbeiten"
           >
             <PenLine className="w-3.5 h-3.5" />
