@@ -136,7 +136,13 @@ interface VollkostensatzFormData {
   gueltigBis: string;
 }
 
-type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter" | "ti-abrechnung" | "vollkostensaetze";
+type Tab =
+  | "organisation"
+  | "leistungen"
+  | "fuhrpark"
+  | "mitarbeiter"
+  | "ti-abrechnung"
+  | "vollkostensaetze";
 
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
 
@@ -3408,9 +3414,7 @@ function VollkostensätzeTab({
           `/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${editingId}`,
           payload
         );
-        setItems((prev) =>
-          prev.map((i) => (i.id === editingId ? { ...i, ...result.data } : i))
-        );
+        setItems((prev) => prev.map((i) => (i.id === editingId ? { ...i, ...result.data } : i)));
         onSaved("Eintrag aktualisiert");
       } else {
         const result = await apiClient.post(
@@ -3525,9 +3529,7 @@ function VollkostensätzeTab({
                     {new Date(item.gueltigAb).toLocaleDateString("de-DE")}
                   </td>
                   <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
-                    {item.gueltigBis
-                      ? new Date(item.gueltigBis).toLocaleDateString("de-DE")
-                      : "–"}
+                    {item.gueltigBis ? new Date(item.gueltigBis).toLocaleDateString("de-DE") : "–"}
                   </td>
                   <td className="text-center px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
