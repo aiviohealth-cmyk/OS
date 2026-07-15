@@ -119,7 +119,24 @@ interface ImpactPreviewData {
   };
 }
 
-type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter" | "ti-abrechnung";
+interface Vollkostensatz {
+  id: string;
+  qualificationId: string;
+  qualificationName: string;
+  rateEurPerHour: number;
+  gueltigAb: string;
+  gueltigBis: string | null;
+  isDefault: boolean;
+}
+
+interface VollkostensatzFormData {
+  qualificationId: string;
+  rateEurPerHour: string;
+  gueltigAb: string;
+  gueltigBis: string;
+}
+
+type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter" | "ti-abrechnung" | "vollkostensaetze";
 
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
 
@@ -175,6 +192,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
   { key: "mitarbeiter", label: "Mitarbeiter:innen" },
   { key: "ti-abrechnung", label: "TI & Abrechnung" },
+  { key: "vollkostensaetze", label: "Vollkostensätze" },
 ];
 
 function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
@@ -3305,6 +3323,354 @@ function TenantSelector({
   );
 }
 
+// ─── Tab: Vollkostensätze ─────────────────────────────────────────────────────
+
+function VollkostensätzeTab({
+  onSaved,
+  selectedTenantId,
+}: {
+  onSaved: (msg: string) => void;
+  selectedTenantId: string | null;
+}) {
+  const [items, setItems] = useState<Vollkostensatz[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formData, setFormData] = useState<VollkostensatzFormData | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [allQualifications, setAllQualifications] = useState<{ id: string; name: string }[]>([]);
+
+  useEffect(() => {
+    if (!selectedTenantId) return;
+    setLoading(true);
+    apiClient
+      .get<{ data: Vollkostensatz[] }>(`/api/v1/tenants/${selectedTenantId}/vollkostensaetze`)
+      .then((res) => {
+        setItems(res.data || []);
+        const quals = res.data?.map((item) => ({
+          id: item.qualificationId,
+          name: item.qualificationName,
+        }));
+        setAllQualifications(quals || []);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedTenantId]);
+
+  async function handleCreate() {
+    setFormData({
+      qualificationId: "",
+      rateEurPerHour: "",
+      gueltigAb: new Date().toISOString().split("T")[0]!,
+      gueltigBis: "",
+    });
+    setEditingId(null);
+    setShowModal(true);
+  }
+
+  async function handleEdit(item: Vollkostensatz) {
+    setFormData({
+      qualificationId: item.qualificationId,
+      rateEurPerHour: item.rateEurPerHour.toString(),
+      gueltigAb: new Date(item.gueltigAb).toISOString().split("T")[0]!,
+      gueltigBis: item.gueltigBis ? new Date(item.gueltigBis).toISOString().split("T")[0]! : "",
+    });
+    setEditingId(item.id);
+    setShowModal(true);
+  }
+
+  async function handleDelete(item: Vollkostensatz) {
+    if (!selectedTenantId || !confirm("Diesen Eintrag wirklich löschen?")) return;
+    try {
+      await apiClient.delete(`/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${item.id}`);
+      setItems((prev) => prev.filter((i) => i.id !== item.id));
+      onSaved("Eintrag gelöscht");
+    } catch {
+      onSaved("Fehler beim Löschen");
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!formData || !selectedTenantId) return;
+
+    setSaving(true);
+    try {
+      const payload = {
+        qualificationId: formData.qualificationId,
+        rateEurPerHour: Number.parseFloat(formData.rateEurPerHour.replace(",", ".")),
+        gueltigAb: formData.gueltigAb,
+        gueltigBis: formData.gueltigBis || null,
+      };
+
+      if (editingId) {
+        const result = await apiClient.put(
+          `/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${editingId}`,
+          payload
+        );
+        setItems((prev) =>
+          prev.map((i) => (i.id === editingId ? { ...i, ...result.data } : i))
+        );
+        onSaved("Eintrag aktualisiert");
+      } else {
+        const result = await apiClient.post(
+          `/api/v1/tenants/${selectedTenantId}/vollkostensaetze`,
+          payload
+        );
+        setItems((prev) => [...prev, result.data as Vollkostensatz]);
+        onSaved("Eintrag erstellt");
+      }
+      setShowModal(false);
+    } catch {
+      onSaved("Fehler beim Speichern");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleReset(item: Vollkostensatz) {
+    if (!selectedTenantId) return;
+    if (!confirm("Diesen Eintrag auf Standard zurücksetzen?")) return;
+    apiClient
+      .delete(`/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${item.id}`)
+      .then(() => {
+        setItems((prev) =>
+          prev.map((i) =>
+            i.id === item.id ? { ...i, rateEurPerHour: 0, isDefault: true, gueltigBis: null } : i
+          )
+        );
+        onSaved("Auf Standard zurückgesetzt");
+      })
+      .catch(() => {
+        onSaved("Fehler beim Zurücksetzen");
+      });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+            Vollkostensätze
+          </h2>
+          <p className="text-sm text-gray-500">
+            Verwaltung der mandantenspezifischen Vollkostensätze nach Qualifikation
+          </p>
+        </div>
+        <Button type="button" variant="primary" size="sm" onClick={handleCreate}>
+          + Eintrag hinzufügen
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
+      ) : items.length === 0 ? (
+        <div className="py-12 text-center text-gray-400 text-sm">
+          Keine Vollkostensätze vorhanden
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+              <tr>
+                <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Qualifikation
+                </th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Empfehlung
+                </th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Mandanten-Rate
+                </th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Gültig ab
+                </th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Gültig bis
+                </th>
+                <th className="text-center px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Aktionen
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
+              {items.map((item) => (
+                <tr
+                  key={item.id}
+                  className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                >
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-gray-900 dark:text-gray-50">
+                        {item.qualificationName}
+                      </span>
+                      {item.isDefault && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                          Standard
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
+                    {(item.rateEurPerHour || 0).toFixed(2).replace(".", ",")} €/h
+                  </td>
+                  <td className="text-right px-4 py-3 font-medium text-gray-900 dark:text-gray-50">
+                    {item.isDefault ? (
+                      <span className="text-gray-400">Standard</span>
+                    ) : (
+                      `${item.rateEurPerHour.toFixed(2).replace(".", ",")} €/h`
+                    )}
+                  </td>
+                  <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
+                    {new Date(item.gueltigAb).toLocaleDateString("de-DE")}
+                  </td>
+                  <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
+                    {item.gueltigBis
+                      ? new Date(item.gueltigBis).toLocaleDateString("de-DE")
+                      : "–"}
+                  </td>
+                  <td className="text-center px-4 py-3">
+                    <div className="flex items-center justify-center gap-2">
+                      {!item.isDefault ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(item)}
+                            className="text-xs text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
+                          >
+                            Bearbeiten
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleReset(item)}
+                            className="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                            title="Auf Standard zurücksetzen"
+                          >
+                            Zurücksetzen
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(item)}
+                          className="text-xs text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
+                        >
+                          Überschreiben
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {showModal && formData && (
+        <Modal
+          isOpen
+          onClose={() => setShowModal(false)}
+          title={editingId ? "Eintrag bearbeiten" : "Neuer Eintrag"}
+          footer={
+            <div className="flex gap-2 justify-end">
+              <Button type="button" variant="secondary" onClick={() => setShowModal(false)}>
+                Abbrechen
+              </Button>
+              <Button type="submit" form="vollkostensatz-form" variant="primary" isLoading={saving}>
+                {editingId ? "Speichern" : "Erstellen"}
+              </Button>
+            </div>
+          }
+        >
+          <form id="vollkostensatz-form" onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="qualificationId"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
+                Qualifikation
+              </label>
+              <select
+                id="qualificationId"
+                value={formData.qualificationId}
+                onChange={(e) =>
+                  setFormData((prev) => prev && { ...prev, qualificationId: e.target.value })
+                }
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                required
+              >
+                <option value="">Bitte wählen…</option>
+                {allQualifications.map((qual) => (
+                  <option key={qual.id} value={qual.id}>
+                    {qual.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="rateEurPerHour"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >
+                  Rate (€/h)
+                </label>
+                <input
+                  id="rateEurPerHour"
+                  type="number"
+                  step="0.01"
+                  value={formData.rateEurPerHour}
+                  onChange={(e) =>
+                    setFormData((prev) => prev && { ...prev, rateEurPerHour: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  required
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="gueltigAb"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >
+                  Gültig ab
+                </label>
+                <input
+                  id="gueltigAb"
+                  type="date"
+                  value={formData.gueltigAb}
+                  onChange={(e) =>
+                    setFormData((prev) => prev && { ...prev, gueltigAb: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <label
+                htmlFor="gueltigBis"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
+                Gültig bis (optional)
+              </label>
+              <input
+                id="gueltigBis"
+                type="date"
+                value={formData.gueltigBis}
+                onChange={(e) =>
+                  setFormData((prev) => prev && { ...prev, gueltigBis: e.target.value })
+                }
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+              />
+            </div>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 function MeinPflegedienstContent({
@@ -3452,6 +3818,9 @@ function MeinPflegedienstContent({
             <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
           )}
           {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
+          {activeTab === "vollkostensaetze" && (
+            <VollkostensätzeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+          )}
         </div>
       </div>
 
