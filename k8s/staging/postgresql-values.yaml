@@ -19,3 +19,13 @@ primary:
     # Raised from 50 → 200: crash-looping API pods exhaust 50 slots via stale connections
     # before migration pod can connect (PG 53300). 200 is safe with 128MB shared_buffers + 1Gi limit.
     max_connections = 200
+    # GRAAAAAA-12440: Aggressive autovacuum to prevent table bloat from dead tuples
+    autovacuum = on
+    autovacuum_max_workers = 3
+    autovacuum_naptime = 30s
+    autovacuum_vacuum_threshold = 1000
+    autovacuum_vacuum_scale_factor = 0.05
+    autovacuum_analyze_threshold = 500
+    autovacuum_analyze_scale_factor = 0.02
+    autovacuum_vacuum_cost_delay = 10ms
+    autovacuum_vacuum_cost_limit = 400

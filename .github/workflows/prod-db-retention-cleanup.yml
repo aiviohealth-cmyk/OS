@@ -1,0 +1,103 @@
+name: Production DB Retention Cleanup (GRAAAAAA-12440)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 04:00 UTC — after VACUUM
+    - cron: '0 4 * * *'
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  DEPLOY_HOST: 178.104.244.149
+  RETENTION_DAYS: 30
+  BATCH_SIZE: 5000
+
+jobs:
+  retention-cleanup:
+    name: Clean up old agent_wakeup_requests and activity_log entries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run retention cleanup via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 600s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            echo "=== GRAAAAAA-12440: DB Retention Cleanup ==="
+            echo "=== $(date -u +'%Y-%m-%dT%H:%M:%SZ') ==="
+
+            echo "=== Step 1: Pre-cleanup counts ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -c "
+            SELECT 'agent_wakeup_requests' AS tbl,
+              count(*) AS total,
+              count(*) FILTER (WHERE created_at < NOW() - INTERVAL '$RETENTION_DAYS days') AS eligible_for_cleanup
+            FROM agent_wakeup_requests
+            UNION ALL
+            SELECT 'activity_log',
+              count(*),
+              count(*) FILTER (WHERE created_at < NOW() - INTERVAL '$RETENTION_DAYS days')
+            FROM activity_log;"
+
+            echo "=== Step 2: Clean up agent_wakeup_requests (completed/skipped > $RETENTION_DAYS days old) ==="
+            DELETED=1
+            TOTAL_DELETED=0
+            while [ "$DELETED" -gt 0 ]; do
+              DELETED=$(kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -t -A -c "
+                WITH deleted AS (
+                  DELETE FROM agent_wakeup_requests
+                  WHERE id IN (
+                    SELECT id FROM agent_wakeup_requests
+                    WHERE status IN ('completed', 'skipped', 'cancelled', 'failed')
+                      AND created_at < NOW() - INTERVAL '$RETENTION_DAYS days'
+                    LIMIT $BATCH_SIZE
+                  )
+                  RETURNING id
+                )
+                SELECT count(*) FROM deleted;")
+              TOTAL_DELETED=$((TOTAL_DELETED + DELETED))
+              echo "  Batch deleted: $DELETED (total: $TOTAL_DELETED)"
+              sleep 0.5
+            done
+            echo "agent_wakeup_requests cleanup: $TOTAL_DELETED rows deleted"
+
+            echo "=== Step 3: Clean up activity_log (> $RETENTION_DAYS days old) ==="
+            DELETED=1
+            TOTAL_DELETED=0
+            while [ "$DELETED" -gt 0 ]; do
+              DELETED=$(kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -t -A -c "
+                WITH deleted AS (
+                  DELETE FROM activity_log
+                  WHERE id IN (
+                    SELECT id FROM activity_log
+                    WHERE created_at < NOW() - INTERVAL '$RETENTION_DAYS days'
+                    LIMIT $BATCH_SIZE
+                  )
+                  RETURNING id
+                )
+                SELECT count(*) FROM deleted;")
+              TOTAL_DELETED=$((TOTAL_DELETED + DELETED))
+              echo "  Batch deleted: $DELETED (total: $TOTAL_DELETED)"
+              sleep 0.5
+            done
+            echo "activity_log cleanup: $TOTAL_DELETED rows deleted"
+
+            echo "=== Step 4: Post-cleanup VACUUM on cleaned tables ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -c "
+            VACUUM ANALYZE agent_wakeup_requests;
+            VACUUM ANALYZE activity_log;"
+
+            echo "=== Step 5: Post-cleanup counts ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -c "
+            SELECT 'agent_wakeup_requests' AS tbl, count(*) FROM agent_wakeup_requests
+            UNION ALL
+            SELECT 'activity_log', count(*) FROM activity_log;"
+
+            echo "=== $(date -u +'%Y-%m-%dT%H:%M:%SZ') — Cleanup complete ==="

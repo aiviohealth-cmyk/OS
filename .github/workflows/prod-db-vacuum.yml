@@ -1,0 +1,71 @@
+name: Production DB VACUUM ANALYZE (GRAAAAAA-12440)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 03:30 UTC — low-traffic window
+    - cron: '30 3 * * *'
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  DEPLOY_HOST: 178.104.244.149
+  VACUUM_TIMEOUT_SECONDS: 600
+
+jobs:
+  db-vacuum:
+    name: VACUUM ANALYZE on top tables
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run VACUUM ANALYZE via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 900s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            echo "=== GRAAAAAA-12440: DB VACUUM ANALYZE ==="
+            echo "=== $(date -u +'%Y-%m-%dT%H:%M:%SZ') ==="
+
+            echo "=== Step 1: Pre-VACUUM table stats ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -c "
+            SELECT relname, pg_size_pretty(pg_total_relation_size(quote_ident(relname))) AS total_size,
+              n_live_tup, n_dead_tup,
+              CASE WHEN n_live_tup > 0 THEN round(100.0 * n_dead_tup / (n_live_tup + n_dead_tup), 1) ELSE 0 END AS dead_pct,
+              last_autovacuum, last_autoanalyze
+            FROM pg_stat_user_tables
+            WHERE n_dead_tup > 0
+            ORDER BY pg_total_relation_size(quote_ident(relname)) DESC
+            LIMIT 30;"
+
+            echo "=== Step 2: VACUUM ANALYZE on top-10 largest tables with >0 dead tuples ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -t -A -c "
+            SELECT 'VACUUM ANALYZE ' || quote_ident(relname) || ';'
+            FROM pg_stat_user_tables
+            WHERE n_dead_tup > 0
+            ORDER BY pg_total_relation_size(quote_ident(relname)) DESC
+            LIMIT 10;" \
+            | while read -r stmt; do
+                if [ -n "$stmt" ]; then
+                  echo "Running: $stmt"
+                  kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -c "SET statement_timeout = '$VACUUM_TIMEOUT_SECONDS"000'; $stmt" || echo "WARNING: $stmt failed, continuing..."
+                fi
+              done
+
+            echo "=== Step 3: Post-VACUUM table stats ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- psql -U aivio -d aivio_production -c "
+            SELECT relname, n_dead_tup,
+              CASE WHEN n_live_tup > 0 THEN round(100.0 * n_dead_tup / (n_live_tup + n_dead_tup), 1) ELSE 0 END AS dead_pct,
+              last_vacuum, last_autovacuum, last_analyze, last_autoanalyze
+            FROM pg_stat_user_tables
+            WHERE n_dead_tup > 0
+            ORDER BY pg_total_relation_size(quote_ident(relname)) DESC
+            LIMIT 10;"
+
+            echo "=== $(date -u +'%Y-%m-%dT%H:%M:%SZ') — VACUUM complete ==="
