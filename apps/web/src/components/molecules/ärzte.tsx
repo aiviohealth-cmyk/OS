@@ -214,7 +214,7 @@ export function ÄrzteSection({ clientId, addTrigger, onAddTriggered }: Props) {
                       className="text-[var(--brand-ink)] hover:text-[var(--brand-ink)] min-h-[44px] min-w-[44px] flex items-center justify-center p-2"
                       aria-label="Arzt bearbeiten"
                     >
-                      <PenLine className="w-4 h-4" />
+                      <PenLine className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
