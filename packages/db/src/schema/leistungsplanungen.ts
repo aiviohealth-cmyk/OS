@@ -1,4 +1,4 @@
-import { date, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { date, integer, jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { carePlans } from "./care_plans.js";
 import { patients } from "./patients.js";
@@ -25,7 +25,6 @@ export const leistungsplanungen = pgTable("leistungsplanungen", {
   freigegebenByUserId: text("freigegeben_by_user_id").references(() => users.id, {
     onDelete: "set null",
   }),
-  // Self-reference for versioning (new draft created from a released plan)
   parentPlanungId: text("parent_planung_id").references((): AnyPgColumn => leistungsplanungen.id, {
     onDelete: "set null",
   }),
@@ -37,6 +36,20 @@ export const leistungsplanungen = pgTable("leistungsplanungen", {
   freigegebenAt: timestamp("freigegeben_at", { withTimezone: true }),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   carePlanId: text("care_plan_id").references(() => carePlans.id, { onDelete: "set null" }),
+  signatureStatus: text("signature_status").default("none"),
+  kvGeneratedAt: timestamp("kv_generated_at", { withTimezone: true }),
+  pflegevertragGeneratedAt: timestamp("pflegevertrag_generated_at", { withTimezone: true }),
+  signatureRecipient: jsonb("signature_recipient").$type<{
+    name?: string;
+    email?: string;
+    type?: "patient" | "kontakt" | "other";
+  }>(),
+  signatureDocumentType: text("signature_document_type").default("kv"),
+  signedDocumentId: text("signed_document_id"),
+  // Added migration 0128
+  kvStatus: text("kv_status").default("entwurf"),
+  signaturToken: text("signatur_token"),
+  signaturExpiresAt: timestamp("signatur_expires_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

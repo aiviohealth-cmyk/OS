@@ -1,4 +1,4 @@
-import { integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { leistungsplanungen } from "./leistungsplanungen.js";
 import { tenants } from "./tenants.js";
 
@@ -16,6 +16,9 @@ export const einsaetze = pgTable(
     zeitfensterVon: text("zeitfenster_von").notNull(),
     zeitfensterBis: text("zeitfenster_bis").notNull(),
     sortOrder: integer("sort_order").notNull().default(0),
+    wunschzeit: text("wunschzeit"),
+    wunschzeitTyp: text("wunschzeit_typ").default("flex"),
+    kundenindividuell: boolean("kundenindividuell").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
