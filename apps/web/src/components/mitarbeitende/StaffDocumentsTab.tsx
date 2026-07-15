@@ -390,15 +390,15 @@ export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
 
       <ConfirmModal
         isOpen={deletingId !== null}
-        onClose={() => setDeletingId(null)}
+        onCancel={() => setDeletingId(null)}
         onConfirm={() => {
           if (deletingId) handleDeletePersonalakte(deletingId);
         }}
         title="Dokument löschen"
         message="Möchten Sie dieses Dokument wirklich dauerhaft löschen? Diese Aktion kann nicht rückgängig gemacht werden."
         variant="danger"
-        confirmLabel="Löschen"
-        cancelLabel="Abbrechen"
+        confirmText="Löschen"
+        cancelText="Abbrechen"
       />
     </div>
   );
