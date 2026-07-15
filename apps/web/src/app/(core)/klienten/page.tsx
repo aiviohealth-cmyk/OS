@@ -1278,10 +1278,10 @@ function StammdatenTab({
               e.stopPropagation();
               setÄrzteAddTrigger(true);
             }}
-            className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+            className="flex items-center justify-center bg-[var(--brand-ink)] text-white min-h-[44px] min-w-[44px] rounded-lg active:scale-95 transition-transform"
             aria-label="Arzt hinzufügen"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
         }
       >
@@ -1306,10 +1306,10 @@ function StammdatenTab({
               e.stopPropagation();
               setKontakteAddTrigger(true);
             }}
-            className="flex items-center justify-center gap-1.5 bg-[var(--brand-ink)] text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[var(--brand-slate)] transition-colors min-h-[44px] min-w-[44px]"
+            className="flex items-center justify-center bg-[var(--brand-ink)] text-white min-h-[44px] min-w-[44px] rounded-lg active:scale-95 transition-transform"
             aria-label="Kontakt hinzufügen"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
         }
       >
@@ -2446,11 +2446,10 @@ function DokumenteTab({ patientId }: { patientId: string }) {
         <button
           type="button"
           onClick={handleUpload}
-          className="flex items-center gap-1.5 bg-brand-ink text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-brand-ink transition-colors"
+          className="flex items-center justify-center bg-brand-ink text-white min-h-[44px] min-w-[44px] rounded-lg active:scale-95 transition-transform"
           aria-label="Dokument hochladen"
         >
           <Plus className="w-3.5 h-3.5" />
-          Hochladen
         </button>
       </div>
 
