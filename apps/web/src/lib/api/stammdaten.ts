@@ -64,6 +64,22 @@ export async function updatePflegegradVerlauf(
   );
 }
 
+// ─── Kostenträger List ────────────────────────────────────────────────────────
+
+export interface KostentraegerListItem {
+  id: string;
+  name: string;
+  ikNummer?: string;
+  typ?: string;
+}
+
+export async function getKostentraegerList(): Promise<KostentraegerListItem[]> {
+  const res = await apiClient.get<{ data: KostentraegerListItem[] } | KostentraegerListItem[]>(
+    "/v1/kostentraeger"
+  );
+  return Array.isArray(res) ? res : (res.data ?? []);
+}
+
 /**
  * Format Pflegegrad for display (e.g., "pg2" -> "Pflegegrad 2")
  */

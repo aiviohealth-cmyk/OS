@@ -7,5 +7,7 @@ export { DraftModeHeader } from "./DraftModeHeader";
 export { BudgetPanel } from "./BudgetPanel";
 export { ServiceBlock, type ServiceBlockProps, type ServiceBlockState } from "./ServiceBlock";
 export { WunschzeitInput, type WunschzeitInputProps } from "./WunschzeitInput";
+export { BudgetSidebar } from "./BudgetSidebar";
+export { KostentraegerPopup, type KostentraegerPopupProps } from "./KostentraegerPopup";
 export { VersionsHeader, type LpVersionSummary } from "./VersionsHeader";
 export { KvErstellungsModal } from "./KvErstellungsModal";
