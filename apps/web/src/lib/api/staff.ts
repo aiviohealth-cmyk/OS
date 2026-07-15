@@ -316,10 +316,7 @@ export async function uploadEmployeeDocument(
   return response.data;
 }
 
-export async function deleteEmployeeDocument(
-  staffId: string,
-  docId: string
-): Promise<void> {
+export async function deleteEmployeeDocument(staffId: string, docId: string): Promise<void> {
   await apiClient.delete(`/api/v1/staff/${staffId}/documents/${docId}`);
 }
 
