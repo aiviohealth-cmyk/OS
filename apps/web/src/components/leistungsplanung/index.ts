@@ -5,3 +5,7 @@ export { WochentagePicker } from "./WochentagePicker";
 export { LkCombobox } from "./LkCombobox";
 export { DraftModeHeader } from "./DraftModeHeader";
 export { BudgetPanel } from "./BudgetPanel";
+export { ServiceBlock, type ServiceBlockProps, type ServiceBlockState } from "./ServiceBlock";
+export { WunschzeitInput, type WunschzeitInputProps } from "./WunschzeitInput";
+export { BudgetSidebar } from "./BudgetSidebar";
+export { KostentraegerPopup } from "./KostentraegerPopup";
