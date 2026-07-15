@@ -143,10 +143,11 @@ export function KontakteSection({ patientId, addTrigger, onAddTriggered }: Props
                 <button
                   type="button"
                   onClick={() => handleEdit(contact)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 min-h-[44px] min-w-[44px] justify-center"
+                  className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-brand-ink hover:bg-[var(--brand-mist)] transition-colors"
                   aria-label="Kontakt bearbeiten"
                 >
                   <PenLine className="w-3.5 h-3.5" />
+                  <span className="sr-only">Bearbeiten</span>
                 </button>
               </div>
             )}
