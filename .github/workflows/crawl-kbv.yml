@@ -117,6 +117,7 @@ jobs:
         id: crawl
         env:
           PLZ_PREFIX: ${{ inputs.plz_prefix }}
+          HTTPS_PROXY: ${{ secrets.SMARTPROXY_URL }}
         run: |
           set +e
 

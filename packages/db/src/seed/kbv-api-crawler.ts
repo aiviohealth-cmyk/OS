@@ -30,6 +30,20 @@ import { doctorsDirectory } from "../schema/index.js";
 import { sql } from "drizzle-orm";
 import { GERMAN_PLZ_LIST } from "./plz-list.js";
 
+// Optional Decodo/Smartproxy residential proxy support (GRAAAAAA-12135).
+// Set HTTPS_PROXY env var to a proxy URL (e.g. http://user:pass@gate.decodo.com:10001).
+// Uses undici ProxyAgent so native fetch() routes through the proxy.
+const PROXY_URL = process.env.HTTPS_PROXY || process.env.https_proxy;
+if (PROXY_URL) {
+  try {
+    const { ProxyAgent, setGlobalDispatcher } = await import("undici");
+    setGlobalDispatcher(new ProxyAgent(PROXY_URL));
+    console.log(`[proxy] Routing via ${PROXY_URL.replace(/:[^:@]+@/, ":***@")}`);
+  } catch (e: unknown) {
+    console.warn("[proxy] undici ProxyAgent not available:", (e as Error).message);
+  }
+}
+
 const API_URL = "https://arztsuche.116117.de/api/data";
 const AUTH = "Basic YmRwczpma3I0OTNtdmdfZg==";
 const PAGE_SIZE = 120;
