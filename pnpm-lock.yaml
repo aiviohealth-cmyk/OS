@@ -305,6 +305,9 @@ importers:
       postgres:
         specifier: ^3.4.5
         version: 3.4.9
+      undici:
+        specifier: ^7.0.0
+        version: 7.25.0
     devDependencies:
       '@biomejs/biome':
         specifier: ^1.9.4
@@ -664,6 +667,7 @@ packages:
   '@biomejs/cli-linux-x64@1.9.4':
     resolution: {integrity: sha512-lRCJv/Vi3Vlwmbd6K+oQ0KhLHMAysN8lXoCI7XeHlxaajk06u7G+UsFSO01NAs5iYuWKmVZjmiOzJ0OJmGsMwg==}
     engines: {node: '>=14.21.3'}
+    cpu: [x64]
     os: [linux]
 
   '@biomejs/cli-win32-arm64@1.9.4':
