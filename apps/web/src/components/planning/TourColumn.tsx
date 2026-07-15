@@ -92,7 +92,7 @@ export const TourColumn: React.FC<TourColumnProps> = ({ tour, conflict, onDismis
               )}
             </div>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              {conflict.timeWindows.map((tw, i) => (
+              {conflict.timeWindows.map((tw) => (
                 <span
                   key={tw}
                   className="inline-block rounded bg-orange-200 dark:bg-orange-800/50 px-1.5 py-0.5 text-[10px] font-medium text-orange-900 dark:text-orange-300"
