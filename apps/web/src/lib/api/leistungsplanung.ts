@@ -275,6 +275,108 @@ export async function createCarePlan(
   );
 }
 
+// ─── Patient Budget Summary ───────────────────────────────────────────────────
+
+export interface BudgetCategory {
+  max: number; // euros
+  usedCents: number;
+  remaining: number;
+}
+
+export interface PatientBudgetSummary {
+  patientId: string;
+  pflegegrad: number; // 0 = no pflegegrad
+  year: number;
+  month: number;
+  sgbXi36: BudgetCategory;
+  sgbXi45b: { monthly: number; usedCents: number; remaining: number };
+  sgbXi39c?: BudgetCategory;
+  sgbXi37?: BudgetCategory;
+  privateCopay: number;
+}
+
+export async function getPatientBudgetSummary(
+  patientId: string,
+  year: number,
+  month: number
+): Promise<PatientBudgetSummary> {
+  const raw = await apiClient.get<{
+    pflegegrad: number;
+    sgbXi36: { max: number; used: number; remaining: number };
+    sgbXi45b: { monthly: number; used: number; remaining: number };
+    privateCopay: number;
+  }>(`/v1/patients/${patientId}/budget-summary?year=${year}&month=${month}`);
+  return {
+    patientId,
+    pflegegrad: raw.pflegegrad,
+    year,
+    month,
+    sgbXi36: {
+      max: raw.sgbXi36.max,
+      usedCents: raw.sgbXi36.used * 100,
+      remaining: raw.sgbXi36.remaining,
+    },
+    sgbXi45b: {
+      monthly: raw.sgbXi45b.monthly,
+      usedCents: raw.sgbXi45b.used * 100,
+      remaining: raw.sgbXi45b.remaining,
+    },
+    privateCopay: raw.privateCopay,
+  };
+}
+
+// ─── Kostenträger Eigenanteil ─────────────────────────────────────────────────
+
+export interface KostentraegerEigenanteil {
+  id: string;
+  patientId: string;
+  kostentraegerId: string;
+  kostentraegerName?: string;
+  splitType: "percentage" | "threshold";
+  splitValue: number;
+  sortOrder: number;
+}
+
+export interface KostentraegerEigenanteilInput {
+  kostentraegerId: string;
+  splitType: "percentage" | "threshold";
+  splitValue: number;
+  sortOrder?: number;
+}
+
+export async function getKostentraegerEigenanteil(
+  patientId: string
+): Promise<KostentraegerEigenanteil[]> {
+  return apiClient.get<KostentraegerEigenanteil[]>(
+    `/v1/patients/${patientId}/kostentraeger-eigenanteil`
+  );
+}
+
+export async function createKostentraegerEigenanteil(
+  patientId: string,
+  input: KostentraegerEigenanteilInput
+): Promise<KostentraegerEigenanteil> {
+  return apiClient.post<KostentraegerEigenanteil>(
+    `/v1/patients/${patientId}/kostentraeger-eigenanteil`,
+    input
+  );
+}
+
+export async function updateKostentraegerEigenanteil(
+  patientId: string,
+  id: string,
+  input: Partial<KostentraegerEigenanteilInput>
+): Promise<KostentraegerEigenanteil> {
+  return apiClient.patch<KostentraegerEigenanteil>(
+    `/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`,
+    input
+  );
+}
+
+export async function deleteKostentraegerEigenanteil(patientId: string, id: string): Promise<void> {
+  return apiClient.delete<void>(`/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`);
+}
+
 export {
   getSisAssessmentsByPatientId as getSisAssessments,
   type SisAssessment,
