@@ -17,6 +17,9 @@ import { LiveBudgetPanel } from "./LiveBudgetPanel";
 import { UnverplanteLeistungenPool } from "./UnverplanteLeistungenPool";
 import { getActiveCarePlans } from "@/lib/api/documentation";
 import { useQuery } from "@tanstack/react-query";
+import { TimeBlockWorkbench } from "./TimeBlockWorkbench";
+import { WorkbenchHeaderBar } from "./WorkbenchHeaderBar";
+import { RightSidebar } from "./RightSidebar";
 
 function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   useState(() => {
@@ -122,63 +125,51 @@ export function LeistungsplanungWorkbench({
 
   return (
     <div className="space-y-4">
-      {/* Plan status bar */}
-      <PlanStatusBar plan={activePlan} carePlan={activeCarePlan} onComingSoon={handleComingSoon} />
+      {/* NEW: Header Bar with status badges and budget ring */}
+      <WorkbenchHeaderBar
+        versorgungsbeginn={activePlan.validFrom}
+        bearbeiter="Max Mustermann"
+        letzteAenderung={new Date().toLocaleString("de-DE")}
+        planungFreigegeben={activePlan.status === "accepted"}
+        unterschriftKlient={false}
+        budgetNutzung={
+          liveBudget
+            ? {
+                used: Object.values(liveBudget).reduce((s, l) => s + l.plannedCents, 0) / 100,
+                total: Object.values(liveBudget).reduce((s, l) => s + l.budgetCents, 0) / 100,
+                remaining: Object.values(liveBudget).reduce((s, l) => s + l.freeCents, 0) / 100,
+              }
+            : undefined
+        }
+      />
 
-      {/* Tab navigation */}
-      <div className="flex gap-1 p-1 bg-gray-100 rounded-xl">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              type="button"
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-all ${
-                isActive ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{tab.label}</span>
-            </button>
-          );
-        })}
+      {/* NEW: 2-column layout with time blocks and right sidebar */}
+      <div className="flex gap-4">
+        {/* Left column: Time blocks (ServiceBlock components) */}
+        <div className="flex-1">
+          <TimeBlockWorkbench patientId={patientId} planId={planId} bundesland={bundesland} />
+        </div>
+
+        {/* Right column: Sidebar with budget, versions, AI optimization */}
+        <RightSidebar
+          patientId={patientId}
+          planId={planId}
+          versions={[]}
+          budget={
+            liveBudget
+              ? {
+                  used: Object.values(liveBudget).reduce((s, l) => s + l.plannedCents, 0) / 100,
+                  total: Object.values(liveBudget).reduce((s, l) => s + l.budgetCents, 0) / 100,
+                  remaining: Object.values(liveBudget).reduce((s, l) => s + l.freeCents, 0) / 100,
+                }
+              : undefined
+          }
+          onCreateKv={handleComingSoon}
+          onAiOptimize={handleComingSoon}
+          onCreateVersion={handleComingSoon}
+        />
       </div>
 
-      {/* Tab content */}
-      {activeTab === "leistungsauswahl" && (
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
-          <UnverplanteLeistungenPool
-            patientId={patientId}
-            planId={planId}
-            leistungen={poolLeistungen}
-            bundesland={bundesland}
-            onAdd={handleAdd}
-            onRemove={handleRemove}
-            onUpdateKostentraeger={handleUpdateKostentraeger}
-            onToast={setToast}
-            isLoading={poolLoading}
-          />
-          <LiveBudgetPanel budget={liveBudget} isLoading={budgetLoading} />
-        </div>
-      )}
-
-      {activeTab === "einsatzplanung" && (
-        <div className="space-y-4">
-          <EinsatzplanungTab
-            patientId={patientId}
-            planId={planId}
-            poolLeistungen={poolLeistungen}
-          />
-        </div>
-      )}
-
-      {activeTab === "budget" && <LiveBudgetPanel budget={liveBudget} isLoading={budgetLoading} />}
-
-      {activeTab === "kv_vertraege" && (
-        <KvVertraegeTab patientId={patientId} planId={planId} onComingSoon={handleComingSoon} />
-      )}
       {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </div>
   );
