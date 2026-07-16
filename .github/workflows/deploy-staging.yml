@@ -424,7 +424,8 @@ jobs:
         run: |
           echo "🔍 Waiting for staging pods to be fully ready and responsive..."
           WARMUP_START=$(date +%s)
-          WARMUP_TIMEOUT=120
+          WARMUP_TIMEOUT=180
+          CONSEC_OK=0
           while true; do
             CURRENT=$(date +%s)
             ELAPSED=$((CURRENT - WARMUP_START))
@@ -438,19 +439,26 @@ jobs:
             HEALTHZ_STATUS=$(curl -sf -o /dev/null -w "%{http_code}" --max-time 5 https://staging.orai.care/healthz 2>/dev/null || echo "000")
             HEALTHZ_END=$(date +%s%3N)
             HEALTHZ_LATENCY=$((HEALTHZ_END - HEALTHZ_START))
-            ROOT_STATUS=$(curl -sf -o /dev/null -w "%{http_code}" --max-time 5 https://staging.orai.care 2>/dev/null || echo "000")
+            # Follow redirects (-L) to verify the login page actually renders (200), not just that a redirect exists (307).
+            # Cold-start Next.js SSR errors surface as 5xx on the rendered page, not on the initial redirect.
+            ROOT_STATUS=$(curl -sfL -o /dev/null -w "%{http_code}" --max-time 10 https://staging.orai.care 2>/dev/null || echo "000")
             ROOT_END=$(date +%s%3N)
             ROOT_LATENCY=$((ROOT_END - HEALTHZ_START))
             if [ "$HEALTHZ_STATUS" = "200" ] && [ $HEALTHZ_LATENCY -lt 500 ]; then
               HEALTHZ_OK=true
             fi
-            if [ "$ROOT_STATUS" = "200" ] || [ "$ROOT_STATUS" = "307" ]; then
+            if [ "$ROOT_STATUS" = "200" ]; then
               ROOT_OK=true
             fi
-            echo "  [${ELAPSED}s] /healthz: ${HEALTHZ_STATUS} (${HEALTHZ_LATENCY}ms) | /: ${ROOT_STATUS} (${ROOT_LATENCY}ms)"
+            echo "  [${ELAPSED}s] /healthz: ${HEALTHZ_STATUS} (${HEALTHZ_LATENCY}ms) | / (final): ${ROOT_STATUS} (${ROOT_LATENCY}ms) | consec_ok: ${CONSEC_OK}"
             if [ "$HEALTHZ_OK" = true ] && [ "$ROOT_OK" = true ]; then
-              echo "✅ Pods are warm and responsive"
-              break
+              CONSEC_OK=$((CONSEC_OK + 1))
+              if [ $CONSEC_OK -ge 2 ]; then
+                echo "✅ Pods are warm and responsive (2 consecutive checks passed)"
+                break
+              fi
+            else
+              CONSEC_OK=0
             fi
             sleep 5
           done
