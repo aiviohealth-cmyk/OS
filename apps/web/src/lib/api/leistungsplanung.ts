@@ -1,7 +1,22 @@
 import { apiClient } from "./client";
-import type { Estimate, EstimateStatus, Leistungsnachweis, Pflegevertrag } from "./kv";
+import type { Pflegevertrag } from "./kv";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
+
+export type LpPlanStatus = "entwurf" | "freigegeben" | "accepted" | "in_abrechnung" | "rejected";
+
+export interface LpPlan {
+  id: string;
+  patientId: string;
+  validFrom: string;
+  validTo?: string;
+  status: LpPlanStatus;
+  planSource: PlanSource;
+  version?: number;
+  manualReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface BudgetPosition {
   type: "sgb_xi_36" | "sgb_xi_37" | "sgb_xi_39" | "sgb_xi_45b";
@@ -55,8 +70,11 @@ export async function getPflegebudgetSummary(
   );
 }
 
-export async function getLeistungsplanungen(patientId: string): Promise<Estimate[]> {
-  return apiClient.get<Estimate[]>(`/v1/kv/patients/${patientId}/leistungsplanungen`);
+export async function getLeistungsplanungen(patientId: string): Promise<LpPlan[]> {
+  const res = await apiClient.get<LpPlan[] | { data: LpPlan[] }>(
+    `/api/v1/leistungsplanung/patients/${patientId}/plans`
+  );
+  return Array.isArray(res) ? res : ((res as { data: LpPlan[] }).data ?? []);
 }
 
 export async function getVertraegeSummary(patientId: string): Promise<VertragSummary[]> {
