@@ -130,14 +130,14 @@ export function LeistungsplanungWorkbench({
         versorgungsbeginn={activePlan.validFrom}
         bearbeiter="Max Mustermann"
         letzteAenderung={new Date().toLocaleString("de-DE")}
-        planungFreigegeben={activePlan.status === "freigegeben"}
+        planungFreigegeben={activePlan.status === "accepted"}
         unterschriftKlient={false}
         budgetNutzung={
           liveBudget
             ? {
-                used: liveBudget.used,
-                total: liveBudget.total,
-                remaining: liveBudget.remaining,
+                used: Object.values(liveBudget).reduce((s, l) => s + l.plannedCents, 0) / 100,
+                total: Object.values(liveBudget).reduce((s, l) => s + l.budgetCents, 0) / 100,
+                remaining: Object.values(liveBudget).reduce((s, l) => s + l.freeCents, 0) / 100,
               }
             : undefined
         }
@@ -158,9 +158,9 @@ export function LeistungsplanungWorkbench({
           budget={
             liveBudget
               ? {
-                  used: liveBudget.used,
-                  total: liveBudget.total,
-                  remaining: liveBudget.remaining,
+                  used: Object.values(liveBudget).reduce((s, l) => s + l.plannedCents, 0) / 100,
+                  total: Object.values(liveBudget).reduce((s, l) => s + l.budgetCents, 0) / 100,
+                  remaining: Object.values(liveBudget).reduce((s, l) => s + l.freeCents, 0) / 100,
                 }
               : undefined
           }
