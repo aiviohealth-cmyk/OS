@@ -7,6 +7,7 @@ const PUBLIC_PATHS = [
   "/verify-email",
   "/reset-password",
   "/reset-password/confirm",
+  "/sign",
 ];
 
 export function middleware(request: NextRequest) {

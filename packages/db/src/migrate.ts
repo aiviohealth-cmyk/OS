@@ -406,6 +406,15 @@ const REPAIR_SQL = [
    (gen_random_uuid(), '951000014', 'Böhm',     'Stefan',   'Dr.', 'Onkologie',        'Onkologie Arnsberg',         'Kirchstraße 55',  '59821', 'Arnsberg', '+49 2931-456789', 'Nordrhein-Westfalen', true),
    (gen_random_uuid(), '951000015', 'Martin',   'Gisela',   'Dr.', 'Anästhesiologie',  'Narkosepraxis Martin',       'Schulstraße 77',  '59821', 'Arnsberg', '+49 2931-567890', 'Nordrhein-Westfalen', true)
    ON CONFLICT (lanr) DO NOTHING`,
+  // TI connectivity columns (GRAAAAAA-12552 / GRAAAAAA-12298) — hash for 0127_ti_connectivity was
+  // recorded on staging DB but SQL never applied (migration-drift); repair idempotently here.
+  "DO $$ BEGIN CREATE TYPE ti_gateway_provider AS ENUM ('rise', 'famedly', 'akquinet', 'eigener'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS kim_address varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS ti_gateway_provider ti_gateway_provider",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS smcb_card_id varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS approved_kassen jsonb DEFAULT '[]'::jsonb",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_name varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_ik varchar(9)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

@@ -890,6 +890,13 @@
       "when": 1784059500000,
       "tag": "0131_qualifications_catalog_seed",
       "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1784060000000,
+      "tag": "0132_ti_connectivity",
+      "breakpoints": true
     }
   ]
 }
