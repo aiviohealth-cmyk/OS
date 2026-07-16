@@ -305,6 +305,9 @@ importers:
       postgres:
         specifier: ^3.4.5
         version: 3.4.9
+      undici:
+        specifier: ^7.10.0
+        version: 7.25.0
     devDependencies:
       '@biomejs/biome':
         specifier: ^1.9.4

@@ -168,6 +168,35 @@ try {
   process.exit(1);
 }
 
+// REPAIR_SQL-0127: TI connectivity columns on tenants — migration 0127 records as applied in drizzle
+// journal but ALTER TABLE did not execute on staging DB. Idempotent ADD COLUMN IF NOT EXISTS fix.
+console.log("🔧 Applying tenants-0127 TI connectivity column repair...");
+for (const repairSql of [
+  `DO $$ BEGIN CREATE TYPE ti_gateway_provider AS ENUM ('rise', 'famedly', 'akquinet', 'eigener'); EXCEPTION WHEN duplicate_object THEN null; END $$`,
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS kim_address varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS ti_gateway_provider ti_gateway_provider",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS smcb_card_id varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS approved_kassen jsonb DEFAULT '[]'::jsonb",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_name varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_ik varchar(9)",
+]) {
+  try {
+    await client.unsafe(repairSql);
+    console.log("  ✅", repairSql.slice(0, 80));
+  } catch (e) {
+    console.error("  ❌ REPAIR FAILED:", repairSql, e);
+  }
+}
+try {
+  await client.unsafe(
+    "SELECT id, kim_address, ti_gateway_provider, smcb_card_id, approved_kassen, billing_agency_name, billing_agency_ik FROM tenants LIMIT 0"
+  );
+  console.log("✅ tenants-0127 columns verified");
+} catch (e) {
+  console.error("❌ tenants-0127 verification failed — columns still missing:", e);
+  process.exit(1);
+}
+
 // Idempotent NRW LK catalog seed — ensures leistungskomplexe is never empty
 for (const lk of NRW_LK_DATA) {
   await db

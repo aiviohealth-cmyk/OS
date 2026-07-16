@@ -189,7 +189,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
 
   // ── Public sign routes (no auth guard) ────────────────────────────────────
 
-  fastify.get("/v1/sign/:token", async (request, reply) => {
+  fastify.get("/api/v1/sign/:token", async (request, reply) => {
     const { token } = request.params as { token: string };
     try {
       const payload = fastify.jwt.verify<{
@@ -228,7 +228,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.post("/v1/sign/:token/confirm", async (request, reply) => {
+  fastify.post("/api/v1/sign/:token/confirm", async (request, reply) => {
     const { token } = request.params as { token: string };
     try {
       const payload = fastify.jwt.verify<{

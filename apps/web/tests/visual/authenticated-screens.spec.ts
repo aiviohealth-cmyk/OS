@@ -12,8 +12,8 @@ async function login(page: Page) {
   await page.goto("/login");
   // Login form is inside Suspense boundary — wait for hydration, not just load event.
   // The identifier input is type="text" with autocomplete="email" (not type="email").
-  await page.waitForSelector('input#identifier', { timeout: LOGIN_TIMEOUT });
-  await page.fill('input#identifier', TEST_USER.email);
+  await page.waitForSelector("input#identifier", { timeout: LOGIN_TIMEOUT });
+  await page.fill("input#identifier", TEST_USER.email);
   await page.fill('input[type="password"]', TEST_USER.password);
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/(klienten|mandanten|mein-pflegedienst|dashboard)/, {
@@ -32,6 +32,10 @@ const AUTHENTICATED_SCREENS = [
   { name: "klienten", path: "/klienten" },
   { name: "mandanten", path: "/mandanten" },
   { name: "mein-pflegedienst", path: "/mein-pflegedienst" },
+  { name: "planning", path: "/planning" },
+  { name: "tours", path: "/tours" },
+  { name: "dienstplanung", path: "/dienstplanung" },
+  { name: "leistungsnachweise", path: "/leistungsnachweise" },
 ];
 
 for (const route of AUTHENTICATED_SCREENS) {
