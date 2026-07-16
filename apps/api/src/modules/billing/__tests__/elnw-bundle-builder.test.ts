@@ -16,7 +16,7 @@ import {
   tenants,
 } from "@orai/db";
 import type { TenantId } from "@orai/db";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { ElnwBundleBuilder } from "../services/elnw-bundle-builder.js";
 import type { ContainerInput } from "../services/elnw-bundle-builder.js";
 import type { EdifactExportInput } from "../services/edifact-encoder.js";
@@ -341,22 +341,29 @@ describe("ElnwBundleBuilder", () => {
     });
 
     it("computes deterministic checksum for identical input", () => {
-      const doc = makeElnwDoc();
-      const input: ContainerInput = {
-        tenantId: TENANT_ID,
-        senderIK: "111222333",
-        senderName: "Pflegedienst Test",
-        receiverIK: "102111222",
-        receiverName: "DAK NRW",
-        billingPeriod: { year: 2026, month: 4 },
-        edifactData: makeMinimalEdifactInput(),
-        elnwDocuments: [doc],
-      };
+      // Freeze time so both build() calls produce the same timestamp in the XML
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-04-01T10:00:00.000Z"));
+      try {
+        const doc = makeElnwDoc();
+        const input: ContainerInput = {
+          tenantId: TENANT_ID,
+          senderIK: "111222333",
+          senderName: "Pflegedienst Test",
+          receiverIK: "102111222",
+          receiverName: "DAK NRW",
+          billingPeriod: { year: 2026, month: 4 },
+          edifactData: makeMinimalEdifactInput(),
+          elnwDocuments: [doc],
+        };
 
-      const result1 = bundleBuilder.build(input);
-      const result2 = bundleBuilder.build(input);
+        const result1 = bundleBuilder.build(input);
+        const result2 = bundleBuilder.build(input);
 
-      expect(result1.checksum).toBe(result2.checksum);
+        expect(result1.checksum).toBe(result2.checksum);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("generates fileName with correct naming convention", () => {

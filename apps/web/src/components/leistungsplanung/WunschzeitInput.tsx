@@ -1,85 +1,90 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useId } from "react";
+
+export type WunschzeitTyp = "flex" | "fix";
 
 export interface WunschzeitInputProps {
   value: string;
+  wunschzeitTyp: WunschzeitTyp;
   onChange: (value: string) => void;
-  isFlex: boolean;
-  onFlexToggle: () => void;
-  placeholder?: string;
-  label?: string;
+  onTypChange: (typ: WunschzeitTyp) => void;
   disabled?: boolean;
-  className?: string;
+  placeholder?: string;
 }
 
 export function WunschzeitInput({
   value,
+  wunschzeitTyp,
   onChange,
-  isFlex,
-  onFlexToggle,
-  placeholder = "z.B. 08:00-10:00",
-  label,
+  onTypChange,
   disabled = false,
-  className = "",
+  placeholder = "08:00",
 }: WunschzeitInputProps) {
-  const [localValue, setLocalValue] = useState(value);
+  const timeInputId = useId();
+  const isFix = wunschzeitTyp === "fix";
 
-  useEffect(() => {
-    setLocalValue(value);
-  }, [value]);
+  const handleToggleTyp = useCallback(() => {
+    onTypChange(isFix ? "flex" : "fix");
+  }, [isFix, onTypChange]);
 
-  const inputId = `wunschzeit-${label?.replace(/\s+/g, "-") ?? "input"}`;
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value;
-    setLocalValue(newValue);
-    onChange(newValue);
-  };
-
-  const handleBlur = () => {
-    if (localValue !== value) {
-      onChange(localValue);
-    }
-  };
+  const toggleLabel = isFix ? "Fix" : "Flex";
+  const toggleAriaLabel = isFix ? "Auf Flex wechseln" : "Auf Fix setzen";
 
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-gray-700 flex-shrink-0">
-          {label}
-        </label>
-      )}
-      <div className="flex items-center gap-2 flex-1">
-        <input
-          type="text"
-          id={inputId}
-          value={isFlex ? "" : localValue}
-          onChange={handleChange}
-          onBlur={handleBlur}
-          placeholder={placeholder}
-          disabled={disabled || isFlex}
-          className={`flex-1 min-w-[120px] px-3 py-2 text-sm border rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2 ${
-            disabled || isFlex
-              ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
-              : "bg-white text-gray-900 border-gray-300 focus:border-brand-ink"
+    <fieldset className="inline-flex items-center gap-1.5" aria-label="Wunschzeit Eingabe">
+      <label htmlFor={timeInputId} className="sr-only">
+        Wunschzeit
+      </label>
+      <input
+        id={timeInputId}
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        placeholder={placeholder}
+        className="h-[44px] w-[80px] rounded-md border px-2.5 text-sm transition-colors
+          border-[var(--form-border)]
+          bg-[var(--form-bg)]
+          text-[var(--form-text)]
+          placeholder:text-[var(--form-placeholder)]
+          focus:outline-none focus:ring-2 focus:ring-[var(--form-ring)] focus:border-[var(--form-border-focus)]
+          disabled:opacity-50 disabled:cursor-not-allowed"
+      />
+      <button
+        type="button"
+        onClick={handleToggleTyp}
+        disabled={disabled}
+        aria-label={toggleAriaLabel}
+        aria-pressed={isFix}
+        title={isFix ? "Fixzeit — wird in Tourenplanung priorisiert" : "Flexzeit — keine Fixierung"}
+        className={`h-[44px] min-w-[56px] rounded-full px-3 text-xs font-semibold transition-all
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--form-ring)] focus-visible:ring-offset-1
+          disabled:opacity-50 disabled:cursor-not-allowed
+          ${
+            isFix
+              ? "bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100"
+              : "bg-gray-100 text-[var(--text-secondary)] border border-gray-200 hover:bg-gray-200"
           }`}
-          aria-disabled={disabled || isFlex}
-        />
-        <button
-          type="button"
-          onClick={onFlexToggle}
-          className={`flex-shrink-0 px-3 py-2 text-xs font-medium rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2 min-h-[44px] flex items-center ${
-            isFlex
-              ? "bg-brand-ink text-white hover:bg-brand-slate"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-          }`}
-          aria-pressed={isFlex}
-          aria-label={isFlex ? "Flexibel aktiv" : "Fixiert aktivieren"}
+      >
+        {toggleLabel}
+      </button>
+      {isFix && (
+        <svg
+          className="h-[20px] w-[20px] text-orange-600 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
         >
-          {isFlex ? "Flex" : "Fix"}
-        </button>
-      </div>
-    </div>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
+          />
+        </svg>
+      )}
+    </fieldset>
   );
 }
