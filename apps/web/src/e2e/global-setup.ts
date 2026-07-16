@@ -30,22 +30,64 @@ export default async function globalSetup() {
     ? (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000")
     : baseURL;
 
-  const res = await fetch(`${apiBase}/api/v1/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  });
+  let accessToken!: string;
+  let refreshToken!: string;
+  let user!: Record<string, unknown>;
+  let lastError: Error | undefined;
 
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Staging auth setup failed — login returned ${res.status}: ${body}`);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt > 0) {
+      const backoffMs = Math.min(1000 * 2 ** (attempt - 1), 30000);
+      console.log(
+        `[global-setup] Login attempt ${attempt + 1}/5 — waiting ${backoffMs}ms before retry...`
+      );
+      await new Promise((r) => setTimeout(r, backoffMs));
+    }
+    try {
+      const res = await fetch(`${apiBase}/api/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const body = await res.text();
+        lastError = new Error(`Staging auth setup failed — login returned ${res.status}: ${body}`);
+        if (res.status === 429 || res.status >= 500) {
+          console.log(`[global-setup] Retryable status ${res.status}, attempt ${attempt + 1}/5`);
+          continue;
+        }
+        throw lastError;
+      }
+
+      const data = (await res.json()) as {
+        accessToken: string;
+        refreshToken: string;
+        user: Record<string, unknown>;
+      };
+      accessToken = data.accessToken;
+      refreshToken = data.refreshToken;
+      user = data.user;
+      break;
+    } catch (err) {
+      if (
+        (err instanceof TypeError && err.message.includes("fetch")) ||
+        (err instanceof Error &&
+          (err.message.includes("ECONNREFUSED") || err.message.includes("ETIMEDOUT")))
+      ) {
+        lastError = err as Error;
+        console.log(
+          `[global-setup] Connection error, attempt ${attempt + 1}/5: ${(err as Error).message}`
+        );
+        continue;
+      }
+      throw err;
+    }
   }
 
-  const { accessToken, refreshToken, user } = (await res.json()) as {
-    accessToken: string;
-    refreshToken: string;
-    user: Record<string, unknown>;
-  };
+  if (!accessToken || !user) {
+    throw lastError ?? new Error("Staging auth setup failed after maximum retries");
+  }
 
   const authDir = path.join(process.cwd(), ".playwright", ".auth");
   fs.mkdirSync(authDir, { recursive: true });
