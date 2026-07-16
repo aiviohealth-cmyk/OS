@@ -83,6 +83,22 @@ export interface StaffUpdateInput {
   grossSalary?: number;
 }
 
+export async function getStaffList(params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}): Promise<StaffMember[]> {
+  const query = new URLSearchParams();
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  if (params?.search) query.set("search", params.search);
+
+  const response = await apiClient.get<{ data: StaffMember[] }>(
+    `/api/v1/staff?${query.toString()}`
+  );
+  return response.data;
+}
+
 export async function getStaffMember(staffId: string): Promise<StaffMember> {
   const response = await apiClient.get<{ data: StaffMember }>(`/api/v1/staff/${staffId}`);
   return response.data;

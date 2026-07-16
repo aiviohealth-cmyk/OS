@@ -4,8 +4,10 @@ import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
 import { EditUserModal } from "@/components/nutzerverwaltung/EditUserModal";
 import { GenerateResetCodeModal } from "@/components/nutzerverwaltung/GenerateResetCodeModal";
 import { type User, getUsers, updateUserRoles } from "@/lib/api/users";
-import { Users, Search, AlertTriangle, Mail, Briefcase, Shield } from "lucide-react";
+import { type StaffMember, getStaffList } from "@/lib/api/staff";
+import { Users, Search, AlertTriangle, Mail, Briefcase, Shield, FileText } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { Card, CardContent, CardHeader } from "../molecules/Card";
@@ -81,11 +83,19 @@ const getRoleShortLabel = (role: string) => {
 
 interface ProfileCardProps {
   user: User;
+  staffMember?: StaffMember & { id: string };
   onEdit: (user: User) => void;
   onResetCode: (userId: string, userName: string) => void;
+  onViewDetails?: (staffId: string) => void;
 }
 
-const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) => {
+const ProfileCard: React.FC<ProfileCardProps> = ({
+  user,
+  staffMember,
+  onEdit,
+  onResetCode,
+  onViewDetails,
+}) => {
   const roleLabel = ROLE_LABELS[user.role] || user.role;
   const roleShort = getRoleShortLabel(user.role);
 
@@ -175,6 +185,17 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
           >
             Reset
           </Button>
+          {onViewDetails && staffMember && (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => onViewDetails(staffMember.id)}
+              aria-label="Details ansehen"
+              title="Qualifikationen und Dokumente"
+            >
+              <FileText className="w-4 h-4" />
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -182,10 +203,12 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ user, onEdit, onResetCode }) 
 };
 
 const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invitedEmails, setInvitedEmails] = useState<string[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [staffMembers, setStaffMembers] = useState<(StaffMember & { id: string })[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -193,18 +216,19 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [resetCodeUserName, setResetCodeUserName] = useState("");
 
   useEffect(() => {
-    const loadUsers = async () => {
+    const loadData = async () => {
       setIsLoading(true);
       try {
-        const data = await getUsers();
-        setUsers(data);
+        const [usersData, staffData] = await Promise.all([getUsers(), getStaffList()]);
+        setUsers(usersData);
+        setStaffMembers(staffData as (StaffMember & { id: string })[]);
       } catch (err) {
-        console.error("Failed to load users:", err);
+        console.error("Failed to load data:", err);
       } finally {
         setIsLoading(false);
       }
     };
-    loadUsers();
+    loadData();
   }, []);
 
   useEffect(() => {
@@ -240,6 +264,16 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const closeResetCodeModal = () => {
     setResetCodeUserId(null);
     setResetCodeUserName("");
+  };
+
+  const handleViewDetails = (staffId: string) => {
+    router.push(`/mitarbeitende/${staffId}`);
+  };
+
+  const getStaffMemberForUser = (userId: string): (StaffMember & { id: string }) | undefined => {
+    return staffMembers.find((staff) => staff.userId === userId) as
+      | (StaffMember & { id: string })
+      | undefined;
   };
 
   return (
@@ -323,14 +357,19 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           </div>
         ) : filteredUsers.length > 0 ? (
           <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))]">
-            {filteredUsers.map((user) => (
-              <ProfileCard
-                key={user.id}
-                user={user}
-                onEdit={setEditingUser}
-                onResetCode={handleResetCode}
-              />
-            ))}
+            {filteredUsers.map((user) => {
+              const staffMember = getStaffMemberForUser(user.id);
+              return (
+                <ProfileCard
+                  key={user.id}
+                  user={user}
+                  staffMember={staffMember}
+                  onEdit={setEditingUser}
+                  onResetCode={handleResetCode}
+                  onViewDetails={handleViewDetails}
+                />
+              );
+            })}
           </div>
         ) : (
           <EmptyState
