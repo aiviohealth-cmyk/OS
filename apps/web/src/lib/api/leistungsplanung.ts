@@ -86,6 +86,8 @@ export type BudgetArt =
   | "privat";
 export type KostentraegerType = "SGB_XI" | "SGB_V" | "SGB_XII" | "Selbstzahler";
 
+export type WunschzeitTyp = "fix" | "flexibel" | "beliebig";
+
 export interface UnverplanteLeistung {
   id: string;
   tenantId: string;
@@ -101,6 +103,7 @@ export interface UnverplanteLeistung {
   sgbType?: SgbType;
   budgetArt?: BudgetArt;
   kostentraeger?: KostentraegerType;
+  wunschzeitTyp?: WunschzeitTyp;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
