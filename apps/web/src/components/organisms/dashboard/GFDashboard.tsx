@@ -8,6 +8,7 @@ import {
   useReassessmentTasks,
   type ReassessmentTask as ReassessmentTaskType,
 } from "@/hooks/useReassessmentTasks";
+import { GkvNoticeCard } from "./GkvNoticeCard";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -247,6 +248,9 @@ function DashboardTab({
 
   return (
     <div className="p-4 sm:p-6 space-y-6">
+      {/* GKV Hinweis-Karte */}
+      <GkvNoticeCard />
+
       {/* KPI row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <KpiTile

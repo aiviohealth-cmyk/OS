@@ -3,6 +3,7 @@
 import { apiClient } from "@/lib/api/client";
 import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { GkvNoticeCard } from "./GkvNoticeCard";
 
 interface PDLKPIs {
   role: "coordinator";
@@ -95,6 +96,9 @@ export function PDLDashboard() {
         </div>
       ) : (
         <div className="p-4 sm:p-6 space-y-4">
+          {/* GKV Hinweis-Karte */}
+          <GkvNoticeCard />
+
           {/* Tour-Ampel + Kacheln */}
           <div className={`rounded-xl border p-4 ${ampel.bg} ${ampel.border}`}>
             <div className="flex items-center gap-2 mb-3">
