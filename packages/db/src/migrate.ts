@@ -563,6 +563,11 @@ BEGIN
   VALUES
     (gen_random_uuid()::text, v_tenant_id, v_block_abend, 'SGB XI §37', 127, 'fix', 1);
 END $$`,
+  // GRAAAAAA-12775: leistungsplanungen columns added after table was created on staging (journal-gap)
+  // Drizzle SELECT includes these columns → 500 if absent from DB
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_status text DEFAULT 'entwurf'",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_token text",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_expires_at timestamptz",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
