@@ -127,7 +127,8 @@ jobs:
         env:
           PLZ_SINGLE: ${{ inputs.plz_single }}
           PLZ_DIGIT: ${{ matrix.plz_digit }}
-          HTTPS_PROXY: ${{ secrets.SMARTPROXY_URL }}
+          # HTTPS_PROXY intentionally omitted: matrix-split uses direct GH runner IPs,
+          # no proxy needed. Setting HTTPS_PROXY here breaks pnpm dlx (407 from proxy on npm registry).
         run: |
           set +e
 
