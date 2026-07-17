@@ -18,7 +18,17 @@ import {
   deleteQualificationDocument,
 } from "@/lib/api/staff";
 import { useEffect, useState, useCallback } from "react";
-import { GraduationCap, FileText, Trash2, Search } from "lucide-react";
+import { useTenant } from "@/contexts/TenantContext";
+import {
+  GraduationCap,
+  FileText,
+  Trash2,
+  Search,
+  Building2,
+  Lock,
+  Info,
+  MoreVertical,
+} from "lucide-react";
 
 interface CatalogQualificationsTabProps {
   staffId: string;
@@ -53,31 +63,16 @@ const BUNDESLAND_LABELS: Record<string, string> = {
   TH: "Thüringen",
 };
 
-const BUNDESLAND_OPTIONS = [
-  { value: "BW", label: "Baden-Württemberg" },
-  { value: "BY", label: "Bayern" },
-  { value: "BE", label: "Berlin" },
-  { value: "BB", label: "Brandenburg" },
-  { value: "HB", label: "Bremen" },
-  { value: "HH", label: "Hamburg" },
-  { value: "HE", label: "Hessen" },
-  { value: "MV", label: "Mecklenburg-Vorpommern" },
-  { value: "NI", label: "Niedersachsen" },
-  { value: "NW", label: "Nordrhein-Westfalen" },
-  { value: "RP", label: "Rheinland-Pfalz" },
-  { value: "SL", label: "Saarland" },
-  { value: "SN", label: "Sachsen" },
-  { value: "ST", label: "Sachsen-Anhalt" },
-  { value: "SH", label: "Schleswig-Holstein" },
-  { value: "TH", label: "Thüringen" },
-];
-
 export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabProps) {
+  const { activeTenant } = useTenant();
+  const tenantBundesland = activeTenant?.bundesland
+    ? (BUNDESLAND_LABELS[activeTenant.bundesland] ?? activeTenant.bundesland)
+    : null;
+
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [qualifications, setQualifications] = useState<CatalogQualificationAssignment[]>([]);
   const [catalog, setCatalog] = useState<CatalogQualification[]>([]);
-  const [selectedBundesland, setSelectedBundesland] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isCatalogOpen, setIsCatalogOpen] = useState(false);
   const [selectedAssignment, setSelectedAssignment] =
@@ -106,14 +101,14 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
   const loadCatalog = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await getCatalogQualifications(selectedBundesland || undefined);
+      const data = await getCatalogQualifications(activeTenant?.bundesland || undefined);
       setCatalog(data);
     } catch (error) {
       console.error("Failed to load catalog:", error);
     } finally {
       setIsLoading(false);
     }
-  }, [selectedBundesland]);
+  }, [activeTenant?.bundesland]);
 
   useEffect(() => {
     if (isCatalogOpen) {
@@ -189,44 +184,42 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
             return (
               <div
                 key={assignment.id}
-                className="p-4 rounded-lg border border-gray-200 dark:border-gray-700"
+                className="relative rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-colors"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h5 className="font-medium text-gray-900 dark:text-gray-50">
-                        {assignment.qualificationName}
-                      </h5>
-                    </div>
-                    {assignment.qualificationDescription && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        {assignment.qualificationDescription}
-                      </p>
-                    )}
-                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                      {bundeslandLabel} • {assignment.documentCount} Nachweis(e)
-                    </p>
+                {/* Full-card clickable area */}
+                <button
+                  type="button"
+                  className="absolute inset-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  aria-label={`Nachweise für ${assignment.qualificationName} anzeigen`}
+                  onClick={() => setSelectedAssignment(assignment)}
+                />
+                {/* Card content — pointer-events-none so the button above captures clicks */}
+                <div className="relative p-4 pr-12 pointer-events-none">
+                  <div className="flex items-center gap-2">
+                    <h5 className="font-medium text-gray-900 dark:text-gray-50">
+                      {assignment.qualificationName}
+                    </h5>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedAssignment(assignment);
-                    }}
-                    className="p-2 text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-                    aria-label="Nachweise bearbeiten"
-                  >
-                    <FileText className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleUnassign(assignment.id)}
-                    disabled={isSaving}
-                    className="p-2 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50"
-                    aria-label="Entfernen"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
+                  {assignment.qualificationDescription && (
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                      {assignment.qualificationDescription}
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                    {bundeslandLabel} • {assignment.documentCount} Nachweis(e)
+                  </p>
+                  <div className="text-xs text-blue-500 mt-2">Nachweise anzeigen →</div>
                 </div>
+                {/* Overflow menu — higher z-index to stay clickable */}
+                <button
+                  type="button"
+                  className="absolute top-3 right-3 z-10 h-8 w-8 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center"
+                  aria-label={`${assignment.qualificationName} entfernen`}
+                  disabled={isSaving}
+                  onClick={() => handleUnassign(assignment.id)}
+                >
+                  <MoreVertical className="h-4 w-4 text-gray-400" />
+                </button>
               </div>
             );
           })}
@@ -243,27 +236,21 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
         <div className="space-y-4">
           <div className="flex gap-4">
             <div className="flex-1">
-              <label
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                htmlFor="bundesland-select"
-              >
+              <p className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Bundesland
-              </label>
-              <select
-                id="bundesland-select"
-                value={selectedBundesland}
-                onChange={(e) => {
-                  setSelectedBundesland(e.target.value);
-                }}
-                className="w-full px-3 py-2 text-sm rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              </p>
+              <div
+                className="bg-gray-50 border border-gray-200 rounded-md px-3 py-2 flex items-center gap-2 cursor-default"
+                aria-readonly="true"
               >
-                <option value="">Alle</option>
-                {BUNDESLAND_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <Building2 className="h-4 w-4 text-gray-500" />
+                <span className="text-gray-600 flex-1">{tenantBundesland || "—"}</span>
+                <Lock className="h-4 w-4 text-gray-400" />
+              </div>
+              <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                <Info className="h-3 w-3" />
+                Gemäß Organisationsdaten
+              </p>
             </div>
             <div className="flex-1">
               <label

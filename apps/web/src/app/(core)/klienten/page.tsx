@@ -1,7 +1,7 @@
 "use client";
 
 import { PflegedokuTab } from "@/components/kv/PflegedokuTab";
-import { LeistungsplanungWorkbench } from "@/components/leistungsplanung/LeistungsplanungWorkbench";
+import { LeistungsplanungKlientenTab } from "@/components/leistungsplanung/LeistungsplanungKlientenTab";
 import { Spinner } from "@/components/ui/Spinner";
 import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Icd10Combobox } from "@/components/molecules/Icd10Combobox";
@@ -2221,7 +2221,7 @@ function LeistungsplanungTab({ patientId }: { patientId: string }) {
     );
   }
 
-  return <LeistungsplanungWorkbench patientId={patientId} />;
+  return <LeistungsplanungKlientenTab patientId={patientId} />;
 }
 
 function PflegedokuTabWrapper({ patientId }: { patientId: string }) {
