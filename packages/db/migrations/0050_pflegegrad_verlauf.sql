@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
-CREATE TABLE "pflegegrad_verlauf" (
+CREATE TABLE IF NOT EXISTS "pflegegrad_verlauf" (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id TEXT NOT NULL REFERENCES "public"."patients"("id") ON DELETE CASCADE,
   pflege_grad "public"."pflege_grad" NOT NULL,
@@ -12,4 +12,4 @@ CREATE TABLE "pflegegrad_verlauf" (
     daterange(gueltig_ab, gueltig_bis, '[)') WITH &&
   )
 );
-CREATE INDEX ON "pflegegrad_verlauf"(patient_id, gueltig_ab DESC);
+CREATE INDEX IF NOT EXISTS ON "pflegegrad_verlauf"(patient_id, gueltig_ab DESC);

@@ -12,4 +12,4 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS roles user_role[] NOT NULL DEFAULT AR
 UPDATE users SET roles = ARRAY[role] WHERE roles IS NULL OR roles = ARRAY[]::user_role[];
 
 -- 4. Add index on roles array for faster lookups
-CREATE INDEX IF NOT EXISTS idx_users_roles ON users USING GIN (roles);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_users_roles ON users USING GIN (roles);

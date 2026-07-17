@@ -44,15 +44,15 @@ CREATE TABLE IF NOT EXISTS "vehicle_logbook" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "vehicle_logbook_tenant_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vehicle_logbook_tenant_id_idx"
   ON "vehicle_logbook" ("tenant_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "vehicle_logbook_vehicle_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vehicle_logbook_vehicle_id_idx"
   ON "vehicle_logbook" ("vehicle_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "vehicle_logbook_user_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vehicle_logbook_user_id_idx"
   ON "vehicle_logbook" ("user_id");
 --> statement-breakpoint
 
@@ -87,15 +87,15 @@ CREATE TABLE IF NOT EXISTS "vehicle_driver_assignments" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "vehicle_driver_assignments_tenant_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vehicle_driver_assignments_tenant_id_idx"
   ON "vehicle_driver_assignments" ("tenant_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "vehicle_driver_assignments_vehicle_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vehicle_driver_assignments_vehicle_id_idx"
   ON "vehicle_driver_assignments" ("vehicle_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "vehicle_driver_assignments_user_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vehicle_driver_assignments_user_id_idx"
   ON "vehicle_driver_assignments" ("user_id");
 --> statement-breakpoint
 

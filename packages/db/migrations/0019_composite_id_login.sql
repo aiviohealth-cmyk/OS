@@ -50,4 +50,4 @@ ALTER TABLE "users" ALTER COLUMN "email" DROP NOT NULL;
 --> statement-breakpoint
 ALTER TABLE "users" DROP CONSTRAINT IF EXISTS "users_email_unique";
 --> statement-breakpoint
-CREATE UNIQUE INDEX IF NOT EXISTS "users_email_unique_idx" ON "users"("email") WHERE email IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS IF NOT EXISTS "users_email_unique_idx" ON "users"("email") WHERE email IS NOT NULL;

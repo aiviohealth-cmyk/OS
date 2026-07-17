@@ -9,7 +9,7 @@ ALTER TABLE "tours"
   ADD COLUMN IF NOT EXISTS "vehicle_id" TEXT REFERENCES vehicles(id) ON DELETE SET NULL;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "tours_vehicle_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "tours_vehicle_id_idx"
   ON "tours" ("vehicle_id");
 --> statement-breakpoint
 
@@ -21,6 +21,6 @@ ALTER TABLE "vehicle_logbook"
   ADD COLUMN IF NOT EXISTS "tour_id" TEXT REFERENCES tours(id) ON DELETE SET NULL;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "vehicle_logbook_tour_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vehicle_logbook_tour_id_idx"
   ON "vehicle_logbook" ("tour_id");
 --> statement-breakpoint

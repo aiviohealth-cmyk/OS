@@ -28,7 +28,7 @@ CREATE POLICY "hkp_verordnungen_tenant_isolation"
   USING (tenant_id = current_setting('app.current_tenant_id', true));
 
 -- Indexes
-CREATE INDEX IF NOT EXISTS idx_hkp_verordnungen_patient ON hkp_verordnungen(patient_id);
-CREATE INDEX IF NOT EXISTS idx_hkp_verordnungen_tenant ON hkp_verordnungen(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_hkp_verordnungen_arzt ON hkp_verordnungen(arzt_id);
-CREATE INDEX IF NOT EXISTS idx_hkp_verordnungen_status ON hkp_verordnungen(genehmigung_status);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_hkp_verordnungen_patient ON hkp_verordnungen(patient_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_hkp_verordnungen_tenant ON hkp_verordnungen(tenant_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_hkp_verordnungen_arzt ON hkp_verordnungen(arzt_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_hkp_verordnungen_status ON hkp_verordnungen(genehmigung_status);

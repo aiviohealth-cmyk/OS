@@ -42,8 +42,8 @@ CREATE TABLE IF NOT EXISTS patient_entlastungsbetraege (
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT unique_patient_45b_month UNIQUE (tenant_id, patient_id, budget_month)
 );
-CREATE INDEX IF NOT EXISTS patient_entl_tenant_idx ON patient_entlastungsbetraege (tenant_id);
-CREATE INDEX IF NOT EXISTS patient_entl_patient_idx ON patient_entlastungsbetraege (patient_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS patient_entl_tenant_idx ON patient_entlastungsbetraege (tenant_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS patient_entl_patient_idx ON patient_entlastungsbetraege (patient_id);
 
 -- 4. AKI provider contracts (§37c SGB V + §132l SGB V)
 CREATE TABLE IF NOT EXISTS aki_vertraege (
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS aki_vertraege (
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT unique_aki_vertrag UNIQUE (tenant_id, krankenkasse_ik, valid_from)
 );
-CREATE INDEX IF NOT EXISTS aki_vertraege_tenant_idx ON aki_vertraege (tenant_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS aki_vertraege_tenant_idx ON aki_vertraege (tenant_id);
 
 -- 5. SAPV provider contracts (§37b SGB V)
 CREATE TABLE IF NOT EXISTS sapv_vertraege (
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS sapv_vertraege (
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT unique_sapv_vertrag UNIQUE (tenant_id, kv_region, valid_from)
 );
-CREATE INDEX IF NOT EXISTS sapv_vertraege_tenant_idx ON sapv_vertraege (tenant_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS sapv_vertraege_tenant_idx ON sapv_vertraege (tenant_id);
 
 -- 6. AKI patient care records
 CREATE TABLE IF NOT EXISTS aki_leistungen (
@@ -111,9 +111,9 @@ CREATE TABLE IF NOT EXISTS aki_leistungen (
   created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX IF NOT EXISTS aki_leistungen_tenant_idx ON aki_leistungen (tenant_id);
-CREATE INDEX IF NOT EXISTS aki_leistungen_patient_idx ON aki_leistungen (patient_id);
-CREATE INDEX IF NOT EXISTS aki_leistungen_date_idx ON aki_leistungen (service_date);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS aki_leistungen_tenant_idx ON aki_leistungen (tenant_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS aki_leistungen_patient_idx ON aki_leistungen (patient_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS aki_leistungen_date_idx ON aki_leistungen (service_date);
 
 -- 7. SAPV patient care records
 CREATE TABLE IF NOT EXISTS sapv_leistungen (
@@ -138,6 +138,6 @@ CREATE TABLE IF NOT EXISTS sapv_leistungen (
   created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX IF NOT EXISTS sapv_leistungen_tenant_idx ON sapv_leistungen (tenant_id);
-CREATE INDEX IF NOT EXISTS sapv_leistungen_patient_idx ON sapv_leistungen (patient_id);
-CREATE INDEX IF NOT EXISTS sapv_leistungen_date_idx ON sapv_leistungen (service_date);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS sapv_leistungen_tenant_idx ON sapv_leistungen (tenant_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS sapv_leistungen_patient_idx ON sapv_leistungen (patient_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS sapv_leistungen_date_idx ON sapv_leistungen (service_date);

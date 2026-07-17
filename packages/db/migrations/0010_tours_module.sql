@@ -124,13 +124,13 @@ END $$;
 --> statement-breakpoint
 
 -- Performance indexes
-CREATE INDEX IF NOT EXISTS "tours_tenant_date_idx" ON "tours" ("tenant_id", "date");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "tours_tenant_date_idx" ON "tours" ("tenant_id", "date");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "tours_tenant_staff_idx" ON "tours" ("tenant_id", "staff_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "tours_tenant_staff_idx" ON "tours" ("tenant_id", "staff_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "check_events_visit_idx" ON "check_events" ("visit_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "check_events_visit_idx" ON "check_events" ("visit_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "check_events_tenant_idx" ON "check_events" ("tenant_id", "created_at" DESC);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "check_events_tenant_idx" ON "check_events" ("tenant_id", "created_at" DESC);

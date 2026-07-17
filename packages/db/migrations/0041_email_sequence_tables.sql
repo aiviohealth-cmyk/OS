@@ -24,9 +24,9 @@ CREATE TABLE IF NOT EXISTS "email_preferences" (
 );
 --> statement-breakpoint
 
-CREATE UNIQUE INDEX IF NOT EXISTS "uq_email_preferences_user" ON "email_preferences" ("user_id");
+CREATE UNIQUE INDEX IF NOT EXISTS IF NOT EXISTS "uq_email_preferences_user" ON "email_preferences" ("user_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "email_preferences_user_idx" ON "email_preferences" ("user_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_preferences_user_idx" ON "email_preferences" ("user_id");
 --> statement-breakpoint
 
 CREATE TABLE IF NOT EXISTS "email_sequence_enrollments" (
@@ -40,13 +40,13 @@ CREATE TABLE IF NOT EXISTS "email_sequence_enrollments" (
 );
 --> statement-breakpoint
 
-CREATE UNIQUE INDEX IF NOT EXISTS "uq_email_enrollment_user_sequence" ON "email_sequence_enrollments" ("user_id", "sequence_id");
+CREATE UNIQUE INDEX IF NOT EXISTS IF NOT EXISTS "uq_email_enrollment_user_sequence" ON "email_sequence_enrollments" ("user_id", "sequence_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "email_enrollment_user_idx" ON "email_sequence_enrollments" ("user_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_enrollment_user_idx" ON "email_sequence_enrollments" ("user_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "email_enrollment_sequence_idx" ON "email_sequence_enrollments" ("sequence_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_enrollment_sequence_idx" ON "email_sequence_enrollments" ("sequence_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "email_enrollment_status_idx" ON "email_sequence_enrollments" ("status");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_enrollment_status_idx" ON "email_sequence_enrollments" ("status");
 --> statement-breakpoint
 
 CREATE TABLE IF NOT EXISTS "email_sequence_logs" (
@@ -66,12 +66,12 @@ CREATE TABLE IF NOT EXISTS "email_sequence_logs" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "email_log_enrollment_idx" ON "email_sequence_logs" ("enrollment_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_log_enrollment_idx" ON "email_sequence_logs" ("enrollment_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "email_log_user_idx" ON "email_sequence_logs" ("user_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_log_user_idx" ON "email_sequence_logs" ("user_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "email_log_scheduled_at_idx" ON "email_sequence_logs" ("scheduled_at");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_log_scheduled_at_idx" ON "email_sequence_logs" ("scheduled_at");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "email_log_status_idx" ON "email_sequence_logs" ("status");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_log_status_idx" ON "email_sequence_logs" ("status");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "email_log_tracking_token_idx" ON "email_sequence_logs" ("tracking_token");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "email_log_tracking_token_idx" ON "email_sequence_logs" ("tracking_token");

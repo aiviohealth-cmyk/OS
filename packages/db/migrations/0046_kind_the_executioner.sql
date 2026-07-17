@@ -1,16 +1,16 @@
 CREATE TYPE "public"."contact_type" AS ENUM('family', 'friend', 'emergency');--> statement-breakpoint
-CREATE TABLE "aerzte" (
+CREATE TABLE IF NOT EXISTS "aerzte" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(255) NOT NULL,
 	"tenant_id" uuid NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "patient_arzt" (
+CREATE TABLE IF NOT EXISTS "patient_arzt" (
 	"patient_id" uuid NOT NULL,
 	"arzt_id" uuid NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "patient_contacts" (
+CREATE TABLE IF NOT EXISTS "patient_contacts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"patient_id" uuid NOT NULL,
 	"type" "contact_type" NOT NULL,
@@ -19,7 +19,7 @@ CREATE TABLE "patient_contacts" (
 	"email" varchar(255)
 );
 --> statement-breakpoint
-CREATE TABLE "privatleistungen" (
+CREATE TABLE IF NOT EXISTS "privatleistungen" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"patient_id" uuid NOT NULL,
 	"leistung_id" uuid NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE "privatleistungen" (
 	"tenant_id" uuid NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "tenant_config" (
+CREATE TABLE IF NOT EXISTS "tenant_config" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" uuid NOT NULL,
 	"config" jsonb NOT NULL

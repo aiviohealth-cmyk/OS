@@ -78,9 +78,9 @@ CREATE TABLE IF NOT EXISTS "estimates" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_estimates_tenant_patient" ON "estimates"("tenant_id", "patient_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_estimates_tenant_patient" ON "estimates"("tenant_id", "patient_id") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "idx_estimates_tenant_status" ON "estimates"("tenant_id", "status") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_estimates_tenant_status" ON "estimates"("tenant_id", "status") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
 
 ALTER TABLE "estimates" ENABLE ROW LEVEL SECURITY;
@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS "estimate_items" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_estimate_items_estimate" ON "estimate_items"("estimate_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_estimate_items_estimate" ON "estimate_items"("estimate_id");
 --> statement-breakpoint
 
 ALTER TABLE "estimate_items" ENABLE ROW LEVEL SECURITY;
@@ -206,9 +206,9 @@ CREATE TABLE IF NOT EXISTS "pflegevertraege" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_pflegevertraege_tenant_patient" ON "pflegevertraege"("tenant_id", "patient_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_pflegevertraege_tenant_patient" ON "pflegevertraege"("tenant_id", "patient_id") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "idx_pflegevertraege_tenant_status" ON "pflegevertraege"("tenant_id", "status") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_pflegevertraege_tenant_status" ON "pflegevertraege"("tenant_id", "status") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
 
 ALTER TABLE "pflegevertraege" ENABLE ROW LEVEL SECURITY;
@@ -268,7 +268,7 @@ CREATE TABLE IF NOT EXISTS "pflegevertrag_leistungen" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_pflegevertrag_leistungen_vertrag" ON "pflegevertrag_leistungen"("pflegevertrag_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_pflegevertrag_leistungen_vertrag" ON "pflegevertrag_leistungen"("pflegevertrag_id");
 --> statement-breakpoint
 
 ALTER TABLE "pflegevertrag_leistungen" ENABLE ROW LEVEL SECURITY;
@@ -330,11 +330,11 @@ CREATE TABLE IF NOT EXISTS "leistungsnachweise" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_leistungsnachweise_tenant_patient" ON "leistungsnachweise"("tenant_id", "patient_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_leistungsnachweise_tenant_patient" ON "leistungsnachweise"("tenant_id", "patient_id") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "idx_leistungsnachweise_tenant_date" ON "leistungsnachweise"("tenant_id", "service_date") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_leistungsnachweise_tenant_date" ON "leistungsnachweise"("tenant_id", "service_date") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "idx_leistungsnachweise_pflegevertrag" ON "leistungsnachweise"("pflegevertrag_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_leistungsnachweise_pflegevertrag" ON "leistungsnachweise"("pflegevertrag_id") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
 
 ALTER TABLE "leistungsnachweise" ENABLE ROW LEVEL SECURITY;
@@ -392,7 +392,7 @@ CREATE TABLE IF NOT EXISTS "leistungsnachweis_items" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_leistungsnachweis_items_ln" ON "leistungsnachweis_items"("leistungsnachweis_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_leistungsnachweis_items_ln" ON "leistungsnachweis_items"("leistungsnachweis_id");
 --> statement-breakpoint
 
 ALTER TABLE "leistungsnachweis_items" ENABLE ROW LEVEL SECURITY;
@@ -453,9 +453,9 @@ CREATE TABLE IF NOT EXISTS "document_signatures" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_document_signatures_document" ON "document_signatures"("document_type", "document_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_document_signatures_document" ON "document_signatures"("document_type", "document_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "idx_document_signatures_tenant" ON "document_signatures"("tenant_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_document_signatures_tenant" ON "document_signatures"("tenant_id");
 --> statement-breakpoint
 
 ALTER TABLE "document_signatures" ENABLE ROW LEVEL SECURITY;

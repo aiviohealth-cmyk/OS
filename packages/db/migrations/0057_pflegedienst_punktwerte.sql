@@ -1,4 +1,4 @@
-CREATE TABLE pflegedienst_punktwerte (
+CREATE TABLE IF NOT EXISTS pflegedienst_punktwerte (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
   bundesland VARCHAR(50) NOT NULL,
@@ -10,4 +10,4 @@ CREATE TABLE pflegedienst_punktwerte (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT pflegedienst_punktwerte_unique UNIQUE (tenant_id, bundesland, sgb_typ, gueltig_ab)
 );
-CREATE INDEX ON pflegedienst_punktwerte(tenant_id, gueltig_ab DESC);
+CREATE INDEX IF NOT EXISTS ON pflegedienst_punktwerte(tenant_id, gueltig_ab DESC);

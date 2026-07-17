@@ -71,11 +71,11 @@ CREATE TABLE IF NOT EXISTS care_transitions (
 );
 
 -- Indexes
-CREATE INDEX IF NOT EXISTS care_transitions_tenant_idx ON care_transitions (tenant_id);
-CREATE INDEX IF NOT EXISTS care_transitions_client_idx ON care_transitions (client_id);
-CREATE INDEX IF NOT EXISTS care_transitions_status_idx ON care_transitions (status);
-CREATE INDEX IF NOT EXISTS care_transitions_date_idx ON care_transitions (transition_date);
-CREATE INDEX IF NOT EXISTS care_transitions_reassessment_idx
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS care_transitions_tenant_idx ON care_transitions (tenant_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS care_transitions_client_idx ON care_transitions (client_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS care_transitions_status_idx ON care_transitions (status);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS care_transitions_date_idx ON care_transitions (transition_date);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS care_transitions_reassessment_idx
   ON care_transitions (reassessment_48h_required, reassessment_48h_completed)
   WHERE reassessment_48h_required = true AND reassessment_48h_completed = false;
 

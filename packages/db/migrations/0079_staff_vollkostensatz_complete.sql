@@ -36,4 +36,4 @@ ADD COLUMN IF NOT EXISTS "bic" varchar(11),
 ADD COLUMN IF NOT EXISTS "gross_salary_cents" integer;
 
 -- 3. Index for tenant isolation
-CREATE INDEX IF NOT EXISTS "staff_tenant_idx" ON "staff" ("tenant_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "staff_tenant_idx" ON "staff" ("tenant_id");

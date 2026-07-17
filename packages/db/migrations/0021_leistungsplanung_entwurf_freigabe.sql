@@ -36,12 +36,12 @@ CREATE TABLE IF NOT EXISTS "leistungsplanungen" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_leistungsplanungen_tenant_patient"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_leistungsplanungen_tenant_patient"
   ON "leistungsplanungen"("tenant_id", "patient_id")
   WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_leistungsplanungen_tenant_status"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_leistungsplanungen_tenant_status"
   ON "leistungsplanungen"("tenant_id", "status")
   WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
@@ -103,11 +103,11 @@ CREATE TABLE IF NOT EXISTS "leistungsplanung_positionen" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_lp_positionen_planung"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_lp_positionen_planung"
   ON "leistungsplanung_positionen"("leistungsplanung_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_lp_positionen_tenant"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_lp_positionen_tenant"
   ON "leistungsplanung_positionen"("tenant_id");
 --> statement-breakpoint
 

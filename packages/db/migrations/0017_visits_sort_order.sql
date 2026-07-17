@@ -4,4 +4,4 @@
 ALTER TABLE "visits" ADD COLUMN IF NOT EXISTS "sort_order" integer DEFAULT 0;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "idx_visits_tour_id_sort_order" ON "visits" ("tour_id", "sort_order");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_visits_tour_id_sort_order" ON "visits" ("tour_id", "sort_order");

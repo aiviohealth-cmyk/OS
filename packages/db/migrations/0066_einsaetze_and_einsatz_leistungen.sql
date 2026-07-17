@@ -34,8 +34,8 @@ ALTER TABLE "einsatz_leistungen"
   ADD CONSTRAINT "einsatz_leistungen_einsatz_ul_unique" UNIQUE ("einsatz_id", "unverplante_leistung_id");
 
 -- Create indexes for performance
-CREATE INDEX IF NOT EXISTS "einsaetze_tenant_idx" ON "einsaetze" ("tenant_id");
-CREATE INDEX IF NOT EXISTS "einsaetze_leistungsplanung_idx" ON "einsaetze" ("leistungsplanung_id");
-CREATE INDEX IF NOT EXISTS "einsatz_leistungen_tenant_idx" ON "einsatz_leistungen" ("tenant_id");
-CREATE INDEX IF NOT EXISTS "einsatz_leistungen_einsatz_idx" ON "einsatz_leistungen" ("einsatz_id");
-CREATE INDEX IF NOT EXISTS "einsatz_leistungen_unverplante_idx" ON "einsatz_leistungen" ("unverplante_leistung_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "einsaetze_tenant_idx" ON "einsaetze" ("tenant_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "einsaetze_leistungsplanung_idx" ON "einsaetze" ("leistungsplanung_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "einsatz_leistungen_tenant_idx" ON "einsatz_leistungen" ("tenant_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "einsatz_leistungen_einsatz_idx" ON "einsatz_leistungen" ("einsatz_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "einsatz_leistungen_unverplante_idx" ON "einsatz_leistungen" ("unverplante_leistung_id");

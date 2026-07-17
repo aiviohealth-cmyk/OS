@@ -18,5 +18,5 @@ CREATE TABLE IF NOT EXISTS "elnw_bundles" (
   updated_at timestamp with time zone NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS "elnw_bundles_tenant_period_idx" ON "elnw_bundles" ("tenant_id", "billing_period_id");
-CREATE INDEX IF NOT EXISTS "elnw_bundles_kostentraeger_idx" ON "elnw_bundles" ("kostentraeger_ik");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "elnw_bundles_tenant_period_idx" ON "elnw_bundles" ("tenant_id", "billing_period_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "elnw_bundles_kostentraeger_idx" ON "elnw_bundles" ("kostentraeger_ik");

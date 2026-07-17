@@ -10,5 +10,5 @@ CREATE TABLE IF NOT EXISTS "employee_qualification_documents" (
   "uploaded_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS "employee_qualification_documents_employee_qualification_id_idx" 
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "employee_qualification_documents_employee_qualification_id_idx" 
 ON "employee_qualification_documents" ("employee_qualification_id");

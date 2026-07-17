@@ -41,8 +41,8 @@ EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "employee_documents_tenant_staff_idx" ON "employee_documents" ("tenant_id", "staff_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "employee_documents_active_idx" ON "employee_documents" ("tenant_id", "staff_id", "superseded_at") WHERE superseded_at IS NULL;--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "employee_documents_tenant_staff_idx" ON "employee_documents" ("tenant_id", "staff_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "employee_documents_active_idx" ON "employee_documents" ("tenant_id", "staff_id", "superseded_at") WHERE superseded_at IS NULL;--> statement-breakpoint
 
 ALTER TABLE "employee_documents" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 
@@ -79,8 +79,8 @@ EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "staff_qualifications_tenant_staff_idx" ON "staff_qualifications" ("tenant_id", "staff_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "staff_qualifications_expires_idx" ON "staff_qualifications" ("tenant_id", "expires_at") WHERE expires_at IS NOT NULL;--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "staff_qualifications_tenant_staff_idx" ON "staff_qualifications" ("tenant_id", "staff_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "staff_qualifications_expires_idx" ON "staff_qualifications" ("tenant_id", "expires_at") WHERE expires_at IS NOT NULL;--> statement-breakpoint
 
 ALTER TABLE "staff_qualifications" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 

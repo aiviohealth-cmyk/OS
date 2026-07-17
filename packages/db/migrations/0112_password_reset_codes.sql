@@ -11,6 +11,6 @@ CREATE TABLE IF NOT EXISTS password_reset_codes (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_password_reset_codes_user_id ON password_reset_codes(user_id);
-CREATE INDEX IF NOT EXISTS idx_password_reset_codes_expires_at ON password_reset_codes(expires_at);
-CREATE INDEX IF NOT EXISTS idx_password_reset_codes_used ON password_reset_codes(used);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_password_reset_codes_user_id ON password_reset_codes(user_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_password_reset_codes_expires_at ON password_reset_codes(expires_at);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_password_reset_codes_used ON password_reset_codes(used);

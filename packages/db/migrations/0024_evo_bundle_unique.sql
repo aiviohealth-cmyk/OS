@@ -4,7 +4,7 @@
 -- which would cause double-billing.
 
 DO $$ BEGIN
-CREATE UNIQUE INDEX "evo_verordnungen_bundle_uniq"
+CREATE UNIQUE INDEX IF NOT EXISTS "evo_verordnungen_bundle_uniq"
   ON "evo_verordnungen" ("tenant_id", "fhir_bundle_id")
   WHERE "fhir_bundle_id" IS NOT NULL;
 EXCEPTION WHEN others THEN null;

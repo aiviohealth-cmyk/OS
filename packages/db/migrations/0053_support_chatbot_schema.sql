@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
 -- Create support_documents table for RAG
-CREATE TABLE support_documents (
+CREATE TABLE IF NOT EXISTS support_documents (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   content TEXT NOT NULL,
   embedding VECTOR(1536) NOT NULL,
@@ -13,10 +13,10 @@ CREATE TABLE support_documents (
 );
 
 -- Create index for efficient vector similarity search
-CREATE INDEX ON support_documents USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+CREATE INDEX IF NOT EXISTS ON support_documents USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
 
 -- Create support_chat_sessions table
-CREATE TABLE support_chat_sessions (
+CREATE TABLE IF NOT EXISTS support_chat_sessions (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
   tenant_id TEXT REFERENCES tenants(id) ON DELETE CASCADE,

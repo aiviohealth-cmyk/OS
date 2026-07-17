@@ -94,10 +94,10 @@ CREATE POLICY "rls_doc_templates_insert" ON "doc_templates"
 --> statement-breakpoint
 
 -- Performance index: voice_transcriptions lookup by doc_entry_id
-CREATE INDEX IF NOT EXISTS "voice_transcriptions_doc_entry_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "voice_transcriptions_doc_entry_idx"
   ON "voice_transcriptions" ("doc_entry_id");
 --> statement-breakpoint
 
 -- Performance index: doc_entries lookup by source (voice vs manual)
-CREATE INDEX IF NOT EXISTS "doc_entries_source_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "doc_entries_source_idx"
   ON "doc_entries" (((content->>'source')));

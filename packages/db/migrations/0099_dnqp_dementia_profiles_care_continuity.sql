@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS dementia_profiles (
 );
 
 -- Create index on dementia_profiles for tenant + client lookup
-CREATE INDEX IF NOT EXISTS idx_dementia_profiles_client_tenant 
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_dementia_profiles_client_tenant 
   ON dementia_profiles(client_id, tenant_id) 
   WHERE deleted_at IS NULL;
 
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS care_continuity (
 );
 
 -- Create index on care_continuity for tenant + client lookup
-CREATE INDEX IF NOT EXISTS idx_care_continuity_client_tenant 
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_care_continuity_client_tenant 
   ON care_continuity(client_id, tenant_id) 
   WHERE deleted_at IS NULL;
 
@@ -72,14 +72,14 @@ CREATE TABLE IF NOT EXISTS tour_protocol_entries (
 );
 
 -- Create index on tour_protocol_entries for tenant + tour/patient lookup
-CREATE INDEX IF NOT EXISTS idx_tour_protocol_entries_tour_tenant 
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_tour_protocol_entries_tour_tenant 
   ON tour_protocol_entries(tour_id, tenant_id);
 
-CREATE INDEX IF NOT EXISTS idx_tour_protocol_entries_patient_tenant 
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_tour_protocol_entries_patient_tenant 
   ON tour_protocol_entries(patient_id, tenant_id);
 
 -- Create index for care_continuity primary_caregiver lookup
-CREATE INDEX IF NOT EXISTS idx_care_continuity_primary_caregiver
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_care_continuity_primary_caregiver
   ON care_continuity(primary_caregiver_id);
 
 -- Add dementia fields to visits table (issue: GRAAAAAA-2860)

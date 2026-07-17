@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS "patient_care_periods" (
 );
 
 -- Create index on patient_id for faster lookups
-CREATE INDEX IF NOT EXISTS "patient_care_periods_patient_id_idx" ON "patient_care_periods" ("patient_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_care_periods_patient_id_idx" ON "patient_care_periods" ("patient_id");
 
 -- Create index on start_date for sorting
-CREATE INDEX IF NOT EXISTS "patient_care_periods_start_date_idx" ON "patient_care_periods" ("start_date" DESC);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_care_periods_start_date_idx" ON "patient_care_periods" ("start_date" DESC);

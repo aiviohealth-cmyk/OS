@@ -5,5 +5,5 @@
 ALTER TABLE doctors ADD COLUMN IF NOT EXISTS praxis_name TEXT;
 ALTER TABLE doctors ADD COLUMN IF NOT EXISTS titel TEXT;
 
-CREATE UNIQUE INDEX IF NOT EXISTS doctors_tenant_lanr_unique
+CREATE UNIQUE INDEX IF NOT EXISTS IF NOT EXISTS doctors_tenant_lanr_unique
   ON doctors (tenant_id, lanr) WHERE lanr IS NOT NULL;

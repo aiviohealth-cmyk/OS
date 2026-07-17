@@ -4,4 +4,4 @@
 -- PostgreSQL treats NULLs as distinct in unique indexes so multiple NULL-lanr rows per tenant are fine.
 
 DROP INDEX IF EXISTS doctors_tenant_lanr_unique;
-CREATE UNIQUE INDEX IF NOT EXISTS doctors_tenant_lanr_unique ON doctors (tenant_id, lanr);
+CREATE UNIQUE INDEX IF NOT EXISTS IF NOT EXISTS doctors_tenant_lanr_unique ON doctors (tenant_id, lanr);

@@ -13,11 +13,11 @@ CREATE TABLE IF NOT EXISTS tour_versions (
   created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS tour_versions_tour_idx    ON tour_versions (tour_id);
-CREATE INDEX IF NOT EXISTS tour_versions_tenant_idx  ON tour_versions (tenant_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS tour_versions_tour_idx    ON tour_versions (tour_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS tour_versions_tenant_idx  ON tour_versions (tenant_id, created_at DESC);
 
 -- Unique: only one version number per tour
-CREATE UNIQUE INDEX IF NOT EXISTS tour_versions_unique_version ON tour_versions (tour_id, version_number);
+CREATE UNIQUE INDEX IF NOT EXISTS IF NOT EXISTS tour_versions_unique_version ON tour_versions (tour_id, version_number);
 
 -- RLS for tour_versions
 ALTER TABLE tour_versions ENABLE ROW LEVEL SECURITY;
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS tour_auto_assign_drafts (
   created_at                      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS tour_auto_assign_drafts_tenant_idx
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS tour_auto_assign_drafts_tenant_idx
   ON tour_auto_assign_drafts (tenant_id, created_at DESC);
 
 -- RLS for auto_assign_drafts

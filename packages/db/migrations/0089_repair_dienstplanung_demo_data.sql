@@ -61,7 +61,7 @@ END $$;
 
 -- Step 2: Add partial unique index to prevent future duplicates
 -- Partial: only for active staff (deleted_at IS NULL) with an email address
-CREATE UNIQUE INDEX IF NOT EXISTS idx_staff_tenant_email_active
+CREATE UNIQUE INDEX IF NOT EXISTS IF NOT EXISTS idx_staff_tenant_email_active
   ON staff (tenant_id, email)
   WHERE email IS NOT NULL AND deleted_at IS NULL;
 

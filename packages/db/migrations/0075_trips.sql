@@ -22,23 +22,23 @@ CREATE TABLE IF NOT EXISTS "trips" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "trips_tenant_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "trips_tenant_id_idx"
   ON "trips" ("tenant_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "trips_fahrzeug_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "trips_fahrzeug_id_idx"
   ON "trips" ("fahrzeug_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "trips_fahrer_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "trips_fahrer_id_idx"
   ON "trips" ("fahrer_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "trips_datum_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "trips_datum_idx"
   ON "trips" ("datum");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "trips_tour_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "trips_tour_id_idx"
   ON "trips" ("tour_id");
 --> statement-breakpoint
 

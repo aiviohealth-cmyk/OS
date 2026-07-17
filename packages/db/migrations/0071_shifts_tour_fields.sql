@@ -5,4 +5,4 @@ ADD COLUMN tour_name text,
 ADD COLUMN patient_count integer;
 
 -- Add index on tour_id for faster joins
-CREATE INDEX IF NOT EXISTS shifts_tour_id_idx ON shifts(tour_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS shifts_tour_id_idx ON shifts(tour_id);

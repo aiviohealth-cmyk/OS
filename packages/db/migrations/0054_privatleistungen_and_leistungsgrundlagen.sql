@@ -2,7 +2,7 @@
 -- Migration for GRAAAAAA-1748
 
 -- Create privatleistungen table
-CREATE TABLE privatleistungen (
+CREATE TABLE IF NOT EXISTS privatleistungen (
   id TEXT PRIMARY KEY,
   tenant_id TEXT NOT NULL,
   name VARCHAR(255) NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE privatleistungen (
 );
 
 -- Create index on tenant_id for tenant isolation queries
-CREATE INDEX idx_privatleistungen_tenant_id ON privatleistungen(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_privatleistungen_tenant_id ON privatleistungen(tenant_id);
 
 -- Add leistungsgrundlagen column to tenant_config
 ALTER TABLE tenant_config

@@ -23,7 +23,7 @@ ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS manual_reason text;
 
 -- 5. Add care_plan_id to hkp_verordnungen (text, no FK first)
 ALTER TABLE hkp_verordnungen ADD COLUMN IF NOT EXISTS care_plan_id text;
-CREATE INDEX IF NOT EXISTS hkp_verordnungen_care_plan_idx ON hkp_verordnungen (care_plan_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS hkp_verordnungen_care_plan_idx ON hkp_verordnungen (care_plan_id);
 
 -- 6. Backfill
 UPDATE care_plans SET plan_source = 'sis' WHERE plan_source IS NULL;

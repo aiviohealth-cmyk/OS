@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS leistungsplanung_blocks (
   updated_at          timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_lp_blocks_lp_id
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_lp_blocks_lp_id
   ON leistungsplanung_blocks (leistungsplanung_id);
 
 ALTER TABLE leistungsplanung_blocks ENABLE ROW LEVEL SECURITY;
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS leistungsplanung_einsaetze (
   updated_at          timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_lp_einsaetze_block_id
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_lp_einsaetze_block_id
   ON leistungsplanung_einsaetze (block_id);
 
 ALTER TABLE leistungsplanung_einsaetze ENABLE ROW LEVEL SECURITY;

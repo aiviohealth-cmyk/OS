@@ -13,9 +13,9 @@ CREATE TABLE IF NOT EXISTS "vital_sign_thresholds" (
   UNIQUE("patient_id", "metric")
 );
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "vital_sign_thresholds_tenant_idx" ON "vital_sign_thresholds" ("tenant_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vital_sign_thresholds_tenant_idx" ON "vital_sign_thresholds" ("tenant_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "vital_sign_thresholds_patient_idx" ON "vital_sign_thresholds" ("patient_id");
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vital_sign_thresholds_patient_idx" ON "vital_sign_thresholds" ("patient_id");
 --> statement-breakpoint
 
 ALTER TABLE "vital_sign_thresholds" ENABLE ROW LEVEL SECURITY;

@@ -43,10 +43,10 @@ CREATE TABLE IF NOT EXISTS unverplante_leistungen (
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_unverplante_leistungen_planung
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_unverplante_leistungen_planung
   ON unverplante_leistungen(leistungsplanung_id);
 
-CREATE INDEX IF NOT EXISTS idx_unverplante_leistungen_tenant
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_unverplante_leistungen_tenant
   ON unverplante_leistungen(tenant_id);
 
 -- RLS (row-level security) — mirrors pattern used by other tables

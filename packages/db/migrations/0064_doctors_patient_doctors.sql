@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS "doctors" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "doctors_tenant_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "doctors_tenant_id_idx"
   ON "doctors" ("tenant_id");
 --> statement-breakpoint
 
@@ -44,10 +44,10 @@ CREATE TABLE IF NOT EXISTS "patient_doctors" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "patient_doctors_patient_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_doctors_patient_id_idx"
   ON "patient_doctors" ("patient_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS "patient_doctors_doctor_id_idx"
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_doctors_doctor_id_idx"
   ON "patient_doctors" ("doctor_id");
 --> statement-breakpoint

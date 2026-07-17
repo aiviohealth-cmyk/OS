@@ -53,8 +53,8 @@ CREATE TABLE IF NOT EXISTS verordnungen (
   deleted_at      TIMESTAMPTZ
 );
 
-CREATE INDEX IF NOT EXISTS idx_verordnungen_patient ON verordnungen(patient_id);
-CREATE INDEX IF NOT EXISTS idx_verordnungen_tenant  ON verordnungen(tenant_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_verordnungen_patient ON verordnungen(patient_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_verordnungen_tenant  ON verordnungen(tenant_id);
 
 -- ============================================================
 -- 4. Neue Tabelle: pflegebudget_config

@@ -24,7 +24,7 @@ ALTER TABLE care_plans ADD COLUMN IF NOT EXISTS manual_reason text;
 
 -- 5. Add care_plan_id back-reference on hkp_verordnungen
 ALTER TABLE hkp_verordnungen ADD COLUMN IF NOT EXISTS care_plan_id text REFERENCES care_plans(id) ON DELETE SET NULL;
-CREATE INDEX IF NOT EXISTS hkp_verordnungen_care_plan_idx ON hkp_verordnungen (care_plan_id);
+CREATE INDEX IF NOT EXISTS IF NOT EXISTS hkp_verordnungen_care_plan_idx ON hkp_verordnungen (care_plan_id);
 
 -- 6. Backfill existing rows
 UPDATE care_plans SET plan_source = 'sis' WHERE plan_source IS NULL;
