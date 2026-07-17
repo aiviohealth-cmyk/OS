@@ -1,9 +1,12 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { db, eq } from "@orai/db";
+import { pflegevertraege as pflegevertraegeTable } from "@orai/db";
 import { AnnexPdfService } from "../services/annex-pdf.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
 import { PflegevertragService } from "../services/pflegevertraege.js";
+import { OrgAccessError, assertTenantAccess } from "../../../lib/org-access-policy.js";
 
 const createContractSchema = z.object({
   validFrom: z.string().date(),
@@ -61,14 +64,34 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
     "/v1/kv/contracts/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
-      const tenantId = request.user?.tenantId;
-      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+      try {
+        const userId = request.user?.sub;
+        const tenantId = request.user?.tenantId;
+        if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { id } = request.params as { id: string };
-      const svc = new PflegevertragService(tenantId);
-      const contract = await svc.getWithLeistungen(id);
-      if (!contract) return reply.status(404).send({ error: "Not found" });
-      return reply.send(contract);
+        const { id } = request.params as { id: string };
+        const svc = new PflegevertragService(tenantId);
+        const contract = await svc.getWithLeistungen(id);
+        if (!contract) {
+          // Check cross-tenant existence to return 403 instead of 404 for sibling-tenant access
+          const [crossTenant] = await db
+            .select({ tenantId: pflegevertraegeTable.tenantId })
+            .from(pflegevertraegeTable)
+            .where(eq(pflegevertraegeTable.id, id))
+            .limit(1);
+
+          if (crossTenant) {
+            await assertTenantAccess(userId, crossTenant.tenantId);
+          }
+          return reply.status(404).send({ error: "Not found" });
+        }
+        return reply.send(contract);
+      } catch (error) {
+        if (error instanceof OrgAccessError) {
+          return reply.status(403).send({ error: { code: error.code, message: error.message } });
+        }
+        throw error;
+      }
     }
   );
 

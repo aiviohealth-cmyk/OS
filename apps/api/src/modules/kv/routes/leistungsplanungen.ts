@@ -1,11 +1,14 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { db, eq } from "@orai/db";
+import { leistungsplanungen as leistungsplanungenTable } from "@orai/db";
 import { EstimatesService } from "../services/estimates.js";
 import { LeistungsplanungService } from "../services/leistungsplanung.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
 import { PflegebudgetService } from "../services/pflegebudget.js";
 import { PflegevertragService } from "../services/pflegevertraege.js";
+import { OrgAccessError, assertTenantAccess } from "../../../lib/org-access-policy.js";
 
 const positionSchema = z.object({
   leistungskomplexId: z.string().uuid().optional(),
@@ -82,14 +85,34 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
     "/v1/kv/leistungsplanungen/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
-      const tenantId = request.user?.tenantId;
-      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+      try {
+        const userId = request.user?.sub;
+        const tenantId = request.user?.tenantId;
+        if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { id } = request.params as { id: string };
-      const svc = new LeistungsplanungService(tenantId);
-      const result = await svc.getWithPositionen(id);
-      if (!result) return reply.status(404).send({ error: "Not found" });
-      return reply.send(result);
+        const { id } = request.params as { id: string };
+        const svc = new LeistungsplanungService(tenantId);
+        const result = await svc.getWithPositionen(id);
+        if (!result) {
+          // Check cross-tenant existence to return 403 instead of 404 for sibling-tenant access
+          const [crossTenant] = await db
+            .select({ tenantId: leistungsplanungenTable.tenantId })
+            .from(leistungsplanungenTable)
+            .where(eq(leistungsplanungenTable.id, id))
+            .limit(1);
+
+          if (crossTenant) {
+            await assertTenantAccess(userId, crossTenant.tenantId);
+          }
+          return reply.status(404).send({ error: "Not found" });
+        }
+        return reply.send(result);
+      } catch (error) {
+        if (error instanceof OrgAccessError) {
+          return reply.status(403).send({ error: { code: error.code, message: error.message } });
+        }
+        throw error;
+      }
     }
   );
 
