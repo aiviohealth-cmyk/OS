@@ -123,3 +123,4 @@ export * from "./pflegedienst_block_config.js";
 export * from "./kostentraeger_eigenanteil.js";
 export * from "./leistungsplanung_blocks.js";
 export * from "./leistungsplanung_einsaetze.js";
+export * from "./org_units.js";
