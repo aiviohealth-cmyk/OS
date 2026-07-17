@@ -29,7 +29,7 @@ async function verifyPatientOwnership(tenantId: string, patientId: string): Prom
 
 export async function kostentraegerEigenanteilRoutes(fastify: FastifyInstance) {
   fastify.get(
-    "/v1/patients/:patientId/kostentraeger-eigenanteil",
+    "/api/v1/patients/:patientId/kostentraeger-eigenanteil",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -46,7 +46,7 @@ export async function kostentraegerEigenanteilRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/v1/patients/:patientId/kostentraeger-eigenanteil",
+    "/api/v1/patients/:patientId/kostentraeger-eigenanteil",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -70,7 +70,7 @@ export async function kostentraegerEigenanteilRoutes(fastify: FastifyInstance) {
   );
 
   fastify.patch(
-    "/v1/patients/:patientId/kostentraeger-eigenanteil/:id",
+    "/api/v1/patients/:patientId/kostentraeger-eigenanteil/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -93,7 +93,7 @@ export async function kostentraegerEigenanteilRoutes(fastify: FastifyInstance) {
   );
 
   fastify.delete(
-    "/v1/patients/:patientId/kostentraeger-eigenanteil/:id",
+    "/api/v1/patients/:patientId/kostentraeger-eigenanteil/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;

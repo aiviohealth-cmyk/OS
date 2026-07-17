@@ -22,7 +22,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   // ── Versionen CRUD ─────────────────────────────────────────────────────────
 
   fastify.get(
-    "/v1/patients/:patientId/leistungsplanung",
+    "/api/v1/patients/:patientId/leistungsplanung",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -34,7 +34,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/v1/patients/:patientId/leistungsplanung",
+    "/api/v1/patients/:patientId/leistungsplanung",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -56,7 +56,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   );
 
   fastify.patch(
-    "/v1/patients/:patientId/leistungsplanung/:id",
+    "/api/v1/patients/:patientId/leistungsplanung/:id",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -88,7 +88,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   // ── GET blocks for a specific LP version ──────────────────────────────────
 
   fastify.get(
-    "/v1/patients/:patientId/leistungsplanung/:id/blocks",
+    "/api/v1/patients/:patientId/leistungsplanung/:id/blocks",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -104,7 +104,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   // ── KV / Signatur-Flow ─────────────────────────────────────────────────────
 
   fastify.post(
-    "/v1/patients/:patientId/leistungsplanung/:id/kv",
+    "/api/v1/patients/:patientId/leistungsplanung/:id/kv",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -150,7 +150,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/v1/patients/:patientId/leistungsplanung/:id/pflegevertrag",
+    "/api/v1/patients/:patientId/leistungsplanung/:id/pflegevertrag",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -187,7 +187,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/v1/patients/:patientId/leistungsplanung/:id/signature-upload",
+    "/api/v1/patients/:patientId/leistungsplanung/:id/signature-upload",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -295,7 +295,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   // ── Budget-Summary ─────────────────────────────────────────────────────────
 
   fastify.get(
-    "/v1/patients/:patientId/leistungsplanung/:id/budget-summary",
+    "/api/v1/patients/:patientId/leistungsplanung/:id/budget-summary",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -364,7 +364,7 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
   // ── AI-Optimize ────────────────────────────────────────────────────────────
 
   fastify.post(
-    "/v1/patients/:patientId/leistungsplanung/:id/ai-optimize",
+    "/api/v1/patients/:patientId/leistungsplanung/:id/ai-optimize",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
