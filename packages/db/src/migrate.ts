@@ -563,20 +563,55 @@ BEGIN
   VALUES
     (gen_random_uuid()::text, v_tenant_id, v_block_abend, 'SGB XI §37', 127, 'fix', 1);
 END $$`,
-  // GRAAAAAA-12775: leistungsplanungen columns added after table was created on staging (journal-gap)
-  // Multiple migrations (0107, 0127, 0128) added these columns; Drizzle SELECT includes ALL of them
-  // → HTTP 500 if any are absent. Add idempotently here as safety net.
-  // From 0107: care_plan_id
+  // GRAAAAAA-12775: migrations 0107 + 0127 + 0128 have journal-gaps on staging.
+  // Drizzle SELECT includes ALL schema columns → HTTP 500 if any table/column is absent.
+  // Add everything idempotently: tables first, then column extensions.
+
+  // From 0127: pflegedienst_block_config (mandant-wide default Tageszeit-Blöcke)
+  "CREATE TABLE IF NOT EXISTS pflegedienst_block_config (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name text NOT NULL, zeitfenster_von text NOT NULL, zeitfenster_bis text NOT NULL, sort_order integer NOT NULL DEFAULT 0, is_aktiviert boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_pflege_block_config_tenant_sort ON pflegedienst_block_config (tenant_id, sort_order)",
+  "ALTER TABLE pflegedienst_block_config ENABLE ROW LEVEL SECURITY",
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'pflegedienst_block_config' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON pflegedienst_block_config USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
+
+  // From 0127: kostentraeger_eigenanteil (Eigenanteil split per patient)
+  "CREATE TABLE IF NOT EXISTS kostentraeger_eigenanteil (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, patient_id text NOT NULL REFERENCES patients(id) ON DELETE CASCADE, kostentraeger_id text NOT NULL REFERENCES kostentraeger(id) ON DELETE RESTRICT, split_type text NOT NULL DEFAULT 'percentage', split_value numeric(10,2) NOT NULL DEFAULT 0, sort_order integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS idx_ktr_eigenanteil_patient ON kostentraeger_eigenanteil (patient_id)",
+  "ALTER TABLE kostentraeger_eigenanteil ENABLE ROW LEVEL SECURITY",
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'kostentraeger_eigenanteil' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON kostentraeger_eigenanteil USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
+
+  // From 0127: extend einsaetze with Wunschzeit fields
+  "ALTER TABLE einsaetze ADD COLUMN IF NOT EXISTS wunschzeit text",
+  "ALTER TABLE einsaetze ADD COLUMN IF NOT EXISTS wunschzeit_typ text DEFAULT 'flex'",
+  "ALTER TABLE einsaetze ADD COLUMN IF NOT EXISTS kundenindividuell boolean NOT NULL DEFAULT false",
+
+  // From 0128: wunschzeit_typ enum (used by leistungsplanung_einsaetze)
+  "DO $$ BEGIN CREATE TYPE wunschzeit_typ AS ENUM ('flex', 'fix'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+
+  // From 0128: leistungsplanung_blocks (LP-version-specific block groupings)
+  "CREATE TABLE IF NOT EXISTS leistungsplanung_blocks (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, leistungsplanung_id text NOT NULL REFERENCES leistungsplanungen(id) ON DELETE CASCADE, name text NOT NULL, zeitfenster_start text NOT NULL, zeitfenster_end text NOT NULL, reihenfolge integer NOT NULL DEFAULT 0, is_custom boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS idx_lp_blocks_lp_id ON leistungsplanung_blocks (leistungsplanung_id)",
+  "ALTER TABLE leistungsplanung_blocks ENABLE ROW LEVEL SECURITY",
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'leistungsplanung_blocks' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON leistungsplanung_blocks USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
+
+  // From 0128: leistungsplanung_einsaetze (LP-version-specific service entries)
+  "CREATE TABLE IF NOT EXISTS leistungsplanung_einsaetze (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, block_id text NOT NULL REFERENCES leistungsplanung_blocks(id) ON DELETE CASCADE, sgb_paragraf text, leistungskomplex_id text REFERENCES leistungskomplexe(id) ON DELETE RESTRICT, wochentag_bitmask integer NOT NULL, wunschzeit text, wunschzeit_typ wunschzeit_typ NOT NULL DEFAULT 'flex', reihenfolge integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS idx_lp_einsaetze_block_id ON leistungsplanung_einsaetze (block_id)",
+  "ALTER TABLE leistungsplanung_einsaetze ENABLE ROW LEVEL SECURITY",
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'leistungsplanung_einsaetze' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON leistungsplanung_einsaetze USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
+
+  // From 0107: care_plan_id on leistungsplanungen
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS care_plan_id text REFERENCES care_plans(id) ON DELETE SET NULL",
   "CREATE INDEX IF NOT EXISTS leistungsplanungen_care_plan_id_idx ON leistungsplanungen (care_plan_id)",
-  // From 0127: signature/KV/pflegevertrag tracking
+
+  // From 0127: signature/KV/pflegevertrag tracking on leistungsplanungen
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_status text DEFAULT 'none'",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_generated_at timestamptz",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS pflegevertrag_generated_at timestamptz",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_recipient jsonb",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_document_type text DEFAULT 'kv'",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signed_document_id text",
-  // From 0128: kv_status + signatur_token fields
+
+  // From 0128: kv_status + signatur_token on leistungsplanungen
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_status text DEFAULT 'entwurf'",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_token text",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_expires_at timestamptz",
