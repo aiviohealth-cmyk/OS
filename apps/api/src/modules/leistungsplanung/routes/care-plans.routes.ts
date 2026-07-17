@@ -88,8 +88,12 @@ export async function registerCarePlansRoutes(fastify: FastifyInstance) {
         return reply.code(201).send({ data: plan });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Create failed";
+        const detail = (err as any)?.detail ?? (err as any)?.code ?? "";
+        fastify.log.error({ err, tenantId, patientId, detail }, "createPlan failed");
         const code = msg.startsWith("APPROVED_PLAN_EXISTS") ? 422 : 400;
-        return reply.code(code).send({ error: { code: "CREATE_PLAN_ERROR", message: msg } });
+        return reply
+          .code(code)
+          .send({ error: { code: "CREATE_PLAN_ERROR", message: msg, detail } });
       }
     }
   );
