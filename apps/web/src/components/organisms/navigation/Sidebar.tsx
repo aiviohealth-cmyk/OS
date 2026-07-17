@@ -65,6 +65,12 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <Users className="w-5 h-5" />,
       },
       {
+        href: "/mitarbeitende",
+        label: "Mitarbeitende",
+        exact: false,
+        icon: <UserCog className="w-5 h-5" />,
+      },
+      {
         href: "/meine-touren",
         label: "Meine Touren",
         exact: false,
