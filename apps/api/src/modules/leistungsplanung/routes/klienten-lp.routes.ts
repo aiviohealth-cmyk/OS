@@ -150,7 +150,7 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
           where: and(
             eq(leistungsplanungen.patientId, patientId),
             eq(leistungsplanungen.tenantId, tenantId),
-            eq(leistungsplanungen.lpStatus, "approved")
+            eq(leistungsplanungen.status, "freigegeben")
           ),
         });
 

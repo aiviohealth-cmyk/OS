@@ -8,7 +8,7 @@ import {
   leistungsplanungBlocks,
   leistungsplanungEinsaetze,
   leistungsplanungPositionen,
-  patientBudget,
+  patientBudgetConfig,
   patients,
   estimates,
   estimateItems,
@@ -71,7 +71,7 @@ export class KlientenLpService {
       where: and(
         eq(leistungsplanungen.patientId, patientId),
         eq(leistungsplanungen.tenantId, this.tenantId),
-        eq(leistungsplanungen.lpStatus, "approved")
+        eq(leistungsplanungen.status, "freigegeben")
       ),
     });
 
@@ -140,7 +140,7 @@ export class KlientenLpService {
       where: and(
         eq(leistungsplanungen.patientId, patientId),
         eq(leistungsplanungen.tenantId, this.tenantId),
-        eq(leistungsplanungen.lpStatus, "approved")
+        eq(leistungsplanungen.status, "freigegeben")
       ),
     });
 
@@ -267,7 +267,7 @@ export class KlientenLpService {
       where: and(
         eq(leistungsplanungen.patientId, patientId),
         eq(leistungsplanungen.tenantId, this.tenantId),
-        eq(leistungsplanungen.lpStatus, "approved")
+        eq(leistungsplanungen.status, "freigegeben")
       ),
     });
 
@@ -346,8 +346,8 @@ export class KlientenLpService {
   async getPatientBudgets(patientId: string) {
     const db = await createTenantDb(this.tenantId);
 
-    const budget = await db.query.patientBudget.findFirst({
-      where: and(eq(patientBudget.patientId, patientId), eq(patientBudget.tenantId, this.tenantId)),
+    const budget = await db.query.patientBudgetConfig.findFirst({
+      where: eq(patientBudgetConfig.patientId, patientId),
     });
 
     return budget || null;
@@ -360,7 +360,7 @@ export class KlientenLpService {
       where: and(
         eq(leistungsplanungen.patientId, patientId),
         eq(leistungsplanungen.tenantId, this.tenantId),
-        eq(leistungsplanungen.lpStatus, "approved")
+        eq(leistungsplanungen.status, "freigegeben")
       ),
     });
 
