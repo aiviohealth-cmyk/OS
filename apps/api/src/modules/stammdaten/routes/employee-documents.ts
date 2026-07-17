@@ -18,6 +18,7 @@ const UploadSchema = z.object({
     message: "Unsupported MIME type",
   }),
   data: z.string().min(1), // base64-encoded file content
+  qualificationId: z.string().uuid().optional().nullable(),
 });
 
 function requireAdminOrCoordinator(user: any): boolean {
@@ -77,6 +78,7 @@ export async function registerEmployeeDocumentsRoutes(fastify: any) {
           mimeType: body.mimeType,
           sizeBytes: fileBuffer.length,
           uploadedByUserId: user.id ?? null,
+          qualificationId: body.qualificationId ?? null,
         });
 
         return reply.code(201).send({ data: doc });

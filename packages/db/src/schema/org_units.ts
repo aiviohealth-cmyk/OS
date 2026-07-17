@@ -4,9 +4,10 @@ import {
   text,
   varchar,
   integer,
-  timestamptz,
+  timestamp,
   index,
   primaryKey,
+  check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -15,8 +16,8 @@ export const orgUnits = pgTable("org_units", {
   kind: text("kind").notNull(),
   refId: text("ref_id").notNull(),
   displayName: varchar("display_name", { length: 255 }).notNull(),
-  createdAt: timestamptz("created_at").notNull().defaultNow(),
-  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const orgUnitClosure = pgTable(
@@ -28,12 +29,13 @@ export const orgUnitClosure = pgTable(
     descendantId: uuid("descendant_id")
       .notNull()
       .references(() => orgUnits.id, { onDelete: "cascade" }),
-    depth: integer("depth").notNull().check(sql`${depth} >= 0`),
+    depth: integer("depth").notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.ancestorId, table.descendantId] }),
     index("idx_org_unit_closure_ancestor").on(table.ancestorId),
     index("idx_org_unit_closure_descendant").on(table.descendantId),
+    check("depth_non_negative", sql`depth >= 0`),
   ]
 );
 

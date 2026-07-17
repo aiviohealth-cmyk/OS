@@ -1,4 +1,4 @@
--- Migration 0134_org_unit_closure
+-- Migration 0136_org_unit_closure
 -- CTO Design Decision: simple kind/ref_id schema (GRAAAAAA-11564)
 
 CREATE TABLE IF NOT EXISTS org_units (

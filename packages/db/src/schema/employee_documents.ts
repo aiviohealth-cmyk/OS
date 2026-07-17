@@ -1,4 +1,5 @@
 import { integer, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { employeeQualifications } from "./employee_qualifications.js";
 import { staff } from "./staff.js";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
@@ -30,6 +31,9 @@ export const employeeDocuments = pgTable("employee_documents", {
   }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   supersededAt: timestamp("superseded_at", { withTimezone: true }),
+  qualificationId: text("qualification_id").references(() => employeeQualifications.id, {
+    onDelete: "set null",
+  }),
 });
 
 export type EmployeeDocument = typeof employeeDocuments.$inferSelect;
