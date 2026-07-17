@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FileText, Plus, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+import type { LiveBudget } from "@/lib/api/leistungsplanung";
 
 interface Version {
   id: string;
@@ -14,11 +15,7 @@ interface RightSidebarProps {
   patientId: string;
   planId: string;
   versions: Version[];
-  budget?: {
-    used: number;
-    total: number;
-    remaining: number;
-  };
+  liveBudget?: LiveBudget;
   onCreateKv?: () => void;
   onAiOptimize?: () => void;
   onCreateVersion?: () => void;
@@ -28,7 +25,7 @@ export function RightSidebar({
   patientId,
   planId,
   versions,
-  budget,
+  liveBudget,
   onCreateKv,
   onAiOptimize,
   onCreateVersion,
@@ -60,8 +57,8 @@ export function RightSidebar({
         </button>
         {expandedSections.budget && (
           <div className="p-4">
-            {budget ? (
-              <BudgetOverview budget={budget} />
+            {liveBudget ? (
+              <LiveBudgetOverview liveBudget={liveBudget} />
             ) : (
               <p className="text-sm text-gray-500">Keine Budgetdaten verfügbar</p>
             )}
@@ -135,34 +132,80 @@ export function RightSidebar({
   );
 }
 
-function BudgetOverview({
-  budget,
-}: { budget: { used: number; total: number; remaining: number } }) {
-  const percentage = budget.total > 0 ? (budget.used / budget.total) * 100 : 0;
+function BudgetLine({
+  label,
+  plannedCents,
+  budgetCents,
+}: {
+  label: string;
+  plannedCents: number;
+  budgetCents: number;
+}) {
+  const pct = budgetCents > 0 ? Math.min((plannedCents / budgetCents) * 100, 100) : 0;
+  const exceeded = budgetCents > 0 && plannedCents > budgetCents;
+  const fmt = (c: number) =>
+    (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-1">
+        <span className="text-xs text-gray-600 truncate flex-1">{label}</span>
+        <span
+          className={`text-xs font-medium shrink-0 ${exceeded ? "text-red-600" : "text-gray-700"}`}
+        >
+          {fmt(plannedCents)}
+          {budgetCents > 0 && (
+            <span className="text-gray-400 font-normal"> / {fmt(budgetCents)}</span>
+          )}
+        </span>
+      </div>
+      {budgetCents > 0 && (
+        <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${exceeded ? "bg-red-500" : pct >= 80 ? "bg-amber-400" : "bg-emerald-500"}`}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LiveBudgetOverview({
+  liveBudget,
+}: { liveBudget: import("@/lib/api/leistungsplanung").LiveBudget }) {
+  const eigenanteil = Object.values(liveBudget).reduce(
+    (sum, l) => sum + Math.max(0, l.plannedCents - l.budgetCents),
+    0
+  );
+  const fmt = (c: number) =>
+    (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-500">Verwendet</span>
-        <span className="text-sm font-semibold text-gray-900">€{budget.used.toFixed(2)}</span>
-      </div>
-      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
-          style={{ width: `${Math.min(percentage, 100)}%` }}
-        />
-      </div>
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-gray-500">Gesamtbudget: €{budget.total.toFixed(2)}</span>
-        <span className="font-medium text-gray-700">{percentage.toFixed(0)}%</span>
-      </div>
-      <div className="pt-2 border-t border-gray-100">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">Verfügbar</span>
-          <span className="text-sm font-semibold text-emerald-700">
-            €{budget.remaining.toFixed(2)}
-          </span>
-        </div>
+      <BudgetLine
+        label={liveBudget.sgb_xi_36.labelDe || "Sachleistungen (SGB XI §36)"}
+        plannedCents={liveBudget.sgb_xi_36.plannedCents}
+        budgetCents={liveBudget.sgb_xi_36.budgetCents}
+      />
+      <BudgetLine
+        label={liveBudget.sgb_xi_37_3.labelDe || "Pflegegeld (§37)"}
+        plannedCents={liveBudget.sgb_xi_37_3.plannedCents}
+        budgetCents={liveBudget.sgb_xi_37_3.budgetCents}
+      />
+      <BudgetLine
+        label={liveBudget.sgb_xi_45b.labelDe || "Entlastungsbetrag (§45b)"}
+        plannedCents={liveBudget.sgb_xi_45b.plannedCents}
+        budgetCents={liveBudget.sgb_xi_45b.budgetCents}
+      />
+      <BudgetLine
+        label={liveBudget.sgb_v.labelDe || "Behandlungspflege (SGB V)"}
+        plannedCents={liveBudget.sgb_v.plannedCents}
+        budgetCents={liveBudget.sgb_v.budgetCents}
+      />
+      <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+        <span className="text-xs text-gray-500">Eigenanteil/Monat</span>
+        <span className="text-xs font-semibold text-gray-700">{fmt(eigenanteil)}</span>
       </div>
     </div>
   );

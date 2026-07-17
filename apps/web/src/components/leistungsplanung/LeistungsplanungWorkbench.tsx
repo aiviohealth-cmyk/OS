@@ -1,22 +1,10 @@
 "use client";
 
-import {
-  useAddUnverplanteLeistung,
-  useLeistungsplanungen,
-  useLiveBudget,
-  useRemoveUnverplanteLeistung,
-  useUnverplanteLeistungen,
-  useUpdateUnverplanteLeistung,
-} from "@/hooks/useLeistungsplanung";
-import { BarChart3, CalendarDays, FileText, ListChecks, ExternalLink } from "lucide-react";
+import { useLeistungsplanungen, useLiveBudget } from "@/hooks/useLeistungsplanung";
+import { ListChecks, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CreatePlanModal } from "./CreatePlanModal";
-import { EinsatzplanungTab } from "./EinsatzplanungTab";
-import { LiveBudgetPanel } from "./LiveBudgetPanel";
-import { UnverplanteLeistungenPool } from "./UnverplanteLeistungenPool";
-import { getActiveCarePlans } from "@/lib/api/documentation";
-import { useQuery } from "@tanstack/react-query";
 import { TimeBlockWorkbench } from "./TimeBlockWorkbench";
 import { WorkbenchHeaderBar } from "./WorkbenchHeaderBar";
 import { RightSidebar } from "./RightSidebar";
@@ -34,21 +22,6 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   );
 }
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type WorkbenchTab = "leistungsauswahl" | "einsatzplanung" | "budget" | "kv_vertraege";
-
-const TABS: {
-  id: WorkbenchTab;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: "leistungsauswahl", label: "Leistungsauswahl", icon: ListChecks },
-  { id: "einsatzplanung", label: "Einsatzplanung", icon: CalendarDays },
-  { id: "budget", label: "Budget", icon: BarChart3 },
-  { id: "kv_vertraege", label: "KV & Verträge", icon: FileText },
-];
-
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 interface LeistungsplanungWorkbenchProps {
@@ -60,22 +33,12 @@ export function LeistungsplanungWorkbench({
   patientId,
   bundesland = "NRW",
 }: LeistungsplanungWorkbenchProps) {
-  const [activeTab, setActiveTab] = useState<WorkbenchTab>("leistungsauswahl");
   const [toast, setToast] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
-  // Data: get active plan (first entwurf or freigegeben)
   const { data: planungen } = useLeistungsplanungen(patientId);
   const activePlan = planungen?.[0];
   const planId = activePlan?.id ?? "";
-
-  // Active care plans (Maßnahmenplan-Referenz)
-  const { data: activeCarePlans } = useQuery({
-    queryKey: ["care-plans", "active", patientId],
-    queryFn: () => getActiveCarePlans(patientId),
-    enabled: !!patientId,
-  });
-  const activeCarePlan = activeCarePlans?.[0];
 
   const handleComingSoon = () => {
     setToast("Funktion kommt bald");
@@ -85,29 +48,7 @@ export function LeistungsplanungWorkbench({
     setShowCreateModal(false);
   };
 
-  // Unverplante leistungen
-  const { data: poolLeistungen = [], isLoading: poolLoading } = useUnverplanteLeistungen(
-    patientId,
-    planId
-  );
-  const addMutation = useAddUnverplanteLeistung(patientId, planId);
-  const removeMutation = useRemoveUnverplanteLeistung(patientId, planId);
-  const updateMutation = useUpdateUnverplanteLeistung(patientId, planId);
-
-  // Live budget
-  const { data: liveBudget, isLoading: budgetLoading } = useLiveBudget(patientId, planId);
-
-  const handleAdd = async (input: Parameters<typeof addMutation.mutateAsync>[0]) => {
-    await addMutation.mutateAsync(input);
-  };
-
-  const handleRemove = async (id: string) => {
-    await removeMutation.mutateAsync(id);
-  };
-
-  const handleUpdateKostentraeger = async (id: string, kostentraeger: any) => {
-    await updateMutation.mutateAsync({ id, input: { kostentraeger } });
-  };
+  const { data: liveBudget } = useLiveBudget(patientId, planId);
 
   if (!activePlan) {
     return (
@@ -130,7 +71,7 @@ export function LeistungsplanungWorkbench({
         versorgungsbeginn={activePlan.validFrom}
         bearbeiter="Max Mustermann"
         letzteAenderung={new Date().toLocaleString("de-DE")}
-        planungFreigegeben={activePlan.status === "accepted"}
+        planungFreigegeben={activePlan.status === "freigegeben"}
         unterschriftKlient={false}
         budgetNutzung={
           liveBudget
@@ -155,15 +96,7 @@ export function LeistungsplanungWorkbench({
           patientId={patientId}
           planId={planId}
           versions={[]}
-          budget={
-            liveBudget
-              ? {
-                  used: Object.values(liveBudget).reduce((s, l) => s + l.plannedCents, 0) / 100,
-                  total: Object.values(liveBudget).reduce((s, l) => s + l.budgetCents, 0) / 100,
-                  remaining: Object.values(liveBudget).reduce((s, l) => s + l.freeCents, 0) / 100,
-                }
-              : undefined
-          }
+          liveBudget={liveBudget ?? undefined}
           onCreateKv={handleComingSoon}
           onAiOptimize={handleComingSoon}
           onCreateVersion={handleComingSoon}

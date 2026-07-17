@@ -3,7 +3,7 @@ import type { Pflegevertrag } from "./kv";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
-export type LpPlanStatus = "entwurf" | "freigegeben" | "accepted" | "in_abrechnung" | "rejected";
+export type LpPlanStatus = "entwurf" | "freigegeben" | "in_abrechnung";
 
 export interface LpPlan {
   id: string;
@@ -11,11 +11,33 @@ export interface LpPlan {
   validFrom: string;
   validTo?: string;
   status: LpPlanStatus;
-  planSource: PlanSource;
-  version?: number;
-  manualReason?: string;
+  version: number;
+  notes?: string;
+  carePlanId?: string;
+  signatureStatus?: string;
+  isCurrent?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface LpEinsatz {
+  id: string;
+  sgbParagraf?: string;
+  leistungskomplexId?: string;
+  wochentagBitmask: number;
+  wunschzeit?: string;
+  wunschzeitTyp?: "flex" | "fix";
+  reihenfolge: number;
+}
+
+export interface LpBlock {
+  id: string;
+  name: string;
+  zeitfensterStart: string;
+  zeitfensterEnd: string;
+  reihenfolge: number;
+  isCustom: boolean;
+  einsaetze: LpEinsatz[];
 }
 
 export interface BudgetPosition {
@@ -71,10 +93,22 @@ export async function getPflegebudgetSummary(
 }
 
 export async function getLeistungsplanungen(patientId: string): Promise<LpPlan[]> {
-  const res = await apiClient.get<LpPlan[] | { data: LpPlan[] }>(
-    `/api/v1/leistungsplanung/patients/${patientId}/plans`
-  );
-  return Array.isArray(res) ? res : ((res as { data: LpPlan[] }).data ?? []);
+  try {
+    const res = await apiClient.get<LpPlan[]>(`/v1/patients/${patientId}/leistungsplanung`);
+    return Array.isArray(res) ? res : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getLpBlocks(patientId: string, planId: string): Promise<LpBlock[]> {
+  try {
+    return await apiClient.get<LpBlock[]>(
+      `/v1/patients/${patientId}/leistungsplanung/${planId}/blocks`
+    );
+  } catch {
+    return [];
+  }
 }
 
 export async function getVertraegeSummary(patientId: string): Promise<VertragSummary[]> {
@@ -290,10 +324,11 @@ export async function createCarePlan(
   patientId: string,
   input: CreateCarePlanInput
 ): Promise<{ data: { id: string } }> {
-  return apiClient.post<{ data: { id: string } }>(
-    `/api/v1/leistungsplanung/patients/${patientId}/plans`,
-    input
-  );
+  const res = await apiClient.post<{ id: string }>(`/v1/patients/${patientId}/leistungsplanung`, {
+    validFrom: input.validFrom,
+    validTo: input.validTo,
+  });
+  return { data: { id: res.id } };
 }
 
 // ─── Patient Budget Summary ───────────────────────────────────────────────────

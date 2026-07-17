@@ -85,6 +85,22 @@ export async function lpVersionenRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // ── GET blocks for a specific LP version ──────────────────────────────────
+
+  fastify.get(
+    "/v1/patients/:patientId/leistungsplanung/:id/blocks",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const tenantId = request.user?.tenantId;
+      if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
+      const { id } = request.params as { patientId: string; id: string };
+      const svc = new LpVersionService(tenantId);
+      const lp = await svc.findById(id);
+      if (!lp) return reply.status(404).send({ error: "Not found" });
+      return reply.send(lp.blocks ?? []);
+    }
+  );
+
   // ── KV / Signatur-Flow ─────────────────────────────────────────────────────
 
   fastify.post(
