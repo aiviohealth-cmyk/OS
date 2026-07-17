@@ -3,6 +3,7 @@
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import { UserMenu } from "@/components/organisms/UserMenu";
 import { SearchBar } from "@/components/organisms/SearchBar";
+import { useKIAssistant } from "@/components/ai/KIAssistantContext";
 import { Bell, Menu, MessageCircle, Users, Sparkles } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -13,6 +14,7 @@ interface TopBarProps {
 
 export function TopBar({ onMenuOpen }: TopBarProps) {
   const pathname = usePathname();
+  const { openAssistant } = useKIAssistant();
 
   return (
     <>
@@ -103,7 +105,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
 
             {/* Atmender Ring (KI Trigger) */}
             <div className="relative group">
-              <AtmenderRing size="md" />
+              <AtmenderRing size="md" onClick={openAssistant} />
               <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs font-medium text-white bg-brand-ink rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
                 KI-Assistent
               </span>
