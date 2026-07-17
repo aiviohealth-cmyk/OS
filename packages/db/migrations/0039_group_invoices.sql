@@ -10,4 +10,4 @@ ALTER TABLE "invoices"
 ALTER TABLE "invoices"
   ADD COLUMN IF NOT EXISTS "billed_to_address" jsonb;--> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_invoices_group_id" ON "invoices" ("group_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_invoices_group_id" ON "invoices" ("group_id");--> statement-breakpoint

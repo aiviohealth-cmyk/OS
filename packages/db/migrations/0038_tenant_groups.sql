@@ -22,7 +22,7 @@ ALTER TABLE "tenants"
   ADD COLUMN IF NOT EXISTS "billing_invoice_target" varchar(10) NOT NULL DEFAULT 'self'
     CHECK ("billing_invoice_target" IN ('self', 'group'));--> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_tenants_group_id" ON "tenants" ("group_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_tenants_group_id" ON "tenants" ("group_id");--> statement-breakpoint
 
 -- ──────────────────────────────────────────────────────────
 -- user_group_memberships
@@ -50,8 +50,8 @@ EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_ugm_user_id" ON "user_group_memberships" ("user_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_ugm_group_id" ON "user_group_memberships" ("group_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_ugm_user_id" ON "user_group_memberships" ("user_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_ugm_group_id" ON "user_group_memberships" ("group_id");--> statement-breakpoint
 
 -- ──────────────────────────────────────────────────────────
 -- RLS

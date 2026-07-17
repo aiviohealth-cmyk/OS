@@ -9,10 +9,10 @@ CREATE TABLE IF NOT EXISTS "refresh_tokens" (
 );--> statement-breakpoint
 
 -- Create index on token for faster lookups
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "refresh_tokens_token_idx" ON "refresh_tokens" ("token");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "refresh_tokens_token_idx" ON "refresh_tokens" ("token");--> statement-breakpoint
 
 -- Create index on user_id for cleanup queries
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "refresh_tokens_user_id_idx" ON "refresh_tokens" ("user_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "refresh_tokens_user_id_idx" ON "refresh_tokens" ("user_id");--> statement-breakpoint
 
 -- Create index on expires_at for cleanup of expired tokens
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "refresh_tokens_expires_at_idx" ON "refresh_tokens" ("expires_at");
+CREATE INDEX IF NOT EXISTS "refresh_tokens_expires_at_idx" ON "refresh_tokens" ("expires_at");

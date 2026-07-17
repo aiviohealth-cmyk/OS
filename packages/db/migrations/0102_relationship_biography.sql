@@ -13,6 +13,6 @@ CREATE TABLE IF NOT EXISTS relationship_biography (
   deleted_at timestamptz
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_relationship_biography_client_tenant
+CREATE INDEX IF NOT EXISTS idx_relationship_biography_client_tenant
   ON relationship_biography(client_id, tenant_id)
   WHERE deleted_at IS NULL;

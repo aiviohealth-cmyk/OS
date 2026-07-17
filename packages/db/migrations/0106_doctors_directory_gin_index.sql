@@ -5,7 +5,7 @@
 ALTER TABLE "doctors_directory" ADD COLUMN IF NOT EXISTS "search_vector" tsvector;
 
 -- Create GIN index for fast full-text search
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "doctors_directory_gin_idx"
+CREATE INDEX IF NOT EXISTS "doctors_directory_gin_idx"
   ON "doctors_directory" USING GIN("search_vector");
 
 -- Create trigger function to keep search_vector updated automatically

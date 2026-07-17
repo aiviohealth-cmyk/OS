@@ -33,9 +33,9 @@ ORDER BY signup_date DESC, activation_rate_pct DESC;
 EXCEPTION WHEN others THEN null;
 END $$;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_activation_rate_daily_signup_date_idx ON mv_activation_rate_daily(signup_date);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_activation_rate_daily_tenant_id_idx ON mv_activation_rate_daily(tenant_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_activation_rate_daily_region_idx ON mv_activation_rate_daily(region);
+CREATE INDEX IF NOT EXISTS mv_activation_rate_daily_signup_date_idx ON mv_activation_rate_daily(signup_date);
+CREATE INDEX IF NOT EXISTS mv_activation_rate_daily_tenant_id_idx ON mv_activation_rate_daily(tenant_id);
+CREATE INDEX IF NOT EXISTS mv_activation_rate_daily_region_idx ON mv_activation_rate_daily(region);
 
 -- 2. Time-to-First-Billing Distribution
 -- Calculate P50, P75, P90 days from signup to billing_submitted by tenant
@@ -62,8 +62,8 @@ ORDER BY signup_date DESC;
 EXCEPTION WHEN others THEN null;
 END $$;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_ttf_distribution_daily_signup_date_idx ON mv_ttf_distribution_daily(signup_date);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_ttf_distribution_daily_tenant_id_idx ON mv_ttf_distribution_daily(tenant_id);
+CREATE INDEX IF NOT EXISTS mv_ttf_distribution_daily_signup_date_idx ON mv_ttf_distribution_daily(signup_date);
+CREATE INDEX IF NOT EXISTS mv_ttf_distribution_daily_tenant_id_idx ON mv_ttf_distribution_daily(tenant_id);
 
 -- 3. Self-Serve Share (signups with zero human touchpoints)
 -- Definition: signups where no user.support_ticket_opened before billing_submitted
@@ -108,8 +108,8 @@ ORDER BY signup_date DESC;
 EXCEPTION WHEN others THEN null;
 END $$;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_self_serve_share_daily_signup_date_idx ON mv_self_serve_share_daily(signup_date);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_self_serve_share_daily_tenant_id_idx ON mv_self_serve_share_daily(tenant_id);
+CREATE INDEX IF NOT EXISTS mv_self_serve_share_daily_signup_date_idx ON mv_self_serve_share_daily(signup_date);
+CREATE INDEX IF NOT EXISTS mv_self_serve_share_daily_tenant_id_idx ON mv_self_serve_share_daily(tenant_id);
 
 -- 4. Churn Rate (30+ days inactive)
 -- Definition: tenants with no events in last 30 days, but had at least one event before
@@ -141,7 +141,7 @@ GROUP BY t.id, t.name;
 EXCEPTION WHEN others THEN null;
 END $$;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_churn_rate_daily_tenant_id_idx ON mv_churn_rate_daily(tenant_id);
+CREATE INDEX IF NOT EXISTS mv_churn_rate_daily_tenant_id_idx ON mv_churn_rate_daily(tenant_id);
 
 -- 5. Funnel Stage Counts (signup → trial → onboarding → activation)
 -- Count of users at each funnel stage by signup cohort
@@ -185,8 +185,8 @@ ORDER BY signup_date DESC;
 EXCEPTION WHEN others THEN null;
 END $$;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_funnel_stage_counts_daily_signup_date_idx ON mv_funnel_stage_counts_daily(signup_date);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_funnel_stage_counts_daily_tenant_id_idx ON mv_funnel_stage_counts_daily(tenant_id);
+CREATE INDEX IF NOT EXISTS mv_funnel_stage_counts_daily_signup_date_idx ON mv_funnel_stage_counts_daily(signup_date);
+CREATE INDEX IF NOT EXISTS mv_funnel_stage_counts_daily_tenant_id_idx ON mv_funnel_stage_counts_daily(tenant_id);
 
 -- 6. Weekly Cohort Retention (week-of-signup cohort retention curve)
 -- Days active in weeks 0-8 post-signup per cohort
@@ -230,8 +230,8 @@ ORDER BY cohort_week DESC;
 EXCEPTION WHEN others THEN null;
 END $$;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_cohort_retention_weekly_cohort_week_idx ON mv_cohort_retention_weekly(cohort_week);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS mv_cohort_retention_weekly_tenant_id_idx ON mv_cohort_retention_weekly(tenant_id);
+CREATE INDEX IF NOT EXISTS mv_cohort_retention_weekly_cohort_week_idx ON mv_cohort_retention_weekly(cohort_week);
+CREATE INDEX IF NOT EXISTS mv_cohort_retention_weekly_tenant_id_idx ON mv_cohort_retention_weekly(tenant_id);
 
 -- Grant read access for analytics queries (non-sensitive aggregates only)
 GRANT SELECT ON mv_activation_rate_daily TO PUBLIC;

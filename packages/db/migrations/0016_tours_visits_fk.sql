@@ -21,4 +21,4 @@ END $$;
 --> statement-breakpoint
 
 -- Index for tours-by-visit lookup
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "visits_tour_id_idx" ON "visits" ("tour_id");
+CREATE INDEX IF NOT EXISTS "visits_tour_id_idx" ON "visits" ("tour_id");

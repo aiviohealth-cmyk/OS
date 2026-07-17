@@ -4,4 +4,4 @@
 
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS doctor_sync_notification_dismissed_at timestamptz;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_tenants_doctor_sync_dismissed ON tenants (doctor_sync_notification_dismissed_at);
+CREATE INDEX IF NOT EXISTS idx_tenants_doctor_sync_dismissed ON tenants (doctor_sync_notification_dismissed_at);

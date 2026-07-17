@@ -26,13 +26,13 @@ CREATE TABLE IF NOT EXISTS "patient_kostentraeger" (
   PRIMARY KEY ("patient_id", "kostentraeger_id", "valid_from")
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_kostentraeger_patient_id_idx"
+CREATE INDEX IF NOT EXISTS "patient_kostentraeger_patient_id_idx"
   ON "patient_kostentraeger" ("patient_id");
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_kostentraeger_kostentraeger_id_idx"
+CREATE INDEX IF NOT EXISTS "patient_kostentraeger_kostentraeger_id_idx"
   ON "patient_kostentraeger" ("kostentraeger_id");
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_kostentraeger_valid_from_idx"
+CREATE INDEX IF NOT EXISTS "patient_kostentraeger_valid_from_idx"
   ON "patient_kostentraeger" ("valid_from");
 
 -- RLS: Enable row level security

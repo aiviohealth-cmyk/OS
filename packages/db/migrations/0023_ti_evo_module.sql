@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS "ti_smcb_antraege" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "ti_smcb_antraege_tenant_idx"
+CREATE INDEX IF NOT EXISTS "ti_smcb_antraege_tenant_idx"
   ON "ti_smcb_antraege" ("tenant_id");
 --> statement-breakpoint
 
@@ -164,11 +164,11 @@ CREATE TABLE IF NOT EXISTS "ti_kim_nachrichten" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "ti_kim_nachrichten_tenant_richtung_idx"
+CREATE INDEX IF NOT EXISTS "ti_kim_nachrichten_tenant_richtung_idx"
   ON "ti_kim_nachrichten" ("tenant_id", "richtung");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "ti_kim_nachrichten_tenant_status_idx"
+CREATE INDEX IF NOT EXISTS "ti_kim_nachrichten_tenant_status_idx"
   ON "ti_kim_nachrichten" ("tenant_id", "status");
 --> statement-breakpoint
 
@@ -201,15 +201,15 @@ CREATE TABLE IF NOT EXISTS "evo_verordnungen" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "evo_verordnungen_tenant_status_idx"
+CREATE INDEX IF NOT EXISTS "evo_verordnungen_tenant_status_idx"
   ON "evo_verordnungen" ("tenant_id", "status");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "evo_verordnungen_patient_idx"
+CREATE INDEX IF NOT EXISTS "evo_verordnungen_patient_idx"
   ON "evo_verordnungen" ("tenant_id", "patient_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "evo_verordnungen_fhir_bundle_idx"
+CREATE INDEX IF NOT EXISTS "evo_verordnungen_fhir_bundle_idx"
   ON "evo_verordnungen" ("fhir_bundle_id")
   WHERE "fhir_bundle_id" IS NOT NULL;
 --> statement-breakpoint

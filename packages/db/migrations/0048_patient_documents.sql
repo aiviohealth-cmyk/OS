@@ -31,10 +31,10 @@ CREATE TABLE IF NOT EXISTS patient_documents (
 );
 
 -- Indexes for common queries
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS patient_documents_tenant_id_idx ON patient_documents(tenant_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS patient_documents_patient_id_idx ON patient_documents(patient_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS patient_documents_document_type_idx ON patient_documents(document_type);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS patient_documents_created_at_idx ON patient_documents(created_at);
+CREATE INDEX IF NOT EXISTS patient_documents_tenant_id_idx ON patient_documents(tenant_id);
+CREATE INDEX IF NOT EXISTS patient_documents_patient_id_idx ON patient_documents(patient_id);
+CREATE INDEX IF NOT EXISTS patient_documents_document_type_idx ON patient_documents(document_type);
+CREATE INDEX IF NOT EXISTS patient_documents_created_at_idx ON patient_documents(created_at);
 
 -- RLS: Multi-tenant isolation
 ALTER TABLE patient_documents ENABLE ROW LEVEL SECURITY;

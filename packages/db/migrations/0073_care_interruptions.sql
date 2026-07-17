@@ -21,6 +21,6 @@ CREATE TABLE IF NOT EXISTS care_interruptions (
   created_at timestamptz NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS care_interruptions_patient_id_idx ON care_interruptions(patient_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS care_interruptions_tenant_id_idx ON care_interruptions(tenant_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS care_interruptions_type_idx ON care_interruptions(type);
+CREATE INDEX IF NOT EXISTS care_interruptions_patient_id_idx ON care_interruptions(patient_id);
+CREATE INDEX IF NOT EXISTS care_interruptions_tenant_id_idx ON care_interruptions(tenant_id);
+CREATE INDEX IF NOT EXISTS care_interruptions_type_idx ON care_interruptions(type);

@@ -58,11 +58,11 @@ CREATE POLICY "patient_arzt_tenant_isolation"
   );
 
 -- Create indexes for performance
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_aerzte_tenant_id ON aerzte(tenant_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_aerzte_lanr ON aerzte(lanr);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_patient_arzt_patient_id ON patient_arzt(patient_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_patient_arzt_arzt_id ON patient_arzt(arzt_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_patient_arzt_is_primary ON patient_arzt(is_primary);
+CREATE INDEX IF NOT EXISTS idx_aerzte_tenant_id ON aerzte(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_aerzte_lanr ON aerzte(lanr);
+CREATE INDEX IF NOT EXISTS idx_patient_arzt_patient_id ON patient_arzt(patient_id);
+CREATE INDEX IF NOT EXISTS idx_patient_arzt_arzt_id ON patient_arzt(arzt_id);
+CREATE INDEX IF NOT EXISTS idx_patient_arzt_is_primary ON patient_arzt(is_primary);
 
 -- Add comments for documentation
 COMMENT ON TABLE aerzte IS 'Shared doctors across clients - can be linked to multiple patients';

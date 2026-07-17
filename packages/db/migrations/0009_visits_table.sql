@@ -83,10 +83,10 @@ END $$;
 --> statement-breakpoint
 
 -- Index for common query patterns
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "visits_tenant_patient_idx" ON "visits" ("tenant_id", "patient_id");
+CREATE INDEX IF NOT EXISTS "visits_tenant_patient_idx" ON "visits" ("tenant_id", "patient_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "visits_tenant_staff_idx" ON "visits" ("tenant_id", "staff_id");
+CREATE INDEX IF NOT EXISTS "visits_tenant_staff_idx" ON "visits" ("tenant_id", "staff_id");
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "visits_scheduled_at_idx" ON "visits" ("tenant_id", "scheduled_at");
+CREATE INDEX IF NOT EXISTS "visits_scheduled_at_idx" ON "visits" ("tenant_id", "scheduled_at");

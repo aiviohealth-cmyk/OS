@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS leistungsplanung_blocks (
   updated_at          timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_lp_blocks_lp_id ON leistungsplanung_blocks (leistungsplanung_id);
+CREATE INDEX IF NOT EXISTS idx_lp_blocks_lp_id ON leistungsplanung_blocks (leistungsplanung_id);
 
 ALTER TABLE leistungsplanung_blocks ENABLE ROW LEVEL SECURITY;
 
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS leistungsplanung_einsaetze (
   updated_at          timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_lp_einsaetze_block_id ON leistungsplanung_einsaetze (block_id);
+CREATE INDEX IF NOT EXISTS idx_lp_einsaetze_block_id ON leistungsplanung_einsaetze (block_id);
 
 ALTER TABLE leistungsplanung_einsaetze ENABLE ROW LEVEL SECURITY;
 
@@ -111,7 +111,7 @@ ALTER TABLE leistungsplanung_positionen
 ADD COLUMN IF NOT EXISTS leistungsplanung_einsatz_id text
   REFERENCES leistungsplanung_einsaetze(id) ON DELETE CASCADE;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_lp_positionen_einsatz_id
+CREATE INDEX IF NOT EXISTS idx_lp_positionen_einsatz_id
   ON leistungsplanung_positionen (leistungsplanung_einsatz_id);
 
 -- ════════════════════════════════════════════════════════════════════════════
@@ -128,7 +128,7 @@ DO $$ BEGIN
   END IF;
 END $$;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS leistungsplanung_positionen_kostentraeger_idx
+CREATE INDEX IF NOT EXISTS leistungsplanung_positionen_kostentraeger_idx
   ON leistungsplanung_positionen (kostentraeger);
 
 -- ════════════════════════════════════════════════════════════════════════════
@@ -138,7 +138,7 @@ CREATE INDEX IF NOT EXISTS IF NOT EXISTS leistungsplanung_positionen_kostentraeg
 ALTER TABLE leistungsplanungen
   ADD COLUMN IF NOT EXISTS care_plan_id text;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS leistungsplanungen_care_plan_id_idx
+CREATE INDEX IF NOT EXISTS leistungsplanungen_care_plan_id_idx
   ON leistungsplanungen (care_plan_id);
 
 -- ════════════════════════════════════════════════════════════════════════════

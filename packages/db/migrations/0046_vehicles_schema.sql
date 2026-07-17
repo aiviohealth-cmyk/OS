@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS "vehicles" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "vehicles_tenant_id_idx"
+CREATE INDEX IF NOT EXISTS "vehicles_tenant_id_idx"
   ON "vehicles" ("tenant_id");
 --> statement-breakpoint
 

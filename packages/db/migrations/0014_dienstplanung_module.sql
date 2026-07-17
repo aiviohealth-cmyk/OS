@@ -60,11 +60,11 @@ CREATE TABLE IF NOT EXISTS "shifts" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_shifts_tenant_date" ON "shifts"("tenant_id", "shift_date") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_shifts_tenant_date" ON "shifts"("tenant_id", "shift_date") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_shifts_tenant_staff" ON "shifts"("tenant_id", "staff_id") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_shifts_tenant_staff" ON "shifts"("tenant_id", "staff_id") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_shifts_tenant_status" ON "shifts"("tenant_id", "status") WHERE "deleted_at" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_shifts_tenant_status" ON "shifts"("tenant_id", "status") WHERE "deleted_at" IS NULL;
 --> statement-breakpoint
 
 ALTER TABLE "shifts" ENABLE ROW LEVEL SECURITY;
@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS "shift_templates" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_shift_templates_tenant" ON "shift_templates"("tenant_id") WHERE "is_active" = true;
+CREATE INDEX IF NOT EXISTS "idx_shift_templates_tenant" ON "shift_templates"("tenant_id") WHERE "is_active" = true;
 --> statement-breakpoint
 
 ALTER TABLE "shift_templates" ENABLE ROW LEVEL SECURITY;
@@ -180,9 +180,9 @@ CREATE TABLE IF NOT EXISTS "availability" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_availability_tenant_staff_date" ON "availability"("tenant_id", "staff_id", "availability_date");
+CREATE INDEX IF NOT EXISTS "idx_availability_tenant_staff_date" ON "availability"("tenant_id", "staff_id", "availability_date");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_availability_tenant_date" ON "availability"("tenant_id", "availability_date");
+CREATE INDEX IF NOT EXISTS "idx_availability_tenant_date" ON "availability"("tenant_id", "availability_date");
 --> statement-breakpoint
 
 ALTER TABLE "availability" ENABLE ROW LEVEL SECURITY;
@@ -238,7 +238,7 @@ CREATE TABLE IF NOT EXISTS "qualification_constraints" (
 );
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_qualification_constraints_tenant_shift_type" ON "qualification_constraints"("tenant_id", "shift_type");
+CREATE INDEX IF NOT EXISTS "idx_qualification_constraints_tenant_shift_type" ON "qualification_constraints"("tenant_id", "shift_type");
 --> statement-breakpoint
 
 ALTER TABLE "qualification_constraints" ENABLE ROW LEVEL SECURITY;

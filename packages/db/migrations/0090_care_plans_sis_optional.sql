@@ -27,4 +27,4 @@ UPDATE care_plans SET plan_source = 'sis' WHERE plan_source IS NULL;
 
 -- 6. Add care_plan_id FK to hkp_verordnungen (circular ref at DB level is fine)
 ALTER TABLE hkp_verordnungen ADD COLUMN IF NOT EXISTS care_plan_id text REFERENCES care_plans(id) ON DELETE SET NULL;
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS hkp_verordnungen_care_plan_idx ON hkp_verordnungen (care_plan_id);
+CREATE INDEX IF NOT EXISTS hkp_verordnungen_care_plan_idx ON hkp_verordnungen (care_plan_id);

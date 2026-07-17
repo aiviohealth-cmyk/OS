@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS pflegedienst_block_config (
     FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS IF NOT EXISTS idx_pflege_block_config_tenant_sort
+CREATE UNIQUE INDEX IF NOT EXISTS idx_pflege_block_config_tenant_sort
   ON pflegedienst_block_config (tenant_id, sort_order);
 
 ALTER TABLE pflegedienst_block_config ENABLE ROW LEVEL SECURITY;
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS kostentraeger_eigenanteil (
     FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_ktr_eigenanteil_patient
+CREATE INDEX IF NOT EXISTS idx_ktr_eigenanteil_patient
   ON kostentraeger_eigenanteil (patient_id);
 
 ALTER TABLE kostentraeger_eigenanteil ENABLE ROW LEVEL SECURITY;

@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS employee_documents (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_employee_documents_tenant_staff
+CREATE INDEX IF NOT EXISTS idx_employee_documents_tenant_staff
   ON employee_documents(tenant_id, staff_id);
 
 -- Row-level security: only same-tenant access
@@ -51,9 +51,9 @@ CREATE TABLE IF NOT EXISTS private_appointments (
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_private_appointments_tenant_staff
+CREATE INDEX IF NOT EXISTS idx_private_appointments_tenant_staff
   ON private_appointments(tenant_id, staff_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS idx_private_appointments_date
+CREATE INDEX IF NOT EXISTS idx_private_appointments_date
   ON private_appointments(tenant_id, appointment_date);
 
 ALTER TABLE private_appointments ENABLE ROW LEVEL SECURITY;

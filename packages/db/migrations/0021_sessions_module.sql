@@ -63,9 +63,9 @@ EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "sessions_tenant_id_idx" ON "sessions" ("tenant_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "sessions_patient_id_idx" ON "sessions" ("patient_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "sessions_staff_id_idx" ON "sessions" ("staff_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "sessions_status_idx" ON "sessions" ("status");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "sessions_tour_id_idx" ON "sessions" ("tour_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "session_chunks_session_id_idx" ON "session_transcription_chunks" ("session_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_tenant_id_idx" ON "sessions" ("tenant_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_patient_id_idx" ON "sessions" ("patient_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_staff_id_idx" ON "sessions" ("staff_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_status_idx" ON "sessions" ("status");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "sessions_tour_id_idx" ON "sessions" ("tour_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "session_chunks_session_id_idx" ON "session_transcription_chunks" ("session_id");--> statement-breakpoint

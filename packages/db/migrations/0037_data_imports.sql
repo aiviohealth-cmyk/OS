@@ -55,7 +55,7 @@ EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_data_import_sessions_tenant" ON "data_import_sessions" ("tenant_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_data_import_sessions_tenant" ON "data_import_sessions" ("tenant_id");--> statement-breakpoint
 
 CREATE TABLE IF NOT EXISTS "data_import_rows" (
   "id"                text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
@@ -86,7 +86,7 @@ EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_data_import_rows_session" ON "data_import_rows" ("session_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_data_import_rows_session" ON "data_import_rows" ("session_id");--> statement-breakpoint
 
 -- Row-level security
 ALTER TABLE "data_import_sessions" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint

@@ -67,5 +67,5 @@ ALTER TABLE staff_qualifications
   ADD COLUMN IF NOT EXISTS expiry_date DATE;
 
 -- Indexe für bessere Performance
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS staff_qualifications_category_idx ON staff_qualifications (qualification_category);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS staff_qualifications_expiry_idx ON staff_qualifications (expiry_date);
+CREATE INDEX IF NOT EXISTS staff_qualifications_category_idx ON staff_qualifications (qualification_category);
+CREATE INDEX IF NOT EXISTS staff_qualifications_expiry_idx ON staff_qualifications (expiry_date);

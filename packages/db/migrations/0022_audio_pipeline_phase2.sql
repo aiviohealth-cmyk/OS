@@ -12,11 +12,11 @@ ALTER TABLE "voice_transcriptions"
 --> statement-breakpoint
 
 -- Index for fall detection queries (MDK audit, incident reporting)
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "voice_transcriptions_fall_detected_idx"
+CREATE INDEX IF NOT EXISTS "voice_transcriptions_fall_detected_idx"
   ON "voice_transcriptions" ("tenant_id", "fall_detected")
   WHERE "fall_detected" = true;
 --> statement-breakpoint
 
 -- Index for tenant + status (most common query pattern)
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "voice_transcriptions_tenant_status_idx"
+CREATE INDEX IF NOT EXISTS "voice_transcriptions_tenant_status_idx"
   ON "voice_transcriptions" ("tenant_id", "status");

@@ -22,6 +22,6 @@ CREATE TABLE IF NOT EXISTS "doctors_directory" (
 );
 
 -- Create indexes for faster lookups
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_doctors_directory_name" ON "doctors_directory" ("nachname");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_doctors_directory_lanr" ON "doctors_directory" ("lanr");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_doctors_directory_plz" ON "doctors_directory" ("postal_code");
+CREATE INDEX IF NOT EXISTS "idx_doctors_directory_name" ON "doctors_directory" ("nachname");
+CREATE INDEX IF NOT EXISTS "idx_doctors_directory_lanr" ON "doctors_directory" ("lanr");
+CREATE INDEX IF NOT EXISTS "idx_doctors_directory_plz" ON "doctors_directory" ("postal_code");

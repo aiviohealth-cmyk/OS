@@ -35,6 +35,6 @@ CREATE TABLE IF NOT EXISTS einsatz_leistungen (
   intervall einsatz_intervall NOT NULL DEFAULT 'daily'
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS einsaetze_tenant_planung_idx ON einsaetze(tenant_id, leistungsplanung_id);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS einsaetze_sort_order_idx ON einsaetze(leistungsplanung_id, sort_order);
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS einsatz_leistungen_einsatz_idx ON einsatz_leistungen(einsatz_id);
+CREATE INDEX IF NOT EXISTS einsaetze_tenant_planung_idx ON einsaetze(tenant_id, leistungsplanung_id);
+CREATE INDEX IF NOT EXISTS einsaetze_sort_order_idx ON einsaetze(leistungsplanung_id, sort_order);
+CREATE INDEX IF NOT EXISTS einsatz_leistungen_einsatz_idx ON einsatz_leistungen(einsatz_id);

@@ -70,8 +70,8 @@ ALTER TABLE "invoices" ADD CONSTRAINT invoices_claim_id_fk FOREIGN KEY ("claim_i
 EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "invoices_tenant_status_idx" ON "invoices" ("tenant_id", "status");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "invoices_claim_id_idx" ON "invoices" ("claim_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "invoices_tenant_status_idx" ON "invoices" ("tenant_id", "status");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "invoices_claim_id_idx" ON "invoices" ("claim_id");--> statement-breakpoint
 
 -- ──────────────────────────────────────────────────────────
 -- bank_accounts
@@ -96,7 +96,7 @@ ALTER TABLE "bank_accounts" ADD CONSTRAINT bank_accounts_tenant_id_fk FOREIGN KE
 EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "bank_accounts_tenant_status_idx" ON "bank_accounts" ("tenant_id", "status");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "bank_accounts_tenant_status_idx" ON "bank_accounts" ("tenant_id", "status");--> statement-breakpoint
 
 -- ──────────────────────────────────────────────────────────
 -- bank_transactions
@@ -126,8 +126,8 @@ ALTER TABLE "bank_transactions" ADD CONSTRAINT bank_transactions_bank_account_id
 EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "bank_transactions_tenant_value_date_idx" ON "bank_transactions" ("tenant_id", "value_date" DESC);--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "bank_transactions_account_booking_idx" ON "bank_transactions" ("bank_account_id", "booking_date" DESC);--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "bank_transactions_tenant_value_date_idx" ON "bank_transactions" ("tenant_id", "value_date" DESC);--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "bank_transactions_account_booking_idx" ON "bank_transactions" ("bank_account_id", "booking_date" DESC);--> statement-breakpoint
 
 -- ──────────────────────────────────────────────────────────
 -- payments
@@ -156,8 +156,8 @@ ALTER TABLE "payments" ADD CONSTRAINT payments_bank_transaction_id_fk FOREIGN KE
 EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "payments_tenant_match_status_idx" ON "payments" ("tenant_id", "match_status");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "payments_tenant_payment_date_idx" ON "payments" ("tenant_id", "payment_date" DESC);--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "payments_tenant_match_status_idx" ON "payments" ("tenant_id", "match_status");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "payments_tenant_payment_date_idx" ON "payments" ("tenant_id", "payment_date" DESC);--> statement-breakpoint
 
 -- ──────────────────────────────────────────────────────────
 -- factoring_assignments
@@ -186,7 +186,7 @@ ALTER TABLE "factoring_assignments" ADD CONSTRAINT factoring_assignments_invoice
 EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "factoring_assignments_tenant_status_idx" ON "factoring_assignments" ("tenant_id", "status");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "factoring_assignments_tenant_status_idx" ON "factoring_assignments" ("tenant_id", "status");--> statement-breakpoint
 
 -- Complete circular ref: invoices.factoring_assignment_id → factoring_assignments
 DO $$ BEGIN
@@ -225,8 +225,8 @@ ALTER TABLE "payment_matches" ADD CONSTRAINT payment_matches_invoice_id_fk FOREI
 EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "payment_matches_payment_id_idx" ON "payment_matches" ("payment_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "payment_matches_invoice_id_idx" ON "payment_matches" ("invoice_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "payment_matches_payment_id_idx" ON "payment_matches" ("payment_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "payment_matches_invoice_id_idx" ON "payment_matches" ("invoice_id");--> statement-breakpoint
 
 -- ──────────────────────────────────────────────────────────
 -- elnw_submissions
@@ -260,8 +260,8 @@ ALTER TABLE "elnw_submissions" ADD CONSTRAINT elnw_submissions_claim_id_fk FOREI
 EXCEPTION WHEN others THEN null;
 END $$;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "elnw_submissions_tenant_status_idx" ON "elnw_submissions" ("tenant_id", "status");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "elnw_submissions_claim_id_idx" ON "elnw_submissions" ("claim_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "elnw_submissions_tenant_status_idx" ON "elnw_submissions" ("tenant_id", "status");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "elnw_submissions_claim_id_idx" ON "elnw_submissions" ("claim_id");--> statement-breakpoint
 
 
 -- ──────────────────────────────────────────────────────────

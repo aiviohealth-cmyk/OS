@@ -41,6 +41,6 @@ ALTER TABLE "patient_contacts" ADD COLUMN IF NOT EXISTS "is_billing_recipient" b
 
 ALTER TABLE "patients" ADD COLUMN IF NOT EXISTS "kostentraeger_selbstanteil" boolean DEFAULT false NOT NULL;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_contacts_patient_idx" ON "patient_contacts" ("patient_id");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_contacts_is_emergency_idx" ON "patient_contacts" ("is_emergency_contact");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "patient_contacts_is_legal_guardian_idx" ON "patient_contacts" ("is_legal_guardian");
+CREATE INDEX IF NOT EXISTS "patient_contacts_patient_idx" ON "patient_contacts" ("patient_id");
+CREATE INDEX IF NOT EXISTS "patient_contacts_is_emergency_idx" ON "patient_contacts" ("is_emergency_contact");
+CREATE INDEX IF NOT EXISTS "patient_contacts_is_legal_guardian_idx" ON "patient_contacts" ("is_legal_guardian");

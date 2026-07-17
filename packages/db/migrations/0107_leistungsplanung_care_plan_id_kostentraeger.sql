@@ -7,7 +7,7 @@
 ALTER TABLE "leistungsplanungen"
   ADD COLUMN IF NOT EXISTS "care_plan_id" text REFERENCES care_plans(id) ON DELETE SET NULL;
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "leistungsplanungen_care_plan_id_idx" ON "leistungsplanungen" ("care_plan_id");
+CREATE INDEX IF NOT EXISTS "leistungsplanungen_care_plan_id_idx" ON "leistungsplanungen" ("care_plan_id");
 
 -- 2. kostentraeger enum type (idempotent — may already exist from drizzle migration path)
 DO $$ BEGIN
@@ -19,5 +19,5 @@ END $$;
 ALTER TABLE "leistungsplanung_positionen"
   ADD COLUMN IF NOT EXISTS "kostentraeger" "kostentraeger" NOT NULL DEFAULT 'sgb_xi';
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "leistungsplanung_positionen_kostentraeger_idx"
+CREATE INDEX IF NOT EXISTS "leistungsplanung_positionen_kostentraeger_idx"
   ON "leistungsplanung_positionen" ("kostentraeger");

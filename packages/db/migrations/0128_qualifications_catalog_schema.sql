@@ -31,9 +31,9 @@ CREATE TABLE IF NOT EXISTS "qualifications" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_qualifications_bundesland" ON "qualifications" ("bundesland");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_qualifications_category" ON "qualifications" ("category");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_qualifications_name" ON "qualifications" ("name");
+CREATE INDEX IF NOT EXISTS "idx_qualifications_bundesland" ON "qualifications" ("bundesland");
+CREATE INDEX IF NOT EXISTS "idx_qualifications_category" ON "qualifications" ("category");
+CREATE INDEX IF NOT EXISTS "idx_qualifications_name" ON "qualifications" ("name");
 
 CREATE TABLE IF NOT EXISTS "employee_qualifications" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS "employee_qualifications" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_employee_qualifications_tenant" ON "employee_qualifications" ("tenant_id");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_employee_qualifications_staff" ON "employee_qualifications" ("staff_id");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_employee_qualifications_qualification" ON "employee_qualifications" ("qualification_id");
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "idx_employee_qualifications_expires" ON "employee_qualifications" ("expires_at");
+CREATE INDEX IF NOT EXISTS "idx_employee_qualifications_tenant" ON "employee_qualifications" ("tenant_id");
+CREATE INDEX IF NOT EXISTS "idx_employee_qualifications_staff" ON "employee_qualifications" ("staff_id");
+CREATE INDEX IF NOT EXISTS "idx_employee_qualifications_qualification" ON "employee_qualifications" ("qualification_id");
+CREATE INDEX IF NOT EXISTS "idx_employee_qualifications_expires" ON "employee_qualifications" ("expires_at");

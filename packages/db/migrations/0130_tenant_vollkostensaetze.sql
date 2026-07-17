@@ -12,11 +12,11 @@ CREATE TABLE IF NOT EXISTS "tenant_vollkostensaetze" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "tenant_vollkostensaetze_tenant_id_idx" 
+CREATE INDEX IF NOT EXISTS "tenant_vollkostensaetze_tenant_id_idx" 
 ON "tenant_vollkostensaetze" ("tenant_id");
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "tenant_vollkostensaetze_qualification_id_idx" 
+CREATE INDEX IF NOT EXISTS "tenant_vollkostensaetze_qualification_id_idx" 
 ON "tenant_vollkostensaetze" ("qualification_id");
 
-CREATE INDEX IF NOT EXISTS IF NOT EXISTS "tenant_vollkostensaetze_tenant_qualification_idx" 
+CREATE INDEX IF NOT EXISTS "tenant_vollkostensaetze_tenant_qualification_idx" 
 ON "tenant_vollkostensaetze" ("tenant_id", "qualification_id");
