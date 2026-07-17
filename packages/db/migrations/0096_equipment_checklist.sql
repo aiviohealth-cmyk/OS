@@ -2,7 +2,7 @@ CREATE TYPE "public"."equipment_type" AS ENUM('wheelchair', 'walker', 'bed', 'co
 --> statement-breakpoint
 CREATE TYPE "public"."equipment_status" AS ENUM('present', 'applied', 'missing');
 --> statement-breakpoint
-CREATE TABLE "equipment_checklist" (
+CREATE TABLE IF NOT EXISTS "equipment_checklist" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid(),
 	"tenant_id" text NOT NULL,
 	"client_id" text NOT NULL,
@@ -26,6 +26,6 @@ EXCEPTION
  WHEN duplicate_object THEN null;
 END $$;
 --> statement-breakpoint
-CREATE INDEX "equipment_checklist_tenant_idx" ON "equipment_checklist" USING btree ("tenant_id");
+CREATE INDEX IF NOT EXISTS "equipment_checklist_tenant_idx" ON "equipment_checklist" USING btree ("tenant_id");
 --> statement-breakpoint
-CREATE INDEX "equipment_checklist_client_idx" ON "equipment_checklist" USING btree ("client_id");
+CREATE INDEX IF NOT EXISTS "equipment_checklist_client_idx" ON "equipment_checklist" USING btree ("client_id");

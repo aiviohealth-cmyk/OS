@@ -3,7 +3,7 @@
 -- References: patients(id)
 
 -- Patient Budget Configuration (per-patient budget limits)
-CREATE TABLE patient_budget_config (
+CREATE TABLE IF NOT EXISTS patient_budget_config (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id    TEXT NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
   valid_from    DATE NOT NULL,
@@ -18,11 +18,11 @@ CREATE TABLE patient_budget_config (
   UNIQUE (patient_id, valid_from)
 );
 
-CREATE INDEX idx_patient_budget_config_patient 
+CREATE INDEX IF NOT EXISTS idx_patient_budget_config_patient 
   ON patient_budget_config (patient_id, valid_from);
 
 -- Patient Budget Ledger (tracks actual usage per month)
-CREATE TABLE patient_budget_ledger (
+CREATE TABLE IF NOT EXISTS patient_budget_ledger (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id   TEXT NOT NULL REFERENCES patients(id),
   visit_id     UUID,  -- nullable, FK to visits (may not exist yet)
@@ -36,7 +36,7 @@ CREATE TABLE patient_budget_ledger (
   recorded_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_budget_ledger_patient_month
+CREATE INDEX IF NOT EXISTS idx_budget_ledger_patient_month
   ON patient_budget_ledger (patient_id, budget_year, budget_month);
 
 -- RLS Policies (multi-tenancy via patients table join)

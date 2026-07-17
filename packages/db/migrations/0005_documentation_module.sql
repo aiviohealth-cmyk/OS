@@ -12,7 +12,7 @@ CREATE TYPE "voice_status" AS ENUM ('PENDING', 'PROCESSING', 'DONE', 'FAILED');
 --> statement-breakpoint
 
 -- Documentation Entries (Haupttabelle)
-CREATE TABLE "doc_entries" (
+CREATE TABLE IF NOT EXISTS "doc_entries" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "patient_id" text NOT NULL REFERENCES "patients"("id") ON DELETE CASCADE,
@@ -29,21 +29,21 @@ CREATE TABLE "doc_entries" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 --> statement-breakpoint
-CREATE INDEX "doc_entries_tenant_idx" ON "doc_entries" ("tenant_id");
+CREATE INDEX IF NOT EXISTS "doc_entries_tenant_idx" ON "doc_entries" ("tenant_id");
 --> statement-breakpoint
-CREATE INDEX "doc_entries_patient_idx" ON "doc_entries" ("patient_id");
+CREATE INDEX IF NOT EXISTS "doc_entries_patient_idx" ON "doc_entries" ("patient_id");
 --> statement-breakpoint
-CREATE INDEX "doc_entries_doc_type_idx" ON "doc_entries" ("doc_type");
+CREATE INDEX IF NOT EXISTS "doc_entries_doc_type_idx" ON "doc_entries" ("doc_type");
 --> statement-breakpoint
-CREATE INDEX "doc_entries_status_idx" ON "doc_entries" ("status");
+CREATE INDEX IF NOT EXISTS "doc_entries_status_idx" ON "doc_entries" ("status");
 --> statement-breakpoint
-CREATE INDEX "doc_entries_created_at_idx" ON "doc_entries" ("created_at");
+CREATE INDEX IF NOT EXISTS "doc_entries_created_at_idx" ON "doc_entries" ("created_at");
 --> statement-breakpoint
-CREATE INDEX "doc_entries_client_id_idx" ON "doc_entries" ("client_id");
+CREATE INDEX IF NOT EXISTS "doc_entries_client_id_idx" ON "doc_entries" ("client_id");
 --> statement-breakpoint
 
 -- SIS Assessments (Strukturierte Informationssammlung)
-CREATE TABLE "sis_assessments" (
+CREATE TABLE IF NOT EXISTS "sis_assessments" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "patient_id" text NOT NULL REFERENCES "patients"("id") ON DELETE CASCADE,
@@ -61,15 +61,15 @@ CREATE TABLE "sis_assessments" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 --> statement-breakpoint
-CREATE INDEX "sis_assessments_tenant_idx" ON "sis_assessments" ("tenant_id");
+CREATE INDEX IF NOT EXISTS "sis_assessments_tenant_idx" ON "sis_assessments" ("tenant_id");
 --> statement-breakpoint
-CREATE INDEX "sis_assessments_patient_idx" ON "sis_assessments" ("patient_id");
+CREATE INDEX IF NOT EXISTS "sis_assessments_patient_idx" ON "sis_assessments" ("patient_id");
 --> statement-breakpoint
-CREATE INDEX "sis_assessments_date_idx" ON "sis_assessments" ("assessment_date");
+CREATE INDEX IF NOT EXISTS "sis_assessments_date_idx" ON "sis_assessments" ("assessment_date");
 --> statement-breakpoint
 
 -- Care Plans (Maßnahmenpläne)
-CREATE TABLE "care_plans" (
+CREATE TABLE IF NOT EXISTS "care_plans" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "patient_id" text NOT NULL REFERENCES "patients"("id") ON DELETE CASCADE,
@@ -82,15 +82,15 @@ CREATE TABLE "care_plans" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 --> statement-breakpoint
-CREATE INDEX "care_plans_tenant_idx" ON "care_plans" ("tenant_id");
+CREATE INDEX IF NOT EXISTS "care_plans_tenant_idx" ON "care_plans" ("tenant_id");
 --> statement-breakpoint
-CREATE INDEX "care_plans_patient_idx" ON "care_plans" ("patient_id");
+CREATE INDEX IF NOT EXISTS "care_plans_patient_idx" ON "care_plans" ("patient_id");
 --> statement-breakpoint
-CREATE INDEX "care_plans_status_idx" ON "care_plans" ("status");
+CREATE INDEX IF NOT EXISTS "care_plans_status_idx" ON "care_plans" ("status");
 --> statement-breakpoint
 
 -- Care Plan Items (Einzelmaßnahmen)
-CREATE TABLE "care_plan_items" (
+CREATE TABLE IF NOT EXISTS "care_plan_items" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid(),
   "care_plan_id" text NOT NULL REFERENCES "care_plans"("id") ON DELETE CASCADE,
   "leistungskomplex_id" text REFERENCES "leistungskomplexe"("id") ON DELETE SET NULL,
@@ -101,11 +101,11 @@ CREATE TABLE "care_plan_items" (
   "notes" text
 );
 --> statement-breakpoint
-CREATE INDEX "care_plan_items_care_plan_idx" ON "care_plan_items" ("care_plan_id");
+CREATE INDEX IF NOT EXISTS "care_plan_items_care_plan_idx" ON "care_plan_items" ("care_plan_id");
 --> statement-breakpoint
 
 -- Documentation Templates
-CREATE TABLE "doc_templates" (
+CREATE TABLE IF NOT EXISTS "doc_templates" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id" text REFERENCES "tenants"("id") ON DELETE CASCADE,
   "name" varchar(200) NOT NULL,
@@ -117,13 +117,13 @@ CREATE TABLE "doc_templates" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 --> statement-breakpoint
-CREATE INDEX "doc_templates_tenant_idx" ON "doc_templates" ("tenant_id");
+CREATE INDEX IF NOT EXISTS "doc_templates_tenant_idx" ON "doc_templates" ("tenant_id");
 --> statement-breakpoint
-CREATE INDEX "doc_templates_doc_type_idx" ON "doc_templates" ("doc_type");
+CREATE INDEX IF NOT EXISTS "doc_templates_doc_type_idx" ON "doc_templates" ("doc_type");
 --> statement-breakpoint
 
 -- Voice Transcriptions (Phase 2 preparation)
-CREATE TABLE "voice_transcriptions" (
+CREATE TABLE IF NOT EXISTS "voice_transcriptions" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "doc_entry_id" text REFERENCES "doc_entries"("id") ON DELETE SET NULL,
@@ -136,9 +136,9 @@ CREATE TABLE "voice_transcriptions" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now()
 );
 --> statement-breakpoint
-CREATE INDEX "voice_transcriptions_tenant_idx" ON "voice_transcriptions" ("tenant_id");
+CREATE INDEX IF NOT EXISTS "voice_transcriptions_tenant_idx" ON "voice_transcriptions" ("tenant_id");
 --> statement-breakpoint
-CREATE INDEX "voice_transcriptions_status_idx" ON "voice_transcriptions" ("status");
+CREATE INDEX IF NOT EXISTS "voice_transcriptions_status_idx" ON "voice_transcriptions" ("status");
 --> statement-breakpoint
 
 -- Row Level Security Policies (Multi-tenant isolation)
