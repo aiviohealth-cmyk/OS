@@ -94,7 +94,7 @@ export async function getPflegebudgetSummary(
 
 export async function getLeistungsplanungen(patientId: string): Promise<LpPlan[]> {
   try {
-    const res = await apiClient.get<LpPlan[]>(`/v1/patients/${patientId}/leistungsplanung`);
+    const res = await apiClient.get<LpPlan[]>(`/api/v1/patients/${patientId}/leistungsplanung`);
     return Array.isArray(res) ? res : [];
   } catch {
     return [];
@@ -104,7 +104,7 @@ export async function getLeistungsplanungen(patientId: string): Promise<LpPlan[]
 export async function getLpBlocks(patientId: string, planId: string): Promise<LpBlock[]> {
   try {
     return await apiClient.get<LpBlock[]>(
-      `/v1/patients/${patientId}/leistungsplanung/${planId}/blocks`
+      `/api/v1/patients/${patientId}/leistungsplanung/${planId}/blocks`
     );
   } catch {
     return [];
@@ -196,7 +196,7 @@ export async function getUnverplanteLeistungen(
   planId: string
 ): Promise<UnverplanteLeistung[]> {
   return apiClient.get<UnverplanteLeistung[]>(
-    `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante`
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante`
   );
 }
 
@@ -206,7 +206,7 @@ export async function addUnverplanteLeistung(
   input: AddUnverplanteLeistungInput
 ): Promise<UnverplanteLeistung> {
   return apiClient.post<UnverplanteLeistung>(
-    `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante`,
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante`,
     input
   );
 }
@@ -217,7 +217,7 @@ export async function removeUnverplanteLeistung(
   id: string
 ): Promise<UnverplanteLeistung> {
   return apiClient.delete<UnverplanteLeistung>(
-    `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante/${id}`
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante/${id}`
   );
 }
 
@@ -228,14 +228,14 @@ export async function updateUnverplanteLeistung(
   input: Partial<AddUnverplanteLeistungInput>
 ): Promise<UnverplanteLeistung> {
   return apiClient.patch<UnverplanteLeistung>(
-    `/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante/${id}`,
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/unverplante/${id}`,
     input
   );
 }
 
 export async function getLiveBudget(patientId: string, planId: string): Promise<LiveBudget> {
   return apiClient.get<LiveBudget>(
-    `/v1/patients/${patientId}/leistungsplanung/${planId}/budget-live`
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/budget-live`
   );
 }
 
@@ -284,7 +284,7 @@ export async function getEinsatzAssignments(
   planId: string
 ): Promise<EinsatzAssignmentsResponse> {
   return apiClient.get<EinsatzAssignmentsResponse>(
-    `/v1/patients/${patientId}/leistungsplanung/${planId}/einsatz-assignments`
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/einsatz-assignments`
   );
 }
 
@@ -294,7 +294,7 @@ export async function putEinsatzAssignments(
   body: { einsaetze: EinsatzAssignmentInput[] }
 ): Promise<EinsatzAssignmentsResponse> {
   return apiClient.put<EinsatzAssignmentsResponse>(
-    `/v1/patients/${patientId}/leistungsplanung/${planId}/einsatz-assignments`,
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/einsatz-assignments`,
     body
   );
 }
@@ -324,10 +324,13 @@ export async function createCarePlan(
   patientId: string,
   input: CreateCarePlanInput
 ): Promise<{ data: { id: string } }> {
-  const res = await apiClient.post<{ id: string }>(`/v1/patients/${patientId}/leistungsplanung`, {
-    validFrom: input.validFrom,
-    validTo: input.validTo,
-  });
+  const res = await apiClient.post<{ id: string }>(
+    `/api/v1/patients/${patientId}/leistungsplanung`,
+    {
+      validFrom: input.validFrom,
+      validTo: input.validTo,
+    }
+  );
   return { data: { id: res.id } };
 }
 
@@ -361,7 +364,7 @@ export async function getPatientBudgetSummary(
     sgbXi36: { max: number; used: number; remaining: number };
     sgbXi45b: { monthly: number; used: number; remaining: number };
     privateCopay: number;
-  }>(`/v1/patients/${patientId}/budget-summary?year=${year}&month=${month}`);
+  }>(`/api/v1/patients/${patientId}/budget-summary?year=${year}&month=${month}`);
   return {
     patientId,
     pflegegrad: raw.pflegegrad,
@@ -404,7 +407,7 @@ export async function getKostentraegerEigenanteil(
   patientId: string
 ): Promise<KostentraegerEigenanteil[]> {
   return apiClient.get<KostentraegerEigenanteil[]>(
-    `/v1/patients/${patientId}/kostentraeger-eigenanteil`
+    `/api/v1/patients/${patientId}/kostentraeger-eigenanteil`
   );
 }
 
@@ -413,7 +416,7 @@ export async function createKostentraegerEigenanteil(
   input: KostentraegerEigenanteilInput
 ): Promise<KostentraegerEigenanteil> {
   return apiClient.post<KostentraegerEigenanteil>(
-    `/v1/patients/${patientId}/kostentraeger-eigenanteil`,
+    `/api/v1/patients/${patientId}/kostentraeger-eigenanteil`,
     input
   );
 }
@@ -424,13 +427,13 @@ export async function updateKostentraegerEigenanteil(
   input: Partial<KostentraegerEigenanteilInput>
 ): Promise<KostentraegerEigenanteil> {
   return apiClient.patch<KostentraegerEigenanteil>(
-    `/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`,
+    `/api/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`,
     input
   );
 }
 
 export async function deleteKostentraegerEigenanteil(patientId: string, id: string): Promise<void> {
-  return apiClient.delete<void>(`/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`);
+  return apiClient.delete<void>(`/api/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`);
 }
 
 export {
