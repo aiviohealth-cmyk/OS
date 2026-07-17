@@ -373,7 +373,7 @@ export class KlientenLpService {
       .values({
         tenantId: this.tenantId,
         patientId,
-        estimateNumber: `KVA-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}`,
+        estimateNumber: `KVA-${Date.now()}`,
         leistungsart: "sgb_xi_grundpflege",
         validFrom: activePlan.validFrom,
         validTo: activePlan.validTo ?? activePlan.validFrom,
