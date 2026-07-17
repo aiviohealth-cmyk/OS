@@ -904,6 +904,20 @@
       "when": 1784060100000,
       "tag": "0133_lp_klienten_detail",
       "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1784060200000,
+      "tag": "0134_qualifications_seed_lg1_lg2",
+      "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1784060300000,
+      "tag": "0135_employee_documents_qualification_id",
+      "breakpoints": true
     }
   ]
 }
