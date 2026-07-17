@@ -140,3 +140,18 @@ ALTER TABLE leistungsplanungen
 
 CREATE INDEX IF NOT EXISTS leistungsplanungen_care_plan_id_idx
   ON leistungsplanungen (care_plan_id);
+
+-- ════════════════════════════════════════════════════════════════════════════
+-- 8. Backfill leistungsplanungen columns from unjournaled 0127/0128 migrations
+--    These columns are in the drizzle schema and required for all queries.
+--    If the REPAIR_SQL from GRAAAAAA-12775 already ran, IF NOT EXISTS is a no-op.
+-- ════════════════════════════════════════════════════════════════════════════
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_status text DEFAULT 'none';
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_generated_at timestamptz;
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS pflegevertrag_generated_at timestamptz;
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_recipient jsonb;
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_document_type text DEFAULT 'kv';
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signed_document_id text;
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_status text DEFAULT 'entwurf';
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_token text;
+ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_expires_at timestamptz;
