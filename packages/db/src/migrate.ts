@@ -496,6 +496,26 @@ const REPAIR_SQL = [
    ('TH','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',30),
    ('TH','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',44)
    ON CONFLICT ON CONSTRAINT qualifications_bundesland_name_unique DO NOTHING`,
+  // GRAAAAAA-12731: Seed test LP-Plan for TestLeistungsplan,Maria on staging.
+  // Idempotent: exits early if patient absent (prod) or plan already exists.
+  // Also ensures care_plan_status enum has uppercase values in case of schema drift.
+  `DO $$ BEGIN ALTER TYPE care_plan_status ADD VALUE IF NOT EXISTS 'ACTIVE'; EXCEPTION WHEN OTHERS THEN null; END $$`,
+  `DO $$ BEGIN ALTER TYPE care_plan_status ADD VALUE IF NOT EXISTS 'EXPIRED'; EXCEPTION WHEN OTHERS THEN null; END $$`,
+  `DO $$ BEGIN ALTER TYPE care_plan_status ADD VALUE IF NOT EXISTS 'SUPERSEDED'; EXCEPTION WHEN OTHERS THEN null; END $$`,
+  `DO $$
+DECLARE
+  v_patient_id text := 'eef96ab5-97f0-46f3-8ec9-fd93e5c44d65';
+  v_tenant_id text;
+  v_user_id text;
+BEGIN
+  SELECT tenant_id INTO v_tenant_id FROM patients WHERE id = v_patient_id LIMIT 1;
+  IF v_tenant_id IS NULL THEN RETURN; END IF;
+  IF EXISTS (SELECT 1 FROM care_plans WHERE patient_id = v_patient_id) THEN RETURN; END IF;
+  SELECT id INTO v_user_id FROM users WHERE tenant_id = v_tenant_id LIMIT 1;
+  IF v_user_id IS NULL THEN RETURN; END IF;
+  INSERT INTO care_plans (id, tenant_id, patient_id, valid_from, status, lp_status, plan_source, created_by)
+  VALUES (gen_random_uuid()::text, v_tenant_id, v_patient_id, '2026-07-01', 'ACTIVE', 'draft', 'manuell', v_user_id);
+END $$`,
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
