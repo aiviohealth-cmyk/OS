@@ -4,11 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       waiting_issue_id:
-        description: 'Paperclip issue ID waiting for this crawl (e.g. GRAAAAAA-7190)'
+        description: 'Paperclip issue ID to comment on when done (e.g. GRAAAAAA-12135)'
         required: false
         default: ''
-      plz_prefix:
-        description: 'Single 5-digit PLZ code for test run (e.g. "10115"). Leave empty for full crawl.'
+      plz_digit:
+        description: 'Single first-digit to crawl (0–9). Leave empty for full 10-way parallel crawl.'
+        required: false
+        default: ''
+      plz_single:
+        description: 'Single 5-digit PLZ for quick test (e.g. "10115"). Overrides plz_digit.'
         required: false
         default: ''
   schedule:
@@ -21,12 +25,24 @@ env:
   DEPLOY_HOST: 178.105.36.41
 
 jobs:
+  # Matrix job: one runner per PLZ first-digit (0–9), ~1.080 PLZ each ≈ 27 min.
+  # When plz_digit is set, only that one digit runs. When plz_single is set, digit='' and
+  # the crawl step uses --plz instead (single-PLZ test, no matrix needed).
   crawl-kbv:
-    name: Import KBV Arztverzeichnis via 116117.de API
+    name: "Crawl PLZ ${{ matrix.plz_digit != '' && format('starting with {0}', matrix.plz_digit) || inputs.plz_single && format('single {0}', inputs.plz_single) || 'all' }}"
     runs-on: ubuntu-latest
     environment: staging
-    # Full crawl ~10,813 PLZ codes at 1.5s each ≈ 4.5h (rate-limited to avoid 116117.de WAF — GRAAAAAA-12135)
-    timeout-minutes: 330
+    # Each digit shard: ~1.080 PLZ × 1.5s ≈ 27 min. Single-PLZ test: < 1 min.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        plz_digit: >-
+          ${{
+            inputs.plz_single != '' && fromJSON('[""]') ||
+            inputs.plz_digit != '' && fromJSON(format('["{0}"]', inputs.plz_digit)) ||
+            fromJSON('["0","1","2","3","4","5","6","7","8","9"]')
+          }}
 
     steps:
       - name: Checkout repository
@@ -52,34 +68,28 @@ jobs:
           ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
 
       - name: Retrieve DATABASE_URL and open SSH tunnel
-        # The crawler must run on the GH Actions runner (not staging k8s) to avoid
+        # Run crawler on the GH Actions runner (not staging k8s) to avoid
         # 116117.de blocking the staging server IP after high-volume crawl runs.
-        # We tunnel Postgres from the staging k8s cluster to localhost via SSH.
+        # Tunnel Postgres from staging k8s to localhost via SSH.
         run: |
-          # Get raw DATABASE_URL from k8s secret
           RAW_DB_URL=$(ssh -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
             root@${{ env.DEPLOY_HOST }} \
             "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get secret aivio-secrets \
              -n aivio-staging -o jsonpath='{.data.database-url}' | base64 -d")
 
-          # Extract internal host and port from the URL
-          # URL format: postgresql://user:pass@host:port/db  or  postgres://...
           DB_INTERNAL_HOST=$(echo "$RAW_DB_URL" | sed -E 's|.*@([^:/]+)[:/].*|\1|')
           DB_INTERNAL_PORT=$(echo "$RAW_DB_URL" | sed -nE 's|.*@[^:]+:([0-9]+)/.*|\1|p')
           DB_INTERNAL_PORT=${DB_INTERNAL_PORT:-5432}
 
           echo "Internal DB host: $DB_INTERNAL_HOST  port: $DB_INTERNAL_PORT"
 
-          # Resolve cluster IP from staging host (DNS not resolvable outside the cluster)
-          # Use kubectl jsonpath instead of jq to avoid dependency on jq being in PATH
           DB_CLUSTER_IP=$(ssh -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
             root@${{ env.DEPLOY_HOST }} \
             "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get svc -n aivio-staging aivio-pg-postgresql \
              -o jsonpath='{.spec.clusterIP}'" 2>/dev/null) || true
 
-          # Fallback: let the staging host resolve the DNS name for us
           if [ -z "$DB_CLUSTER_IP" ]; then
             DB_CLUSTER_IP=$(ssh -i ~/.ssh/staging_key \
               -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
@@ -90,84 +100,138 @@ jobs:
               2>/dev/null || true)
           fi
 
-          # Final fallback: use hostname directly (works if staging host resolves cluster DNS)
           if [ -z "$DB_CLUSTER_IP" ]; then
             DB_CLUSTER_IP="$DB_INTERNAL_HOST"
           fi
 
           echo "Using cluster IP/host: $DB_CLUSTER_IP"
 
-          # Open SSH tunnel: localhost:15432 → DB inside k8s cluster via staging host
+          # Use unique local port per matrix shard (15432 + digit) to avoid conflicts
+          LOCAL_PORT=$((15432 + ${{ matrix.plz_digit != '' && matrix.plz_digit || '0' }}))
           ssh -f -N -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no \
             -o ExitOnForwardFailure=yes \
             -o ServerAliveInterval=30 \
-            -o ServerAliveCountMax=360 \
-            -L 15432:${DB_CLUSTER_IP}:${DB_INTERNAL_PORT} \
+            -o ServerAliveCountMax=120 \
+            -L ${LOCAL_PORT}:${DB_CLUSTER_IP}:${DB_INTERNAL_PORT} \
             root@${{ env.DEPLOY_HOST }}
 
-          echo "SSH tunnel open: localhost:15432 → ${DB_CLUSTER_IP}:${DB_INTERNAL_PORT}"
+          echo "SSH tunnel open: localhost:${LOCAL_PORT} → ${DB_CLUSTER_IP}:${DB_INTERNAL_PORT}"
 
-          # Rewrite DATABASE_URL to use tunnel
-          TUNNEL_DB_URL=$(echo "$RAW_DB_URL" | sed -E "s|@[^/]+|@localhost:15432|")
+          TUNNEL_DB_URL=$(echo "$RAW_DB_URL" | sed -E "s|@[^/]+|@localhost:${LOCAL_PORT}|")
           echo "DATABASE_URL=$TUNNEL_DB_URL" >> "$GITHUB_ENV"
           echo "::add-mask::$TUNNEL_DB_URL"
 
-      - name: Run KBV crawler on GitHub Actions runner
+      - name: Run KBV crawler
         id: crawl
         env:
-          PLZ_PREFIX: ${{ inputs.plz_prefix }}
+          PLZ_SINGLE: ${{ inputs.plz_single }}
+          PLZ_DIGIT: ${{ matrix.plz_digit }}
           HTTPS_PROXY: ${{ secrets.SMARTPROXY_URL }}
         run: |
           set +e
 
-          if [ -n "$PLZ_PREFIX" ]; then
-            CRAWL_ARGS="-- --plz $PLZ_PREFIX"
+          if [ -n "$PLZ_SINGLE" ]; then
+            CRAWL_ARGS="-- --plz $PLZ_SINGLE"
+          elif [ -n "$PLZ_DIGIT" ]; then
+            CRAWL_ARGS="-- --plz-digit $PLZ_DIGIT"
           else
             CRAWL_ARGS=""
           fi
 
-          # Run crawler directly on this runner — outbound HTTP uses GH Actions IP (not staging)
-          # Stream output in real-time (tee) AND capture for post-processing
           cd packages/db
           pnpm run db:crawl-kbv $CRAWL_ARGS 2>&1 | tee /tmp/crawl-output.txt
           EXIT_CODE=${PIPESTATUS[0]}
           OUTPUT=$(cat /tmp/crawl-output.txt)
 
+          SHARD_LABEL="${PLZ_DIGIT:-${PLZ_SINGLE:-all}}"
+
           if echo "$OUTPUT" | grep -q "Done! Total fetched"; then
             FETCHED=$(echo "$OUTPUT" | grep "Done! Total fetched" | grep -oP 'Total fetched: \K[\d,]+' | tail -1)
+            echo "fetched=${FETCHED}" >> "$GITHUB_OUTPUT"
             if [ "$FETCHED" = "0" ]; then
-              echo "CRAWL_RESULT=ℹ️ KBV crawl ran, 0 new doctors (already up to date)." >> "$GITHUB_ENV"
+              echo "CRAWL_RESULT=ℹ️ Shard ${SHARD_LABEL}: 0 neue Ärzte (bereits aktuell)." >> "$GITHUB_ENV"
             else
-              echo "CRAWL_RESULT=✅ KBV crawl complete. Fetched ${FETCHED} Einträge." >> "$GITHUB_ENV"
+              echo "CRAWL_RESULT=✅ Shard ${SHARD_LABEL}: ${FETCHED} Einträge." >> "$GITHUB_ENV"
             fi
           else
-            echo "CRAWL_RESULT=❌ KBV crawl did not complete (exit $EXIT_CODE). See run logs." >> "$GITHUB_ENV"
+            echo "fetched=0" >> "$GITHUB_OUTPUT"
+            echo "CRAWL_RESULT=❌ Shard ${SHARD_LABEL}: Crawl fehlgeschlagen (exit $EXIT_CODE)." >> "$GITHUB_ENV"
             exit 1
           fi
 
-      - name: Activate Paperclip Routine for monthly updates
-        if: success()
-        env:
-          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
-          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+      - name: Save shard result as artifact
+        if: always()
         run: |
-          PAPERCLIP_API_URL_HTTPS=$(echo "$PAPERCLIP_API_URL" | sed 's|^http:|https:|')
-          curl -s -L -X PATCH "$PAPERCLIP_API_URL_HTTPS/api/routines/ec5ea2da-2fa3-4288-b083-96720524537f" \
-            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{"status": "active"}' | grep -o '"status":"[^"]*"'
+          SHARD="${{ matrix.plz_digit != '' && matrix.plz_digit || inputs.plz_single != '' && inputs.plz_single || 'all' }}"
+          FETCHED="${{ steps.crawl.outputs.fetched || 0 }}"
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          mkdir -p /tmp/shard-results
+          echo "{\"shard\":\"${SHARD}\",\"fetched\":\"${FETCHED}\",\"result\":\"${CRAWL_RESULT:-error}\",\"url\":\"${RUN_URL}\"}" \
+            > /tmp/shard-results/shard-${SHARD}.json
 
-      - name: Comment on Paperclip issue
-        if: always() && inputs.waiting_issue_id != ''
+      - name: Upload shard result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-result-${{ matrix.plz_digit != '' && matrix.plz_digit || inputs.plz_single != '' && inputs.plz_single || 'all' }}
+          path: /tmp/shard-results/
+          retention-days: 7
+
+  # Summary job: runs after all matrix shards, posts one aggregated comment to Paperclip.
+  summarize:
+    name: Summarize and notify Paperclip
+    runs-on: ubuntu-latest
+    needs: crawl-kbv
+    if: always() && inputs.waiting_issue_id != ''
+    steps:
+      - name: Download all shard results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-result-*
+          path: /tmp/shard-results
+          merge-multiple: true
+
+      - name: Build summary and comment on Paperclip
         env:
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
           PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
           WAITING_ISSUE_ID: ${{ inputs.waiting_issue_id }}
         run: |
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          MESSAGE="${CRAWL_RESULT:-❌ Crawl failed}. CI: ${RUN_URL}"
-          curl -s -X POST "$PAPERCLIP_API_URL/api/issues/$WAITING_ISSUE_ID/comments" \
+          TOTAL=0
+          LINES=""
+
+          for f in /tmp/shard-results/*.json; do
+            SHARD=$(jq -r '.shard' "$f")
+            FETCHED=$(jq -r '.fetched' "$f")
+            RESULT=$(jq -r '.result' "$f")
+            LINES="${LINES}\n- Shard ${SHARD}: ${RESULT}"
+            TOTAL=$((TOTAL + ${FETCHED//,/}))
+          done
+
+          TOTAL_FMT=$(printf "%'.0f" $TOTAL || echo "$TOTAL")
+          MESSAGE="✅ KBV Vollimport abgeschlossen — **${TOTAL_FMT} Ärzte** importiert.\n\nShards:${LINES}\n\nCI: ${RUN_URL}"
+
+          PAPERCLIP_API_URL_HTTPS=$(echo "$PAPERCLIP_API_URL" | sed 's|^http:|https:|')
+          curl -s -X POST "${PAPERCLIP_API_URL_HTTPS}/api/issues/${WAITING_ISSUE_ID}/comments" \
             -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
             -H "Content-Type: application/json" \
-            -d "{\"body\": \"$MESSAGE\"}"
+            -d "$(jq -n --arg body "$(printf '%b' "$MESSAGE")" '{body: $body}')"
+
+  activate-routine:
+    name: Activate monthly update routine
+    runs-on: ubuntu-latest
+    needs: crawl-kbv
+    if: success()
+    steps:
+      - name: Activate Paperclip Routine
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+        run: |
+          PAPERCLIP_API_URL_HTTPS=$(echo "$PAPERCLIP_API_URL" | sed 's|^http:|https:|')
+          curl -s -L -X PATCH "${PAPERCLIP_API_URL_HTTPS}/api/routines/ec5ea2da-2fa3-4288-b083-96720524537f" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"status": "active"}' | grep -o '"status":"[^"]*"'
