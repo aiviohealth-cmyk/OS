@@ -564,7 +564,19 @@ BEGIN
     (gen_random_uuid()::text, v_tenant_id, v_block_abend, 'SGB XI §37', 127, 'fix', 1);
 END $$`,
   // GRAAAAAA-12775: leistungsplanungen columns added after table was created on staging (journal-gap)
-  // Drizzle SELECT includes these columns → 500 if absent from DB
+  // Multiple migrations (0107, 0127, 0128) added these columns; Drizzle SELECT includes ALL of them
+  // → HTTP 500 if any are absent. Add idempotently here as safety net.
+  // From 0107: care_plan_id
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS care_plan_id text REFERENCES care_plans(id) ON DELETE SET NULL",
+  "CREATE INDEX IF NOT EXISTS leistungsplanungen_care_plan_id_idx ON leistungsplanungen (care_plan_id)",
+  // From 0127: signature/KV/pflegevertrag tracking
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_status text DEFAULT 'none'",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_generated_at timestamptz",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS pflegevertrag_generated_at timestamptz",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_recipient jsonb",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_document_type text DEFAULT 'kv'",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signed_document_id text",
+  // From 0128: kv_status + signatur_token fields
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_status text DEFAULT 'entwurf'",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_token text",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_expires_at timestamptz",
