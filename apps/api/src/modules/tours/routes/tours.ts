@@ -1,8 +1,9 @@
-import { asTenantId, createTenantDb, type NewTour, type TenantId, type Tour } from "@orai/db";
+import { asTenantId, createTenantDb, db, type NewTour, type TenantId, type Tour } from "@orai/db";
 import { tours, vehicles, visits } from "@orai/db";
 import { and, asc, desc, eq, lt } from "@orai/db";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { OrgAccessError, assertTenantAccess } from "../../../lib/org-access-policy.js";
 import { broadcast } from "../services/sse-broker.js";
 import { toursService } from "../services/tours.js";
 
@@ -118,15 +119,35 @@ export async function toursRoutes(fastify: FastifyInstance) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const tenantId = request.user.tenantId as TenantId;
+      const userId = (request.user as any).sub;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const params = request.params as { id: string };
-      const result = await toursService.getTour(tenantId, params.id);
-      if (!result) {
-        return reply.status(404).send({ error: "Tour not found" });
-      }
+      try {
+        const params = request.params as { id: string };
+        const result = await toursService.getTour(tenantId, params.id);
+        if (!result) {
+          const [crossTenant] = await db
+            .select({ tenantId: tours.tenantId })
+            .from(tours)
+            .where(eq(tours.id, params.id))
+            .limit(1);
 
-      return reply.send(result);
+          if (crossTenant) {
+            await assertTenantAccess(userId, crossTenant.tenantId);
+          }
+
+          return reply.status(404).send({ error: "Tour not found" });
+        }
+
+        return reply.send(result);
+      } catch (error) {
+        if (error instanceof OrgAccessError) {
+          return reply.status(403).send({
+            error: { code: error.code, message: error.message },
+          });
+        }
+        return reply.status(400).send({ error: String(error) });
+      }
     }
   );
 
