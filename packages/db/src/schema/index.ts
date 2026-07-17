@@ -84,6 +84,7 @@ export * from "./vehicle_driver_assignments.js";
 export * from "./sub_tenants.js";
 export * from "./gkvDirectory.js";
 export * from "./gkvSyncLog.js";
+export * from "./gkvSyncChanges.js";
 export * from "./doctorsDirectory.js";
 export * from "./support_chat.js";
 export * from "./patient_budget.js";

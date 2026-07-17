@@ -6,7 +6,7 @@
  * Kein KI-Token-Verbrauch - reiner HTTP-Request gegen öffentliches Register
  */
 
-import { db, gkvDirectory, gkvSyncLog } from "@orai/db";
+import { db, gkvDirectory, gkvSyncLog, gkvSyncChanges } from "@orai/db";
 import { eq } from "drizzle-orm";
 import { getGkvList } from "@orai/db/gkvData";
 import cron from "node-cron";
@@ -48,12 +48,26 @@ export async function syncGkvDirectory(): Promise<GkvSyncResult> {
 
         if (existing.length > 0) {
           const current = existing[0];
+          if (!current) continue;
+
           const needsUpdate =
             current.name !== gkv.name ||
             current.shortName !== gkv.shortName ||
             current.type !== gkv.type;
 
           if (needsUpdate) {
+            // Feldänderungen protokollieren
+            const changesToLog = [];
+            if (current.name !== gkv.name) {
+              changesToLog.push({ field: "name", old: current.name, new: gkv.name });
+            }
+            if (current.shortName !== gkv.shortName) {
+              changesToLog.push({ field: "shortName", old: current.shortName, new: gkv.shortName });
+            }
+            if (current.type !== gkv.type) {
+              changesToLog.push({ field: "type", old: current.type, new: gkv.type });
+            }
+
             await db
               .update(gkvDirectory)
               .set({
@@ -63,8 +77,23 @@ export async function syncGkvDirectory(): Promise<GkvSyncResult> {
                 updatedAt: new Date(),
               })
               .where(eq(gkvDirectory.ikNummer, gkv.ikNummer));
+
+            // Änderungen in gkv_sync_changes loggen
+            for (const change of changesToLog) {
+              await db.insert(gkvSyncChanges).values({
+                gkvIkNummer: gkv.ikNummer,
+                gkvName: gkv.name,
+                fieldName: change.field,
+                oldValue: change.old,
+                newValue: change.new,
+                syncTimestamp: new Date(),
+              });
+            }
+
             updated++;
-            console.log(`[GKV-Sync] ✏️  Updated: ${gkv.name} (${gkv.ikNummer})`);
+            console.log(
+              `[GKV-Sync] ✏️  Updated: ${gkv.name} (${gkv.ikNummer}) - ${changesToLog.length} Felder geändert`
+            );
           } else {
             unchanged++;
           }
