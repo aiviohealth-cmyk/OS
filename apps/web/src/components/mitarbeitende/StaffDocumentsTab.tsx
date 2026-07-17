@@ -14,15 +14,13 @@ import {
   downloadEmployeeDocument,
   downloadQualificationDocument,
 } from "@/lib/api/staff";
-import { FileText, ShieldCheck } from "lucide-react";
+import { FileText, ShieldCheck, FolderOpen } from "lucide-react";
 import { Download, FileUp, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface StaffDocumentsTabProps {
   staffId: string;
 }
-
-type TabId = "qualifikationsnachweise" | "weitere-dokumente";
 
 type DocumentTypeValue =
   | "arbeitsvertrag"
@@ -69,7 +67,6 @@ function groupByQualification(docs: AllDocumentItem[]): Map<string, AllDocumentI
 }
 
 export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
-  const [activeTab, setActiveTab] = useState<TabId>("qualifikationsnachweise");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [documents, setDocuments] = useState<AllDocumentItem[]>([]);
@@ -156,11 +153,6 @@ export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
     }
   }
 
-  const tabs: { id: TabId; label: string }[] = [
-    { id: "qualifikationsnachweise", label: "Qualifikationsnachweise" },
-    { id: "weitere-dokumente", label: "Weitere Dokumente" },
-  ];
-
   if (loading) {
     return (
       <div className="flex justify-center py-16">
@@ -176,159 +168,172 @@ export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex border-b border-gray-200 dark:border-gray-700">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px ${
-              activeTab === tab.id
-                ? "border-[var(--brand-ink)] text-[var(--brand-ink)] dark:text-gray-400 dark:border-gray-400"
-                : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {activeTab === "qualifikationsnachweise" && (
-        <div className="space-y-4">
-          {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400">
-              {error}
+      {/* Upload Card — always visible */}
+      <Card>
+        <CardHeader>
+          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+            Neues Dokument hochladen
+          </h3>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="w-full sm:w-48">
+              <label
+                htmlFor="doc-type-select"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
+                Dokumenttyp
+              </label>
+              <select
+                id="doc-type-select"
+                value={uploadDocType}
+                onChange={(e) => setUploadDocType(e.target.value as DocumentTypeValue)}
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+              >
+                {DOCUMENT_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
-          )}
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                onChange={handleUploadChange}
+                disabled={uploading}
+                className="sr-only"
+                id="file-upload-input"
+              />
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                isLoading={uploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <FileUp className="w-4 h-4 mr-1" />+ Dokument hochladen
+              </Button>
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 mt-2">PDF, JPG, PNG, DOC/DOCX — Max. 20 MB</p>
+        </CardContent>
+      </Card>
 
-          {qualEntries.length === 0 ? (
-            <EmptyState
-              icon={ShieldCheck}
-              title="Keine Qualifikationsnachweise"
-              description="Dieser Mitarbeiter hat noch keine hinterlegten Qualifikationsnachweise."
-            />
-          ) : (
-            qualEntries.map(([qualName, docs]: [string, AllDocumentItem[]]) => (
-              <Card key={qualName}>
-                <CardHeader>
-                  <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50">
-                    {qualName}
-                  </h3>
-                  <p className="text-sm text-gray-500">
-                    {docs.length} {docs.length === 1 ? "Nachweis" : "Nachweise"}
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                    {docs.map((doc: AllDocumentItem) => (
-                      <div
-                        key={doc.id}
-                        className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <FileText className="w-5 h-5 text-gray-400 shrink-0" />
-                          <div className="min-w-0">
-                            <p className="text-sm text-gray-900 dark:text-gray-50 truncate">
-                              {doc.filename || "Nachweis"}
-                            </p>
-                            <p className="text-xs text-gray-500">{formatDate(doc.uploadedAt)}</p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => handleDownloadQualDoc(doc.assignmentId!, doc.id)}
-                          aria-label={`${doc.filename ?? "Nachweis"} herunterladen`}
-                        >
-                          <Download className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
+      {/* Sektion 1: Mitarbeiterdokumente */}
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400">
+          {error}
         </div>
       )}
 
-      {activeTab === "weitere-dokumente" && (
-        <div className="space-y-4">
-          {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400">
-              {error}
+      {personalakteDocs.length === 0 ? (
+        <EmptyState
+          icon={FolderOpen}
+          title="Noch keine Dokumente abgelegt"
+          description="Laden Sie ein Dokument hoch, um es hier zu sehen."
+        />
+      ) : (
+        <Card>
+          <CardHeader>
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+              Weitere Dokumente ({personalakteDocs.length})
+            </h3>
+          </CardHeader>
+          <CardContent>
+            <div className="divide-y divide-gray-200 dark:divide-gray-700">
+              {personalakteDocs.map((doc: AllDocumentItem) => (
+                <div
+                  key={doc.id}
+                  className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <FileText className="w-5 h-5 text-gray-400 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-900 dark:text-gray-50 truncate">
+                          {doc.fileName ?? "Unbekannte Datei"}
+                        </span>
+                        {doc.documentType && (
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+                            {DOCUMENT_TYPE_LABELS[doc.documentType] ?? doc.documentType}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 mt-0.5">
+                        <span className="text-xs text-gray-500">{formatDate(doc.uploadedAt)}</span>
+                        {doc.sizeBytes != null && (
+                          <span className="text-xs text-gray-400">
+                            {formatBytes(doc.sizeBytes)}
+                          </span>
+                        )}
+                        {doc.versionNumber != null && doc.versionNumber > 1 && (
+                          <span className="text-xs text-gray-400">v{doc.versionNumber}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleDownloadPersonalakte(doc.id)}
+                      aria-label={`${doc.fileName ?? "Datei"} herunterladen`}
+                    >
+                      <Download className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setDeletingId(doc.id)}
+                      aria-label={`${doc.fileName ?? "Datei"} löschen`}
+                    >
+                      <Trash2 className="w-4 h-4 text-red-500" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
-          )}
+          </CardContent>
+        </Card>
+      )}
 
-          <Card>
-            <CardHeader>
-              <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50">
-                Neues Dokument hochladen
-              </h3>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <div className="w-full sm:w-48">
-                  <label
-                    htmlFor="doc-type-select"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >
-                    Dokumenttyp
-                  </label>
-                  <select
-                    id="doc-type-select"
-                    value={uploadDocType}
-                    onChange={(e) => setUploadDocType(e.target.value as DocumentTypeValue)}
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                  >
-                    {DOCUMENT_TYPE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                    onChange={handleUploadChange}
-                    disabled={uploading}
-                    className="sr-only"
-                    id="file-upload-input"
-                  />
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    isLoading={uploading}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <FileUp className="w-4 h-4 mr-1" />+ Dokument hochladen
-                  </Button>
-                </div>
-              </div>
-              <p className="text-xs text-gray-500 mt-2">PDF, JPG, PNG, DOC/DOCX — Max. 20 MB</p>
-            </CardContent>
-          </Card>
+      {/* Section divider */}
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center" aria-hidden="true">
+          <div className="w-full border-t border-dashed border-gray-300 dark:border-gray-600" />
+        </div>
+        <div className="relative flex justify-center">
+          <span className="bg-gray-50 dark:bg-gray-900 px-3 text-xs text-gray-400 tracking-wider uppercase">
+            Qualifikationsnachweise
+          </span>
+        </div>
+      </div>
 
-          {personalakteDocs.length === 0 ? (
-            <EmptyState
-              icon={FileText}
-              title="Keine Dokumente"
-              description="Noch keine Dokumente in der Personalakte abgelegt."
-            />
-          ) : (
-            <Card>
+      {/* Sektion 2: Qualifikationsnachweise */}
+      {qualEntries.length === 0 ? (
+        <EmptyState
+          icon={ShieldCheck}
+          title="Keine Qualifikationsnachweise vorhanden"
+          description="Dieser Mitarbeiter hat noch keine hinterlegten Qualifikationsnachweise."
+        />
+      ) : (
+        <div className="space-y-4">
+          {qualEntries.map(([qualName, docs]: [string, AllDocumentItem[]]) => (
+            <Card key={qualName}>
               <CardHeader>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50">
-                  Weitere Dokumente ({personalakteDocs.length})
+                  {qualName}
                 </h3>
+                <p className="text-sm text-gray-500">
+                  {docs.length} {docs.length === 1 ? "Nachweis" : "Nachweise"}
+                </p>
               </CardHeader>
               <CardContent>
                 <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                  {personalakteDocs.map((doc: AllDocumentItem) => (
+                  {docs.map((doc: AllDocumentItem) => (
                     <div
                       key={doc.id}
                       className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
@@ -336,55 +341,26 @@ export function StaffDocumentsTab({ staffId }: StaffDocumentsTabProps) {
                       <div className="flex items-center gap-3 min-w-0">
                         <FileText className="w-5 h-5 text-gray-400 shrink-0" />
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-gray-900 dark:text-gray-50 truncate">
-                              {doc.fileName ?? "Unbekannte Datei"}
-                            </span>
-                            {doc.documentType && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
-                                {DOCUMENT_TYPE_LABELS[doc.documentType] ?? doc.documentType}
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-3 mt-0.5">
-                            <span className="text-xs text-gray-500">
-                              {formatDate(doc.uploadedAt)}
-                            </span>
-                            {doc.sizeBytes != null && (
-                              <span className="text-xs text-gray-400">
-                                {formatBytes(doc.sizeBytes)}
-                              </span>
-                            )}
-                            {doc.versionNumber != null && doc.versionNumber > 1 && (
-                              <span className="text-xs text-gray-400">v{doc.versionNumber}</span>
-                            )}
-                          </div>
+                          <p className="text-sm text-gray-900 dark:text-gray-50 truncate">
+                            {doc.filename || "Nachweis"}
+                          </p>
+                          <p className="text-xs text-gray-500">{formatDate(doc.uploadedAt)}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => handleDownloadPersonalakte(doc.id)}
-                          aria-label={`${doc.fileName ?? "Datei"} herunterladen`}
-                        >
-                          <Download className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => setDeletingId(doc.id)}
-                          aria-label={`${doc.fileName ?? "Datei"} löschen`}
-                        >
-                          <Trash2 className="w-4 h-4 text-red-500" />
-                        </Button>
-                      </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleDownloadQualDoc(doc.assignmentId!, doc.id)}
+                        aria-label={`${doc.filename ?? "Nachweis"} herunterladen`}
+                      >
+                        <Download className="w-4 h-4" />
+                      </Button>
                     </div>
                   ))}
                 </div>
               </CardContent>
             </Card>
-          )}
+          ))}
         </div>
       )}
 
