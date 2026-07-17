@@ -9,6 +9,7 @@ export interface EmployeeDocumentUpload {
   mimeType: string;
   sizeBytes: number;
   uploadedByUserId?: string | null;
+  qualificationId?: string | null;
 }
 
 export class EmployeeDocumentsService {
@@ -81,6 +82,7 @@ export class EmployeeDocumentsService {
         sizeBytes: data.sizeBytes,
         versionNumber: nextVersionNumber,
         uploadedByUserId: data.uploadedByUserId ?? null,
+        qualificationId: data.qualificationId ?? null,
       } as any)
       .returning();
 
