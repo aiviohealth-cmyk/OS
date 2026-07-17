@@ -3,6 +3,7 @@ import { blockConfigRoutes } from "./routes/block-config.routes.js";
 import { registerCarePlansRoutes } from "./routes/care-plans.routes.js";
 import { einsatzAssignmentsRoutes } from "./routes/einsatz-assignments.routes.js";
 import { kostentraegerEigenanteilRoutes } from "./routes/kostentraeger-eigenanteil.routes.js";
+import { registerKlientenLpRoutes } from "./routes/klienten-lp.routes.js";
 import { lpVersionenRoutes } from "./routes/lp-versionen.routes.js";
 import { registerPflegebudgetsRoutes } from "./routes/pflegebudgets.routes.js";
 import { unverplanteLeistungenRoutes } from "./routes/unverplante-leistungen.routes.js";
@@ -17,6 +18,7 @@ export async function registerLeistungsplanungModule(fastify: FastifyInstance) {
   await blockConfigRoutes(fastify);
   await kostentraegerEigenanteilRoutes(fastify);
   await lpVersionenRoutes(fastify);
+  await registerKlientenLpRoutes(fastify);
 }
 
 export { LeistungsplanungService } from "./services/LeistungsplanungService.js";
