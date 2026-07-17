@@ -44,3 +44,6 @@ export {
 // Re-export types
 export type { TenantId } from "./types.js";
 export { asTenantId } from "./types.js";
+
+// Re-export GKV data utilities
+export * from "./gkvData.js";

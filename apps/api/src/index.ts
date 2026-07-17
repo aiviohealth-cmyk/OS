@@ -1,6 +1,7 @@
 import { runMigrations } from "@orai/db";
 import cron from "node-cron";
 import { EmailDispatchService } from "./modules/email/services/email-dispatch.service.js";
+import { startGkvSyncCron } from "./lib/gkv-sync-cron.js";
 import { build } from "./app.js";
 
 // Run DB migrations on startup so they are always applied before serving traffic.
@@ -112,6 +113,9 @@ if (!jwtSecret) throw new Error("JWT_SECRET is required");
 
 const emailDispatchService = new EmailDispatchService();
 const app = await build({ jwtSecret, emailDispatchService });
+
+// GKV Directory Auto-Sync: runs monthly on the 1st at 02:00 UTC
+startGkvSyncCron();
 
 // Email sequence dispatch: runs every minute to find and send due scheduled emails.
 cron.schedule(
