@@ -33,3 +33,14 @@ ADD COLUMN IF NOT EXISTS leistungsplanung_einsatz_id text
 -- Index for performance
 CREATE INDEX IF NOT EXISTS idx_lp_positionen_einsatz_id
   ON leistungsplanung_positionen (leistungsplanung_einsatz_id);
+
+-- ════════════════════════════════════════════════════════════════════════════
+-- 5. Add care_plan_id to leistungsplanungen
+-- Migration 0107 adds this column but was never added to the journal.
+-- Adding it here ensures the column exists on any DB that runs this migration.
+-- ════════════════════════════════════════════════════════════════════════════
+ALTER TABLE leistungsplanungen
+  ADD COLUMN IF NOT EXISTS care_plan_id text;
+
+CREATE INDEX IF NOT EXISTS leistungsplanungen_care_plan_id_idx
+  ON leistungsplanungen (care_plan_id);
