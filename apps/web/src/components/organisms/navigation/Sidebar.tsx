@@ -15,7 +15,6 @@ import {
   Pill,
   Map as MapIcon,
   CalendarDays,
-  BarChart2,
   UserCog,
   Euro,
   Building2,
@@ -111,12 +110,6 @@ const NAV_GROUPS: NavGroup[] = [
         label: "Dienstplanung",
         exact: false,
         icon: <CalendarDays className="w-5 h-5" />,
-      },
-      {
-        href: "/plan-ist",
-        label: "PLAN IST",
-        exact: false,
-        icon: <BarChart2 className="w-5 h-5" />,
       },
     ],
   },
@@ -265,7 +258,7 @@ export function Sidebar() {
             <div key={group.label}>
               {/* Group label — always rendered, invisible in collapsed as height placeholder */}
               <h3
-                className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-4" : "mt-3"} ${!isExpanded ? "invisible" : ""}`}
+                className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-4" : "mt-2"} ${!isExpanded ? "invisible" : ""}`}
               >
                 {group.label}
               </h3>
@@ -282,7 +275,7 @@ export function Sidebar() {
                         className={`relative flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--brand-ink)] focus-visible:outline-offset-2 focus-visible:rounded-sm ${
                           isExpanded
                             ? "h-11 px-[var(--sidebar-section-padding)] py-[var(--sidebar-item-spacing)]"
-                            : "justify-center px-0 min-h-[38px] py-1"
+                            : "justify-center px-0 min-h-[44px] py-1.5"
                         } ${
                           active && isExpanded
                             ? "bg-[var(--brand-mist)] text-[var(--brand-ink)] border-l-[3px] border-[var(--brand-ink)]"
