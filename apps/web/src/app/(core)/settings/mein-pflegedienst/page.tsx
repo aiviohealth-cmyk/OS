@@ -9,6 +9,7 @@ import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { StaffList } from "@/components/screens/StaffList";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
+import { getCatalogQualifications } from "@/lib/api/staff";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
 import { useTenant } from "@/contexts/TenantContext";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -2872,6 +2873,15 @@ function MitarbeiterTab({
 }: { onSaved: (msg: string) => void; selectedTenantId: string | null }) {
   return (
     <div className="-mx-4 -mb-4">
+      <div className="mx-4 mb-4 p-4 bg-[var(--brand-mist)] dark:bg-gray-800 rounded-lg border border-[var(--brand-ink)]/20 dark:border-gray-700">
+        <p className="text-sm text-gray-700 dark:text-gray-300">
+          <strong>Qualifikationen und Dokumente</strong> verwalten Sie auf der{" "}
+          <a href="/mitarbeitende" className="text-[var(--brand-ink)] underline font-medium">
+            Mitarbeitende-Seite
+          </a>
+          .
+        </p>
+      </div>
       <StaffList />
     </div>
   );
@@ -3355,9 +3365,11 @@ function TenantSelector({
 function VollkostensätzeTab({
   onSaved,
   selectedTenantId,
+  tenantBundesland,
 }: {
   onSaved: (msg: string) => void;
   selectedTenantId: string | null;
+  tenantBundesland?: string;
 }) {
   const [items, setItems] = useState<Vollkostensatz[]>([]);
   const [loading, setLoading] = useState(true);
@@ -3383,6 +3395,24 @@ function VollkostensätzeTab({
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [selectedTenantId]);
+
+  useEffect(() => {
+    if (!tenantBundesland) return;
+    getCatalogQualifications(tenantBundesland)
+      .then((catQuals) => {
+        setAllQualifications((prev) => {
+          const existingIds = new Set(prev.map((q) => q.id));
+          const newQuals = catQuals
+            .filter((q) => !existingIds.has(q.id))
+            .map((q) => ({
+              id: q.id,
+              name: q.name,
+            }));
+          return [...prev, ...newQuals];
+        });
+      })
+      .catch(() => {});
+  }, [tenantBundesland]);
 
   async function handleCreate() {
     setFormData({
@@ -4096,7 +4126,11 @@ function MeinPflegedienstContent({
           )}
           {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
           {activeTab === "vollkostensaetze" && (
-            <VollkostensätzeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+            <VollkostensätzeTab
+              onSaved={setToast}
+              selectedTenantId={selectedTenantId}
+              tenantBundesland={tenant?.bundesland}
+            />
           )}
           {activeTab === "tageszeit-blöcke" && (
             <TagesblöckeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
