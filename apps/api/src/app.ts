@@ -89,12 +89,12 @@ export async function build(opts: BuildOptions = {}) {
 
   app.addHook("preHandler", requireActiveBilling);
 
-  app.get("/health", async () => ({
+  app.get("/health", { config: { rateLimit: false } }, async () => ({
     status: "ok",
     version: process.env["npm_package_version"] ?? "0.0.1",
   }));
 
-  app.get("/healthz", async (_, reply) => {
+  app.get("/healthz", { config: { rateLimit: false } }, async (_, reply) => {
     try {
       await db.execute(sql`SELECT 1`);
       return reply.send({ status: "ok", db: "ok" });
@@ -103,7 +103,7 @@ export async function build(opts: BuildOptions = {}) {
     }
   });
 
-  app.get("/readyz", async () => ({ status: "ready" }));
+  app.get("/readyz", { config: { rateLimit: false } }, async () => ({ status: "ready" }));
 
   app.get("/metrics", async (_, reply) => {
     reply.header("Content-Type", register.contentType);
