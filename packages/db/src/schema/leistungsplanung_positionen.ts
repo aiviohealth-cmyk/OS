@@ -3,9 +3,10 @@ import { frequencyEnum } from "./contract_leistungen.js";
 import { unitTypeEnum } from "./estimates.js";
 import { leistungskomplexe } from "./leistungskomplexe.js";
 import { leistungsplanungen } from "./leistungsplanungen.js";
+import { leistungsplanungEinsaetze } from "./leistungsplanung_einsaetze.js";
 import { tenants } from "./tenants.js";
 
-export const kostentraegerEnum = pgEnum("kostentraeger", [
+export const kostentraegerEnum = pgEnum("lp_kostentraeger", [
   "sgb_xi",
   "sgb_v",
   "sgb_xii",
@@ -20,6 +21,12 @@ export const leistungsplanungPositionen = pgTable("leistungsplanung_positionen",
   leistungsplanungId: text("leistungsplanung_id")
     .notNull()
     .references(() => leistungsplanungen.id, { onDelete: "cascade" }),
+  leistungsplanungEinsatzId: text("leistungsplanung_einsatz_id").references(
+    () => leistungsplanungEinsaetze.id,
+    {
+      onDelete: "cascade",
+    }
+  ),
   leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
     onDelete: "restrict",
   }),

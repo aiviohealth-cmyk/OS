@@ -13,6 +13,7 @@ export const leistungsplanungEinsaetze = pgTable("leistungsplanung_einsaetze", {
   blockId: text("block_id")
     .notNull()
     .references(() => leistungsplanungBlocks.id, { onDelete: "cascade" }),
+  name: text("name"),
   sgbParagraf: text("sgb_paragraf"),
   leistungskomplexId: text("leistungskomplex_id").references(() => leistungskomplexe.id, {
     onDelete: "restrict",

@@ -216,7 +216,7 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 | `POST /api/v1/holdings/:id/tenants` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
 | `DELETE /api/v1/holdings/:id/tenants/:tenantId` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
 
-### Leistungsplanung API (GRAAAAAA-12249 / GRAAAAAA-12251)
+### Leistungsplanung API (GRAAAAAA-12249 / GRAAAAAA-12251 / GRAAAAAA-12841)
 
 | API-Route | Owned Module / Files | RBAC |
 |-----------|---------------------|------|
@@ -243,6 +243,24 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 | `GET /v1/companies/:companyId/leistungsplanung-config` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
 | `PUT /v1/companies/:companyId/leistungsplanung-config` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
 | `POST /v1/patients/:patientId/leistungsplanung/:planId/ai-optimize` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+
+### Klienten-Detail Leistungsplanung API (GRAAAAAA-12841)
+
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /api/klienten/:id/leistungsplanung` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `POST /api/klienten/:id/leistungsplanung` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `PATCH /api/klienten/:id/leistungsplanung/:einsatzId` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `DELETE /api/klienten/:id/leistungsplanung/:einsatzId` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `POST /api/klienten/:id/leistungsplanung/:einsatzId/clone` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `POST /api/klienten/:id/leistungsplanung/:einsatzId/positionen` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `PATCH /api/klienten/:id/leistungsplanung/:einsatzId/positionen/:posId` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `DELETE /api/klienten/:id/leistungsplanung/:einsatzId/positionen/:posId` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `GET /api/klienten/:id/budgets` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `POST /api/klienten/:id/kostenvoranschlag` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `GET /api/klienten/:id/kostenvoranschlaege` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+
+**Service:** `apps/api/src/modules/leistungsplanung/services/KlientenLpService.ts`
 
 **Service Layer:** `apps/api/src/modules/leistungsplanung/services/`
 

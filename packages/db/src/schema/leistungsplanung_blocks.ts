@@ -1,6 +1,8 @@
-import { boolean, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { leistungsplanungen } from "./leistungsplanungen.js";
 import { tenants } from "./tenants.js";
+
+export const tageszeitEnum = pgEnum("tageszeit", ["morgen", "mittag", "abend", "nacht"]);
 
 export const leistungsplanungBlocks = pgTable("leistungsplanung_blocks", {
   id: text("id").primaryKey().default("gen_random_uuid()"),
@@ -11,6 +13,7 @@ export const leistungsplanungBlocks = pgTable("leistungsplanung_blocks", {
     .notNull()
     .references(() => leistungsplanungen.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
+  tageszeit: tageszeitEnum("tageszeit").notNull().default("morgen"),
   zeitfensterStart: text("zeitfenster_start").notNull(),
   zeitfensterEnd: text("zeitfenster_end").notNull(),
   reihenfolge: integer("reihenfolge").notNull().default(0),
