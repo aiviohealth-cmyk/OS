@@ -32,7 +32,10 @@ async function withBasePg<T>(fn: (pg: ReturnType<typeof postgres>) => Promise<T>
   }
 }
 
-async function withTestPg<T>(testUrl: string, fn: (pg: ReturnType<typeof postgres>) => Promise<T>): Promise<T> {
+async function withTestPg<T>(
+  testUrl: string,
+  fn: (pg: ReturnType<typeof postgres>) => Promise<T>
+): Promise<T> {
   const pg = postgres(testUrl, { max: 1 });
   try {
     return await fn(pg);
@@ -64,13 +67,9 @@ describe("Migration Idempotency — Full Suite (GRAAAAAA-11775)", () => {
   }, 10000);
 
   it("should run all migrations twice: second pass must complete without error", async () => {
-    await expect(
-      runMigrations(testUrl)
-    ).resolves.toBeUndefined();
+    await expect(runMigrations(testUrl)).resolves.toBeUndefined();
 
-    await expect(
-      runMigrations(testUrl)
-    ).resolves.toBeUndefined();
+    await expect(runMigrations(testUrl)).resolves.toBeUndefined();
   }, 120000);
 
   it("should create all required tables after first migration pass", async () => {
@@ -108,8 +107,12 @@ describe("Migration Resilience — Unit Patterns (GRAAAAAA-10917)", () => {
     await pg.unsafe("DROP TABLE IF EXISTS test_idempotent_add");
 
     await pg.unsafe("CREATE TABLE test_idempotent_drop (id INT CHECK (id > 0))");
-    await pg.unsafe("ALTER TABLE test_idempotent_drop DROP CONSTRAINT IF EXISTS test_idempotent_drop_check");
-    await pg.unsafe("ALTER TABLE test_idempotent_drop DROP CONSTRAINT IF EXISTS test_idempotent_drop_check");
+    await pg.unsafe(
+      "ALTER TABLE test_idempotent_drop DROP CONSTRAINT IF EXISTS test_idempotent_drop_check"
+    );
+    await pg.unsafe(
+      "ALTER TABLE test_idempotent_drop DROP CONSTRAINT IF EXISTS test_idempotent_drop_check"
+    );
     await pg.unsafe("DROP TABLE IF EXISTS test_idempotent_drop");
 
     expect(true).toBe(true);
@@ -130,7 +133,7 @@ describe("Migration Resilience — Unit Patterns (GRAAAAAA-10917)", () => {
     const afterFirst = await pg.unsafe(
       "SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_name = 'test_rename_target'"
     );
-    expect(parseInt(afterFirst[0].count)).toBe(1);
+    expect(Number.parseInt(afterFirst[0]?.count)).toBe(1);
 
     await pg.unsafe(`
       DO $$ BEGIN
@@ -144,7 +147,7 @@ describe("Migration Resilience — Unit Patterns (GRAAAAAA-10917)", () => {
     const afterSecond = await pg.unsafe(
       "SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_name = 'test_rename_target'"
     );
-    expect(parseInt(afterSecond[0].count)).toBe(1);
+    expect(Number.parseInt(afterSecond[0]?.count)).toBe(1);
 
     await pg.unsafe("DROP TABLE IF EXISTS test_rename_target");
   });
@@ -166,7 +169,7 @@ describe("Migration Resilience — Unit Patterns (GRAAAAAA-10917)", () => {
     const afterFirst = await pg.unsafe(
       "SELECT COUNT(*) AS count FROM information_schema.columns WHERE table_name = 'test_rename_col' AND column_name = 'new_name'"
     );
-    expect(parseInt(afterFirst[0].count)).toBe(1);
+    expect(Number.parseInt(afterFirst[0]?.count)).toBe(1);
 
     await pg.unsafe(`
       DO $$ BEGIN
@@ -182,7 +185,7 @@ describe("Migration Resilience — Unit Patterns (GRAAAAAA-10917)", () => {
     const afterSecond = await pg.unsafe(
       "SELECT COUNT(*) AS count FROM information_schema.columns WHERE table_name = 'test_rename_col' AND column_name = 'new_name'"
     );
-    expect(parseInt(afterSecond[0].count)).toBe(1);
+    expect(Number.parseInt(afterSecond[0]?.count)).toBe(1);
 
     await pg.unsafe("DROP TABLE IF EXISTS test_rename_col");
   });
@@ -202,7 +205,7 @@ describe("Migration Resilience — Unit Patterns (GRAAAAAA-10917)", () => {
     const renamed = await pg.unsafe(
       "SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_name = 'holdings_test'"
     );
-    expect(parseInt(renamed[0].count)).toBe(1);
+    expect(Number.parseInt(renamed[0]?.count)).toBe(1);
 
     await pg.unsafe(`
       DO $$ BEGIN
@@ -216,7 +219,7 @@ describe("Migration Resilience — Unit Patterns (GRAAAAAA-10917)", () => {
     const stillExists = await pg.unsafe(
       "SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_name = 'holdings_test'"
     );
-    expect(parseInt(stillExists[0].count)).toBe(1);
+    expect(Number.parseInt(stillExists[0]?.count)).toBe(1);
 
     await pg.unsafe("DROP TABLE IF EXISTS holdings_test");
   });
@@ -225,10 +228,10 @@ describe("Migration Resilience — Unit Patterns (GRAAAAAA-10917)", () => {
     const ADVISORY_LOCK_ID = 16384;
 
     const result1 = await pg.unsafe(`SELECT pg_try_advisory_lock(${ADVISORY_LOCK_ID})`);
-    expect(result1[0].pg_try_advisory_lock).toBe(true);
+    expect(result1[0]?.pg_try_advisory_lock).toBe(true);
 
     const result2 = await pg.unsafe(`SELECT pg_try_advisory_lock(${ADVISORY_LOCK_ID})`);
-    expect(result2[0].pg_try_advisory_lock).toBe(false);
+    expect(result2[0]?.pg_try_advisory_lock).toBe(false);
 
     await pg.unsafe(`SELECT pg_advisory_unlock(${ADVISORY_LOCK_ID})`);
   });
