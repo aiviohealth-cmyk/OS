@@ -12,4 +12,4 @@ CREATE TABLE IF NOT EXISTS "pflegegrad_verlauf" (
     daterange(gueltig_ab, gueltig_bis, '[)') WITH &&
   )
 );
-CREATE INDEX IF NOT EXISTS ON "pflegegrad_verlauf"(patient_id, gueltig_ab DESC);
+CREATE INDEX IF NOT EXISTS idx_pflegegrad_verlauf_patient_date ON "pflegegrad_verlauf"(patient_id, gueltig_ab DESC);

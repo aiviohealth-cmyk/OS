@@ -10,4 +10,4 @@ CREATE TABLE IF NOT EXISTS "patient_assessments" (
   notizen TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS ON "patient_assessments"(tenant_id, patient_id, assessment_type, assessment_datum DESC);
+CREATE INDEX IF NOT EXISTS idx_patient_assessments_lookup ON "patient_assessments"(tenant_id, patient_id, assessment_type, assessment_datum DESC);

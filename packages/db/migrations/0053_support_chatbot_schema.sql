@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS support_documents (
 );
 
 -- Create index for efficient vector similarity search
-CREATE INDEX IF NOT EXISTS ON support_documents USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+CREATE INDEX IF NOT EXISTS idx_support_documents_embedding ON support_documents USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
 
 -- Create support_chat_sessions table
 CREATE TABLE IF NOT EXISTS support_chat_sessions (
