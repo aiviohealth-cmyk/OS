@@ -40,6 +40,7 @@ import { registerCareTransitionsModule } from "./modules/care_transitions/index.
 import { registerTasksModule } from "./modules/tasks/index.js";
 import { registerGkvModule } from "./modules/gkv/index.js";
 import { EmailDispatchService } from "./modules/email/services/email-dispatch.service.js";
+import orgContextPlugin from "./plugins/org-context.plugin.js";
 
 export interface BuildOptions {
   jwtSecret?: string;
@@ -77,6 +78,7 @@ export async function build(opts: BuildOptions = {}) {
   await app.register(multipart, {
     limits: { fileSize: 10 * 1024 * 1024 },
   });
+  await app.register(orgContextPlugin);
 
   app.decorate("db", db);
 
