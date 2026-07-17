@@ -25,8 +25,8 @@ export interface CreateEinsatzInput {
   reihenfolge?: number;
   positionen?: Array<{
     description: string;
-    unit?: string;
-    frequency?: string;
+    unit?: "stunde" | "einsatz" | "monat" | "einheit";
+    frequency?: "daily" | "weekly" | "as_needed";
     unitsPerPeriod?: number;
     priceCents?: number;
     position?: number;
@@ -373,6 +373,10 @@ export class KlientenLpService {
       .values({
         tenantId: this.tenantId,
         patientId,
+        estimateNumber: `KVA-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}`,
+        leistungsart: "sgb_xi_grundpflege",
+        validFrom: activePlan.validFrom,
+        validTo: activePlan.validTo ?? activePlan.validFrom,
         status: "draft",
         totalCents: 0,
       })
@@ -398,6 +402,7 @@ export class KlientenLpService {
 
       for (const pos of positionen) {
         await db.insert(estimateItems).values({
+          tenantId: this.tenantId,
           estimateId: estimate.id,
           leistungskomplexId: pos.leistungskomplexId,
           description: pos.description,

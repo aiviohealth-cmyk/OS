@@ -600,7 +600,10 @@ END $$`,
   "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'leistungsplanung_einsaetze' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON leistungsplanung_einsaetze USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
 
   // From 0107: care_plan_id on leistungsplanungen
-  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS care_plan_id text REFERENCES care_plans(id) ON DELETE SET NULL",
+  // Added without FK reference so this succeeds even if care_plans is created later in migrations.
+  // FK constraint omitted here; the 0107 migration file adds it but was never journaled — REPAIR_SQL
+  // ensures the column always exists so Drizzle schema SELECT * never fails on a fresh DB.
+  "DO $$ BEGIN ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS care_plan_id text; EXCEPTION WHEN OTHERS THEN null; END $$",
   "CREATE INDEX IF NOT EXISTS leistungsplanungen_care_plan_id_idx ON leistungsplanungen (care_plan_id)",
 
   // From 0127: signature/KV/pflegevertrag tracking on leistungsplanungen
