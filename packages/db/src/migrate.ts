@@ -516,6 +516,53 @@ BEGIN
   INSERT INTO care_plans (id, tenant_id, patient_id, valid_from, status, lp_status, plan_source, created_by)
   VALUES (gen_random_uuid()::text, v_tenant_id, v_patient_id, '2026-07-01', 'ACTIVE', 'draft', 'manuell', v_user_id);
 END $$`,
+  // GRAAAAAA-12682: Seed leistungsplanung + blocks + einsaetze for Maria (eef96ab5) on staging.
+  // Idempotent: exits early if leistungsplanung already exists for this patient OR patient absent.
+  `DO $$
+DECLARE
+  v_patient_id text := 'eef96ab5-97f0-46f3-8ec9-fd93e5c44d65';
+  v_tenant_id text;
+  v_lp_id text;
+  v_block_morgen text;
+  v_block_vormittag text;
+  v_block_abend text;
+BEGIN
+  SELECT tenant_id INTO v_tenant_id FROM patients WHERE id = v_patient_id LIMIT 1;
+  IF v_tenant_id IS NULL THEN RETURN; END IF;
+  IF EXISTS (SELECT 1 FROM leistungsplanungen WHERE patient_id = v_patient_id) THEN RETURN; END IF;
+
+  -- Create leistungsplanung
+  v_lp_id := gen_random_uuid()::text;
+  INSERT INTO leistungsplanungen (id, tenant_id, patient_id, version, status, valid_from)
+  VALUES (v_lp_id, v_tenant_id, v_patient_id, 1, 'entwurf', '2026-07-01');
+
+  -- Create blocks
+  v_block_morgen   := gen_random_uuid()::text;
+  v_block_vormittag := gen_random_uuid()::text;
+  v_block_abend    := gen_random_uuid()::text;
+
+  INSERT INTO leistungsplanung_blocks (id, tenant_id, leistungsplanung_id, name, zeitfenster_start, zeitfenster_end, reihenfolge)
+  VALUES
+    (v_block_morgen,    v_tenant_id, v_lp_id, 'Morgen',    '06:00', '09:00', 1),
+    (v_block_vormittag, v_tenant_id, v_lp_id, 'Vormittag', '09:00', '12:00', 2),
+    (v_block_abend,     v_tenant_id, v_lp_id, 'Abend',     '18:00', '21:00', 4);
+
+  -- Create einsaetze for Morgen block (Mo-Fr, kleine Morgentoilette SGB XI §36)
+  INSERT INTO leistungsplanung_einsaetze (id, tenant_id, block_id, sgb_paragraf, wochentag_bitmask, wunschzeit_typ, reihenfolge)
+  VALUES
+    (gen_random_uuid()::text, v_tenant_id, v_block_morgen, 'SGB XI §36', 31, 'fix', 1),
+    (gen_random_uuid()::text, v_tenant_id, v_block_morgen, 'SGB XI §36', 31, 'flex', 2);
+
+  -- Create einsaetze for Vormittag block (Mo-Sa, SGB XI §36)
+  INSERT INTO leistungsplanung_einsaetze (id, tenant_id, block_id, sgb_paragraf, wochentag_bitmask, wunschzeit_typ, reihenfolge)
+  VALUES
+    (gen_random_uuid()::text, v_tenant_id, v_block_vormittag, 'SGB XI §36', 63, 'flex', 1);
+
+  -- Create einsaetze for Abend block (täglich, Pflegegeld §37)
+  INSERT INTO leistungsplanung_einsaetze (id, tenant_id, block_id, sgb_paragraf, wochentag_bitmask, wunschzeit_typ, reihenfolge)
+  VALUES
+    (gen_random_uuid()::text, v_tenant_id, v_block_abend, 'SGB XI §37', 127, 'fix', 1);
+END $$`,
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

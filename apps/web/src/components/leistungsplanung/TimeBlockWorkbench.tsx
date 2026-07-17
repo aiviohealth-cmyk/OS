@@ -7,14 +7,8 @@ import {
   type ServiceBlockEinsatz,
   type ServiceBlockState,
 } from "./ServiceBlock";
-import {
-  useUnverplanteLeistungen,
-  useAddUnverplanteLeistung,
-  useRemoveUnverplanteLeistung,
-  useUpdateUnverplanteLeistung,
-} from "@/hooks/useLeistungsplanung";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ClipboardList, Plus } from "lucide-react";
+import { useLpBlocks } from "@/hooks/useLeistungsplanung";
+import type { LpEinsatz } from "@/lib/api/leistungsplanung";
 
 interface TimeBlockWorkbenchProps {
   patientId: string;
@@ -70,37 +64,73 @@ const DEFAULT_BLOCKS: LeistungsplanungBlock[] = [
   },
 ];
 
+function mapApiEinsatz(e: LpEinsatz): ServiceBlockEinsatz {
+  return {
+    id: e.id,
+    sgbParagraf: e.sgbParagraf ?? "SGB XI §36",
+    leistungskomplexId: e.leistungskomplexId ?? null,
+    wochentagBitmask: e.wochentagBitmask,
+    wunschzeit: e.wunschzeit ?? null,
+    wunschzeitTyp: e.wunschzeitTyp === "fix" ? "fix" : "flex",
+    reihenfolge: e.reihenfolge,
+  };
+}
+
 export function TimeBlockWorkbench({
   patientId,
   planId,
   bundesland = "NRW",
 }: TimeBlockWorkbenchProps) {
-  const [blocks, setBlocks] = useState<LeistungsplanungBlock[]>(DEFAULT_BLOCKS);
   const [blockStates, setBlockStates] = useState<Record<string, ServiceBlockState>>({});
+  const { data: apiBlocks, isLoading } = useLpBlocks(patientId, planId);
 
-  const { data: poolLeistungen = [] } = useUnverplanteLeistungen(patientId, planId);
-  const addMutation = useAddUnverplanteLeistung(patientId, planId);
-  const removeMutation = useRemoveUnverplanteLeistung(patientId, planId);
-  const updateMutation = useUpdateUnverplanteLeistung(patientId, planId);
+  const blocks: LeistungsplanungBlock[] = (() => {
+    if (!apiBlocks || apiBlocks.length === 0) return DEFAULT_BLOCKS;
+    const mapped = apiBlocks.map((b) => ({
+      id: b.id,
+      name: b.name,
+      zeitfensterStart: b.zeitfensterStart,
+      zeitfensterEnd: b.zeitfensterEnd,
+      reihenfolge: b.reihenfolge,
+      isCustom: b.isCustom,
+      einsaetze: (b.einsaetze ?? []).map(mapApiEinsatz),
+    }));
+    // Merge: for any DEFAULT_BLOCK name not in apiBlocks, add it empty at the end
+    const apiNames = new Set(mapped.map((b) => b.name.toLowerCase()));
+    const fillerBlocks = DEFAULT_BLOCKS.filter((d) => !apiNames.has(d.name.toLowerCase())).map(
+      (d, i) => ({ ...d, reihenfolge: mapped.length + i + 1 })
+    );
+    return [...mapped, ...fillerBlocks].sort((a, b) => a.reihenfolge - b.reihenfolge);
+  })();
 
   const handleAddEinsatz = useCallback((blockId: string) => {
+    // TODO: Open modal to select leistungskomplex from pool
     console.log("Add Einsatz to block:", blockId);
-    // TODO: Open modal to select leistung from pool
   }, []);
 
   const handleRemoveEinsatz = useCallback((blockId: string, einsatzId: string) => {
+    // TODO: PATCH /v1/patients/:id/leistungsplanung/:planId/blocks/:blockId/einsaetze/:id DELETE
     console.log("Remove Einsatz:", einsatzId, "from block:", blockId);
-    // TODO: Remove einsatz from block
   }, []);
 
   const handleEinsatzChange = useCallback((blockId: string, einsatz: ServiceBlockEinsatz) => {
+    // TODO: PATCH einsatz in block via API
     console.log("Update Einsatz:", einsatz, "in block:", blockId);
-    // TODO: Update einsatz in block
   }, []);
 
   const handleStateChange = useCallback((blockId: string, state: ServiceBlockState) => {
     setBlockStates((prev) => ({ ...prev, [blockId]: state }));
   }, []);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-3">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-16 bg-gray-100 rounded-lg animate-pulse" />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

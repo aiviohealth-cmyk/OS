@@ -5,6 +5,7 @@ import {
   type CreateCarePlanInput,
   type LiveBudget,
   type LnwStatus,
+  type LpBlock,
   type PflegebudgetSummary,
   type SisAssessmentListItem,
   type UnverplanteLeistung,
@@ -14,6 +15,7 @@ import {
   getLeistungsplanungen,
   getLiveBudget,
   getLnwStatus,
+  getLpBlocks,
   getPflegebudgetSummary,
   getSisAssessments,
   getUnverplanteLeistungen,
@@ -112,6 +114,15 @@ export function useLiveBudget(patientId: string, planId: string) {
     enabled: !!patientId && !!planId,
     retry: false,
     refetchInterval: false,
+  });
+}
+
+export function useLpBlocks(patientId: string, planId: string) {
+  return useQuery<LpBlock[]>({
+    queryKey: ["lp-blocks", patientId, planId],
+    queryFn: () => getLpBlocks(patientId, planId),
+    enabled: !!patientId && !!planId,
+    retry: false,
   });
 }
 
