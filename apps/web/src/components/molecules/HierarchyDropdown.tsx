@@ -127,7 +127,10 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
             </div>
           ) : (
             <>
-              <div className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]">
+              <div
+                className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]"
+                title={switching ? undefined : orgName}
+              >
                 {switching ? "Wechselt…" : orgName}
               </div>
               <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
