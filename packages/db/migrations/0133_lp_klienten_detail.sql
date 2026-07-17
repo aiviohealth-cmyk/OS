@@ -14,8 +14,19 @@ EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
 DO $$ BEGIN
-  CREATE TYPE "public"."kostentraeger" AS ENUM('sgb_xi', 'sgb_v', 'sgb_xii', 'selbstzahler');
-EXCEPTION WHEN duplicate_object THEN null;
+  IF EXISTS (
+    SELECT 1 FROM pg_type
+    WHERE typname = 'kostentraeger' AND typtype = 'e'
+      AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
+  ) THEN
+    ALTER TYPE kostentraeger RENAME TO lp_kostentraeger;
+  ELSIF NOT EXISTS (
+    SELECT 1 FROM pg_type
+    WHERE typname = 'lp_kostentraeger' AND typtype = 'e'
+      AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
+  ) THEN
+    CREATE TYPE lp_kostentraeger AS ENUM('sgb_xi', 'sgb_v', 'sgb_xii', 'selbstzahler');
+  END IF;
 END $$;
 
 CREATE TABLE IF NOT EXISTS leistungsplanung_blocks (
@@ -78,8 +89,15 @@ ALTER TABLE leistungsplanung_positionen
 CREATE INDEX IF NOT EXISTS idx_lp_positionen_einsatz_id
   ON leistungsplanung_positionen (leistungsplanung_einsatz_id);
 
-ALTER TABLE leistungsplanung_positionen
-  ADD COLUMN IF NOT EXISTS kostentraeger "public"."kostentraeger" NOT NULL DEFAULT 'sgb_xi';
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'leistungsplanung_positionen' AND column_name = 'kostentraeger'
+  ) THEN
+    ALTER TABLE leistungsplanung_positionen
+    ADD COLUMN kostentraeger lp_kostentraeger NOT NULL DEFAULT 'sgb_xi';
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS leistungsplanung_positionen_kostentraeger_idx
   ON leistungsplanung_positionen (kostentraeger);

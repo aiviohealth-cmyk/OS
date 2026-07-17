@@ -3,6 +3,7 @@ import {
   and,
   createTenantDb,
   eq,
+  sql,
   leistungsplanungen,
   leistungsplanungBlocks,
   leistungsplanungEinsaetze,

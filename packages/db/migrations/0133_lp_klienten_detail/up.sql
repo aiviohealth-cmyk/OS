@@ -19,9 +19,22 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
+-- lp_kostentraeger avoids collision with the kostentraeger TABLE (row type = same namespace).
+-- If a prior env ran the unjournaled 0107 migration and has a 'kostentraeger' enum, rename it.
 DO $$ BEGIN
-  CREATE TYPE "public"."kostentraeger" AS ENUM('sgb_xi', 'sgb_v', 'sgb_xii', 'selbstzahler');
-EXCEPTION WHEN duplicate_object THEN null;
+  IF EXISTS (
+    SELECT 1 FROM pg_type
+    WHERE typname = 'kostentraeger' AND typtype = 'e'
+      AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
+  ) THEN
+    ALTER TYPE kostentraeger RENAME TO lp_kostentraeger;
+  ELSIF NOT EXISTS (
+    SELECT 1 FROM pg_type
+    WHERE typname = 'lp_kostentraeger' AND typtype = 'e'
+      AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
+  ) THEN
+    CREATE TYPE lp_kostentraeger AS ENUM('sgb_xi', 'sgb_v', 'sgb_xii', 'selbstzahler');
+  END IF;
 END $$;
 
 -- ════════════════════════════════════════════════════════════════════════════
@@ -105,8 +118,15 @@ CREATE INDEX IF NOT EXISTS idx_lp_positionen_einsatz_id
 -- 6. Add kostentraeger to leistungsplanung_positionen (journal-gap guard for 0107)
 --    0107_leistungsplanung_care_plan_id_kostentraeger.sql was never journaled.
 -- ════════════════════════════════════════════════════════════════════════════
-ALTER TABLE leistungsplanung_positionen
-ADD COLUMN IF NOT EXISTS kostentraeger kostentraeger NOT NULL DEFAULT 'sgb_xi';
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'leistungsplanung_positionen' AND column_name = 'kostentraeger'
+  ) THEN
+    ALTER TABLE leistungsplanung_positionen
+    ADD COLUMN kostentraeger lp_kostentraeger NOT NULL DEFAULT 'sgb_xi';
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS leistungsplanung_positionen_kostentraeger_idx
   ON leistungsplanung_positionen (kostentraeger);

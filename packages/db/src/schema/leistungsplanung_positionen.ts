@@ -6,7 +6,7 @@ import { leistungsplanungen } from "./leistungsplanungen.js";
 import { leistungsplanungEinsaetze } from "./leistungsplanung_einsaetze.js";
 import { tenants } from "./tenants.js";
 
-export const kostentraegerEnum = pgEnum("kostentraeger", [
+export const kostentraegerEnum = pgEnum("lp_kostentraeger", [
   "sgb_xi",
   "sgb_v",
   "sgb_xii",
