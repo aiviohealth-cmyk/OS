@@ -47,15 +47,9 @@ CREATE INDEX IF NOT EXISTS idx_lp_blocks_lp_id ON leistungsplanung_blocks (leist
 ALTER TABLE leistungsplanung_blocks ENABLE ROW LEVEL SECURITY;
 
 DO $$ BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE tablename = 'leistungsplanung_blocks' AND policyname = 'tenant_isolation'
-  ) THEN
-    EXECUTE $policy$
-      CREATE POLICY tenant_isolation ON leistungsplanung_blocks
-        USING (tenant_id = current_setting('app.current_tenant_id', true))
-    $policy$;
-  END IF;
+  CREATE POLICY tenant_isolation ON leistungsplanung_blocks
+    USING (tenant_id = current_setting('app.current_tenant_id', true));
+EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
 -- ════════════════════════════════════════════════════════════════════════════
@@ -80,15 +74,9 @@ CREATE INDEX IF NOT EXISTS idx_lp_einsaetze_block_id ON leistungsplanung_einsaet
 ALTER TABLE leistungsplanung_einsaetze ENABLE ROW LEVEL SECURITY;
 
 DO $$ BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE tablename = 'leistungsplanung_einsaetze' AND policyname = 'tenant_isolation'
-  ) THEN
-    EXECUTE $policy$
-      CREATE POLICY tenant_isolation ON leistungsplanung_einsaetze
-        USING (tenant_id = current_setting('app.current_tenant_id', true))
-    $policy$;
-  END IF;
+  CREATE POLICY tenant_isolation ON leistungsplanung_einsaetze
+    USING (tenant_id = current_setting('app.current_tenant_id', true));
+EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
 -- ════════════════════════════════════════════════════════════════════════════

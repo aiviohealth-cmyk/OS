@@ -1,14 +1,8 @@
--- Migration 0133_lp_klienten_detail.sql
--- Context: Leistungsplanung Klienten-Detail — Backend API + Schema Migration
--- Related issue: GRAAAAAA-12841
+-- Migration 0133_lp_klienten_detail.sql (GRAAAAAA-12841)
 -- Adds: tageszeit enum to blocks, name to einsaetze, leistungsplanungEinsatzId to positionen,
---       care_plan_id to leistungsplanungen.
--- Also guards for 0107/0128 journal-gaps: creates LP tables if absent so drizzle-kit
--- can apply this migration on a fresh DB without REPAIR_SQL having run first.
+--       care_plan_id to leistungsplanungen, kostentraeger to positionen.
+-- Guards for 0107/0128 journal-gaps: creates LP tables if absent.
 
--- ════════════════════════════════════════════════════════════════════════════
--- 0. Enums (idempotent)
--- ════════════════════════════════════════════════════════════════════════════
 DO $$ BEGIN
   CREATE TYPE tageszeit AS ENUM ('morgen', 'mittag', 'abend', 'nacht');
 EXCEPTION WHEN duplicate_object THEN null;
@@ -24,11 +18,6 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
--- ════════════════════════════════════════════════════════════════════════════
--- 1. Ensure leistungsplanung_blocks exists (journal-gap guard for 0128)
---    0128_leistungsplanung_blocks_einsaetze.sql was written but never journaled;
---    CREATE TABLE IF NOT EXISTS is a no-op when REPAIR_SQL already ran.
--- ════════════════════════════════════════════════════════════════════════════
 CREATE TABLE IF NOT EXISTS leistungsplanung_blocks (
   id                  text PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id           text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -47,20 +36,11 @@ CREATE INDEX IF NOT EXISTS idx_lp_blocks_lp_id ON leistungsplanung_blocks (leist
 ALTER TABLE leistungsplanung_blocks ENABLE ROW LEVEL SECURITY;
 
 DO $$ BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE tablename = 'leistungsplanung_blocks' AND policyname = 'tenant_isolation'
-  ) THEN
-    EXECUTE $policy$
-      CREATE POLICY tenant_isolation ON leistungsplanung_blocks
-        USING (tenant_id = current_setting('app.current_tenant_id', true))
-    $policy$;
-  END IF;
+  CREATE POLICY tenant_isolation ON leistungsplanung_blocks
+    USING (tenant_id = current_setting('app.current_tenant_id', true));
+EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
--- ════════════════════════════════════════════════════════════════════════════
--- 2. Ensure leistungsplanung_einsaetze exists (journal-gap guard for 0128)
--- ════════════════════════════════════════════════════════════════════════════
 CREATE TABLE IF NOT EXISTS leistungsplanung_einsaetze (
   id                  text PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id           text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -80,53 +60,30 @@ CREATE INDEX IF NOT EXISTS idx_lp_einsaetze_block_id ON leistungsplanung_einsaet
 ALTER TABLE leistungsplanung_einsaetze ENABLE ROW LEVEL SECURITY;
 
 DO $$ BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE tablename = 'leistungsplanung_einsaetze' AND policyname = 'tenant_isolation'
-  ) THEN
-    EXECUTE $policy$
-      CREATE POLICY tenant_isolation ON leistungsplanung_einsaetze
-        USING (tenant_id = current_setting('app.current_tenant_id', true))
-    $policy$;
-  END IF;
+  CREATE POLICY tenant_isolation ON leistungsplanung_einsaetze
+    USING (tenant_id = current_setting('app.current_tenant_id', true));
+EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
--- ════════════════════════════════════════════════════════════════════════════
--- 3. Add tageszeit column to leistungsplanung_blocks
--- ════════════════════════════════════════════════════════════════════════════
 ALTER TABLE leistungsplanung_blocks
-ADD COLUMN IF NOT EXISTS tageszeit tageszeit NOT NULL DEFAULT 'morgen';
+  ADD COLUMN IF NOT EXISTS tageszeit tageszeit NOT NULL DEFAULT 'morgen';
 
--- ════════════════════════════════════════════════════════════════════════════
--- 4. Add name column to leistungsplanung_einsaetze (for editierbarer Card-Name)
--- ════════════════════════════════════════════════════════════════════════════
 ALTER TABLE leistungsplanung_einsaetze
-ADD COLUMN IF NOT EXISTS name text;
+  ADD COLUMN IF NOT EXISTS name text;
 
--- ════════════════════════════════════════════════════════════════════════════
--- 5. Add leistungsplanung_einsatz_id FK to leistungsplanung_positionen
--- ════════════════════════════════════════════════════════════════════════════
 ALTER TABLE leistungsplanung_positionen
-ADD COLUMN IF NOT EXISTS leistungsplanung_einsatz_id text
-  REFERENCES leistungsplanung_einsaetze(id) ON DELETE CASCADE;
+  ADD COLUMN IF NOT EXISTS leistungsplanung_einsatz_id text
+    REFERENCES leistungsplanung_einsaetze(id) ON DELETE CASCADE;
 
 CREATE INDEX IF NOT EXISTS idx_lp_positionen_einsatz_id
   ON leistungsplanung_positionen (leistungsplanung_einsatz_id);
 
--- ════════════════════════════════════════════════════════════════════════════
--- 6. Add kostentraeger to leistungsplanung_positionen (journal-gap guard for 0107)
---    0107_leistungsplanung_care_plan_id_kostentraeger.sql was never journaled.
--- ════════════════════════════════════════════════════════════════════════════
 ALTER TABLE leistungsplanung_positionen
-ADD COLUMN IF NOT EXISTS kostentraeger kostentraeger NOT NULL DEFAULT 'sgb_xi';
+  ADD COLUMN IF NOT EXISTS kostentraeger "public"."kostentraeger" NOT NULL DEFAULT 'sgb_xi';
 
 CREATE INDEX IF NOT EXISTS leistungsplanung_positionen_kostentraeger_idx
   ON leistungsplanung_positionen (kostentraeger);
 
--- ════════════════════════════════════════════════════════════════════════════
--- 7. Add care_plan_id to leistungsplanungen (journal-gap guard for 0107)
---    0107_leistungsplanung_care_plan_id_kostentraeger.sql was never journaled.
--- ════════════════════════════════════════════════════════════════════════════
 ALTER TABLE leistungsplanungen
   ADD COLUMN IF NOT EXISTS care_plan_id text;
 
