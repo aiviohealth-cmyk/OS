@@ -21,7 +21,7 @@ UPDATE "tenants"
   SET "trial_ends_at" = now() + INTERVAL '30 days',
       "subscription_status" = 'trialing',
       "updated_at" = now()
-  WHERE "stripe_customer_id" IS NULL;--> statement-breakpoint
+  WHERE "stripe_customer_id" IS NULL;
 EXCEPTION WHEN others THEN null;
 END $$;
 
