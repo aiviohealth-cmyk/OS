@@ -5,12 +5,12 @@ DO $$ BEGIN CREATE TYPE "public"."annex_type" AS ENUM('A', 'B', 'C', 'D'); EXCEP
 DO $$ BEGIN CREATE TYPE "public"."annex_action" AS ENUM('signed', 'revoked', 'acknowledged'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;--> statement-breakpoint
 
 ALTER TABLE "contracts"
-  ADD COLUMN "annex_a_signed_at" timestamp with time zone,
-  ADD COLUMN "annex_b_signed_at" timestamp with time zone,
-  ADD COLUMN "annex_c_signed_at" timestamp with time zone,
-  ADD COLUMN "annex_d_acknowledged_at" timestamp with time zone;--> statement-breakpoint
+  ADD COLUMN IF NOT EXISTS "annex_a_signed_at" timestamp with time zone,
+  ADD COLUMN IF NOT EXISTS "annex_b_signed_at" timestamp with time zone,
+  ADD COLUMN IF NOT EXISTS "annex_c_signed_at" timestamp with time zone,
+  ADD COLUMN IF NOT EXISTS "annex_d_acknowledged_at" timestamp with time zone;--> statement-breakpoint
 
-CREATE TABLE "annex_audit_log" (
+CREATE TABLE IF NOT EXISTS "annex_audit_log" (
   "id" text PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" text NOT NULL REFERENCES "tenants"("id") ON DELETE CASCADE,
   "contract_id" text NOT NULL REFERENCES "contracts"("id") ON DELETE CASCADE,
@@ -23,7 +23,7 @@ CREATE TABLE "annex_audit_log" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now()
 );--> statement-breakpoint
 
-CREATE INDEX "annex_audit_log_contract_id_idx" ON "annex_audit_log" ("contract_id");--> statement-breakpoint
-CREATE INDEX "annex_audit_log_patient_id_idx" ON "annex_audit_log" ("patient_id");--> statement-breakpoint
-CREATE INDEX "annex_audit_log_tenant_id_idx" ON "annex_audit_log" ("tenant_id");--> statement-breakpoint
-CREATE INDEX "annex_audit_log_created_at_idx" ON "annex_audit_log" ("created_at");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "annex_audit_log_contract_id_idx" ON "annex_audit_log" ("contract_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "annex_audit_log_patient_id_idx" ON "annex_audit_log" ("patient_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "annex_audit_log_tenant_id_idx" ON "annex_audit_log" ("tenant_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "annex_audit_log_created_at_idx" ON "annex_audit_log" ("created_at");--> statement-breakpoint

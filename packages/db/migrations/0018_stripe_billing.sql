@@ -8,19 +8,22 @@ END $$;
 --> statement-breakpoint
 
 ALTER TABLE "tenants"
-  ADD COLUMN "stripe_customer_id" text UNIQUE,
-  ADD COLUMN "stripe_subscription_id" text UNIQUE,
-  ADD COLUMN "subscription_status" "subscription_status",
-  ADD COLUMN "trial_ends_at" timestamp with time zone,
-  ADD COLUMN "current_period_end" timestamp with time zone,
-  ADD COLUMN "grace_period_end" timestamp with time zone;--> statement-breakpoint
+  ADD COLUMN IF NOT EXISTS "stripe_customer_id" text UNIQUE,
+  ADD COLUMN IF NOT EXISTS "stripe_subscription_id" text UNIQUE,
+  ADD COLUMN IF NOT EXISTS "subscription_status" "subscription_status",
+  ADD COLUMN IF NOT EXISTS "trial_ends_at" timestamp with time zone,
+  ADD COLUMN IF NOT EXISTS "current_period_end" timestamp with time zone,
+  ADD COLUMN IF NOT EXISTS "grace_period_end" timestamp with time zone;--> statement-breakpoint
 
 -- Backfill 30-day trial for existing tenants that have no subscription yet
+DO $$ BEGIN
 UPDATE "tenants"
   SET "trial_ends_at" = now() + INTERVAL '30 days',
       "subscription_status" = 'trialing',
       "updated_at" = now()
   WHERE "stripe_customer_id" IS NULL;--> statement-breakpoint
+EXCEPTION WHEN others THEN null;
+END $$;
 
 -- Idempotency store for Stripe webhook events (keyed on Stripe event ID)
 CREATE TABLE IF NOT EXISTS "stripe_webhook_events" (
