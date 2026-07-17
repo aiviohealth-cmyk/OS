@@ -259,12 +259,21 @@ async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
   const singlePlz = args.includes("--plz") ? args[args.indexOf("--plz") + 1] : null;
+  // --plz-digit 0-9: only crawl PLZ codes starting with this digit (matrix-split mode)
+  const plzDigitIdx = args.indexOf("--plz-digit");
+  const plzDigit = plzDigitIdx >= 0 ? args[plzDigitIdx + 1] : null;
   const radiusKm = singlePlz ? 5 : FULL_CRAWL_RADIUS_KM;
 
-  const targets = singlePlz ? [singlePlz] : [...GERMAN_PLZ_LIST];
+  const targets = singlePlz
+    ? [singlePlz]
+    : plzDigit
+      ? GERMAN_PLZ_LIST.filter((plz) => plz.startsWith(plzDigit))
+      : [...GERMAN_PLZ_LIST];
 
   console.log(`KBV API Crawler — ${dryRun ? "DRY RUN" : "LIVE"}`);
-  console.log(`Targets: ${targets.length} PLZ codes | Radius: ${radiusKm}km`);
+  console.log(
+    `Targets: ${targets.length} PLZ codes | Radius: ${radiusKm}km${plzDigit ? ` | Digit filter: ${plzDigit}` : ""}`
+  );
   if (!dryRun) console.log("Writing to doctors_directory...");
   console.log();
 
