@@ -62,6 +62,8 @@ jobs:
           PLAYWRIGHT_BASE_URL: https://staging.orai.care
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
           NEXT_PUBLIC_API_URL: https://staging.orai.care/api
+          VRT_TEST_EMAIL: "gf@aivio.test"
+          VRT_TEST_PASSWORD: ${{ secrets.GF_TEST_PASSWORD }}
 
       - name: Push baselines directly to branch
         if: ${{ github.event.inputs.create_pr != 'true' }}
