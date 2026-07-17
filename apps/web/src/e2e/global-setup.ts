@@ -54,7 +54,7 @@ export default async function globalSetup() {
             retryAfterMs = Number.parseInt(retryAfterHeader, 10) * 1000 + 2000;
           } else {
             const bodyMatch = body.match(/retry in (\d+) second/i);
-            if (bodyMatch) retryAfterMs = Number.parseInt(bodyMatch[1], 10) * 1000 + 2000;
+            if (bodyMatch?.[1]) retryAfterMs = Number.parseInt(bodyMatch[1], 10) * 1000 + 2000;
           }
           console.log(
             `[global-setup] Retryable status ${res.status}, attempt ${attempt + 1}/5 — waiting ${retryAfterMs}ms`
