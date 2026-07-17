@@ -245,7 +245,7 @@ export function Sidebar() {
       ) : (
         <div className="h-12 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <div
-            className="w-8 h-8 rounded-md bg-gray-400 flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
+            className="w-8 h-8 rounded-md bg-[var(--brand-blue)] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
             title={mandantName}
           >
             {mandantInitials}
@@ -262,7 +262,7 @@ export function Sidebar() {
           <div key={group.label}>
             {/* Group label — always rendered, invisible in collapsed as height placeholder */}
             <h3
-              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-2" : "mt-3"} ${!isExpanded ? "invisible" : ""}`}
+              className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-4" : "mt-3"} ${!isExpanded ? "invisible" : ""}`}
             >
               {group.label}
             </h3>
