@@ -3,7 +3,6 @@ import {
   and,
   createTenantDb,
   eq,
-  sql,
   leistungsplanungen,
   leistungsplanungBlocks,
   leistungsplanungEinsaetze,
@@ -254,9 +253,6 @@ export class KlientenLpService {
         eq(leistungsplanungEinsaetze.id, einsatzId),
         eq(leistungsplanungEinsaetze.tenantId, this.tenantId)
       ),
-      with: {
-        block: true,
-      },
     });
 
     if (!original) {

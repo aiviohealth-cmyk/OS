@@ -144,9 +144,9 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
       const body = request.body as any;
 
       try {
-        const service = new KlientenLpService(tenantId);
+        const db = createTenantDb(tenantId);
 
-        const activePlan = await service["db"].query.leistungsplanungen.findFirst({
+        const activePlan = await db.query.leistungsplanungen.findFirst({
           where: and(
             eq(leistungsplanungen.patientId, patientId),
             eq(leistungsplanungen.tenantId, tenantId),
@@ -158,7 +158,7 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
           throw new Error("No approved Leistungsplanung found");
         }
 
-        const [position] = await service["db"]
+        const [position] = await db
           .insert(leistungsplanungPositionen)
           .values({
             tenantId,
