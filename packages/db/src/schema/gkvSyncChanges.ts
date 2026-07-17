@@ -1,7 +1,7 @@
-import { pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 export const gkvSyncChanges = pgTable("gkv_sync_changes", {
-  id: text("id").primaryKey().default("gen_random_uuid()"),
+  id: uuid("id").primaryKey().defaultRandom(),
   gkvIkNummer: varchar("gkv_ik_nummer", { length: 9 }).notNull(),
   gkvName: varchar("gkv_name", { length: 255 }).notNull(),
   fieldName: varchar("field_name", { length: 100 }).notNull(),
