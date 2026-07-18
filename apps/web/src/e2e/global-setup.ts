@@ -36,13 +36,6 @@ export default async function globalSetup() {
   let lastError: Error | undefined;
 
   for (let attempt = 0; attempt < 5; attempt++) {
-    if (attempt > 0) {
-      const backoffMs = Math.min(1000 * 2 ** (attempt - 1), 30000);
-      console.log(
-        `[global-setup] Login attempt ${attempt + 1}/5 — waiting ${backoffMs}ms before retry...`
-      );
-      await new Promise((r) => setTimeout(r, backoffMs));
-    }
     try {
       const res = await fetch(`${apiBase}/api/v1/auth/login`, {
         method: "POST",
@@ -54,7 +47,19 @@ export default async function globalSetup() {
         const body = await res.text();
         lastError = new Error(`Staging auth setup failed — login returned ${res.status}: ${body}`);
         if (res.status === 429 || res.status >= 500) {
-          console.log(`[global-setup] Retryable status ${res.status}, attempt ${attempt + 1}/5`);
+          // Honor Retry-After header or parse seconds from body ("retry in N seconds")
+          let retryAfterMs = Math.min(1000 * 2 ** attempt, 30000);
+          const retryAfterHeader = res.headers.get("retry-after");
+          if (retryAfterHeader) {
+            retryAfterMs = Number.parseInt(retryAfterHeader, 10) * 1000 + 2000;
+          } else {
+            const bodyMatch = body.match(/retry in (\d+) second/i);
+            if (bodyMatch?.[1]) retryAfterMs = Number.parseInt(bodyMatch[1], 10) * 1000 + 2000;
+          }
+          console.log(
+            `[global-setup] Retryable status ${res.status}, attempt ${attempt + 1}/5 — waiting ${retryAfterMs}ms`
+          );
+          await new Promise((r) => setTimeout(r, retryAfterMs));
           continue;
         }
         throw lastError;
@@ -76,9 +81,11 @@ export default async function globalSetup() {
           (err.message.includes("ECONNREFUSED") || err.message.includes("ETIMEDOUT")))
       ) {
         lastError = err as Error;
+        const connBackoffMs = Math.min(1000 * 2 ** attempt, 30000);
         console.log(
-          `[global-setup] Connection error, attempt ${attempt + 1}/5: ${(err as Error).message}`
+          `[global-setup] Connection error, attempt ${attempt + 1}/5: ${(err as Error).message} — waiting ${connBackoffMs}ms`
         );
+        await new Promise((r) => setTimeout(r, connBackoffMs));
         continue;
       }
       throw err;

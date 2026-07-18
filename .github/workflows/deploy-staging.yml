@@ -387,8 +387,8 @@ jobs:
           kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
 
           # Seed demo data (idempotent) — non-blocking: seed failure must not mask a successful deploy
-          # timeout 180: prevents seed from blocking the deploy step for >3 min (staging has accumulated data)
-          timeout 180 kubectl exec -n aivio-staging deployment/aivio-api -- \
+          # timeout 240: prevents seed from blocking the deploy step for >4 min (staging has accumulated data)
+          timeout 240 kubectl exec -n aivio-staging deployment/aivio-api -- \
             node packages/db/dist/seed-demo.js \
             || echo "⚠️  Demo seed failed or timed out (non-blocking) — staging app is live, seed data may be stale."
 

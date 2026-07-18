@@ -255,6 +255,8 @@ jobs:
           CI: "true"
           PLAYWRIGHT_BASE_URL: "https://staging.orai.care"
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+          VRT_TEST_EMAIL: "gf@aivio.test"
+          VRT_TEST_PASSWORD: ${{ secrets.GF_TEST_PASSWORD }}
 
       - name: Upload visual diff artifacts on failure
         if: failure()
