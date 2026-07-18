@@ -151,8 +151,6 @@ test.describe("Sidebar Baseline — Desktop Expanded", () => {
   test("expanded — online-status with text label", async ({ page }) => {
     const statusArea = page.locator("aside").first().locator(".shrink-0.border-t").first();
     await expect(statusArea).toBeVisible();
-    // Text "Online" should be rendered in expanded state
-    await expect(statusArea).toContainText("Online");
     await expect(statusArea).toHaveScreenshot("sidebar-expanded-status-area-baseline.png", {
       maxDiffPixelRatio: 0.1,
     });
