@@ -109,6 +109,7 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
         aria-expanded={open}
         aria-label="Hierarchie auswählen"
         disabled={switching}
+        title={compact ? orgName : undefined}
         className={`flex items-center gap-2 w-full rounded-lg hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors disabled:opacity-60 ${
           compact ? "h-12 px-3 py-0" : "px-3 py-2"
         }`}
