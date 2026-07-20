@@ -30,22 +30,71 @@ export default async function globalSetup() {
     ? (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000")
     : baseURL;
 
-  const res = await fetch(`${apiBase}/api/v1/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  });
+  let accessToken!: string;
+  let refreshToken!: string;
+  let user!: Record<string, unknown>;
+  let lastError: Error | undefined;
 
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Staging auth setup failed — login returned ${res.status}: ${body}`);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const res = await fetch(`${apiBase}/api/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const body = await res.text();
+        lastError = new Error(`Staging auth setup failed — login returned ${res.status}: ${body}`);
+        if (res.status === 429 || res.status >= 500) {
+          // Honor Retry-After header or parse seconds from body ("retry in N seconds")
+          let retryAfterMs = Math.min(1000 * 2 ** attempt, 30000);
+          const retryAfterHeader = res.headers.get("retry-after");
+          if (retryAfterHeader) {
+            retryAfterMs = Number.parseInt(retryAfterHeader, 10) * 1000 + 2000;
+          } else {
+            const bodyMatch = body.match(/retry in (\d+) second/i);
+            if (bodyMatch?.[1]) retryAfterMs = Number.parseInt(bodyMatch[1], 10) * 1000 + 2000;
+          }
+          console.log(
+            `[global-setup] Retryable status ${res.status}, attempt ${attempt + 1}/5 — waiting ${retryAfterMs}ms`
+          );
+          await new Promise((r) => setTimeout(r, retryAfterMs));
+          continue;
+        }
+        throw lastError;
+      }
+
+      const data = (await res.json()) as {
+        accessToken: string;
+        refreshToken: string;
+        user: Record<string, unknown>;
+      };
+      accessToken = data.accessToken;
+      refreshToken = data.refreshToken;
+      user = data.user;
+      break;
+    } catch (err) {
+      if (
+        (err instanceof TypeError && err.message.includes("fetch")) ||
+        (err instanceof Error &&
+          (err.message.includes("ECONNREFUSED") || err.message.includes("ETIMEDOUT")))
+      ) {
+        lastError = err as Error;
+        const connBackoffMs = Math.min(1000 * 2 ** attempt, 30000);
+        console.log(
+          `[global-setup] Connection error, attempt ${attempt + 1}/5: ${(err as Error).message} — waiting ${connBackoffMs}ms`
+        );
+        await new Promise((r) => setTimeout(r, connBackoffMs));
+        continue;
+      }
+      throw err;
+    }
   }
 
-  const { accessToken, refreshToken, user } = (await res.json()) as {
-    accessToken: string;
-    refreshToken: string;
-    user: Record<string, unknown>;
-  };
+  if (!accessToken || !user) {
+    throw lastError ?? new Error("Staging auth setup failed after maximum retries");
+  }
 
   const authDir = path.join(process.cwd(), ".playwright", ".auth");
   fs.mkdirSync(authDir, { recursive: true });

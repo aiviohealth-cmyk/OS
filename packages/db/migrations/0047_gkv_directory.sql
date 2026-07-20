@@ -1,5 +1,5 @@
 -- Create gkv_directory table
-CREATE TABLE gkv_directory (
+CREATE TABLE IF NOT EXISTS gkv_directory (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(255) NOT NULL,
   short_name VARCHAR(100),
@@ -11,5 +11,5 @@ CREATE TABLE gkv_directory (
 );
 
 -- Create indexes
-CREATE INDEX idx_gkv_directory_name ON gkv_directory (name);
-CREATE INDEX idx_gkv_directory_ik ON gkv_directory (ik_nummer);
+CREATE INDEX IF NOT EXISTS idx_gkv_directory_name ON gkv_directory (name);
+CREATE INDEX IF NOT EXISTS idx_gkv_directory_ik ON gkv_directory (ik_nummer);

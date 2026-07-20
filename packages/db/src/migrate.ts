@@ -304,6 +304,15 @@ const REPAIR_SQL = [
   // tenants.doctor_sync_notification_dismissed_at (0124) — GRAAAAAA-9206 journal-gap safety net
   "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS doctor_sync_notification_dismissed_at timestamptz",
   "CREATE INDEX IF NOT EXISTS idx_tenants_doctor_sync_dismissed ON tenants (doctor_sync_notification_dismissed_at)",
+  // tenants TI-Konnektivität (0127) — GRAAAAAA-12298 journal-gap safety net: migration hash recorded but
+  // columns absent on staging (confirmed in CI run 29419695795 + 29424692276); kim_address triggers seed failure
+  "DO $$ BEGIN CREATE TYPE ti_gateway_provider AS ENUM ('rise', 'famedly', 'akquinet', 'eigener'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS kim_address varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS ti_gateway_provider ti_gateway_provider",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS smcb_card_id varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS approved_kassen jsonb DEFAULT '[]'::jsonb",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_name varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_ik varchar(9)",
   // patient_contacts address + marker fields (0109) — GRAAAAAA-8746
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS street varchar(255)",
   "ALTER TABLE patient_contacts ADD COLUMN IF NOT EXISTS postal_code varchar(10)",
@@ -406,6 +415,209 @@ const REPAIR_SQL = [
    (gen_random_uuid(), '951000014', 'Böhm',     'Stefan',   'Dr.', 'Onkologie',        'Onkologie Arnsberg',         'Kirchstraße 55',  '59821', 'Arnsberg', '+49 2931-456789', 'Nordrhein-Westfalen', true),
    (gen_random_uuid(), '951000015', 'Martin',   'Gisela',   'Dr.', 'Anästhesiologie',  'Narkosepraxis Martin',       'Schulstraße 77',  '59821', 'Arnsberg', '+49 2931-567890', 'Nordrhein-Westfalen', true)
    ON CONFLICT (lanr) DO NOTHING`,
+  // TI connectivity columns (GRAAAAAA-12552 / GRAAAAAA-12298) — hash for 0127_ti_connectivity was
+  // recorded on staging DB but SQL never applied (migration-drift); repair idempotently here.
+  "DO $$ BEGIN CREATE TYPE ti_gateway_provider AS ENUM ('rise', 'famedly', 'akquinet', 'eigener'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS kim_address varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS ti_gateway_provider ti_gateway_provider",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS smcb_card_id varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS approved_kassen jsonb DEFAULT '[]'::jsonb",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_name varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_ik varchar(9)",
+  // Qualifikationskatalog (0128-0131 journal-gap: GRAAAAAA-12335) — tables absent on staging
+  "DO $$ BEGIN CREATE TYPE bundesland_type AS ENUM ('BW','BY','BE','BB','HB','HH','HE','MV','NI','NW','RP','SL','SN','ST','SH','TH'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  // qualification_category_type already exists via 0074 repair above — add new values idempotently
+  "ALTER TYPE qualification_category_type ADD VALUE IF NOT EXISTS 'basiskompetenzen'",
+  "ALTER TYPE qualification_category_type ADD VALUE IF NOT EXISTS 'spezialkompetenzen'",
+  "CREATE TABLE IF NOT EXISTS qualifications (id text PRIMARY KEY DEFAULT gen_random_uuid(), bundesland bundesland_type NOT NULL, name varchar(255) NOT NULL, description text, category qualification_category_type NOT NULL DEFAULT 'berufsabschluss', recommended_vollkostensatz_eur_per_hour integer, created_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS idx_qualifications_bundesland ON qualifications (bundesland)",
+  "CREATE INDEX IF NOT EXISTS idx_qualifications_category ON qualifications (category)",
+  "CREATE INDEX IF NOT EXISTS idx_qualifications_name ON qualifications (name)",
+  "CREATE TABLE IF NOT EXISTS employee_qualifications (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, staff_id text NOT NULL REFERENCES staff(id) ON DELETE CASCADE, qualification_id text NOT NULL REFERENCES qualifications(id) ON DELETE CASCADE, issued_at date, expires_at date, certificate_storage_key text, notes text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS idx_employee_qualifications_tenant ON employee_qualifications (tenant_id)",
+  "CREATE INDEX IF NOT EXISTS idx_employee_qualifications_staff ON employee_qualifications (staff_id)",
+  "CREATE INDEX IF NOT EXISTS idx_employee_qualifications_qualification ON employee_qualifications (qualification_id)",
+  "CREATE INDEX IF NOT EXISTS idx_employee_qualifications_expires ON employee_qualifications (expires_at)",
+  "CREATE TABLE IF NOT EXISTS employee_qualification_documents (id text PRIMARY KEY DEFAULT gen_random_uuid(), employee_qualification_id text NOT NULL REFERENCES employee_qualifications(id) ON DELETE CASCADE, storage_key text NOT NULL, filename text NOT NULL, mimetype text, uploaded_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS employee_qualification_documents_employee_qualification_id_idx ON employee_qualification_documents (employee_qualification_id)",
+  "CREATE TABLE IF NOT EXISTS tenant_vollkostensaetze (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, qualification_id text NOT NULL REFERENCES qualifications(id) ON DELETE CASCADE, rate_eur_per_hour integer NOT NULL, gueltig_ab date NOT NULL, gueltig_bis date, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS tenant_vollkostensaetze_tenant_id_idx ON tenant_vollkostensaetze (tenant_id)",
+  "CREATE INDEX IF NOT EXISTS tenant_vollkostensaetze_qualification_id_idx ON tenant_vollkostensaetze (qualification_id)",
+  "CREATE INDEX IF NOT EXISTS tenant_vollkostensaetze_tenant_qualification_idx ON tenant_vollkostensaetze (tenant_id, qualification_id)",
+  "DO $$ BEGIN ALTER TABLE qualifications ADD CONSTRAINT qualifications_bundesland_name_unique UNIQUE (bundesland, name); EXCEPTION WHEN duplicate_table THEN null; WHEN others THEN null; END $$",
+  // Seed 48 Qualifikationsdaten (3 pro Bundesland × 16) — idempotent via ON CONFLICT
+  `INSERT INTO qualifications (bundesland, name, description, recommended_vollkostensatz_eur_per_hour) VALUES
+   ('BW','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',45),
+   ('BW','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',32),
+   ('BW','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',48),
+   ('BY','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',45),
+   ('BY','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',32),
+   ('BY','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',48),
+   ('BE','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',46),
+   ('BE','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',33),
+   ('BE','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',49),
+   ('BB','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',42),
+   ('BB','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',30),
+   ('BB','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',45),
+   ('HB','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',44),
+   ('HB','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',32),
+   ('HB','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',47),
+   ('HH','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',47),
+   ('HH','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',34),
+   ('HH','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',50),
+   ('HE','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',45),
+   ('HE','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',32),
+   ('HE','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',48),
+   ('MV','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',40),
+   ('MV','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',29),
+   ('MV','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',43),
+   ('NI','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',44),
+   ('NI','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',31),
+   ('NI','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',47),
+   ('NW','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',46),
+   ('NW','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',33),
+   ('NW','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',49),
+   ('RP','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',43),
+   ('RP','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',31),
+   ('RP','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',46),
+   ('SL','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',43),
+   ('SL','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',31),
+   ('SL','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',46),
+   ('SN','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',41),
+   ('SN','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',30),
+   ('SN','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',44),
+   ('ST','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',40),
+   ('ST','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',29),
+   ('ST','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',43),
+   ('SH','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',44),
+   ('SH','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',32),
+   ('SH','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',47),
+   ('TH','Examinierte Pflegefachkraft','Abgeschlossene Ausbildung als Pflegefachmann/-frau (3-jährig)',41),
+   ('TH','Pflegefachassistenz','Assistenzkraft in der Pflege mit grundlegender Qualifikation',30),
+   ('TH','Behandlungspflege §37 Abs. 2 SGB V','Qualifikation für Behandlungspflege nach SGB V',44)
+   ON CONFLICT ON CONSTRAINT qualifications_bundesland_name_unique DO NOTHING`,
+  // GRAAAAAA-12731: Seed test LP-Plan for TestLeistungsplan,Maria on staging.
+  // Idempotent: exits early if patient absent (prod) or plan already exists.
+  // Also ensures care_plan_status enum has uppercase values in case of schema drift.
+  `DO $$ BEGIN ALTER TYPE care_plan_status ADD VALUE IF NOT EXISTS 'ACTIVE'; EXCEPTION WHEN OTHERS THEN null; END $$`,
+  `DO $$ BEGIN ALTER TYPE care_plan_status ADD VALUE IF NOT EXISTS 'EXPIRED'; EXCEPTION WHEN OTHERS THEN null; END $$`,
+  `DO $$ BEGIN ALTER TYPE care_plan_status ADD VALUE IF NOT EXISTS 'SUPERSEDED'; EXCEPTION WHEN OTHERS THEN null; END $$`,
+  `DO $$
+DECLARE
+  v_patient_id text := 'eef96ab5-97f0-46f3-8ec9-fd93e5c44d65';
+  v_tenant_id text;
+  v_user_id text;
+BEGIN
+  SELECT tenant_id INTO v_tenant_id FROM patients WHERE id = v_patient_id LIMIT 1;
+  IF v_tenant_id IS NULL THEN RETURN; END IF;
+  IF EXISTS (SELECT 1 FROM care_plans WHERE patient_id = v_patient_id) THEN RETURN; END IF;
+  SELECT id INTO v_user_id FROM users WHERE tenant_id = v_tenant_id LIMIT 1;
+  IF v_user_id IS NULL THEN RETURN; END IF;
+  INSERT INTO care_plans (id, tenant_id, patient_id, valid_from, status, lp_status, plan_source, created_by)
+  VALUES (gen_random_uuid()::text, v_tenant_id, v_patient_id, '2026-07-01', 'ACTIVE', 'draft', 'manuell', v_user_id);
+END $$`,
+  // GRAAAAAA-12682: Seed leistungsplanung + blocks + einsaetze for Maria (eef96ab5) on staging.
+  // Idempotent: exits early if leistungsplanung already exists for this patient OR patient absent.
+  `DO $$
+DECLARE
+  v_patient_id text := 'eef96ab5-97f0-46f3-8ec9-fd93e5c44d65';
+  v_tenant_id text;
+  v_lp_id text;
+  v_block_morgen text;
+  v_block_vormittag text;
+  v_block_abend text;
+BEGIN
+  SELECT tenant_id INTO v_tenant_id FROM patients WHERE id = v_patient_id LIMIT 1;
+  IF v_tenant_id IS NULL THEN RETURN; END IF;
+  IF EXISTS (SELECT 1 FROM leistungsplanungen WHERE patient_id = v_patient_id) THEN RETURN; END IF;
+
+  -- Create leistungsplanung
+  v_lp_id := gen_random_uuid()::text;
+  INSERT INTO leistungsplanungen (id, tenant_id, patient_id, version, status, valid_from)
+  VALUES (v_lp_id, v_tenant_id, v_patient_id, 1, 'entwurf', '2026-07-01');
+
+  -- Create blocks
+  v_block_morgen   := gen_random_uuid()::text;
+  v_block_vormittag := gen_random_uuid()::text;
+  v_block_abend    := gen_random_uuid()::text;
+
+  INSERT INTO leistungsplanung_blocks (id, tenant_id, leistungsplanung_id, name, zeitfenster_start, zeitfenster_end, reihenfolge)
+  VALUES
+    (v_block_morgen,    v_tenant_id, v_lp_id, 'Morgen',    '06:00', '09:00', 1),
+    (v_block_vormittag, v_tenant_id, v_lp_id, 'Vormittag', '09:00', '12:00', 2),
+    (v_block_abend,     v_tenant_id, v_lp_id, 'Abend',     '18:00', '21:00', 4);
+
+  -- Create einsaetze for Morgen block (Mo-Fr, kleine Morgentoilette SGB XI §36)
+  INSERT INTO leistungsplanung_einsaetze (id, tenant_id, block_id, sgb_paragraf, wochentag_bitmask, wunschzeit_typ, reihenfolge)
+  VALUES
+    (gen_random_uuid()::text, v_tenant_id, v_block_morgen, 'SGB XI §36', 31, 'fix', 1),
+    (gen_random_uuid()::text, v_tenant_id, v_block_morgen, 'SGB XI §36', 31, 'flex', 2);
+
+  -- Create einsaetze for Vormittag block (Mo-Sa, SGB XI §36)
+  INSERT INTO leistungsplanung_einsaetze (id, tenant_id, block_id, sgb_paragraf, wochentag_bitmask, wunschzeit_typ, reihenfolge)
+  VALUES
+    (gen_random_uuid()::text, v_tenant_id, v_block_vormittag, 'SGB XI §36', 63, 'flex', 1);
+
+  -- Create einsaetze for Abend block (täglich, Pflegegeld §37)
+  INSERT INTO leistungsplanung_einsaetze (id, tenant_id, block_id, sgb_paragraf, wochentag_bitmask, wunschzeit_typ, reihenfolge)
+  VALUES
+    (gen_random_uuid()::text, v_tenant_id, v_block_abend, 'SGB XI §37', 127, 'fix', 1);
+END $$`,
+  // GRAAAAAA-12775: migrations 0107 + 0127 + 0128 have journal-gaps on staging.
+  // Drizzle SELECT includes ALL schema columns → HTTP 500 if any table/column is absent.
+  // Add everything idempotently: tables first, then column extensions.
+
+  // From 0127: pflegedienst_block_config (mandant-wide default Tageszeit-Blöcke)
+  "CREATE TABLE IF NOT EXISTS pflegedienst_block_config (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, name text NOT NULL, zeitfenster_von text NOT NULL, zeitfenster_bis text NOT NULL, sort_order integer NOT NULL DEFAULT 0, is_aktiviert boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_pflege_block_config_tenant_sort ON pflegedienst_block_config (tenant_id, sort_order)",
+  "ALTER TABLE pflegedienst_block_config ENABLE ROW LEVEL SECURITY",
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'pflegedienst_block_config' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON pflegedienst_block_config USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
+
+  // From 0127: kostentraeger_eigenanteil (Eigenanteil split per patient)
+  "CREATE TABLE IF NOT EXISTS kostentraeger_eigenanteil (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, patient_id text NOT NULL REFERENCES patients(id) ON DELETE CASCADE, kostentraeger_id text NOT NULL REFERENCES kostentraeger(id) ON DELETE RESTRICT, split_type text NOT NULL DEFAULT 'percentage', split_value numeric(10,2) NOT NULL DEFAULT 0, sort_order integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS idx_ktr_eigenanteil_patient ON kostentraeger_eigenanteil (patient_id)",
+  "ALTER TABLE kostentraeger_eigenanteil ENABLE ROW LEVEL SECURITY",
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'kostentraeger_eigenanteil' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON kostentraeger_eigenanteil USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
+
+  // From 0127: extend einsaetze with Wunschzeit fields
+  "ALTER TABLE einsaetze ADD COLUMN IF NOT EXISTS wunschzeit text",
+  "ALTER TABLE einsaetze ADD COLUMN IF NOT EXISTS wunschzeit_typ text DEFAULT 'flex'",
+  "ALTER TABLE einsaetze ADD COLUMN IF NOT EXISTS kundenindividuell boolean NOT NULL DEFAULT false",
+
+  // From 0128: wunschzeit_typ enum (used by leistungsplanung_einsaetze)
+  "DO $$ BEGIN CREATE TYPE wunschzeit_typ AS ENUM ('flex', 'fix'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+
+  // From 0128: leistungsplanung_blocks (LP-version-specific block groupings)
+  "CREATE TABLE IF NOT EXISTS leistungsplanung_blocks (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, leistungsplanung_id text NOT NULL REFERENCES leistungsplanungen(id) ON DELETE CASCADE, name text NOT NULL, zeitfenster_start text NOT NULL, zeitfenster_end text NOT NULL, reihenfolge integer NOT NULL DEFAULT 0, is_custom boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS idx_lp_blocks_lp_id ON leistungsplanung_blocks (leistungsplanung_id)",
+  "ALTER TABLE leistungsplanung_blocks ENABLE ROW LEVEL SECURITY",
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'leistungsplanung_blocks' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON leistungsplanung_blocks USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
+
+  // From 0128: leistungsplanung_einsaetze (LP-version-specific service entries)
+  "CREATE TABLE IF NOT EXISTS leistungsplanung_einsaetze (id text PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, block_id text NOT NULL REFERENCES leistungsplanung_blocks(id) ON DELETE CASCADE, sgb_paragraf text, leistungskomplex_id text REFERENCES leistungskomplexe(id) ON DELETE RESTRICT, wochentag_bitmask integer NOT NULL, wunschzeit text, wunschzeit_typ wunschzeit_typ NOT NULL DEFAULT 'flex', reihenfolge integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS idx_lp_einsaetze_block_id ON leistungsplanung_einsaetze (block_id)",
+  "ALTER TABLE leistungsplanung_einsaetze ENABLE ROW LEVEL SECURITY",
+  "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'leistungsplanung_einsaetze' AND policyname = 'tenant_isolation') THEN EXECUTE $p$ CREATE POLICY tenant_isolation ON leistungsplanung_einsaetze USING (tenant_id = current_setting('app.current_tenant_id', true)) $p$; END IF; END $$",
+
+  // From 0107: care_plan_id on leistungsplanungen
+  // Added without FK reference so this succeeds even if care_plans is created later in migrations.
+  // FK constraint omitted here; the 0107 migration file adds it but was never journaled — REPAIR_SQL
+  // ensures the column always exists so Drizzle schema SELECT * never fails on a fresh DB.
+  "DO $$ BEGIN ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS care_plan_id text; EXCEPTION WHEN OTHERS THEN null; END $$",
+  "CREATE INDEX IF NOT EXISTS leistungsplanungen_care_plan_id_idx ON leistungsplanungen (care_plan_id)",
+
+  // From 0127: signature/KV/pflegevertrag tracking on leistungsplanungen
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_status text DEFAULT 'none'",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_generated_at timestamptz",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS pflegevertrag_generated_at timestamptz",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_recipient jsonb",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signature_document_type text DEFAULT 'kv'",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signed_document_id text",
+
+  // From 0128: kv_status + signatur_token on leistungsplanungen
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_status text DEFAULT 'entwurf'",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_token text",
+  "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_expires_at timestamptz",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

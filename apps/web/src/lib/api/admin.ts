@@ -127,6 +127,80 @@ export async function deleteIcd10Code(code: string): Promise<void> {
   return apiClient.delete(`/api/v1/admin/icd10-codes/${code}`);
 }
 
+export interface GkvOutdatedEntry {
+  changeId: string;
+  gkvIkNummer: string;
+  gkvName: string;
+  fieldName: string;
+  oldValue: string | null;
+  newValue: string | null;
+  syncTimestamp: string;
+  affectedKostentraeger: {
+    id: string;
+    name: string;
+    tenantId: string;
+  }[];
+}
+
+export interface GkvOutdatedResponse {
+  outdatedEntries: GkvOutdatedEntry[];
+  totalCount: number;
+}
+
+export interface GkvAcceptChangesResponse {
+  success: boolean;
+  acceptedCount: number;
+  updated: number;
+  entries: {
+    ikNummer: string;
+    updatedFields: string[];
+  }[];
+  message: string;
+}
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
+function getAuthToken(): string | null {
+  return typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+}
+
+function getTenantId(): string | null {
+  return typeof window !== "undefined" ? localStorage.getItem("active-tenant-id") : null;
+}
+
+export async function getGkvOutdatedEntries(): Promise<GkvOutdatedResponse> {
+  const token = getAuthToken();
+  const tenantId = getTenantId();
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (tenantId) headers["x-tenant-id"] = tenantId;
+
+  const res = await fetch(`${API_BASE}/api/gkv/outdated-customer-entries`, {
+    method: "GET",
+    headers,
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function acceptGkvChanges(): Promise<GkvAcceptChangesResponse> {
+  const token = getAuthToken();
+  const tenantId = getTenantId();
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (tenantId) headers["x-tenant-id"] = tenantId;
+
+  const res = await fetch(`${API_BASE}/api/gkv/accept-changes`, {
+    method: "POST",
+    headers,
+    credentials: "include",
+    body: JSON.stringify({ applyToAll: true }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
 // Audit Log
 export interface AuditLogEntry {
   id: string;

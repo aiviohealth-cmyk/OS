@@ -57,6 +57,7 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dienstplanung", label: "Dienstplan", exact: false },
       { href: "/mandanten", label: "Mandanten", exact: false },
+      { href: "/mitarbeitende", label: "Mitarbeitende", exact: false },
       { href: "/abrechnung", label: "Abrechnung", exact: false },
       { href: "/reporting", label: "Reports", exact: false },
       { href: "/settings/mein-pflegedienst", label: "Mein Pflegedienst", exact: false },

@@ -28,7 +28,7 @@ const upsertBodySchema = z.object({
 
 export async function einsatzAssignmentsRoutes(fastify: FastifyInstance) {
   fastify.get(
-    "/v1/patients/:patientId/leistungsplanung/:planId/einsatz-assignments",
+    "/api/v1/patients/:patientId/leistungsplanung/:planId/einsatz-assignments",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
@@ -44,7 +44,7 @@ export async function einsatzAssignmentsRoutes(fastify: FastifyInstance) {
   );
 
   fastify.put(
-    "/v1/patients/:patientId/leistungsplanung/:planId/einsatz-assignments",
+    "/api/v1/patients/:patientId/leistungsplanung/:planId/einsatz-assignments",
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;

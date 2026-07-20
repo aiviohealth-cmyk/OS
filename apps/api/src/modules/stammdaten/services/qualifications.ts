@@ -12,6 +12,7 @@ export interface QualificationCatalogItem {
   bundesland: string;
   name: string;
   description: string | null;
+  category: string;
   recommendedVollkostensatzEurPerHour: number | null;
 }
 
@@ -47,6 +48,7 @@ export class QualificationsService {
       bundesland: row.bundesland as string,
       name: row.name as string,
       description: (row.description as string) ?? null,
+      category: (row.category as string) ?? "berufsabschluss",
       recommendedVollkostensatzEurPerHour: (row.recommendedVollkostensatzEurPerHour ?? null) as
         | number
         | null,

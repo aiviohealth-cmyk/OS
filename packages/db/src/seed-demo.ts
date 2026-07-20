@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema/index.js";
@@ -17,7 +17,7 @@ const DEMO_EMAIL = "board@aivio.test";
 const DEMO_PASSWORD = "AivioDemo2026!";
 
 // DB connection retry logic — prevents ECONNREFUSED errors (GRAAAAAA-7457)
-async function connectWithRetry(maxRetries: number = 30, delayMs: number = 2000): Promise<void> {
+async function connectWithRetry(maxRetries: number = 10, delayMs: number = 2000): Promise<void> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       await client.unsafe("SELECT 1");
@@ -165,6 +165,35 @@ try {
   console.log("✅ patients-0082 columns verified");
 } catch (e) {
   console.error("❌ patients-0082 verification failed — columns still missing:", e);
+  process.exit(1);
+}
+
+// REPAIR_SQL-0127: TI connectivity columns on tenants — migration 0127 records as applied in drizzle
+// journal but ALTER TABLE did not execute on staging DB. Idempotent ADD COLUMN IF NOT EXISTS fix.
+console.log("🔧 Applying tenants-0127 TI connectivity column repair...");
+for (const repairSql of [
+  `DO $$ BEGIN CREATE TYPE ti_gateway_provider AS ENUM ('rise', 'famedly', 'akquinet', 'eigener'); EXCEPTION WHEN duplicate_object THEN null; END $$`,
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS kim_address varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS ti_gateway_provider ti_gateway_provider",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS smcb_card_id varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS approved_kassen jsonb DEFAULT '[]'::jsonb",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_name varchar(255)",
+  "ALTER TABLE tenants ADD COLUMN IF NOT EXISTS billing_agency_ik varchar(9)",
+]) {
+  try {
+    await client.unsafe(repairSql);
+    console.log("  ✅", repairSql.slice(0, 80));
+  } catch (e) {
+    console.error("  ❌ REPAIR FAILED:", repairSql, e);
+  }
+}
+try {
+  await client.unsafe(
+    "SELECT id, kim_address, ti_gateway_provider, smcb_card_id, approved_kassen, billing_agency_name, billing_agency_ik FROM tenants LIMIT 0"
+  );
+  console.log("✅ tenants-0127 columns verified");
+} catch (e) {
+  console.error("❌ tenants-0127 verification failed — columns still missing:", e);
   process.exit(1);
 }
 
@@ -358,23 +387,24 @@ const demoVehicles: schema.NewVehicle[] = [
     status: "active",
   },
 ];
-for (const vehicle of demoVehicles) {
-  const existingVehicle = await db
-    .select({ id: schema.vehicles.id })
-    .from(schema.vehicles)
-    .where(
-      and(
-        eq(schema.vehicles.tenantId, vehicle.tenantId),
-        eq(schema.vehicles.licensePlate, vehicle.licensePlate!)
-      )
+const vehiclePlates = demoVehicles.map((v) => v.licensePlate!);
+const existingVehicles = await db
+  .select({ id: schema.vehicles.id, licensePlate: schema.vehicles.licensePlate })
+  .from(schema.vehicles)
+  .where(
+    and(
+      eq(schema.vehicles.tenantId, effectiveTenantId),
+      vehiclePlates.length > 0 ? inArray(schema.vehicles.licensePlate, vehiclePlates) : undefined!
     )
-    .limit(1);
+  );
+const existingVehiclePlates = new Set(existingVehicles.map((v) => v.licensePlate));
 
-  if (existingVehicle.length === 0) {
+for (const vehicle of demoVehicles) {
+  if (existingVehiclePlates.has(vehicle.licensePlate!)) {
+    console.log(`ℹ️  Demo vehicle already exists: ${vehicle.name} (${vehicle.licensePlate})`);
+  } else {
     await db.insert(schema.vehicles).values(vehicle);
     console.log(`✅ Demo vehicle created: ${vehicle.name} (${vehicle.licensePlate})`);
-  } else {
-    console.log(`ℹ️  Demo vehicle already exists: ${vehicle.name} (${vehicle.licensePlate})`);
   }
 }
 
@@ -540,16 +570,21 @@ const demoSubTenants = [
   { name: "Filiale Dortmund", isActive: true, isDraft: false },
 ];
 
-for (const st of demoSubTenants) {
-  const existingSt = await db
-    .select({ id: schema.subTenants.id })
-    .from(schema.subTenants)
-    .where(
-      and(eq(schema.subTenants.tenantId, effectiveTenantId), eq(schema.subTenants.name, st.name))
+const subTenantNames = demoSubTenants.map((st) => st.name);
+const existingSubTenantRows = await db
+  .select({ id: schema.subTenants.id, name: schema.subTenants.name })
+  .from(schema.subTenants)
+  .where(
+    and(
+      eq(schema.subTenants.tenantId, effectiveTenantId),
+      subTenantNames.length > 0 ? inArray(schema.subTenants.name, subTenantNames) : undefined!
     )
-    .limit(1);
+  );
+const existingSubTenantMap = new Map(existingSubTenantRows.map((r) => [r.name, r.id]));
 
-  if (existingSt.length === 0) {
+for (const st of demoSubTenants) {
+  const existingStId = existingSubTenantMap.get(st.name);
+  if (!existingStId) {
     await db.insert(schema.subTenants).values({
       tenantId: effectiveTenantId,
       name: st.name,
@@ -561,7 +596,7 @@ for (const st of demoSubTenants) {
     await db
       .update(schema.subTenants)
       .set({ isActive: st.isActive, isDraft: st.isDraft })
-      .where(eq(schema.subTenants.id, existingSt[0]!.id));
+      .where(eq(schema.subTenants.id, existingStId));
     console.log(`ℹ️  Teilmandant bereits vorhanden: ${st.name}`);
   }
 }
@@ -733,23 +768,27 @@ const demoStaff = [
   },
 ];
 
-for (const staffData of demoStaff) {
-  const existingStaff = await db
-    .select({ id: schema.staff.id })
-    .from(schema.staff)
-    .where(
-      and(eq(schema.staff.tenantId, staffData.tenantId), eq(schema.staff.email, staffData.email!))
+const staffEmails = demoStaff.map((s) => s.email!);
+const existingStaffRows = await db
+  .select({ id: schema.staff.id, email: schema.staff.email })
+  .from(schema.staff)
+  .where(
+    and(
+      eq(schema.staff.tenantId, effectiveTenantId),
+      staffEmails.length > 0 ? inArray(schema.staff.email, staffEmails) : undefined!
     )
-    .limit(1);
+  );
+const existingStaffEmails = new Set(existingStaffRows.map((r) => r.email));
 
-  if (existingStaff.length === 0) {
+for (const staffData of demoStaff) {
+  if (existingStaffEmails.has(staffData.email!)) {
+    console.log(
+      `ℹ️  Demo staff already exists: ${staffData.firstName} ${staffData.lastName} (${staffData.email})`
+    );
+  } else {
     await db.insert(schema.staff).values(staffData as any);
     console.log(
       `✅ Demo staff created: ${staffData.firstName} ${staffData.lastName} (${staffData.email})`
-    );
-  } else {
-    console.log(
-      `ℹ️  Demo staff already exists: ${staffData.firstName} ${staffData.lastName} (${staffData.email})`
     );
   }
 }

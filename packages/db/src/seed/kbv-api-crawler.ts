@@ -29,6 +29,21 @@ import { db } from "../client.js";
 import { doctorsDirectory } from "../schema/index.js";
 import { sql } from "drizzle-orm";
 import { GERMAN_PLZ_LIST } from "./plz-list.js";
+import { ProxyAgent, setGlobalDispatcher } from "undici";
+
+// Optional Decodo/Smartproxy residential proxy support (GRAAAAAA-12135).
+// Set HTTPS_PROXY env var to a proxy URL (e.g. http://user:pass@gate.decodo.com:10001).
+// Uses undici ProxyAgent so native fetch() routes through the proxy.
+const PROXY_URL = process.env.HTTPS_PROXY || process.env.https_proxy;
+if (PROXY_URL) {
+  try {
+    const { ProxyAgent, setGlobalDispatcher } = await import("undici");
+    setGlobalDispatcher(new ProxyAgent(PROXY_URL));
+    console.log(`[proxy] Routing via ${PROXY_URL.replace(/:[^:@]+@/, ":***@")}`);
+  } catch (e: unknown) {
+    console.warn("[proxy] undici ProxyAgent not available:", (e as Error).message);
+  }
+}
 
 const API_URL = "https://arztsuche.116117.de/api/data";
 const AUTH = "Basic YmRwczpma3I0OTNtdmdfZg==";
@@ -38,6 +53,13 @@ const RETRY_DELAY_MS = 10_000; // 10s backoff on HTTP 500 before retry
 const MAX_RETRIES = 3;
 const BATCH_SIZE = 500;
 const FULL_CRAWL_RADIUS_KM = 8;
+
+// Residential proxy bypasses 116117.de F5 ASM WAF IP block (GRAAAAAA-12135).
+// Set HTTPS_PROXY=http://user:pass@gate.smartproxy.com:10000 in GitHub Actions secrets.
+if (process.env.HTTPS_PROXY) {
+  setGlobalDispatcher(new ProxyAgent(process.env.HTTPS_PROXY));
+  console.log("[proxy] Routing via residential proxy (Smartproxy)");
+}
 
 interface ApiDoctor {
   name: string;
@@ -237,12 +259,21 @@ async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
   const singlePlz = args.includes("--plz") ? args[args.indexOf("--plz") + 1] : null;
+  // --plz-digit 0-9: only crawl PLZ codes starting with this digit (matrix-split mode)
+  const plzDigitIdx = args.indexOf("--plz-digit");
+  const plzDigit = plzDigitIdx >= 0 ? args[plzDigitIdx + 1] : null;
   const radiusKm = singlePlz ? 5 : FULL_CRAWL_RADIUS_KM;
 
-  const targets = singlePlz ? [singlePlz] : [...GERMAN_PLZ_LIST];
+  const targets = singlePlz
+    ? [singlePlz]
+    : plzDigit
+      ? GERMAN_PLZ_LIST.filter((plz) => plz.startsWith(plzDigit))
+      : [...GERMAN_PLZ_LIST];
 
   console.log(`KBV API Crawler — ${dryRun ? "DRY RUN" : "LIVE"}`);
-  console.log(`Targets: ${targets.length} PLZ codes | Radius: ${radiusKm}km`);
+  console.log(
+    `Targets: ${targets.length} PLZ codes | Radius: ${radiusKm}km${plzDigit ? ` | Digit filter: ${plzDigit}` : ""}`
+  );
   if (!dryRun) console.log("Writing to doctors_directory...");
   console.log();
 

@@ -3,7 +3,7 @@
 
 CREATE TYPE "public"."dunning_stage" AS ENUM('overdue', 'mahnung_1', 'mahnung_2', 'inkasso', 'abgeschrieben');--> statement-breakpoint
 
-CREATE TABLE "dunning_cases" (
+CREATE TABLE IF NOT EXISTS "dunning_cases" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id" text NOT NULL,
   "invoice_id" text NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE "dunning_cases" (
   "updated_at" timestamptz NOT NULL DEFAULT now()
 );--> statement-breakpoint
 
-CREATE TABLE "dunning_events" (
+CREATE TABLE IF NOT EXISTS "dunning_events" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "case_id" text NOT NULL,
   "tenant_id" text NOT NULL,
@@ -34,10 +34,10 @@ ALTER TABLE "dunning_cases" ADD CONSTRAINT dunning_cases_tenant_id_fk FOREIGN KE
 ALTER TABLE "dunning_cases" ADD CONSTRAINT dunning_cases_invoice_id_fk FOREIGN KEY ("invoice_id") REFERENCES "invoices"("id") ON DELETE cascade;--> statement-breakpoint
 ALTER TABLE "dunning_events" ADD CONSTRAINT dunning_events_case_id_fk FOREIGN KEY ("case_id") REFERENCES "dunning_cases"("id") ON DELETE cascade;--> statement-breakpoint
 
-CREATE INDEX "dunning_cases_tenant_idx" ON "dunning_cases" ("tenant_id");--> statement-breakpoint
-CREATE INDEX "dunning_cases_invoice_idx" ON "dunning_cases" ("invoice_id");--> statement-breakpoint
-CREATE INDEX "dunning_cases_stage_idx" ON "dunning_cases" ("tenant_id", "stage");--> statement-breakpoint
-CREATE INDEX "dunning_events_case_idx" ON "dunning_events" ("case_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "dunning_cases_tenant_idx" ON "dunning_cases" ("tenant_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "dunning_cases_invoice_idx" ON "dunning_cases" ("invoice_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "dunning_cases_stage_idx" ON "dunning_cases" ("tenant_id", "stage");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "dunning_events_case_idx" ON "dunning_events" ("case_id");--> statement-breakpoint
 
 ALTER TABLE "dunning_cases" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "dunning_events" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint

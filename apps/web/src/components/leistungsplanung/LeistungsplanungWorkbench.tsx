@@ -1,22 +1,13 @@
 "use client";
 
-import {
-  useAddUnverplanteLeistung,
-  useLeistungsplanungen,
-  useLiveBudget,
-  useRemoveUnverplanteLeistung,
-  useUnverplanteLeistungen,
-  useUpdateUnverplanteLeistung,
-} from "@/hooks/useLeistungsplanung";
-import { BarChart3, CalendarDays, FileText, ListChecks, ExternalLink } from "lucide-react";
+import { useLeistungsplanungen, useLiveBudget } from "@/hooks/useLeistungsplanung";
+import { ListChecks, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CreatePlanModal } from "./CreatePlanModal";
-import { EinsatzplanungTab } from "./EinsatzplanungTab";
-import { LiveBudgetPanel } from "./LiveBudgetPanel";
-import { UnverplanteLeistungenPool } from "./UnverplanteLeistungenPool";
-import { getActiveCarePlans } from "@/lib/api/documentation";
-import { useQuery } from "@tanstack/react-query";
+import { TimeBlockWorkbench } from "./TimeBlockWorkbench";
+import { WorkbenchHeaderBar } from "./WorkbenchHeaderBar";
+import { RightSidebar } from "./RightSidebar";
 
 function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   useState(() => {
@@ -31,21 +22,6 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   );
 }
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type WorkbenchTab = "leistungsauswahl" | "einsatzplanung" | "budget" | "kv_vertraege";
-
-const TABS: {
-  id: WorkbenchTab;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: "leistungsauswahl", label: "Leistungsauswahl", icon: ListChecks },
-  { id: "einsatzplanung", label: "Einsatzplanung", icon: CalendarDays },
-  { id: "budget", label: "Budget", icon: BarChart3 },
-  { id: "kv_vertraege", label: "KV & Verträge", icon: FileText },
-];
-
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 interface LeistungsplanungWorkbenchProps {
@@ -57,22 +33,12 @@ export function LeistungsplanungWorkbench({
   patientId,
   bundesland = "NRW",
 }: LeistungsplanungWorkbenchProps) {
-  const [activeTab, setActiveTab] = useState<WorkbenchTab>("leistungsauswahl");
   const [toast, setToast] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
-  // Data: get active plan (first entwurf or freigegeben)
   const { data: planungen } = useLeistungsplanungen(patientId);
   const activePlan = planungen?.[0];
   const planId = activePlan?.id ?? "";
-
-  // Active care plans (Maßnahmenplan-Referenz)
-  const { data: activeCarePlans } = useQuery({
-    queryKey: ["care-plans", "active", patientId],
-    queryFn: () => getActiveCarePlans(patientId),
-    enabled: !!patientId,
-  });
-  const activeCarePlan = activeCarePlans?.[0];
 
   const handleComingSoon = () => {
     setToast("Funktion kommt bald");
@@ -82,29 +48,7 @@ export function LeistungsplanungWorkbench({
     setShowCreateModal(false);
   };
 
-  // Unverplante leistungen
-  const { data: poolLeistungen = [], isLoading: poolLoading } = useUnverplanteLeistungen(
-    patientId,
-    planId
-  );
-  const addMutation = useAddUnverplanteLeistung(patientId, planId);
-  const removeMutation = useRemoveUnverplanteLeistung(patientId, planId);
-  const updateMutation = useUpdateUnverplanteLeistung(patientId, planId);
-
-  // Live budget
-  const { data: liveBudget, isLoading: budgetLoading } = useLiveBudget(patientId, planId);
-
-  const handleAdd = async (input: Parameters<typeof addMutation.mutateAsync>[0]) => {
-    await addMutation.mutateAsync(input);
-  };
-
-  const handleRemove = async (id: string) => {
-    await removeMutation.mutateAsync(id);
-  };
-
-  const handleUpdateKostentraeger = async (id: string, kostentraeger: any) => {
-    await updateMutation.mutateAsync({ id, input: { kostentraeger } });
-  };
+  const { data: liveBudget } = useLiveBudget(patientId, planId);
 
   if (!activePlan) {
     return (
@@ -122,63 +66,43 @@ export function LeistungsplanungWorkbench({
 
   return (
     <div className="space-y-4">
-      {/* Plan status bar */}
-      <PlanStatusBar plan={activePlan} carePlan={activeCarePlan} onComingSoon={handleComingSoon} />
+      {/* NEW: Header Bar with status badges and budget ring */}
+      <WorkbenchHeaderBar
+        versorgungsbeginn={activePlan.validFrom}
+        bearbeiter="Max Mustermann"
+        letzteAenderung={new Date().toLocaleString("de-DE")}
+        planungFreigegeben={activePlan.status === "freigegeben"}
+        unterschriftKlient={false}
+        budgetNutzung={
+          liveBudget
+            ? {
+                used: Object.values(liveBudget).reduce((s, l) => s + l.plannedCents, 0) / 100,
+                total: Object.values(liveBudget).reduce((s, l) => s + l.budgetCents, 0) / 100,
+                remaining: Object.values(liveBudget).reduce((s, l) => s + l.freeCents, 0) / 100,
+              }
+            : undefined
+        }
+      />
 
-      {/* Tab navigation */}
-      <div className="flex gap-1 p-1 bg-gray-100 rounded-xl">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              type="button"
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-all ${
-                isActive ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{tab.label}</span>
-            </button>
-          );
-        })}
+      {/* NEW: 2-column layout with time blocks and right sidebar */}
+      <div className="flex gap-4">
+        {/* Left column: Time blocks (ServiceBlock components) */}
+        <div className="flex-1">
+          <TimeBlockWorkbench patientId={patientId} planId={planId} bundesland={bundesland} />
+        </div>
+
+        {/* Right column: Sidebar with budget, versions, AI optimization */}
+        <RightSidebar
+          patientId={patientId}
+          planId={planId}
+          versions={[]}
+          liveBudget={liveBudget ?? undefined}
+          onCreateKv={handleComingSoon}
+          onAiOptimize={handleComingSoon}
+          onCreateVersion={handleComingSoon}
+        />
       </div>
 
-      {/* Tab content */}
-      {activeTab === "leistungsauswahl" && (
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
-          <UnverplanteLeistungenPool
-            patientId={patientId}
-            planId={planId}
-            leistungen={poolLeistungen}
-            bundesland={bundesland}
-            onAdd={handleAdd}
-            onRemove={handleRemove}
-            onUpdateKostentraeger={handleUpdateKostentraeger}
-            onToast={setToast}
-            isLoading={poolLoading}
-          />
-          <LiveBudgetPanel budget={liveBudget} isLoading={budgetLoading} />
-        </div>
-      )}
-
-      {activeTab === "einsatzplanung" && (
-        <div className="space-y-4">
-          <EinsatzplanungTab
-            patientId={patientId}
-            planId={planId}
-            poolLeistungen={poolLeistungen}
-          />
-        </div>
-      )}
-
-      {activeTab === "budget" && <LiveBudgetPanel budget={liveBudget} isLoading={budgetLoading} />}
-
-      {activeTab === "kv_vertraege" && (
-        <KvVertraegeTab patientId={patientId} planId={planId} onComingSoon={handleComingSoon} />
-      )}
       {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </div>
   );

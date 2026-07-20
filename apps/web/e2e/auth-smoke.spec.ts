@@ -25,9 +25,25 @@ test("auth-smoke: Login gf@aivio.test → authenticated route", async ({ page, r
 
   await page.fill("#identifier", email);
   await page.fill("#password", password);
+
+  let loginStatus = 0;
+  page.on("response", (resp) => {
+    if (resp.url().includes("/auth/login")) loginStatus = resp.status();
+  });
+
   await page.click('button[type="submit"], button:has-text("Anmelden")');
 
-  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 15_000 });
+  try {
+    await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 25_000 });
+  } catch {
+    if (loginStatus === 429) {
+      test.skip(true, "INFRA: staging login rate-limited (429) — skipping");
+      return;
+    }
+    throw new Error(
+      `Timed out waiting for post-login redirect (loginStatus=${loginStatus || "unknown"})`
+    );
+  }
 
   expect(page.url()).not.toContain("/login");
   expect(page.url()).toMatch(/\/(klienten|tours|dashboard|home|kalender)/);

@@ -5,7 +5,7 @@ CREATE TYPE "public"."billing_claim_status" AS ENUM('draft', 'validated', 'submi
 CREATE TYPE "public"."plausibility_severity" AS ENUM('error', 'warning', 'info');--> statement-breakpoint
 
 -- Create billing_periods table
-CREATE TABLE "billing_periods" (
+CREATE TABLE IF NOT EXISTS "billing_periods" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" text NOT NULL,
 	"year" integer NOT NULL,
@@ -21,7 +21,7 @@ ALTER TABLE "billing_periods" ADD CONSTRAINT billing_periods_tenant_id_fk FOREIG
 ALTER TABLE "billing_periods" ADD CONSTRAINT billing_periods_unique_per_tenant UNIQUE("tenant_id", "year", "month");--> statement-breakpoint
 
 -- Create service_records table
-CREATE TABLE "service_records" (
+CREATE TABLE IF NOT EXISTS "service_records" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" text NOT NULL,
 	"patient_id" text NOT NULL,
@@ -44,7 +44,7 @@ ALTER TABLE "service_records" ADD CONSTRAINT service_records_lk_id_fk FOREIGN KE
 ALTER TABLE "service_records" ADD CONSTRAINT service_records_confirmed_by_staff_id_fk FOREIGN KEY ("confirmed_by_staff_id") REFERENCES "staff"("id") ON DELETE set null;--> statement-breakpoint
 
 -- Create dta_files table
-CREATE TABLE "dta_files" (
+CREATE TABLE IF NOT EXISTS "dta_files" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" text NOT NULL,
 	"billing_period_id" text NOT NULL,
@@ -61,7 +61,7 @@ ALTER TABLE "dta_files" ADD CONSTRAINT dta_files_tenant_id_fk FOREIGN KEY ("tena
 ALTER TABLE "dta_files" ADD CONSTRAINT dta_files_billing_period_id_fk FOREIGN KEY ("billing_period_id") REFERENCES "billing_periods"("id") ON DELETE restrict;--> statement-breakpoint
 
 -- Create billing_claims table
-CREATE TABLE "billing_claims" (
+CREATE TABLE IF NOT EXISTS "billing_claims" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" text NOT NULL,
 	"billing_period_id" text NOT NULL,
@@ -84,7 +84,7 @@ ALTER TABLE "billing_claims" ADD CONSTRAINT billing_claims_patient_id_fk FOREIGN
 ALTER TABLE "billing_claims" ADD CONSTRAINT billing_claims_dta_file_id_fk FOREIGN KEY ("dta_file_id") REFERENCES "dta_files"("id") ON DELETE set null;--> statement-breakpoint
 
 -- Create billing_positions table
-CREATE TABLE "billing_positions" (
+CREATE TABLE IF NOT EXISTS "billing_positions" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"claim_id" text NOT NULL,
 	"service_record_id" text NOT NULL,
@@ -100,7 +100,7 @@ ALTER TABLE "billing_positions" ADD CONSTRAINT billing_positions_service_record_
 ALTER TABLE "billing_positions" ADD CONSTRAINT billing_positions_lk_id_fk FOREIGN KEY ("lk_id") REFERENCES "leistungskomplexe"("id") ON DELETE restrict;--> statement-breakpoint
 
 -- Create plausibility_results table
-CREATE TABLE "plausibility_results" (
+CREATE TABLE IF NOT EXISTS "plausibility_results" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"claim_id" text NOT NULL,
 	"rule_id" text NOT NULL,
@@ -116,7 +116,7 @@ CREATE TABLE "plausibility_results" (
 ALTER TABLE "plausibility_results" ADD CONSTRAINT plausibility_results_claim_id_fk FOREIGN KEY ("claim_id") REFERENCES "billing_claims"("id") ON DELETE cascade;--> statement-breakpoint
 
 -- Create rule_engine_configs table
-CREATE TABLE "rule_engine_configs" (
+CREATE TABLE IF NOT EXISTS "rule_engine_configs" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"bundesland" text NOT NULL,
 	"version" text NOT NULL,
@@ -189,7 +189,7 @@ CREATE POLICY "plausibility_results_rls_select" ON "plausibility_results" FOR SE
 	));--> statement-breakpoint
 
 -- Create leistungskomplex_preise table (kostentraeger-specific pricing)
-CREATE TABLE "leistungskomplex_preise" (
+CREATE TABLE IF NOT EXISTS "leistungskomplex_preise" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"lk_id" text NOT NULL,
 	"kostentraeger_ik" text NOT NULL,

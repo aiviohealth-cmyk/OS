@@ -1,6 +1,6 @@
 CREATE TYPE "public"."relationship_type" AS ENUM('legal_guardian', 'power_of_attorney', 'spouse', 'child', 'sibling', 'other_relative', 'friend', 'care_coordinator', 'court', 'chaplain', 'other');
 
-CREATE TABLE "patient_contacts" (
+CREATE TABLE IF NOT EXISTS "patient_contacts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"patient_id" uuid NOT NULL,
 	"organization_id" uuid NOT NULL,

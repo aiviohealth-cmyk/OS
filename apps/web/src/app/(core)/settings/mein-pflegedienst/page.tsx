@@ -9,6 +9,7 @@ import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { StaffList } from "@/components/screens/StaffList";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
+import { getCatalogQualifications } from "@/lib/api/staff";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
 import { useTenant } from "@/contexts/TenantContext";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -119,7 +120,50 @@ interface ImpactPreviewData {
   };
 }
 
-type Tab = "organisation" | "leistungen" | "fuhrpark" | "mitarbeiter" | "ti-abrechnung";
+interface Vollkostensatz {
+  id: string;
+  qualificationId: string;
+  qualificationName: string;
+  rateEurPerHour: number;
+  gueltigAb: string;
+  gueltigBis: string | null;
+  isDefault: boolean;
+}
+
+interface VollkostensatzFormData {
+  qualificationId: string;
+  rateEurPerHour: string;
+  gueltigAb: string;
+  gueltigBis: string;
+}
+
+interface BlockConfig {
+  id: string;
+  name: string;
+  zeitfensterVon: string;
+  zeitfensterBis: string;
+  sortOrder: number;
+  isAktiviert: boolean;
+  tenantId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface BlockConfigFormData {
+  name: string;
+  zeitfensterVon: string;
+  zeitfensterBis: string;
+  isAktiviert: boolean;
+}
+
+type Tab =
+  | "organisation"
+  | "leistungen"
+  | "fuhrpark"
+  | "mitarbeiter"
+  | "ti-abrechnung"
+  | "vollkostensaetze"
+  | "tageszeit-blöcke";
 
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
 
@@ -175,6 +219,8 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
   { key: "mitarbeiter", label: "Mitarbeiter:innen" },
   { key: "ti-abrechnung", label: "TI & Abrechnung" },
+  { key: "vollkostensaetze", label: "Vollkostensätze" },
+  { key: "tageszeit-blöcke", label: "Tageszeit-Blöcke" },
 ];
 
 function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
@@ -2827,6 +2873,15 @@ function MitarbeiterTab({
 }: { onSaved: (msg: string) => void; selectedTenantId: string | null }) {
   return (
     <div className="-mx-4 -mb-4">
+      <div className="mx-4 mb-4 p-4 bg-[var(--brand-mist)] dark:bg-gray-800 rounded-lg border border-[var(--brand-ink)]/20 dark:border-gray-700">
+        <p className="text-sm text-gray-700 dark:text-gray-300">
+          <strong>Qualifikationen und Dokumente</strong> verwalten Sie auf der{" "}
+          <a href="/mitarbeitende" className="text-[var(--brand-ink)] underline font-medium">
+            Mitarbeitende-Seite
+          </a>
+          .
+        </p>
+      </div>
       <StaffList />
     </div>
   );
@@ -3305,6 +3360,624 @@ function TenantSelector({
   );
 }
 
+// ─── Tab: Vollkostensätze ─────────────────────────────────────────────────────
+
+function VollkostensätzeTab({
+  onSaved,
+  selectedTenantId,
+  tenantBundesland,
+}: {
+  onSaved: (msg: string) => void;
+  selectedTenantId: string | null;
+  tenantBundesland?: string;
+}) {
+  const [items, setItems] = useState<Vollkostensatz[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formData, setFormData] = useState<VollkostensatzFormData | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [allQualifications, setAllQualifications] = useState<{ id: string; name: string }[]>([]);
+
+  useEffect(() => {
+    if (!selectedTenantId) return;
+    setLoading(true);
+    apiClient
+      .get<{ data: Vollkostensatz[] }>(`/api/v1/tenants/${selectedTenantId}/vollkostensaetze`)
+      .then((res) => {
+        setItems(res.data || []);
+        const quals = res.data?.map((item) => ({
+          id: item.qualificationId,
+          name: item.qualificationName,
+        }));
+        setAllQualifications(quals || []);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedTenantId]);
+
+  useEffect(() => {
+    if (!tenantBundesland) return;
+    getCatalogQualifications(tenantBundesland)
+      .then((catQuals) => {
+        setAllQualifications((prev) => {
+          const existingIds = new Set(prev.map((q) => q.id));
+          const newQuals = catQuals
+            .filter((q) => !existingIds.has(q.id))
+            .map((q) => ({
+              id: q.id,
+              name: q.name,
+            }));
+          return [...prev, ...newQuals];
+        });
+      })
+      .catch(() => {});
+  }, [tenantBundesland]);
+
+  async function handleCreate() {
+    setFormData({
+      qualificationId: "",
+      rateEurPerHour: "",
+      gueltigAb: new Date().toISOString().split("T")[0]!,
+      gueltigBis: "",
+    });
+    setEditingId(null);
+    setShowModal(true);
+  }
+
+  async function handleEdit(item: Vollkostensatz) {
+    setFormData({
+      qualificationId: item.qualificationId,
+      rateEurPerHour: item.rateEurPerHour.toString(),
+      gueltigAb: new Date(item.gueltigAb).toISOString().split("T")[0]!,
+      gueltigBis: item.gueltigBis ? new Date(item.gueltigBis).toISOString().split("T")[0]! : "",
+    });
+    setEditingId(item.id);
+    setShowModal(true);
+  }
+
+  async function handleDelete(item: Vollkostensatz) {
+    if (!selectedTenantId || !confirm("Diesen Eintrag wirklich löschen?")) return;
+    try {
+      await apiClient.delete(`/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${item.id}`);
+      setItems((prev) => prev.filter((i) => i.id !== item.id));
+      onSaved("Eintrag gelöscht");
+    } catch {
+      onSaved("Fehler beim Löschen");
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!formData || !selectedTenantId) return;
+
+    setSaving(true);
+    try {
+      const payload = {
+        qualificationId: formData.qualificationId,
+        rateEurPerHour: Number.parseFloat(formData.rateEurPerHour.replace(",", ".")),
+        gueltigAb: formData.gueltigAb,
+        gueltigBis: formData.gueltigBis || null,
+      };
+
+      if (editingId) {
+        const result = await apiClient.put<{ data: Vollkostensatz }>(
+          `/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${editingId}`,
+          payload
+        );
+        setItems((prev) => prev.map((i) => (i.id === editingId ? { ...i, ...result.data } : i)));
+        onSaved("Eintrag aktualisiert");
+      } else {
+        const result = await apiClient.post<{ data: Vollkostensatz }>(
+          `/api/v1/tenants/${selectedTenantId}/vollkostensaetze`,
+          payload
+        );
+        setItems((prev) => [...prev, result.data]);
+        onSaved("Eintrag erstellt");
+      }
+      setShowModal(false);
+    } catch {
+      onSaved("Fehler beim Speichern");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleReset(item: Vollkostensatz) {
+    if (!selectedTenantId) return;
+    if (!confirm("Diesen Eintrag auf Standard zurücksetzen?")) return;
+    apiClient
+      .delete(`/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${item.id}`)
+      .then(() => {
+        setItems((prev) =>
+          prev.map((i) =>
+            i.id === item.id ? { ...i, rateEurPerHour: 0, isDefault: true, gueltigBis: null } : i
+          )
+        );
+        onSaved("Auf Standard zurückgesetzt");
+      })
+      .catch(() => {
+        onSaved("Fehler beim Zurücksetzen");
+      });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+            Vollkostensätze
+          </h2>
+          <p className="text-sm text-gray-500">
+            Verwaltung der mandantenspezifischen Vollkostensätze nach Qualifikation
+          </p>
+        </div>
+        <Button type="button" variant="primary" size="sm" onClick={handleCreate}>
+          + Eintrag hinzufügen
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
+      ) : items.length === 0 ? (
+        <div className="py-12 text-center text-gray-400 text-sm">
+          Keine Vollkostensätze vorhanden
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+              <tr>
+                <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Qualifikation
+                </th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Empfehlung
+                </th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Mandanten-Rate
+                </th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Gültig ab
+                </th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Gültig bis
+                </th>
+                <th className="text-center px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
+                  Aktionen
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
+              {items.map((item) => (
+                <tr
+                  key={item.id}
+                  className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                >
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-gray-900 dark:text-gray-50">
+                        {item.qualificationName}
+                      </span>
+                      {item.isDefault && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                          Standard
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
+                    {(item.rateEurPerHour || 0).toFixed(2).replace(".", ",")} €/h
+                  </td>
+                  <td className="text-right px-4 py-3 font-medium text-gray-900 dark:text-gray-50">
+                    {item.isDefault ? (
+                      <span className="text-gray-400">Standard</span>
+                    ) : (
+                      `${item.rateEurPerHour.toFixed(2).replace(".", ",")} €/h`
+                    )}
+                  </td>
+                  <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
+                    {new Date(item.gueltigAb).toLocaleDateString("de-DE")}
+                  </td>
+                  <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
+                    {item.gueltigBis ? new Date(item.gueltigBis).toLocaleDateString("de-DE") : "–"}
+                  </td>
+                  <td className="text-center px-4 py-3">
+                    <div className="flex items-center justify-center gap-2">
+                      {!item.isDefault ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(item)}
+                            className="text-xs text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
+                          >
+                            Bearbeiten
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleReset(item)}
+                            className="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                            title="Auf Standard zurücksetzen"
+                          >
+                            Zurücksetzen
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(item)}
+                          className="text-xs text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
+                        >
+                          Überschreiben
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {showModal && formData && (
+        <Modal
+          isOpen
+          onClose={() => setShowModal(false)}
+          title={editingId ? "Eintrag bearbeiten" : "Neuer Eintrag"}
+          footer={
+            <div className="flex gap-2 justify-end">
+              <Button type="button" variant="secondary" onClick={() => setShowModal(false)}>
+                Abbrechen
+              </Button>
+              <Button type="submit" form="vollkostensatz-form" variant="primary" isLoading={saving}>
+                {editingId ? "Speichern" : "Erstellen"}
+              </Button>
+            </div>
+          }
+        >
+          <form id="vollkostensatz-form" onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="qualificationId"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
+                Qualifikation
+              </label>
+              <select
+                id="qualificationId"
+                value={formData.qualificationId}
+                onChange={(e) =>
+                  setFormData((prev) => prev && { ...prev, qualificationId: e.target.value })
+                }
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                required
+              >
+                <option value="">Bitte wählen…</option>
+                {allQualifications.map((qual) => (
+                  <option key={qual.id} value={qual.id}>
+                    {qual.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="rateEurPerHour"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >
+                  Rate (€/h)
+                </label>
+                <input
+                  id="rateEurPerHour"
+                  type="number"
+                  step="0.01"
+                  value={formData.rateEurPerHour}
+                  onChange={(e) =>
+                    setFormData((prev) => prev && { ...prev, rateEurPerHour: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  required
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="gueltigAb"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >
+                  Gültig ab
+                </label>
+                <input
+                  id="gueltigAb"
+                  type="date"
+                  value={formData.gueltigAb}
+                  onChange={(e) =>
+                    setFormData((prev) => prev && { ...prev, gueltigAb: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <label
+                htmlFor="gueltigBis"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
+                Gültig bis (optional)
+              </label>
+              <input
+                id="gueltigBis"
+                type="date"
+                value={formData.gueltigBis}
+                onChange={(e) =>
+                  setFormData((prev) => prev && { ...prev, gueltigBis: e.target.value })
+                }
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+              />
+            </div>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ─── Tab: Tageszeit-Blöcke ───────────────────────────────────────────────────
+
+function TagesblöckeTab({
+  onSaved,
+  selectedTenantId,
+}: {
+  onSaved: (msg: string) => void;
+  selectedTenantId: string | null;
+}) {
+  const [items, setItems] = useState<BlockConfig[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newBlock, setNewBlock] = useState<BlockConfigFormData>({
+    name: "",
+    zeitfensterVon: "08:00",
+    zeitfensterBis: "12:00",
+    isAktiviert: true,
+  });
+
+  useEffect(() => {
+    if (!selectedTenantId) return;
+    setLoading(true);
+    apiClient
+      .get<BlockConfig[]>(`/api/v1/companies/${selectedTenantId}/leistungsplanung-config`)
+      .then((data) => setItems(data || []))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedTenantId]);
+
+  async function handlePatch(id: string, field: Partial<BlockConfig>) {
+    if (!selectedTenantId) return;
+    setSavingId(id);
+    try {
+      const updated = await apiClient.patch<BlockConfig>(
+        `/api/v1/companies/${selectedTenantId}/leistungsplanung-config/${id}`,
+        field
+      );
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...updated } : i)));
+      onSaved("Gespeichert");
+    } catch {
+      onSaved("Fehler beim Speichern");
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    if (!selectedTenantId || !confirm("Block wirklich löschen?")) return;
+    try {
+      await apiClient.delete(`/api/v1/companies/${selectedTenantId}/leistungsplanung-config/${id}`);
+      setItems((prev) => prev.filter((i) => i.id !== id));
+      onSaved("Block gelöscht");
+    } catch {
+      onSaved("Fehler beim Löschen");
+    }
+  }
+
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedTenantId) return;
+    setAdding(true);
+    try {
+      const created = await apiClient.put<BlockConfig>(
+        `/api/v1/companies/${selectedTenantId}/leistungsplanung-config`,
+        { ...newBlock, sortOrder: items.length }
+      );
+      setItems((prev) => [...prev, created]);
+      setNewBlock({
+        name: "",
+        zeitfensterVon: "08:00",
+        zeitfensterBis: "12:00",
+        isAktiviert: true,
+      });
+      onSaved("Block hinzugefügt");
+    } catch {
+      onSaved("Fehler beim Erstellen");
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  if (loading) {
+    return <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
+          Tageszeit-Blöcke
+        </h2>
+        <p className="text-sm text-gray-500 mt-1">
+          Definieren Sie die Zeitfenster für die Leistungsplanung.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        {items.length === 0 && (
+          <p className="text-sm text-gray-400 py-4 text-center">Noch keine Blöcke definiert.</p>
+        )}
+        {items.map((item) => (
+          <BlockRow
+            key={item.id}
+            item={item}
+            saving={savingId === item.id}
+            onPatch={(field) => handlePatch(item.id, field)}
+            onDelete={() => handleDelete(item.id)}
+          />
+        ))}
+      </div>
+
+      <form
+        onSubmit={handleAdd}
+        className="border border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-4 space-y-3"
+      >
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+          Neuen Block hinzufügen
+        </p>
+        <div className="flex flex-wrap gap-3 items-end">
+          <div className="flex-1 min-w-[140px]">
+            <label
+              htmlFor="new-block-name"
+              className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            >
+              Name
+            </label>
+            <input
+              id="new-block-name"
+              type="text"
+              required
+              value={newBlock.name}
+              onChange={(e) => setNewBlock((p) => ({ ...p, name: e.target.value }))}
+              placeholder="z.B. Frühdienst"
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="new-block-von"
+              className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            >
+              Von
+            </label>
+            <input
+              id="new-block-von"
+              type="time"
+              required
+              value={newBlock.zeitfensterVon}
+              onChange={(e) => setNewBlock((p) => ({ ...p, zeitfensterVon: e.target.value }))}
+              className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="new-block-bis"
+              className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            >
+              Bis
+            </label>
+            <input
+              id="new-block-bis"
+              type="time"
+              required
+              value={newBlock.zeitfensterBis}
+              onChange={(e) => setNewBlock((p) => ({ ...p, zeitfensterBis: e.target.value }))}
+              className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+            />
+          </div>
+          <Button type="submit" variant="primary" isLoading={adding} className="min-h-[44px]">
+            + Block hinzufügen
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function BlockRow({
+  item,
+  saving,
+  onPatch,
+  onDelete,
+}: {
+  item: BlockConfig;
+  saving: boolean;
+  onPatch: (field: Partial<BlockConfig>) => void;
+  onDelete: () => void;
+}) {
+  const [name, setName] = useState(item.name);
+  const [von, setVon] = useState(item.zeitfensterVon);
+  const [bis, setBis] = useState(item.zeitfensterBis);
+
+  return (
+    <div className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+      <input
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onBlur={() => name !== item.name && onPatch({ name })}
+        className="flex-1 min-w-[120px] rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+        aria-label="Name des Blocks"
+      />
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-gray-500">Von</span>
+        <input
+          type="time"
+          value={von}
+          onChange={(e) => setVon(e.target.value)}
+          onBlur={() => von !== item.zeitfensterVon && onPatch({ zeitfensterVon: von })}
+          className="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+          aria-label="Zeitfenster von"
+        />
+        <span className="text-xs text-gray-500">Bis</span>
+        <input
+          type="time"
+          value={bis}
+          onChange={(e) => setBis(e.target.value)}
+          onBlur={() => bis !== item.zeitfensterBis && onPatch({ zeitfensterBis: bis })}
+          className="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+          aria-label="Zeitfenster bis"
+        />
+      </div>
+      <ToggleSwitch
+        checked={item.isAktiviert}
+        onCheckedChange={(v) => onPatch({ isAktiviert: v })}
+        label="Aktiv"
+      />
+      {saving && <span className="text-xs text-gray-400">…</span>}
+      <button
+        type="button"
+        onClick={onDelete}
+        className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+        aria-label="Block löschen"
+      >
+        <svg
+          className="w-4 h-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 function MeinPflegedienstContent({
@@ -3452,6 +4125,16 @@ function MeinPflegedienstContent({
             <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
           )}
           {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
+          {activeTab === "vollkostensaetze" && (
+            <VollkostensätzeTab
+              onSaved={setToast}
+              selectedTenantId={selectedTenantId}
+              tenantBundesland={tenant?.bundesland}
+            />
+          )}
+          {activeTab === "tageszeit-blöcke" && (
+            <TagesblöckeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+          )}
         </div>
       </div>
 

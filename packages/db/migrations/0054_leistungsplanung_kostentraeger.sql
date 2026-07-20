@@ -30,7 +30,7 @@ ALTER TABLE "leistungsplanung_positionen"
 
 -- ── Indexes ──────────────────────────────────────────────────────────────────
 
-CREATE INDEX "idx_lp_positionen_kostentraeger"
+CREATE INDEX IF NOT EXISTS "idx_lp_positionen_kostentraeger"
   ON "leistungsplanung_positionen"("kostentraeger_id")
   WHERE "kostentraeger_id" IS NOT NULL;
 --> statement-breakpoint

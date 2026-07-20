@@ -216,9 +216,55 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 | `POST /api/v1/holdings/:id/tenants` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
 | `DELETE /api/v1/holdings/:id/tenants/:tenantId` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
 
-**Service Layer:** `apps/api/src/modules/holdings/services/holdings.ts`
+### Leistungsplanung API (GRAAAAAA-12249 / GRAAAAAA-12251 / GRAAAAAA-12841)
 
-**Schema:** `packages/db/src/schema/holdings.ts`, `packages/db/src/schema/tenants.ts`
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /v1/patients/:patientId/leistungsplanung` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `POST /v1/patients/:patientId/leistungsplanung` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `PATCH /v1/patients/:patientId/leistungsplanung/:planId` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `GET /v1/patients/:patientId/leistungsplanung/:planId/budget-summary` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `GET /v1/patients/:patientId/leistungsplanung/:planId/unverplante` | `apps/api/src/modules/leistungsplanung/routes/unverplante-leistungen.routes.ts` | Authenticated |
+| `POST /v1/patients/:patientId/leistungsplanung/:planId/unverplante` | `apps/api/src/modules/leistungsplanung/routes/unverplante-leistungen.routes.ts` | Authenticated |
+| `DELETE /v1/patients/:patientId/leistungsplanung/:planId/unverplante/:id` | `apps/api/src/modules/leistungsplanung/routes/unverplante-leistungen.routes.ts` | Authenticated |
+| `PATCH /v1/patients/:patientId/leistungsplanung/:planId/unverplante/:id/reorder` | `apps/api/src/modules/leistungsplanung/routes/unverplante-leistungen.routes.ts` | Authenticated |
+| `GET /v1/patients/:patientId/leistungsplanung/:planId/budget-live` | `apps/api/src/modules/leistungsplanung/routes/unverplante-leistungen.routes.ts` | Authenticated |
+| `GET /v1/patients/:patientId/leistungsplanung/:planId/einsatz-assignments` | `apps/api/src/modules/leistungsplanung/routes/einsatz-assignments.routes.ts` | Authenticated |
+| `PUT /v1/patients/:patientId/leistungsplanung/:planId/einsatz-assignments` | `apps/api/src/modules/leistungsplanung/routes/einsatz-assignments.routes.ts` | Authenticated |
+| `POST /v1/patients/:patientId/leistungsplanung/:planId/kv` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `POST /v1/patients/:patientId/leistungsplanung/:planId/pflegevertrag` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `POST /v1/patients/:patientId/leistungsplanung/:planId/signature-upload` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `GET /api/sign/:token` | `apps/api/src/modules/leistungsplanung/` | Public |
+| `POST /api/sign/:token/confirm` | `apps/api/src/modules/leistungsplanung/` | Public |
+| `GET /v1/patients/:patientId/kostentraeger-eigenanteil` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `POST /v1/patients/:patientId/kostentraeger-eigenanteil` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `PATCH /v1/patients/:patientId/kostentraeger-eigenanteil/:id` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `DELETE /v1/patients/:patientId/kostentraeger-eigenanteil/:id` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `GET /v1/companies/:companyId/leistungsplanung-config` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `PUT /v1/companies/:companyId/leistungsplanung-config` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+| `POST /v1/patients/:patientId/leistungsplanung/:planId/ai-optimize` | `apps/api/src/modules/leistungsplanung/` | Authenticated |
+
+### Klienten-Detail Leistungsplanung API (GRAAAAAA-12841)
+
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /api/klienten/:id/leistungsplanung` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `POST /api/klienten/:id/leistungsplanung` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `PATCH /api/klienten/:id/leistungsplanung/:einsatzId` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `DELETE /api/klienten/:id/leistungsplanung/:einsatzId` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `POST /api/klienten/:id/leistungsplanung/:einsatzId/clone` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `POST /api/klienten/:id/leistungsplanung/:einsatzId/positionen` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `PATCH /api/klienten/:id/leistungsplanung/:einsatzId/positionen/:posId` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `DELETE /api/klienten/:id/leistungsplanung/:einsatzId/positionen/:posId` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `GET /api/klienten/:id/budgets` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `POST /api/klienten/:id/kostenvoranschlag` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+| `GET /api/klienten/:id/kostenvoranschlaege` | `apps/api/src/modules/leistungsplanung/routes/klienten-lp.routes.ts` | Authenticated |
+
+**Service:** `apps/api/src/modules/leistungsplanung/services/KlientenLpService.ts`
+
+**Service Layer:** `apps/api/src/modules/leistungsplanung/services/`
+
+**Schema:** `packages/db/src/schema/leistungsplanungen.ts`, `packages/db/src/schema/einsaetze.ts`, `packages/db/src/schema/pflegedienst_block_config.ts`, `packages/db/src/schema/kostentraeger_eigenanteil.ts`
 
 ### eLNW & EDIFACT (Bundles)
 

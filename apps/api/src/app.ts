@@ -38,7 +38,9 @@ import { registerReportsModule } from "./modules/reports/index.js";
 import { registerReportingModule } from "./modules/reporting/index.js";
 import { registerCareTransitionsModule } from "./modules/care_transitions/index.js";
 import { registerTasksModule } from "./modules/tasks/index.js";
+import { registerGkvModule } from "./modules/gkv/index.js";
 import { EmailDispatchService } from "./modules/email/services/email-dispatch.service.js";
+import orgContextPlugin from "./plugins/org-context.plugin.js";
 
 export interface BuildOptions {
   jwtSecret?: string;
@@ -76,6 +78,7 @@ export async function build(opts: BuildOptions = {}) {
   await app.register(multipart, {
     limits: { fileSize: 10 * 1024 * 1024 },
   });
+  await app.register(orgContextPlugin);
 
   app.decorate("db", db);
 
@@ -89,12 +92,12 @@ export async function build(opts: BuildOptions = {}) {
 
   app.addHook("preHandler", requireActiveBilling);
 
-  app.get("/health", async () => ({
+  app.get("/health", { config: { rateLimit: false } }, async () => ({
     status: "ok",
     version: process.env["npm_package_version"] ?? "0.0.1",
   }));
 
-  app.get("/healthz", async (_, reply) => {
+  app.get("/healthz", { config: { rateLimit: false } }, async (_, reply) => {
     try {
       await db.execute(sql`SELECT 1`);
       return reply.send({ status: "ok", db: "ok" });
@@ -103,7 +106,7 @@ export async function build(opts: BuildOptions = {}) {
     }
   });
 
-  app.get("/readyz", async () => ({ status: "ready" }));
+  app.get("/readyz", { config: { rateLimit: false } }, async () => ({ status: "ready" }));
 
   app.get("/metrics", async (_, reply) => {
     reply.header("Content-Type", register.contentType);
@@ -163,6 +166,7 @@ export async function build(opts: BuildOptions = {}) {
   await registerReportingModule(app);
   await registerTasksModule(app);
   await registerCareTransitionsModule(app);
+  await registerGkvModule(app);
 
   return app;
 }

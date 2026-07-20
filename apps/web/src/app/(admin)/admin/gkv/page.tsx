@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import type { GkvEntry } from "@/lib/api/admin";
 import { getGkvDirectory, createGkvEntry, updateGkvEntry, deleteGkvEntry } from "@/lib/api/admin";
 import { ConfirmationDialog } from "@/components/admin/ConfirmationDialog";
+import { GkvOutdatedHintBanner } from "@/components/admin/GkvOutdatedHintBanner";
 import { toast } from "@/components/ui/Toaster";
 
 type GkvFormState = Omit<GkvEntry, "id">;
@@ -142,6 +143,9 @@ export default function GkvDirectoryPage() {
           + Neuer Eintrag
         </button>
       </div>
+
+      {/* Outdated Customer Data Hint */}
+      <GkvOutdatedHintBanner />
 
       {/* Search */}
       <div className="mb-4">
