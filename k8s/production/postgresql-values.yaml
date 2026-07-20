@@ -18,3 +18,15 @@ primary:
     # Raised from 50 to 200: crash-looping API pods exhaust slots via stale connections
     # before migration pod can connect (PG 53300). 200 is safe with 256MB shared_buffers + 2Gi limit.
     max_connections = 200
+    # GRAAAAAA-12440: Aggressive autovacuum to prevent table bloat from dead tuples
+    # pg_dump was running 3h+ (normal: 2min) due to massive dead-tuple accumulation
+    # Default thresholds (20%/50) are too conservative for high-churn tables
+    autovacuum = on
+    autovacuum_max_workers = 4
+    autovacuum_naptime = 30s
+    autovacuum_vacuum_threshold = 1000
+    autovacuum_vacuum_scale_factor = 0.05
+    autovacuum_analyze_threshold = 500
+    autovacuum_analyze_scale_factor = 0.02
+    autovacuum_vacuum_cost_delay = 5ms
+    autovacuum_vacuum_cost_limit = 800

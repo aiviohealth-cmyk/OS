@@ -1,0 +1,86 @@
+name: Production DB Backup — pg_dump with Lock Timeout (GRAAAAAA-12440)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Hourly backups
+    - cron: '9 * * * *'
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  DEPLOY_HOST: 178.104.244.149
+  BACKUP_ROOT: /var/backups/postgres
+  LOCK_WAIT_TIMEOUT: 30
+
+jobs:
+  pgdump-backup:
+    name: pg_dump backup with lock-wait-timeout
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run pg_dump backup via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.PROD_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 900s
+          script: |
+            set -e
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            TIMESTAMP=$(date -u +'%Y%m%dT%H%M%SZ')
+            BACKUP_DIR="${BACKUP_ROOT}/hourly"
+            BACKUP_FILE="${BACKUP_DIR}/aivio_production_${TIMESTAMP}.dump"
+            
+            echo "=== GRAAAAAA-12440: pg_dump backup ==="
+            echo "=== $(date -u +'%Y-%m-%dT%H:%M:%SZ') ==="
+            echo "Backup file: ${BACKUP_FILE}"
+            echo "Lock wait timeout: ${LOCK_WAIT_TIMEOUT}s"
+
+            mkdir -p "${BACKUP_DIR}"
+
+            echo "=== Step 1: Check for hung backup ==="
+            if pgrep -f "pg_dump.*aivio_production" > /dev/null 2>&1; then
+              echo "WARNING: Existing pg_dump process still running"
+              ps aux | grep "pg_dump.*aivio_production" | grep -v grep || true
+              echo "Skipping this backup cycle to avoid pile-up"
+              exit 0
+            fi
+
+            echo "=== Step 2: Run pg_dump ==="
+            kubectl exec -n aivio-production aivio-pg-postgresql-0 -- \
+              pg_dump -U aivio -d aivio_production \
+                --lock-wait-timeout=${LOCK_WAIT_TIMEOUT} \
+                --no-owner --no-acl \
+                --compress=0 \
+              > "${BACKUP_FILE}.tmp"
+            
+            echo "=== Step 3: Verify backup integrity ==="
+            BACKUP_SIZE=$(stat -c%s "${BACKUP_FILE}.tmp" 2>/dev/null || echo 0)
+            echo "Backup size: ${BACKUP_SIZE} bytes"
+            
+            if [ "$BACKUP_SIZE" -lt 1024 ]; then
+              echo "ERROR: Backup too small (${BACKUP_SIZE} bytes), likely failed"
+              rm -f "${BACKUP_FILE}.tmp"
+              exit 1
+            fi
+            
+            # Verify SQL ends with proper footer
+            if ! tail -c 200 "${BACKUP_FILE}.tmp" | grep -q "PostgreSQL database dump complete"; then
+              echo "ERROR: Backup missing PostgreSQL dump complete footer — truncated or incomplete"
+              rm -f "${BACKUP_FILE}.tmp"
+              exit 1
+            fi
+            
+            mv "${BACKUP_FILE}.tmp" "${BACKUP_FILE}"
+            echo "Backup verified and saved: ${BACKUP_FILE}"
+
+            echo "=== Step 4: Clean up old backups (keep 48 hourly, 30 daily, 12 monthly) ==="
+            ls -t "${BACKUP_DIR}"/aivio_production_*.dump 2>/dev/null | tail -n +49 | xargs -r rm -f
+            ls -t "${BACKUP_ROOT}/daily"/aivio_production_*.dump 2>/dev/null | tail -n +31 | xargs -r rm -f
+            ls -t "${BACKUP_ROOT}/monthly"/aivio_production_*.dump 2>/dev/null | tail -n +13 | xargs -r rm -f
+
+            echo "=== $(date -u +'%Y-%m-%dT%H:%M:%SZ') — Backup complete ==="
