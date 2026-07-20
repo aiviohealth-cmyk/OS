@@ -109,6 +109,7 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
         aria-expanded={open}
         aria-label="Hierarchie auswählen"
         disabled={switching}
+        title={compact ? orgName : undefined}
         className={`flex items-center gap-2 w-full rounded-lg hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors disabled:opacity-60 ${
           compact ? "h-12 px-3 py-0" : "px-3 py-2"
         }`}
@@ -118,15 +119,24 @@ export function HierarchyDropdown({ compact = false }: HierarchyDropdownProps) {
         </span>
         <div className={`flex-1 text-left min-w-0 ${compact ? "truncate" : ""}`}>
           {compact ? (
-            <div className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]">
+            <div
+              className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]"
+              title={!switching ? orgName : undefined}
+            >
               {switching ? "Wechselt…" : orgName}
             </div>
           ) : (
             <>
-              <div className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]">
+              <div
+                className="text-sm font-medium truncate text-gray-900 dark:text-[var(--text-primary)]"
+                title={!switching ? orgName : undefined}
+              >
                 {switching ? "Wechselt…" : orgName}
               </div>
-              <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+              <div
+                className="text-xs text-gray-500 dark:text-gray-400 truncate"
+                title={!switching ? locationLabel : undefined}
+              >
                 {locationLabel}
               </div>
             </>

@@ -1,4 +1,4 @@
-CREATE TABLE "patient_assessments" (
+CREATE TABLE IF NOT EXISTS "patient_assessments" (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id TEXT NOT NULL REFERENCES "public"."tenants"("id") ON DELETE CASCADE,
   patient_id TEXT NOT NULL REFERENCES "public"."patients"("id") ON DELETE CASCADE,
@@ -10,4 +10,4 @@ CREATE TABLE "patient_assessments" (
   notizen TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX ON "patient_assessments"(tenant_id, patient_id, assessment_type, assessment_datum DESC);
+CREATE INDEX IF NOT EXISTS idx_patient_assessments_lookup ON "patient_assessments"(tenant_id, patient_id, assessment_type, assessment_datum DESC);

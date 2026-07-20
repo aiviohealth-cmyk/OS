@@ -210,7 +210,6 @@ test.describe("Sidebar Baseline — Mandantenauswahl Dropdown", () => {
 // ---------------------------------------------------------------------------
 test.describe("Sidebar Baseline — Tablet 768×1024", () => {
   test.use({ viewport: { width: 768, height: 1024 } });
-  test.setTimeout(120_000);
 
   test.beforeEach(async ({ page }) => {
     await login(page);
