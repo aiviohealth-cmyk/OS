@@ -52,6 +52,55 @@ export async function assertAccess(userId: string, targetOrgId: string): Promise
   throw new OrgAccessError();
 }
 
+/**
+ * Resolves tenantId → org_unit UUID and asserts access.
+ * Use in route handlers that scope data by tenant_id (not org_unit_id).
+ */
+export async function assertTenantAccess(userId: string, targetTenantId: string): Promise<void> {
+  const isSuperAdmin = await userIdHasSuperAdmin(userId);
+  if (isSuperAdmin) return;
+
+  const [orgUnit] = await db
+    .select({ id: orgUnits.id })
+    .from(orgUnits)
+    .where(sql`${orgUnits.kind} = ${"tenant"} AND ${orgUnits.refId} = ${targetTenantId}`)
+    .limit(1);
+
+  if (!orgUnit) throw new OrgAccessError("Access denied: tenant not found in org hierarchy");
+
+  const accessibleIds = await getAccessibleOrgIds(userId);
+  if (accessibleIds.includes(orgUnit.id)) return;
+
+  throw new OrgAccessError();
+}
+
+/**
+ * Returns all tenantIds (refIds of tenant-kind org units) accessible to the user.
+ * Use for list queries that filter by tenantId instead of orgUnitId.
+ */
+export async function getAccessibleTenantIds(userId: string): Promise<string[]> {
+  const isSuperAdmin = await userIdHasSuperAdmin(userId);
+  if (isSuperAdmin) {
+    const tenants = await db
+      .select({ refId: orgUnits.refId })
+      .from(orgUnits)
+      .where(sql`${orgUnits.kind} = ${"tenant"} AND ${orgUnits.refId} IS NOT NULL`);
+    return tenants.map((r) => r.refId!);
+  }
+
+  const accessibleOrgIds = await getAccessibleOrgIds(userId);
+  if (accessibleOrgIds.length === 0) return [];
+
+  const tenants = await db
+    .select({ refId: orgUnits.refId })
+    .from(orgUnits)
+    .where(
+      sql`${orgUnits.kind} = ${"tenant"} AND ${orgUnits.refId} IS NOT NULL AND ${orgUnits.id} IN ${sql.join(accessibleOrgIds.map((id) => sql`${id}`))}`
+    );
+
+  return tenants.map((r) => r.refId!);
+}
+
 export async function getAccessibleOrgIds(userId: string): Promise<string[]> {
   const isSuperAdmin = await userIdHasSuperAdmin(userId);
   if (isSuperAdmin) {

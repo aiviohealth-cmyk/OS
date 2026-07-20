@@ -1,6 +1,8 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
+import { db, eq, leistungsplanungen } from "@orai/db";
 import { z } from "zod";
+import { OrgAccessError, assertTenantAccess } from "../../../lib/org-access-policy.js";
 import { EstimatesService } from "../services/estimates.js";
 import { LeistungsplanungService } from "../services/leistungsplanung.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
@@ -83,13 +85,35 @@ export async function leistungsplanungenRoutes(fastify: FastifyInstance) {
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
+      const userId = request.user?.sub;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { id } = request.params as { id: string };
-      const svc = new LeistungsplanungService(tenantId);
-      const result = await svc.getWithPositionen(id);
-      if (!result) return reply.status(404).send({ error: "Not found" });
-      return reply.send(result);
+      try {
+        const { id } = request.params as { id: string };
+        const svc = new LeistungsplanungService(tenantId);
+        const result = await svc.getWithPositionen(id);
+        if (!result) {
+          const [crossTenant] = await db
+            .select({ tenantId: leistungsplanungen.tenantId })
+            .from(leistungsplanungen)
+            .where(eq(leistungsplanungen.id, id))
+            .limit(1);
+
+          if (crossTenant) {
+            await assertTenantAccess(userId, crossTenant.tenantId);
+          }
+
+          return reply.status(404).send({ error: "Not found" });
+        }
+        return reply.send(result);
+      } catch (error) {
+        if (error instanceof OrgAccessError) {
+          return reply.status(403).send({
+            error: { code: error.code, message: error.message },
+          });
+        }
+        return reply.status(400).send({ error: String(error) });
+      }
     }
   );
 
