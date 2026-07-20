@@ -1,6 +1,8 @@
 // @ts-nocheck
 import type { FastifyInstance } from "fastify";
+import { db, eq, pflegevertraege } from "@orai/db";
 import { z } from "zod";
+import { OrgAccessError, assertTenantAccess } from "../../../lib/org-access-policy.js";
 import { AnnexPdfService } from "../services/annex-pdf.js";
 import { PdfGeneratorService } from "../services/pdf-generator.js";
 import { PflegevertragService } from "../services/pflegevertraege.js";
@@ -62,13 +64,35 @@ export async function pflegevertraegeRoutes(fastify: FastifyInstance) {
     { onRequest: [fastify.authenticate] },
     async (request, reply) => {
       const tenantId = request.user?.tenantId;
+      const userId = request.user?.sub;
       if (!tenantId) return reply.status(401).send({ error: "Unauthorized" });
 
-      const { id } = request.params as { id: string };
-      const svc = new PflegevertragService(tenantId);
-      const contract = await svc.getWithLeistungen(id);
-      if (!contract) return reply.status(404).send({ error: "Not found" });
-      return reply.send(contract);
+      try {
+        const { id } = request.params as { id: string };
+        const svc = new PflegevertragService(tenantId);
+        const contract = await svc.getWithLeistungen(id);
+        if (!contract) {
+          const [crossTenant] = await db
+            .select({ tenantId: pflegevertraege.tenantId })
+            .from(pflegevertraege)
+            .where(eq(pflegevertraege.id, id))
+            .limit(1);
+
+          if (crossTenant) {
+            await assertTenantAccess(userId, crossTenant.tenantId);
+          }
+
+          return reply.status(404).send({ error: "Not found" });
+        }
+        return reply.send(contract);
+      } catch (error) {
+        if (error instanceof OrgAccessError) {
+          return reply.status(403).send({
+            error: { code: error.code, message: error.message },
+          });
+        }
+        return reply.status(400).send({ error: String(error) });
+      }
     }
   );
 
