@@ -71,7 +71,11 @@ jobs:
         # Run crawler on the GH Actions runner (not staging k8s) to avoid
         # 116117.de blocking the staging server IP after high-volume crawl runs.
         # Tunnel Postgres from staging k8s to localhost via SSH.
+        # Stagger by PLZ digit to avoid overwhelming sshd MaxStartups (10 concurrent shards).
         run: |
+          DIGIT="${{ matrix.plz_digit }}"
+          sleep $(( ${DIGIT:-0} * 6 ))
+
           RAW_DB_URL=$(ssh -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
             root@${{ env.DEPLOY_HOST }} \
@@ -127,8 +131,10 @@ jobs:
         env:
           PLZ_SINGLE: ${{ inputs.plz_single }}
           PLZ_DIGIT: ${{ matrix.plz_digit }}
-          # HTTPS_PROXY intentionally omitted: matrix-split uses direct GH runner IPs,
-          # no proxy needed. Setting HTTPS_PROXY here breaks pnpm dlx (407 from proxy on npm registry).
+          # HTTPS_PROXY scoped to this step only — pnpm install/setup steps are unaffected.
+          # db:crawl-kbv now uses local tsx devDep (not pnpm dlx), so no 407 on npm registry.
+          # Residential proxy bypasses 116117.de F5 ASM WAF that blocks GH Actions IPs (HTTP 500).
+          HTTPS_PROXY: ${{ secrets.HTTPS_PROXY }}
         run: |
           set +e
 
