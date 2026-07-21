@@ -88,6 +88,16 @@ export class KimService {
     });
   }
 
+  async getSent(db: TenantDb, tenantId: TenantId) {
+    return db.query.tiKimNachrichten.findMany({
+      where: and(
+        eq(tiKimNachrichten.tenantId, tenantId),
+        eq(tiKimNachrichten.richtung, "outbound")
+      ),
+      orderBy: [desc(tiKimNachrichten.createdAt)],
+    });
+  }
+
   async syncInbox(db: TenantDb, tenantId: TenantId) {
     const einrichtung = await db.query.tiEinrichtungen.findFirst({
       where: eq(tiEinrichtungen.tenantId, tenantId),

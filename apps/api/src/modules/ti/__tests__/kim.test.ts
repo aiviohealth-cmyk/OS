@@ -125,4 +125,13 @@ describe("KimService", () => {
       expect(Array.isArray(inbox)).toBe(true);
     });
   });
+
+  describe("getSent", () => {
+    it("returns outbound messages from local store", async () => {
+      const svc = new KimService(new StubTiGatewayAdapter());
+      const sent = await svc.getSent(tenantDb, TENANT_ID);
+      expect(Array.isArray(sent)).toBe(true);
+      for (const m of sent) expect(m.richtung).toBe("outbound");
+    });
+  });
 });
