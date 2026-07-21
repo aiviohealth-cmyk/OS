@@ -15,6 +15,13 @@
       "when": 1778742000000,
       "tag": "0001_stammeinsaetze",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1752518400000,
+      "tag": "0084_kim_dienstkennung",
+      "breakpoints": true
     }
   ]
 }
