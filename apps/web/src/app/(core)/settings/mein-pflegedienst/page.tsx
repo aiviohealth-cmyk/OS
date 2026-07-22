@@ -219,7 +219,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "fuhrpark", label: "Fuhrparkverwaltung" },
   { key: "mitarbeiter", label: "Mitarbeiter:innen" },
   { key: "ti-abrechnung", label: "TI & Abrechnung" },
-  { key: "vollkostensaetze", label: "Vollkostensätze" },
+  { key: "vollkostensaetze", label: "Qualifikationskatalog" },
   { key: "tageszeit-blöcke", label: "Tageszeit-Blöcke" },
 ];
 
@@ -3360,9 +3360,9 @@ function TenantSelector({
   );
 }
 
-// ─── Tab: Vollkostensätze ─────────────────────────────────────────────────────
+// ─── Tab: Qualifikationskatalog ──────────────────────────────────────────────
 
-function VollkostensätzeTab({
+function QualifikationskatalogTab({
   onSaved,
   selectedTenantId,
   tenantBundesland,
@@ -3506,7 +3506,7 @@ function VollkostensätzeTab({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
-            Vollkostensätze
+            Qualifikationskatalog
           </h2>
           <p className="text-sm text-gray-500">
             Verwaltung der mandantenspezifischen Vollkostensätze nach Qualifikation
@@ -3521,7 +3521,7 @@ function VollkostensätzeTab({
         <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
       ) : items.length === 0 ? (
         <div className="py-12 text-center text-gray-400 text-sm">
-          Keine Vollkostensätze vorhanden
+          Keine Einträge im Qualifikationskatalog vorhanden
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
@@ -4126,7 +4126,7 @@ function MeinPflegedienstContent({
           )}
           {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
           {activeTab === "vollkostensaetze" && (
-            <VollkostensätzeTab
+            <QualifikationskatalogTab
               onSaved={setToast}
               selectedTenantId={selectedTenantId}
               tenantBundesland={tenant?.bundesland}

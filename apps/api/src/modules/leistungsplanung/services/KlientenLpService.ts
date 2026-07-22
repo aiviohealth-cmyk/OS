@@ -106,6 +106,7 @@ export class KlientenLpService {
 
     for (const block of blocks) {
       const tageszeit = block.tageszeit as keyof typeof result.tageszeiten;
+      if (!result.tageszeiten[tageszeit]) continue;
       result.tageszeiten[tageszeit].blockId = block.id;
 
       const einsaetze = await db.query.leistungsplanungEinsaetze.findMany({
@@ -148,11 +149,23 @@ export class KlientenLpService {
       throw new Error("No approved Leistungsplanung found for this patient");
     }
 
+    const block = await db.query.leistungsplanungBlocks.findFirst({
+      where: and(
+        eq(leistungsplanungBlocks.leistungsplanungId, activePlan.id),
+        eq(leistungsplanungBlocks.tenantId, this.tenantId),
+        eq(leistungsplanungBlocks.tageszeit, sql`${input.blockId}` as any)
+      ),
+    });
+
+    if (!block) {
+      throw new Error(`No block found for tageszeit: ${input.blockId}`);
+    }
+
     const [einsatz] = await db
       .insert(leistungsplanungEinsaetze)
       .values({
         tenantId: this.tenantId,
-        blockId: input.blockId,
+        blockId: block.id,
         name: input.name,
         sgbParagraf: input.sgbParagraf,
         leistungskomplexId: input.leistungskomplexId,

@@ -3,9 +3,10 @@
 import InviteStaffModal from "@/components/mitarbeitende/InviteStaffModal";
 import { EditUserModal } from "@/components/nutzerverwaltung/EditUserModal";
 import { GenerateResetCodeModal } from "@/components/nutzerverwaltung/GenerateResetCodeModal";
+import { EditStaffModal } from "@/components/mitarbeitende/EditStaffModal";
 import { type User, getUsers, updateUserRoles } from "@/lib/api/users";
 import { type StaffMember, getStaffList } from "@/lib/api/staff";
-import { Users, Search, AlertTriangle, Mail, Briefcase, Shield, FileText } from "lucide-react";
+import { Users, Search, AlertTriangle, Mail, Briefcase, Shield } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "../atoms/Button";
@@ -84,18 +85,11 @@ const getRoleShortLabel = (role: string) => {
 interface ProfileCardProps {
   user: User;
   staffMember?: StaffMember & { id: string };
-  onEdit: (user: User) => void;
+  onEdit: (userId: string, staffId?: string) => void;
   onResetCode: (userId: string, userName: string) => void;
-  onViewDetails?: (staffId: string) => void;
 }
 
-const ProfileCard: React.FC<ProfileCardProps> = ({
-  user,
-  staffMember,
-  onEdit,
-  onResetCode,
-  onViewDetails,
-}) => {
+const ProfileCard: React.FC<ProfileCardProps> = ({ user, staffMember, onEdit, onResetCode }) => {
   const roleLabel = ROLE_LABELS[user.role] || user.role;
   const roleShort = getRoleShortLabel(user.role);
 
@@ -174,28 +168,14 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
 
         {/* Actions */}
         <div className="flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
-          <Button size="sm" variant="secondary" className="flex-1" onClick={() => onEdit(user)}>
-            Bearbeiten
-          </Button>
           <Button
             size="sm"
-            variant="ghost"
-            onClick={() => onResetCode(user.id, `${user.firstName} ${user.lastName}`)}
-            aria-label="Reset-Code generieren"
+            variant="secondary"
+            className="flex-1"
+            onClick={() => onEdit(user.id, staffMember?.id)}
           >
-            Reset
+            Profil
           </Button>
-          {onViewDetails && staffMember && (
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => onViewDetails(staffMember.id)}
-              aria-label="Details ansehen"
-              title="Qualifikationen und Dokumente"
-            >
-              <FileText className="w-4 h-4" />
-            </Button>
-          )}
         </div>
       </CardContent>
     </Card>
@@ -211,7 +191,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [staffMembers, setStaffMembers] = useState<(StaffMember & { id: string })[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editingStaffId, setEditingStaffId] = useState<string | null>(null);
   const [resetCodeUserId, setResetCodeUserId] = useState<string | null>(null);
   const [resetCodeUserName, setResetCodeUserName] = useState("");
 
@@ -266,8 +247,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
     setResetCodeUserName("");
   };
 
-  const handleViewDetails = (staffId: string) => {
-    router.push(`/mitarbeitende/${staffId}`);
+  const handleEdit = (userId: string, staffId?: string) => {
+    setEditingUserId(userId);
+    setEditingStaffId(staffId || null);
   };
 
   const getStaffMemberForUser = (userId: string): (StaffMember & { id: string }) | undefined => {
@@ -282,14 +264,29 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         <InviteStaffModal onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
       )}
 
-      {/* Edit User Modal */}
-      {editingUser && (
+      {/* Edit User Modal - for users without staff profile */}
+      {editingUserId && !editingStaffId && (
         <EditUserModal
           isOpen={true}
-          onClose={() => setEditingUser(null)}
-          user={editingUser}
+          onClose={() => {
+            setEditingUserId(null);
+            setEditingStaffId(null);
+          }}
+          user={users.find((u) => u.id === editingUserId)!}
           onUpdated={handleUserUpdated}
           isAdmin={true}
+        />
+      )}
+
+      {/* Edit Staff Modal - for users with staff profile */}
+      {editingStaffId && (
+        <EditStaffModal
+          isOpen={true}
+          onClose={() => {
+            setEditingUserId(null);
+            setEditingStaffId(null);
+          }}
+          staffId={editingStaffId}
         />
       )}
 
@@ -364,9 +361,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   key={user.id}
                   user={user}
                   staffMember={staffMember}
-                  onEdit={setEditingUser}
+                  onEdit={handleEdit}
                   onResetCode={handleResetCode}
-                  onViewDetails={handleViewDetails}
                 />
               );
             })}

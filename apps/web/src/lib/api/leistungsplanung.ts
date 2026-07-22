@@ -436,8 +436,221 @@ export async function deleteKostentraegerEigenanteil(patientId: string, id: stri
   return apiClient.delete<void>(`/api/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`);
 }
 
+// ─── KV / Signatur / Pflegevertrag ──────────────────────────────────────────
+
+export interface CreateKvInput {
+  recipientName?: string;
+  recipientEmail?: string;
+  recipientType?: "patient" | "kontakt" | "other";
+}
+
+export interface KvResponse {
+  token: string;
+  signUrl: string;
+  expiresAt: string;
+}
+
+export async function createKv(
+  patientId: string,
+  planId: string,
+  input: CreateKvInput
+): Promise<KvResponse> {
+  return apiClient.post<KvResponse>(
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/kv`,
+    input
+  );
+}
+
+export async function createPflegevertrag(patientId: string, planId: string): Promise<void> {
+  return apiClient.post<void>(
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/pflegevertrag`,
+    {}
+  );
+}
+
+export async function uploadSignature(patientId: string, planId: string): Promise<void> {
+  return apiClient.post<void>(
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/signature-upload`,
+    {}
+  );
+}
+
+// ─── Update LP Status ────────────────────────────────────────────────────────
+
+export interface UpdateLpStatusInput {
+  status: LpPlanStatus;
+}
+
+export async function updateLpStatus(
+  patientId: string,
+  planId: string,
+  input: UpdateLpStatusInput
+): Promise<LpPlan> {
+  return apiClient.patch<LpPlan>(`/api/v1/patients/${patientId}/leistungsplanung/${planId}`, input);
+}
+
 export {
   getSisAssessmentsByPatientId as getSisAssessments,
   type SisAssessment,
   type SisAssessmentListItem,
 } from "./documentation";
+
+// ─── Klienten Leistungsplanung Endpoints (new API) ────────────────────────────
+
+export interface KlientenLpResponse {
+  tageszeiten: {
+    morgen: { blockId: string; einsaetze: KlientenEinsatz[] };
+    mittag: { blockId: string; einsaetze: KlientenEinsatz[] };
+    abend: { blockId: string; einsaetze: KlientenEinsatz[] };
+    nacht: { blockId: string; einsaetze: KlientenEinsatz[] };
+  };
+}
+
+export interface KlientenEinsatz {
+  id: string;
+  name: string;
+  wunschzeit?: string;
+  wunschzeitTyp?: "fix" | "flexibel";
+  reihenfolge: number;
+  leistungen: KlientenPosition[];
+}
+
+export interface KlientenPosition {
+  id: string;
+  leistungskomplexId: string;
+  leistungName: string;
+  menge: number;
+  einheit: string;
+  budgetArt: string;
+  sgbParagraf?: string;
+}
+
+export interface CreateEinsatzInput {
+  blockId: string;
+  name: string;
+  wunschzeit?: string;
+  wunschzeitTyp?: "fix" | "flexibel";
+  reihenfolge?: number;
+  wochentagBitmask?: number;
+}
+
+export interface UpdateEinsatzInput {
+  name?: string;
+  wunschzeit?: string;
+  wunschzeitTyp?: "fix" | "flexibel";
+  reihenfolge?: number;
+}
+
+export interface AddPositionInput {
+  leistungskomplexId: string;
+  menge?: number;
+  einheit?: string;
+  budgetArt?: string;
+  description?: string;
+  sourceType?: string;
+  basePriceCents?: number;
+  timeMinutes?: number;
+  sgbType?: string;
+}
+
+export interface UpdatePositionInput {
+  menge?: number;
+  einheit?: string;
+  budgetArt?: string;
+}
+
+export interface KlientenBudget {
+  id: string;
+  art: string;
+  label: string;
+  budgetCents: number;
+  usedCents: number;
+  remainingCents: number;
+  period: "monthly" | "annual";
+}
+
+export async function getKlientenLeistungsplanung(patientId: string): Promise<KlientenLpResponse> {
+  return apiClient.get<KlientenLpResponse>(`/api/klienten/${patientId}/leistungsplanung`);
+}
+
+export async function createKlientenEinsatz(
+  patientId: string,
+  body: CreateEinsatzInput
+): Promise<KlientenEinsatz> {
+  return apiClient.post<KlientenEinsatz>(`/api/klienten/${patientId}/leistungsplanung`, body);
+}
+
+export async function updateKlientenEinsatz(
+  patientId: string,
+  einsatzId: string,
+  body: UpdateEinsatzInput
+): Promise<KlientenEinsatz> {
+  return apiClient.patch<KlientenEinsatz>(
+    `/api/klienten/${patientId}/leistungsplanung/${einsatzId}`,
+    body
+  );
+}
+
+export async function deleteKlientenEinsatz(patientId: string, einsatzId: string): Promise<void> {
+  return apiClient.delete<void>(`/api/klienten/${patientId}/leistungsplanung/${einsatzId}`);
+}
+
+export async function cloneKlientenEinsatz(
+  patientId: string,
+  einsatzId: string
+): Promise<KlientenEinsatz> {
+  return apiClient.post<KlientenEinsatz>(
+    `/api/klienten/${patientId}/leistungsplanung/${einsatzId}/clone`,
+    {}
+  );
+}
+
+export async function addPosition(
+  patientId: string,
+  einsatzId: string,
+  body: AddPositionInput
+): Promise<KlientenPosition> {
+  return apiClient.post<KlientenPosition>(
+    `/api/klienten/${patientId}/leistungsplanung/${einsatzId}/positionen`,
+    body
+  );
+}
+
+export async function updatePosition(
+  patientId: string,
+  einsatzId: string,
+  posId: string,
+  body: UpdatePositionInput
+): Promise<KlientenPosition> {
+  return apiClient.patch<KlientenPosition>(
+    `/api/klienten/${patientId}/leistungsplanung/${einsatzId}/positionen/${posId}`,
+    body
+  );
+}
+
+export async function deletePosition(
+  patientId: string,
+  einsatzId: string,
+  posId: string
+): Promise<void> {
+  return apiClient.delete<void>(
+    `/api/klienten/${patientId}/leistungsplanung/${einsatzId}/positionen/${posId}`
+  );
+}
+
+export async function getKlientenBudgets(patientId: string): Promise<KlientenBudget[]> {
+  return apiClient.get<KlientenBudget[]>(`/api/klienten/${patientId}/budgets`);
+}
+
+export async function createKostenvoranschlag(
+  patientId: string
+): Promise<{ id: string; status: string }> {
+  return apiClient.post<{ id: string; status: string }>(
+    `/api/klienten/${patientId}/kostenvoranschlag`,
+    {}
+  );
+}
+
+export async function getKostenvoranschlaege(patientId: string): Promise<any[]> {
+  return apiClient.get<any[]>(`/api/klienten/${patientId}/kostenvoranschlaege`);
+}
