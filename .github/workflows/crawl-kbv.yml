@@ -15,6 +15,10 @@ on:
         description: 'Single 5-digit PLZ for quick test (e.g. "10115"). Overrides plz_digit.'
         required: false
         default: ''
+      target_namespace:
+        description: 'K8s namespace to target (aivio-staging or aivio-production)'
+        required: false
+        default: 'aivio-staging'
   schedule:
     - cron: '0 2 25 * *'
 
@@ -25,15 +29,21 @@ env:
   DEPLOY_HOST: 178.105.36.41
 
 jobs:
-  # Matrix job: one runner per PLZ first-digit (0–9), ~1.080 PLZ each ≈ 27 min.
-  # When plz_digit is set, only that one digit runs. When plz_single is set, digit='' and
-  # the crawl step uses --plz instead (single-PLZ test, no matrix needed).
+  # Matrix job: one k8s Job per PLZ first-digit (0–9), each ~1,080 PLZ codes ≈ 27 min.
+  #
+  # Architecture: the crawler runs as a k8s Job with hostNetwork:true on the staging server.
+  # This uses the server's actual IP (not a GitHub Actions datacenter IP), bypassing the
+  # 116117.de F5 ASM WAF block. No residential proxy required — no external dependency.
+  #
+  # The compiled crawler lives at /app/packages/db/dist/seed/kbv-api-crawler.js inside the
+  # aivio-api Docker image (included via tsconfig + Dockerfile COPY packages/db/dist).
+  # DATABASE_URL is sourced directly from the k8s secret — correct for the target namespace.
   crawl-kbv:
     name: "Crawl PLZ ${{ matrix.plz_digit != '' && format('starting with {0}', matrix.plz_digit) || inputs.plz_single && format('single {0}', inputs.plz_single) || 'all' }}"
     runs-on: ubuntu-latest
     environment: staging
-    # Each digit shard: ~1.080 PLZ × 1.5s ≈ 27 min. Single-PLZ test: < 1 min.
-    timeout-minutes: 60
+    # Each shard: k8s Job runs up to 90 min (5,400s activeDeadlineSeconds). GH Actions wrapper adds buffer.
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
@@ -45,21 +55,6 @@ jobs:
           }}
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
       - name: Setup SSH for staging access
         run: |
           mkdir -p ~/.ssh
@@ -67,103 +62,147 @@ jobs:
           chmod 600 ~/.ssh/staging_key
           ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
 
-      - name: Retrieve DATABASE_URL and open SSH tunnel
-        # Run crawler on the GH Actions runner (not staging k8s) to avoid
-        # 116117.de blocking the staging server IP after high-volume crawl runs.
-        # Tunnel Postgres from staging k8s to localhost via SSH.
-        # Stagger by PLZ digit to avoid overwhelming sshd MaxStartups (10 concurrent shards).
-        run: |
-          DIGIT="${{ matrix.plz_digit }}"
-          sleep $(( ${DIGIT:-0} * 6 ))
-
-          RAW_DB_URL=$(ssh -i ~/.ssh/staging_key \
-            -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
-            root@${{ env.DEPLOY_HOST }} \
-            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get secret aivio-secrets \
-             -n aivio-staging -o jsonpath='{.data.database-url}' | base64 -d")
-
-          DB_INTERNAL_HOST=$(echo "$RAW_DB_URL" | sed -E 's|.*@([^:/]+)[:/].*|\1|')
-          DB_INTERNAL_PORT=$(echo "$RAW_DB_URL" | sed -nE 's|.*@[^:]+:([0-9]+)/.*|\1|p')
-          DB_INTERNAL_PORT=${DB_INTERNAL_PORT:-5432}
-
-          echo "Internal DB host: $DB_INTERNAL_HOST  port: $DB_INTERNAL_PORT"
-
-          DB_CLUSTER_IP=$(ssh -i ~/.ssh/staging_key \
-            -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
-            root@${{ env.DEPLOY_HOST }} \
-            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get svc -n aivio-staging aivio-pg-postgresql \
-             -o jsonpath='{.spec.clusterIP}'" 2>/dev/null) || true
-
-          if [ -z "$DB_CLUSTER_IP" ]; then
-            DB_CLUSTER_IP=$(ssh -i ~/.ssh/staging_key \
-              -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
-              root@${{ env.DEPLOY_HOST }} \
-              "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl run dns-lookup-$RANDOM \
-               --image=busybox:1.36 --restart=Never --rm -i \
-               -- nslookup $DB_INTERNAL_HOST 2>/dev/null | awk '/^Address: /{print \$2; exit}'" \
-              2>/dev/null || true)
-          fi
-
-          if [ -z "$DB_CLUSTER_IP" ]; then
-            DB_CLUSTER_IP="$DB_INTERNAL_HOST"
-          fi
-
-          echo "Using cluster IP/host: $DB_CLUSTER_IP"
-
-          # Use unique local port per matrix shard (15432 + digit) to avoid conflicts
-          LOCAL_PORT=$((15432 + ${{ matrix.plz_digit != '' && matrix.plz_digit || '0' }}))
-          ssh -f -N -i ~/.ssh/staging_key \
-            -o StrictHostKeyChecking=no \
-            -o ExitOnForwardFailure=yes \
-            -o ServerAliveInterval=30 \
-            -o ServerAliveCountMax=120 \
-            -L ${LOCAL_PORT}:${DB_CLUSTER_IP}:${DB_INTERNAL_PORT} \
-            root@${{ env.DEPLOY_HOST }}
-
-          echo "SSH tunnel open: localhost:${LOCAL_PORT} → ${DB_CLUSTER_IP}:${DB_INTERNAL_PORT}"
-
-          TUNNEL_DB_URL=$(echo "$RAW_DB_URL" | sed -E "s|@[^/]+|@localhost:${LOCAL_PORT}|")
-          echo "DATABASE_URL=$TUNNEL_DB_URL" >> "$GITHUB_ENV"
-          echo "::add-mask::$TUNNEL_DB_URL"
-
-      - name: Run KBV crawler
+      - name: Launch k8s crawler Job on staging server
         id: crawl
         env:
           PLZ_SINGLE: ${{ inputs.plz_single }}
           PLZ_DIGIT: ${{ matrix.plz_digit }}
-          # HTTPS_PROXY scoped to this step only — pnpm install/setup steps are unaffected.
-          # db:crawl-kbv now uses local tsx devDep (not pnpm dlx), so no 407 on npm registry.
-          # Residential proxy bypasses 116117.de F5 ASM WAF that blocks GH Actions IPs (HTTP 500).
-          HTTPS_PROXY: ${{ secrets.HTTPS_PROXY }}
+          TARGET_NS: ${{ inputs.target_namespace || 'aivio-staging' }}
         run: |
           set +e
 
-          if [ -n "$PLZ_SINGLE" ]; then
-            CRAWL_ARGS="-- --plz $PLZ_SINGLE"
-          elif [ -n "$PLZ_DIGIT" ]; then
-            CRAWL_ARGS="-- --plz-digit $PLZ_DIGIT"
-          else
-            CRAWL_ARGS=""
-          fi
-
-          cd packages/db
-          pnpm run db:crawl-kbv $CRAWL_ARGS 2>&1 | tee /tmp/crawl-output.txt
-          EXIT_CODE=${PIPESTATUS[0]}
-          OUTPUT=$(cat /tmp/crawl-output.txt)
+          DIGIT="${PLZ_DIGIT}"
+          # Stagger shard launches to avoid overwhelming sshd MaxStartups (10 simultaneous).
+          sleep $(( ${DIGIT:-0} * 6 ))
 
           SHARD_LABEL="${PLZ_DIGIT:-${PLZ_SINGLE:-all}}"
+          JOB_NAME="kbv-crawl-${{ github.run_id }}-${SHARD_LABEL:-all}"
+          JOB_NAME="${JOB_NAME:0:63}"  # k8s name limit
 
-          if echo "$OUTPUT" | grep -q "Done! Total fetched"; then
-            FETCHED=$(echo "$OUTPUT" | grep "Done! Total fetched" | grep -oP 'Total fetched: \K[\d,]+' | tail -1)
+          # Build crawler args JSON array for the k8s Job spec
+          if [ -n "$PLZ_SINGLE" ]; then
+            CRAWLER_ARGS='["--", "--plz", "'"${PLZ_SINGLE}"'"]'
+          elif [ -n "$PLZ_DIGIT" ]; then
+            CRAWLER_ARGS='["--", "--plz-digit", "'"${PLZ_DIGIT}"'"]'
+          else
+            CRAWLER_ARGS='[]'
+          fi
+
+          # Resolve the currently deployed API image (crawler compiled into it)
+          API_IMAGE=$(ssh -i ~/.ssh/staging_key \
+            -o StrictHostKeyChecking=no -o ConnectTimeout=30 \
+            root@${{ env.DEPLOY_HOST }} \
+            "KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get deployment -n ${TARGET_NS} aivio-api \
+             -o jsonpath='{.spec.template.spec.containers[0].image}'" 2>&1)
+
+          echo "Image:     $API_IMAGE"
+          echo "Job:       $JOB_NAME"
+          echo "Namespace: $TARGET_NS"
+          echo "Args:      $CRAWLER_ARGS"
+
+          # SSH to staging and run the k8s Job there.
+          # hostNetwork: true  → pod uses host network stack (server IP, not pod CIDR)
+          # dnsPolicy: ClusterFirstWithHostNet → retains k8s DNS while using host network
+          # DATABASE_URL from namespace secret → always targets the right DB for the environment
+          SSH_OUT=$(ssh -i ~/.ssh/staging_key \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=30 \
+            -o ServerAliveInterval=60 \
+            -o ServerAliveCountMax=120 \
+            root@${{ env.DEPLOY_HOST }} "
+              set -e
+              export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+              # Clean up any stale job with this name
+              kubectl delete job '${JOB_NAME}' -n '${TARGET_NS}' --ignore-not-found 2>/dev/null || true
+
+              cat <<JOBEOF | kubectl apply -f -
+          apiVersion: batch/v1
+          kind: Job
+          metadata:
+            name: ${JOB_NAME}
+            namespace: ${TARGET_NS}
+            labels:
+              app: kbv-crawler
+              github-run-id: '${{ github.run_id }}'
+          spec:
+            ttlSecondsAfterFinished: 3600
+            backoffLimit: 0
+            activeDeadlineSeconds: 5400
+            template:
+              spec:
+                hostNetwork: true
+                dnsPolicy: ClusterFirstWithHostNet
+                restartPolicy: Never
+                imagePullSecrets:
+                  - name: ghcr-pull-secret
+                containers:
+                  - name: crawler
+                    image: ${API_IMAGE}
+                    command: [\"node\", \"/app/packages/db/dist/seed/kbv-api-crawler.js\"]
+                    args: ${CRAWLER_ARGS}
+                    env:
+                      - name: NODE_ENV
+                        value: production
+                      - name: DATABASE_URL
+                        valueFrom:
+                          secretKeyRef:
+                            name: aivio-secrets
+                            key: database-url
+                    resources:
+                      requests:
+                        cpu: 100m
+                        memory: 256Mi
+                      limits:
+                        cpu: 500m
+                        memory: 512Mi
+          JOBEOF
+
+              echo 'Job created. Waiting for pod...'
+              kubectl wait pod -n '${TARGET_NS}' \
+                -l job-name='${JOB_NAME}' \
+                --for=condition=Ready --timeout=120s 2>/dev/null || true
+
+              echo 'Streaming logs...'
+              kubectl logs -n '${TARGET_NS}' \
+                -l job-name='${JOB_NAME}' \
+                --follow --tail=-1 2>/dev/null || true
+
+              echo 'Waiting for job completion...'
+              kubectl wait job/'${JOB_NAME}' -n '${TARGET_NS}' \
+                --for=condition=Complete --timeout=5400s 2>/dev/null
+              JOB_EXIT=\$?
+
+              if [ \$JOB_EXIT -ne 0 ]; then
+                # Check if it failed (vs timeout)
+                STATUS=\$(kubectl get job '${JOB_NAME}' -n '${TARGET_NS}' \
+                  -o jsonpath='{.status.conditions[?(@.type==\"Failed\")].status}' 2>/dev/null)
+                echo \"Job status at exit: failed=\${STATUS}\"
+              fi
+
+              # Capture final logs
+              kubectl logs -n '${TARGET_NS}' job/'${JOB_NAME}' 2>/dev/null || true
+
+              # Clean up (TTL handles it too, but clean immediately on success)
+              kubectl delete job '${JOB_NAME}' -n '${TARGET_NS}' --ignore-not-found 2>/dev/null || true
+
+              exit \$JOB_EXIT
+          " 2>&1)
+
+          EXIT_CODE=$?
+          echo "$SSH_OUT"
+
+          if echo "$SSH_OUT" | grep -q "Done! Total fetched"; then
+            FETCHED=$(echo "$SSH_OUT" | grep "Done! Total fetched" | grep -oP 'Total fetched: \K[\d,]+' | tail -1)
             echo "fetched=${FETCHED}" >> "$GITHUB_OUTPUT"
-            if [ "$FETCHED" = "0" ]; then
+            if [ "${FETCHED}" = "0" ]; then
               echo "CRAWL_RESULT=ℹ️ Shard ${SHARD_LABEL}: 0 neue Ärzte (bereits aktuell)." >> "$GITHUB_ENV"
             else
               echo "CRAWL_RESULT=✅ Shard ${SHARD_LABEL}: ${FETCHED} Einträge." >> "$GITHUB_ENV"
             fi
           else
             echo "fetched=0" >> "$GITHUB_OUTPUT"
-            echo "CRAWL_RESULT=❌ Shard ${SHARD_LABEL}: Crawl fehlgeschlagen (exit $EXIT_CODE)." >> "$GITHUB_ENV"
+            echo "CRAWL_RESULT=❌ Shard ${SHARD_LABEL}: Crawl fehlgeschlagen (exit ${EXIT_CODE})." >> "$GITHUB_ENV"
             exit 1
           fi
 
@@ -204,6 +243,7 @@ jobs:
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
           PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
           WAITING_ISSUE_ID: ${{ inputs.waiting_issue_id }}
+          TARGET_NS: ${{ inputs.target_namespace || 'aivio-staging' }}
         run: |
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           TOTAL=0
@@ -218,7 +258,7 @@ jobs:
           done
 
           TOTAL_FMT=$(printf "%'.0f" $TOTAL || echo "$TOTAL")
-          MESSAGE="✅ KBV Vollimport abgeschlossen — **${TOTAL_FMT} Ärzte** importiert.\n\nShards:${LINES}\n\nCI: ${RUN_URL}"
+          MESSAGE="✅ KBV Vollimport abgeschlossen — **${TOTAL_FMT} Ärzte** importiert (Namespace: \`${TARGET_NS}\`).\n\nShards:${LINES}\n\nCI: ${RUN_URL}"
 
           PAPERCLIP_API_URL_HTTPS=$(echo "$PAPERCLIP_API_URL" | sed 's|^http:|https:|')
           curl -s -X POST "${PAPERCLIP_API_URL_HTTPS}/api/issues/${WAITING_ISSUE_ID}/comments" \
