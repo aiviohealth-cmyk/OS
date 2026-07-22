@@ -436,6 +436,59 @@ export async function deleteKostentraegerEigenanteil(patientId: string, id: stri
   return apiClient.delete<void>(`/api/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`);
 }
 
+// ─── KV / Signatur / Pflegevertrag ──────────────────────────────────────────
+
+export interface CreateKvInput {
+  recipientName?: string;
+  recipientEmail?: string;
+  recipientType?: "patient" | "kontakt" | "other";
+}
+
+export interface KvResponse {
+  token: string;
+  signUrl: string;
+  expiresAt: string;
+}
+
+export async function createKv(
+  patientId: string,
+  planId: string,
+  input: CreateKvInput
+): Promise<KvResponse> {
+  return apiClient.post<KvResponse>(
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/kv`,
+    input
+  );
+}
+
+export async function createPflegevertrag(patientId: string, planId: string): Promise<void> {
+  return apiClient.post<void>(
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/pflegevertrag`,
+    {}
+  );
+}
+
+export async function uploadSignature(patientId: string, planId: string): Promise<void> {
+  return apiClient.post<void>(
+    `/api/v1/patients/${patientId}/leistungsplanung/${planId}/signature-upload`,
+    {}
+  );
+}
+
+// ─── Update LP Status ────────────────────────────────────────────────────────
+
+export interface UpdateLpStatusInput {
+  status: LpPlanStatus;
+}
+
+export async function updateLpStatus(
+  patientId: string,
+  planId: string,
+  input: UpdateLpStatusInput
+): Promise<LpPlan> {
+  return apiClient.patch<LpPlan>(`/api/v1/patients/${patientId}/leistungsplanung/${planId}`, input);
+}
+
 export {
   getSisAssessmentsByPatientId as getSisAssessments,
   type SisAssessment,
