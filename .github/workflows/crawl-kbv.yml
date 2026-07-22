@@ -29,7 +29,8 @@ env:
   DEPLOY_HOST: 178.105.36.41
 
 jobs:
-  # Matrix job: one k8s Job per PLZ first-digit (0–9), each ~1,080 PLZ codes ≈ 27 min.
+  # Matrix job: one k8s Job per PLZ first-digit (0–9), 775–1414 PLZ codes each.
+  # Dense PLZ (like digit-1 Berlin) have 50+ pages each → heavy pagination overhead.
   #
   # Architecture: the crawler runs as a k8s Job with hostNetwork:true on the staging server.
   # This uses the server's actual IP (not a GitHub Actions datacenter IP), bypassing the
@@ -42,8 +43,8 @@ jobs:
     name: "Crawl PLZ ${{ matrix.plz_digit != '' && format('starting with {0}', matrix.plz_digit) || inputs.plz_single && format('single {0}', inputs.plz_single) || 'all' }}"
     runs-on: ubuntu-latest
     environment: staging
-    # Each shard: k8s Job runs up to 90 min (5,400s activeDeadlineSeconds). GH Actions wrapper adds buffer.
-    timeout-minutes: 100
+    # Each shard: k8s Job runs up to 3h (10,800s). Dense PLZ codes like Berlin have 50+ pages each.
+    timeout-minutes: 210
     strategy:
       fail-fast: false
       matrix:
@@ -108,7 +109,7 @@ jobs:
             -o StrictHostKeyChecking=no \
             -o ConnectTimeout=30 \
             -o ServerAliveInterval=60 \
-            -o ServerAliveCountMax=120 \
+            -o ServerAliveCountMax=200 \
             root@${{ env.DEPLOY_HOST }} "
               set -e
               export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
@@ -128,7 +129,7 @@ jobs:
           spec:
             ttlSecondsAfterFinished: 3600
             backoffLimit: 0
-            activeDeadlineSeconds: 5400
+            activeDeadlineSeconds: 10800
             template:
               spec:
                 hostNetwork: true
@@ -170,7 +171,7 @@ jobs:
 
               echo 'Waiting for job completion...'
               kubectl wait job/'${JOB_NAME}' -n '${TARGET_NS}' \
-                --for=condition=Complete --timeout=5400s 2>/dev/null
+                --for=condition=Complete --timeout=10800s 2>/dev/null
               JOB_EXIT=\$?
 
               if [ \$JOB_EXIT -ne 0 ]; then
