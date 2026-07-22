@@ -10,6 +10,7 @@ import {
   type GenderValue,
 } from "@/components/ui/SalutationGenderWidget";
 import { CatalogQualificationsTab } from "@/components/mitarbeitende/CatalogQualificationsTab";
+import { StaffDocumentsTab } from "@/components/mitarbeitende/StaffDocumentsTab";
 import {
   type Qualification,
   type StaffMember,
@@ -29,13 +30,14 @@ interface EditStaffModalProps {
   staffId: string;
 }
 
-type Tab = "personal" | "work" | "salary" | "qualifications";
+type Tab = "personal" | "work" | "salary" | "qualifications" | "dokumente";
 
 const TABS = [
   { id: "personal", label: "Persönlich" },
   { id: "work", label: "Arbeit" },
   { id: "salary", label: "Lohn" },
   { id: "qualifications", label: "Qualifikationen" },
+  { id: "dokumente", label: "Dokumente" },
 ] as const;
 
 const SALUTATIONS = ["Herr", "Frau", "Divers", "Keine Angabe"];
@@ -604,6 +606,9 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
       case "qualifications":
         return <CatalogQualificationsTab staffId={staffId} />;
+
+      case "dokumente":
+        return <StaffDocumentsTab staffId={staffId} />;
     }
   };
 
