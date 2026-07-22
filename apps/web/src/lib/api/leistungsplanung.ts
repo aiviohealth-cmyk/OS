@@ -548,6 +548,7 @@ export async function updateLpStatus(
   return apiClient.patch<LpPlan>(`/api/v1/patients/${patientId}/leistungsplanung/${planId}`, input);
 }
 
+
 // ─── Klienten Leistungsplanung Endpoints (new API) ────────────────────────────
 
 export interface KlientenLpResponse {
