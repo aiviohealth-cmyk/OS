@@ -259,7 +259,7 @@ async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
   const singlePlz = args.includes("--plz") ? args[args.indexOf("--plz") + 1] : null;
-  // --plz-digit 0-9: only crawl PLZ codes starting with this digit (matrix-split mode)
+  // --plz-digit: filter via startsWith(prefix); accepts 1-digit (0–9) or 2-digit (00–99) for sub-shard mode
   const plzDigitIdx = args.indexOf("--plz-digit");
   const plzDigit = plzDigitIdx >= 0 ? args[plzDigitIdx + 1] : null;
   const radiusKm = singlePlz ? 5 : FULL_CRAWL_RADIUS_KM;

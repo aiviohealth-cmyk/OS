@@ -10,6 +10,7 @@ import type { Einsatz, EinsatzLeistung } from "@/lib/api/einsaetze";
 import { useState } from "react";
 import { LkCombobox } from "./LkCombobox";
 import { WochentagePicker } from "./WochentagePicker";
+import { Plus, X } from "lucide-react";
 
 interface EinsatzCardProps {
   einsatz: Einsatz;

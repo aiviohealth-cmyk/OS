@@ -78,6 +78,8 @@ Alle diese Routen teilen `apps/web/src/app/(core)/layout.tsx` — diese Datei is
 | `/settings/mein-pflegedienst` | `apps/web/src/app/(core)/settings/mein-pflegedienst/` | — |
 | `/docs` | `apps/web/src/app/(core)/docs/` | — |
 | `/einstellungen` | `apps/web/src/app/einstellungen/` | — |
+| `/kim` | `apps/web/src/app/(core)/kim/` | `apps/web/src/components/kim/` |
+| `/abrechnung/einreichen` | `apps/web/src/app/(core)/abrechnung/einreichen/` | — |
 
 ---
 

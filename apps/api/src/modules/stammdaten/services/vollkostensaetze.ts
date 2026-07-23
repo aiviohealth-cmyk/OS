@@ -77,12 +77,12 @@ export class TenantVollkostensaetzeService {
       throw new Error("Tenant not found");
     }
 
-    const normalizedBundesland = normalizeBundeslandCode(tenant.bundesland || "") as any;
+    const bundeslandCode = normalizeBundeslandCode(tenant.bundesland || "");
 
     const allQualifications = await db
       .select()
       .from(qualifications)
-      .where(eq(qualifications.bundesland, normalizedBundesland));
+      .where(eq(qualifications.bundesland, bundeslandCode as any));
 
     const tenantRates = await db
       .select()

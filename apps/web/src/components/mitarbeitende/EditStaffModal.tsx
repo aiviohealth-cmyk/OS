@@ -613,7 +613,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Stammdaten bearbeiten">
+    <Modal isOpen={isOpen} onClose={onClose} title="Stammdaten bearbeiten" size="2xl">
       <div className="space-y-4">
         {error && (
           <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg p-3">

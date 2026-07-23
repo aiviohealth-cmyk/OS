@@ -39,6 +39,21 @@ export async function registerKimRoutes(fastify: FastifyInstance) {
   );
 
   /**
+   * GET /api/v1/ti/kim/sent
+   * Returns locally stored outbound KIM messages (Postausgang).
+   */
+  fastify.get("/api/v1/ti/kim/sent", auth, async (request: FastifyRequest, reply: FastifyReply) => {
+    const tenantId = (request.user as any).tenantId as TenantId;
+    const { db, release } = createReleasableTenantDb(tenantId);
+    try {
+      const nachrichten = await svc.getSent(db, tenantId);
+      return reply.code(200).send({ data: nachrichten });
+    } finally {
+      await release();
+    }
+  });
+
+  /**
    * POST /api/v1/ti/kim/inbox/sync
    * Pull new messages from the gateway into local store.
    * Returns 503 until a real gateway partner is configured.

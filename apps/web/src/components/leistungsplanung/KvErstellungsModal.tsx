@@ -87,9 +87,15 @@ export function KvErstellungsModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Signierlink</label>
+              <label
+                htmlFor="sign-url-input"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Signierlink
+              </label>
               <div className="flex items-center gap-2">
                 <input
+                  id="sign-url-input"
                   type="text"
                   readOnly
                   value={fullSignUrl}
@@ -145,7 +151,7 @@ export function KvErstellungsModal({
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Empfänger-Typ</label>
+            <p className="block text-sm font-medium text-gray-700 mb-1">Empfänger-Typ</p>
             <div className="flex gap-2">
               {(["patient", "kontakt", "other"] as const).map((type) => (
                 <button
