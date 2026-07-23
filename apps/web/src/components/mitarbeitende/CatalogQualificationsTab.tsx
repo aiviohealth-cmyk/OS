@@ -12,23 +12,13 @@ import {
   getCatalogQualifications,
   getStaffCatalogQualifications,
   assignCatalogQualification as assignCatalogQualificationApi,
-  unassignCatalogQualification,
   getQualificationDocuments,
   uploadQualificationDocument,
   deleteQualificationDocument,
 } from "@/lib/api/staff";
 import { useEffect, useState, useCallback } from "react";
 import { useTenant } from "@/contexts/TenantContext";
-import {
-  GraduationCap,
-  FileText,
-  Trash2,
-  Search,
-  Building2,
-  Lock,
-  Info,
-  MoreVertical,
-} from "lucide-react";
+import { GraduationCap, FileText, Trash2, Search, Building2, Lock, Info } from "lucide-react";
 
 interface CatalogQualificationsTabProps {
   staffId: string;
@@ -70,7 +60,6 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
     : null;
 
   const [isLoading, setIsLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [qualifications, setQualifications] = useState<CatalogQualificationAssignment[]>([]);
   const [catalog, setCatalog] = useState<CatalogQualification[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -118,7 +107,6 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
 
   const handleAssign = async (qualificationId: string) => {
     if (!staffId) return;
-    setIsSaving(true);
     try {
       await assignCatalogQualificationApi(staffId, qualificationId);
       await loadQualifications();
@@ -127,23 +115,6 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
     } catch (error) {
       console.error("Failed to assign qualification:", error);
       toast.error("Qualifikation konnte nicht zugewiesen werden");
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleUnassign = async (assignmentId: string) => {
-    if (!staffId) return;
-    setIsSaving(true);
-    try {
-      await unassignCatalogQualification(staffId, assignmentId);
-      await loadQualifications();
-      toast.success("Qualifikation wurde entfernt");
-    } catch (error) {
-      console.error("Failed to unassign qualification:", error);
-      toast.error("Qualifikation konnte nicht entfernt werden");
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -194,7 +165,7 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
                   onClick={() => setSelectedAssignment(assignment)}
                 />
                 {/* Card content — pointer-events-none so the button above captures clicks */}
-                <div className="relative p-4 pr-12 pointer-events-none">
+                <div className="relative p-4 pointer-events-none">
                   <div className="flex items-center gap-2">
                     <h5 className="font-medium text-gray-900 dark:text-gray-50">
                       {assignment.qualificationName}
@@ -210,16 +181,6 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
                   </p>
                   <div className="text-xs text-blue-500 mt-2">Nachweise anzeigen →</div>
                 </div>
-                {/* Overflow menu — higher z-index to stay clickable */}
-                <button
-                  type="button"
-                  className="absolute top-3 right-3 z-10 h-8 w-8 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center"
-                  aria-label={`${assignment.qualificationName} entfernen`}
-                  disabled={isSaving}
-                  onClick={() => handleUnassign(assignment.id)}
-                >
-                  <MoreVertical className="h-4 w-4 text-gray-400" />
-                </button>
               </div>
             );
           })}
@@ -302,7 +263,6 @@ export function CatalogQualificationsTab({ staffId }: CatalogQualificationsTabPr
                       variant="primary"
                       size="sm"
                       onClick={() => handleAssign(qual.id)}
-                      disabled={isSaving}
                     >
                       Zuweisen
                     </Button>
@@ -438,10 +398,13 @@ function DocumentsModal({ assignment, staffId, onClose }: DocumentsModalProps) {
                   <FileText className="w-5 h-5 text-gray-400" />
                   <div>
                     <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
-                      {doc.filename}
+                      {doc.filename || doc.storageKey?.split("/").pop() || "Unbenannt"}
                     </p>
                     <p className="text-xs text-gray-400 dark:text-gray-500">
-                      Hochgeladen am {new Date(doc.uploadedAt).toLocaleDateString("de-DE")}
+                      Hochgeladen am{" "}
+                      {doc.uploadedAt
+                        ? new Date(doc.uploadedAt).toLocaleDateString("de-DE")
+                        : "Unbekannt"}
                     </p>
                   </div>
                 </div>

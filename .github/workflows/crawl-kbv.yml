@@ -8,7 +8,7 @@ on:
         required: false
         default: ''
       plz_digit:
-        description: 'Single first-digit to crawl (0–9). Leave empty for full 10-way parallel crawl.'
+        description: 'PLZ prefix to crawl: 1-digit (0–9) or 2-digit sub-shard (00–99). Leave empty for full parallel crawl.'
         required: false
         default: ''
       plz_single:
@@ -29,8 +29,10 @@ env:
   DEPLOY_HOST: 178.105.36.41
 
 jobs:
-  # Matrix job: one k8s Job per PLZ first-digit (0–9), 775–1414 PLZ codes each.
-  # Dense PLZ (like digit-1 Berlin) have 50+ pages each → heavy pagination overhead.
+  # Matrix job: one k8s Job per PLZ shard. Non-dense digits (4–7) use one job per digit.
+  # Dense digits (0,1,2,3,8,9 — Berlin, Hamburg, Leipzig, Hannover, München, Nürnberg)
+  # are sub-sharded by 2-digit prefix to stay under GitHub Actions' 6-hour hard cap.
+  # Total: 64 shards (4 single-digit + 60 two-digit sub-shards).
   #
   # Architecture: the crawler runs as a k8s Job with hostNetwork:true on the staging server.
   # This uses the server's actual IP (not a GitHub Actions datacenter IP), bypassing the
@@ -40,7 +42,7 @@ jobs:
   # aivio-api Docker image (included via tsconfig + Dockerfile COPY packages/db/dist).
   # DATABASE_URL is sourced directly from the k8s secret — correct for the target namespace.
   crawl-kbv:
-    name: "Crawl PLZ ${{ matrix.plz_digit != '' && format('starting with {0}', matrix.plz_digit) || inputs.plz_single && format('single {0}', inputs.plz_single) || 'all' }}"
+    name: "Crawl PLZ ${{ matrix.shard != '' && format('prefix {0}', matrix.shard) || inputs.plz_single && format('single {0}', inputs.plz_single) || 'all' }}"
     runs-on: ubuntu-latest
     environment: staging
     # Each shard: k8s Job runs up to 3h (10,800s). Dense PLZ codes like Berlin have 50+ pages each.
@@ -48,11 +50,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plz_digit: >-
+        shard: >-
           ${{
             inputs.plz_single != '' && fromJSON('[""]') ||
             inputs.plz_digit != '' && fromJSON(format('["{0}"]', inputs.plz_digit)) ||
-            fromJSON('["0","1","2","3","4","5","6","7","8","9"]')
+            fromJSON('["4","5","6","7","00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99"]')
           }}
 
     steps:
@@ -67,24 +69,26 @@ jobs:
         id: crawl
         env:
           PLZ_SINGLE: ${{ inputs.plz_single }}
-          PLZ_DIGIT: ${{ matrix.plz_digit }}
+          PLZ_SHARD: ${{ matrix.shard }}
           TARGET_NS: ${{ inputs.target_namespace || 'aivio-staging' }}
         run: |
           set +e
 
-          DIGIT="${PLZ_DIGIT}"
-          # Stagger shard launches to avoid overwhelming sshd MaxStartups (10 simultaneous).
-          sleep $(( ${DIGIT:-0} * 6 ))
+          # Stagger shard launches to avoid overwhelming sshd MaxStartups.
+          # Use base-10 modulo-10 so up to 64 concurrent shards spread across 0–27s.
+          # 10# prefix forces decimal parsing — prevents octal errors on shards like "08","09".
+          SHARD_NUM=$((10#${PLZ_SHARD:-0}))
+          sleep $(( (SHARD_NUM % 10) * 3 ))
 
-          SHARD_LABEL="${PLZ_DIGIT:-${PLZ_SINGLE:-all}}"
+          SHARD_LABEL="${PLZ_SHARD:-${PLZ_SINGLE:-all}}"
           JOB_NAME="kbv-crawl-${{ github.run_id }}-${SHARD_LABEL:-all}"
           JOB_NAME="${JOB_NAME:0:63}"  # k8s name limit
 
           # Build crawler args JSON array for the k8s Job spec
           if [ -n "$PLZ_SINGLE" ]; then
             CRAWLER_ARGS='["--", "--plz", "'"${PLZ_SINGLE}"'"]'
-          elif [ -n "$PLZ_DIGIT" ]; then
-            CRAWLER_ARGS='["--", "--plz-digit", "'"${PLZ_DIGIT}"'"]'
+          elif [ -n "$PLZ_SHARD" ]; then
+            CRAWLER_ARGS='["--", "--plz-digit", "'"${PLZ_SHARD}"'"]'
           else
             CRAWLER_ARGS='[]'
           fi
@@ -210,7 +214,7 @@ jobs:
       - name: Save shard result as artifact
         if: always()
         run: |
-          SHARD="${{ matrix.plz_digit != '' && matrix.plz_digit || inputs.plz_single != '' && inputs.plz_single || 'all' }}"
+          SHARD="${{ matrix.shard != '' && matrix.shard || inputs.plz_single != '' && inputs.plz_single || 'all' }}"
           FETCHED="${{ steps.crawl.outputs.fetched || 0 }}"
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           mkdir -p /tmp/shard-results
@@ -221,7 +225,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shard-result-${{ matrix.plz_digit != '' && matrix.plz_digit || inputs.plz_single != '' && inputs.plz_single || 'all' }}
+          name: shard-result-${{ matrix.shard != '' && matrix.shard || inputs.plz_single != '' && inputs.plz_single || 'all' }}
           path: /tmp/shard-results/
           retention-days: 7
 
