@@ -12,7 +12,6 @@ export const tenantVollkostensaetze = pgTable("tenant_vollkostensaetze", {
     .references(() => qualifications.id, { onDelete: "cascade" }),
   rateEurPerHour: integer("rate_eur_per_hour").notNull(),
   gueltigAb: date("gueltig_ab", { mode: "date" }).notNull(),
-  gueltigBis: date("gueltig_bis", { mode: "date" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
