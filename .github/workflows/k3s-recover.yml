@@ -1,0 +1,108 @@
+name: k3s Node Recovery — Staging (GRAAAAAA-13337)
+
+on:
+  workflow_dispatch:
+    inputs:
+      restart_k3s:
+        description: 'Restart k3s service on the node'
+        type: boolean
+        default: true
+      waiting_issue_id:
+        description: 'Paperclip issue ID to notify when done'
+        required: false
+        default: ''
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  k3s-recover:
+    name: k3s Diagnostics & Recovery
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+
+    steps:
+      - name: Run k3s diagnostics and optionally restart
+        uses: appleboy/ssh-action@v1
+        env:
+          RESTART_K3S: ${{ inputs.restart_k3s }}
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          envs: RESTART_K3S
+          timeout: 30s
+          command_timeout: 600s
+          script: |
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== Disk Usage ==="
+            df -h
+
+            echo "=== Memory ==="
+            free -m
+
+            echo "=== k3s Node Status ==="
+            kubectl get nodes -o wide 2>&1 || echo "kubectl get nodes failed"
+
+            echo "=== Node Resource Usage ==="
+            kubectl top nodes 2>&1 || echo "kubectl top nodes failed (metrics-server may be down)"
+
+            echo "=== kube-system Pods ==="
+            kubectl get pods -n kube-system -o wide 2>&1 || echo "kubectl get pods kube-system failed"
+
+            echo "=== aivio-staging Pods ==="
+            kubectl get pods -n aivio-staging -o wide 2>&1 || echo "kubectl get pods aivio-staging failed"
+
+            echo "=== aivio-api Deployment ==="
+            kubectl get deployment/aivio-api -n aivio-staging 2>&1 || echo "failed"
+
+            echo "=== aivio-api ReplicaSets (detect stuck rollout) ==="
+            kubectl get replicasets -n aivio-staging -l app=aivio-api 2>&1 || echo "failed"
+
+            echo "=== Recent k3s Journal (last 2h) ==="
+            journalctl -u k3s --since -2h --no-pager 2>&1 | tail -80 || echo "journalctl failed"
+
+            echo "=== Recent kubelet OOM events ==="
+            journalctl -k --since -2h --no-pager 2>&1 | grep -iE "(oom|kill|memory)" | tail -30 || echo "no OOM events"
+
+            if [ "$RESTART_K3S" = "true" ]; then
+              echo ""
+              echo "=== Restarting k3s ==="
+              systemctl restart k3s
+              echo "k3s restarted. Waiting 45s for cluster to stabilize..."
+              sleep 45
+
+              echo "=== Post-restart Node Status ==="
+              kubectl get nodes -o wide 2>&1 || echo "kubectl get nodes failed post-restart"
+
+              echo "=== Post-restart aivio-staging Pods ==="
+              kubectl get pods -n aivio-staging -o wide 2>&1 || echo "failed"
+
+              echo "=== Cleaning up stuck ReplicaSets (GRAAAAAA-13337) ==="
+              # Delete old replicasets with 0 desired replicas to prevent accumulation
+              kubectl get replicasets -n aivio-staging -l app=aivio-api \
+                -o jsonpath='{range .items[?(@.spec.replicas==0)]}{.metadata.name}{"\n"}{end}' 2>/dev/null | \
+                xargs -r kubectl delete replicaset -n aivio-staging 2>&1 || echo "RS cleanup skipped"
+            fi
+
+            echo ""
+            echo "=== k3s Recovery Complete ==="
+
+      - name: Notify Paperclip
+        if: always() && inputs.waiting_issue_id != ''
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          STATUS: ${{ job.status }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          HTTPS_URL=$(echo "$PAPERCLIP_API_URL" | sed 's|^http://|https://|')
+          MSG="k3s recovery workflow completed (${STATUS}). Logs: ${RUN_URL}"
+          curl -s -X POST "$HTTPS_URL/api/issues/${{ inputs.waiting_issue_id }}/comments" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"body\": \"${MSG}\"}" \
+            && echo "Paperclip notified" \
+            || echo "Paperclip notification failed (non-blocking)"
