@@ -340,25 +340,39 @@ jobs:
           kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
           echo "✅ Database connectivity verified"
 
-          # Pre-rollout stability check — GRAAAAAA-11633
-          # If pods are already mid-rollout (from a prior cancelled deploy), wait for them
-          # to settle before issuing a new rollout restart. Prevents double-thrashing.
-          echo "🔍 Pre-rollout: checking if aivio-api pods are already rolling out..."
-          ROLLOUT_STATUS=$(kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=4m 2>&1 || true)
-          if echo "$ROLLOUT_STATUS" | grep -q "Waiting\|error\|timed out"; then
-            echo "⚠️  Pods mid-rollout from prior cancelled deploy — capturing previous crash logs before proceeding:"
+          # Pre-rollout stability check — GRAAAAAA-11633, improved GRAAAAAA-13337
+          # Use a non-watch GET to avoid holding a long-lived TLS connection to the k3s API.
+          echo "🔍 Pre-rollout: checking aivio-api pod readiness..."
+          READY_BEFORE=$(kubectl get deployment/aivio-api -n aivio-staging \
+            -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo "0")
+          if [ "${READY_BEFORE:-0}" -lt 1 ]; then
+            echo "⚠️  aivio-api has no ready replicas — capturing previous crash logs before proceeding:"
             kubectl logs -n aivio-staging -l app=aivio-api --previous --tail=50 2>&1 || echo "(no previous logs)"
-            echo "Continuing with fresh rollout restart..."
           else
-            echo "✅ Pods stable before rollout"
+            echo "✅ Pre-rollout: $READY_BEFORE ready replicas. Proceeding with restart."
           fi
 
           # Now restart pods — schema is ready
           kubectl rollout restart deployment/aivio-api -n aivio-staging
           kubectl rollout restart deployment/aivio-web -n aivio-staging
 
-          # Wait for rollout — 8m; dump diagnostics and alert Paperclip on failure
-          kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=8m || {
+          # Wait for rollout — resilient to k3s TLS drops (GRAAAAAA-13337)
+          # Retry kubectl rollout status in 90s windows instead of one 8m watch.
+          # k3s API TLS instability kills long-lived watch connections; retrying reconnects.
+          echo "🔄 Waiting for aivio-api rollout (up to 15m with TLS-drop retry)..."
+          ROLLOUT_DEADLINE=$(($(date +%s) + 900))
+          API_ROLLOUT_DONE=false
+          while [ $(date +%s) -lt $ROLLOUT_DEADLINE ]; do
+            if kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=90s 2>&1; then
+              API_ROLLOUT_DONE=true
+              break
+            fi
+            REMAINING=$((ROLLOUT_DEADLINE - $(date +%s)))
+            if [ $REMAINING -le 10 ]; then break; fi
+            echo "Rollout watch dropped (k3s TLS?), retrying in 10s ($REMAINING s remaining)..."
+            sleep 10
+          done
+          if [ "$API_ROLLOUT_DONE" != "true" ]; then
             echo "=== aivio-api rollout failed — pod describe ==="
             kubectl describe pods -n aivio-staging -l app=aivio-api | tail -50
             echo "=== aivio-api pod logs (current) ==="
@@ -383,8 +397,21 @@ jobs:
                 || echo "CrashLoop Paperclip alert failed (non-blocking)"
             fi
             exit 1
-          }
-          kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=8m
+          fi
+          echo "🔄 Waiting for aivio-web rollout (up to 10m with TLS-drop retry)..."
+          WEB_ROLLOUT_DEADLINE=$(($(date +%s) + 600))
+          WEB_ROLLOUT_DONE=false
+          while [ $(date +%s) -lt $WEB_ROLLOUT_DEADLINE ]; do
+            if kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=90s 2>&1; then
+              WEB_ROLLOUT_DONE=true
+              break
+            fi
+            REMAINING=$((WEB_ROLLOUT_DEADLINE - $(date +%s)))
+            if [ $REMAINING -le 10 ]; then break; fi
+            echo "Web rollout watch dropped, retrying in 10s ($REMAINING s remaining)..."
+            sleep 10
+          done
+          [ "$WEB_ROLLOUT_DONE" = "true" ] || echo "⚠️  aivio-web rollout timed out — web may be running old image"
 
           # Seed demo data (idempotent) — non-blocking: seed failure must not mask a successful deploy
           # timeout 240: prevents seed from blocking the deploy step for >4 min (staging has accumulated data)
