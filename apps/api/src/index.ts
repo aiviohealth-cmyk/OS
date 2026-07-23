@@ -156,3 +156,12 @@ const shutdown = async (signal: string) => {
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
+
+process.on("unhandledRejection", (reason) => {
+  app.log.error({ err: reason }, "Unhandled rejection — logging and recovering");
+});
+
+process.on("uncaughtException", (error) => {
+  app.log.fatal({ err: error }, "Uncaught exception — shutting down");
+  app.close().finally(() => process.exit(1));
+});
