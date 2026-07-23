@@ -436,13 +436,7 @@ export async function deleteKostentraegerEigenanteil(patientId: string, id: stri
   return apiClient.delete<void>(`/api/v1/patients/${patientId}/kostentraeger-eigenanteil/${id}`);
 }
 
-export {
-  getSisAssessmentsByPatientId as getSisAssessments,
-  type SisAssessment,
-  type SisAssessmentListItem,
-} from "./documentation";
-
-// ─── KV / Pflegevertrag / Signatur ─────────────────────────────────────────
+// ─── KV / Signatur / Pflegevertrag ──────────────────────────────────────────
 
 export interface CreateKvInput {
   recipientName?: string;
@@ -494,6 +488,12 @@ export async function updateLpStatus(
 ): Promise<LpPlan> {
   return apiClient.patch<LpPlan>(`/api/v1/patients/${patientId}/leistungsplanung/${planId}`, input);
 }
+
+export {
+  getSisAssessmentsByPatientId as getSisAssessments,
+  type SisAssessment,
+  type SisAssessmentListItem,
+} from "./documentation";
 
 // ─── Klienten Leistungsplanung Endpoints (new API) ────────────────────────────
 

@@ -30,6 +30,19 @@ export interface UpdateVollkostensatzData {
   gueltigBis?: string | null;
 }
 
+function normalizeBundeslandCode(raw: string): string {
+  const MAP: Record<string, string> = {
+    NRW: "NW",
+    HES: "HE",
+    BAY: "BY",
+    SAC: "SN",
+    ANH: "ST",
+    BAD: "BW",
+    MKL: "MV",
+  };
+  return MAP[raw] ?? raw;
+}
+
 export class TenantVollkostensaetzeService {
   private tenantId: TenantId;
 
@@ -48,10 +61,12 @@ export class TenantVollkostensaetzeService {
       throw new Error("Tenant not found");
     }
 
+    const bundeslandCode = normalizeBundeslandCode(tenant.bundesland);
+
     const allQualifications = await db
       .select()
       .from(qualifications)
-      .where(eq(qualifications.bundesland, tenant.bundesland as any));
+      .where(eq(qualifications.bundesland, bundeslandCode as any));
 
     const tenantRates = await db
       .select()
