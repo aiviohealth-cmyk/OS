@@ -16,8 +16,47 @@ export async function registerCatalogQualificationsRoutes(fastify: any) {
       const { bundesland } = request.query as { bundesland?: string };
 
       const service = new QualificationsService(user.tenantId);
+      // Derive bundesland from tenant if not provided in query param
       const list = await service.listByBundesland(bundesland);
       return reply.code(200).send({ data: list });
+    }
+  );
+
+  // PATCH /api/v1/qualifications/:id
+  fastify.patch(
+    "/api/v1/qualifications/:id",
+    { onRequest: [fastify.authenticate] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const user = request.user as any;
+      const { id } = request.params as { id: string };
+
+      if (!requireAdminOrCoordinator(user)) {
+        return reply.code(403).send({ error: { code: "FORBIDDEN", message: "Insufficient role" } });
+      }
+
+      try {
+        const body = z
+          .object({
+            name: z.string().optional(),
+            bundesland: z.string().optional(),
+            description: z.string().nullable().optional(),
+            category: z.string().optional(),
+            recommendedVollkostensatzEurPerHour: z.number().int().nullable().optional(),
+          })
+          .parse(request.body);
+
+        const service = new QualificationsService(user.tenantId);
+        const updated = await service.updateQualification(id, body);
+        return reply.code(200).send({ data: updated });
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return reply
+            .code(422)
+            .send({ error: { code: "VALIDATION_ERROR", message: error.message } });
+        }
+        const message = error instanceof Error ? error.message : "Failed to update qualification";
+        return reply.code(422).send({ error: { code: "UPDATE_ERROR", message } });
+      }
     }
   );
 

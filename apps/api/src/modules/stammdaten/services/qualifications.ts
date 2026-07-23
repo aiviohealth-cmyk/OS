@@ -4,8 +4,38 @@ import {
   qualifications,
   employeeQualifications,
   employeeQualificationDocuments,
+  tenants,
 } from "@orai/db";
 import { and, eq, sql } from "@orai/db";
+
+/**
+ * Normalizes legacy 3-letter Bundesland codes to ISO-2 codes.
+ * Legacy codes: NRW, HES, BAY, SAC, ANH, BAD, etc.
+ * ISO-2 codes: NW, HE, BY, SN, ST, BW, etc.
+ */
+function normalizeBundeslandCode(raw: string): string {
+  const MAP: Record<string, string> = {
+    NRW: "NW", // Nordrhein-Westfalen
+    HES: "HE", // Hessen
+    BAY: "BY", // Bayern
+    SAC: "SN", // Sachsen
+    ANH: "ST", // Sachsen-Anhalt
+    BAD: "BW", // Baden-Württemberg
+    NDS: "NI", // Niedersachsen
+    THU: "TH", // Thüringen
+    BRG: "BB", // Brandenburg
+    MEP: "MV", // Mecklenburg-Vorpommern
+    RPF: "RP", // Rheinland-Pfalz
+    SAAR: "SL", // Saarland
+    SH: "SH", // Schleswig-Holstein (already ISO-2)
+    HH: "HH", // Hamburg (already ISO-2)
+    HB: "HB", // Bremen (already ISO-2)
+    BE: "BE", // Berlin (already ISO-2)
+  };
+
+  const upper = raw.toUpperCase();
+  return MAP[upper] || raw;
+}
 
 export interface QualificationCatalogItem {
   id: string;
@@ -14,6 +44,7 @@ export interface QualificationCatalogItem {
   description: string | null;
   category: string;
   recommendedVollkostensatzEurPerHour: number | null;
+  isSystem: boolean;
 }
 
 export interface StaffQualificationWithDetails {
@@ -23,6 +54,7 @@ export interface StaffQualificationWithDetails {
   qualificationName: string;
   qualificationDescription: string | null;
   bundesland: string;
+  isSystem: boolean;
   assignedAt: Date;
   documentCount: number;
 }
@@ -37,10 +69,30 @@ export class QualificationsService {
   async listByBundesland(bundesland?: string): Promise<QualificationCatalogItem[]> {
     const db = await createTenantDb(this.tenantId);
 
+    // If no bundesland provided, derive from tenant
+    let targetBundesland = bundesland;
+    if (!targetBundesland) {
+      const tenant = await db.query.tenants.findFirst({
+        where: eq(tenants.id, this.tenantId),
+      });
+      if (tenant?.bundesland) {
+        targetBundesland = normalizeBundeslandCode(tenant.bundesland);
+      }
+    }
+
+    // Normalize the bundesland code if provided
+    const normalizedBundesland = targetBundesland
+      ? normalizeBundeslandCode(targetBundesland)
+      : undefined;
+
     const result = await db
       .select()
       .from(qualifications)
-      .where(bundesland ? eq(qualifications.bundesland, bundesland as any) : undefined)
+      .where(
+        normalizedBundesland
+          ? eq(qualifications.bundesland, normalizedBundesland as any)
+          : undefined
+      )
       .orderBy(qualifications.name);
 
     return result.map((row: any) => ({
@@ -52,7 +104,45 @@ export class QualificationsService {
       recommendedVollkostensatzEurPerHour: (row.recommendedVollkostensatzEurPerHour ?? null) as
         | number
         | null,
+      isSystem: (row.isSystem as boolean) ?? false,
     }));
+  }
+
+  async updateQualification(
+    id: string,
+    data: {
+      name?: string;
+      bundesland?: string;
+      description?: string;
+      category?: string;
+      recommendedVollkostensatzEurPerHour?: number | null;
+    }
+  ) {
+    const db = await createTenantDb(this.tenantId);
+
+    const [existing] = await db
+      .select()
+      .from(qualifications)
+      .where(eq(qualifications.id, id))
+      .limit(1);
+
+    if (!existing) {
+      throw new Error("Qualification not found");
+    }
+
+    if (existing.isSystem) {
+      if (data.name !== undefined || data.bundesland !== undefined) {
+        throw new Error("Cannot modify name or bundesland on system qualifications");
+      }
+    }
+
+    const [updated] = await db
+      .update(qualifications)
+      .set(data as any)
+      .where(eq(qualifications.id, id))
+      .returning();
+
+    return updated ?? null;
   }
 
   async listStaffQualifications(staffId: string): Promise<StaffQualificationWithDetails[]> {
@@ -66,6 +156,7 @@ export class QualificationsService {
         qualificationName: qualifications.name,
         qualificationDescription: qualifications.description,
         bundesland: qualifications.bundesland,
+        isSystem: qualifications.isSystem,
         assignedAt: sql<string>`employee_qualifications.created_at`,
       })
       .from(employeeQualifications)
@@ -91,6 +182,7 @@ export class QualificationsService {
         qualificationName: qual.qualificationName,
         qualificationDescription: qual.qualificationDescription ?? null,
         bundesland: qual.bundesland,
+        isSystem: (qual.isSystem as boolean) ?? false,
         assignedAt: qual.assignedAt ?? new Date(),
         documentCount: docs.length,
       });
