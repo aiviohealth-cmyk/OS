@@ -7,6 +7,35 @@ import {
 } from "@orai/db";
 import { and, eq, isNull } from "@orai/db";
 
+/**
+ * Normalizes legacy 3-letter Bundesland codes to ISO-2 codes.
+ * Legacy codes: NRW, HES, BAY, SAC, ANH, BAD, etc.
+ * ISO-2 codes: NW, HE, BY, SN, ST, BW, etc.
+ */
+function normalizeBundeslandCode(raw: string): string {
+  const MAP: Record<string, string> = {
+    NRW: "NW", // Nordrhein-Westfalen
+    HES: "HE", // Hessen
+    BAY: "BY", // Bayern
+    SAC: "SN", // Sachsen
+    ANH: "ST", // Sachsen-Anhalt
+    BAD: "BW", // Baden-Württemberg
+    NDS: "NI", // Niedersachsen
+    THU: "TH", // Thüringen
+    BRG: "BB", // Brandenburg
+    MEP: "MV", // Mecklenburg-Vorpommern
+    RPF: "RP", // Rheinland-Pfalz
+    SAAR: "SL", // Saarland
+    SH: "SH", // Schleswig-Holstein (already ISO-2)
+    HH: "HH", // Hamburg (already ISO-2)
+    HB: "HB", // Bremen (already ISO-2)
+    BE: "BE", // Berlin (already ISO-2)
+  };
+
+  const upper = raw.toUpperCase();
+  return MAP[upper] || raw;
+}
+
 export interface Vollkostensatz {
   id: string;
   qualificationId: string;
@@ -48,10 +77,12 @@ export class TenantVollkostensaetzeService {
       throw new Error("Tenant not found");
     }
 
+    const normalizedBundesland = normalizeBundeslandCode(tenant.bundesland || "") as any;
+
     const allQualifications = await db
       .select()
       .from(qualifications)
-      .where(eq(qualifications.bundesland, tenant.bundesland as any));
+      .where(eq(qualifications.bundesland, normalizedBundesland));
 
     const tenantRates = await db
       .select()
