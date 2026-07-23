@@ -363,8 +363,17 @@ jobs:
           ROLLOUT_DEADLINE=$(($(date +%s) + 900))
           API_ROLLOUT_DONE=false
           while [ $(date +%s) -lt $ROLLOUT_DEADLINE ]; do
-            if kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=90s 2>&1; then
+            ROLLOUT_OUT=$(kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=90s 2>&1)
+            ROLLOUT_RC=$?
+            echo "$ROLLOUT_OUT"
+            if [ $ROLLOUT_RC -eq 0 ]; then
               API_ROLLOUT_DONE=true
+              break
+            fi
+            # "exceeded its progress deadline" is a permanent Kubernetes failure — do not retry.
+            # Only retry on transient TLS/connection drops (GRAAAAAA-13337).
+            if echo "$ROLLOUT_OUT" | grep -q "exceeded its progress deadline"; then
+              echo "❌ Kubernetes progress deadline exceeded — genuine deployment failure, not a TLS drop"
               break
             fi
             REMAINING=$((ROLLOUT_DEADLINE - $(date +%s)))
@@ -402,8 +411,15 @@ jobs:
           WEB_ROLLOUT_DEADLINE=$(($(date +%s) + 600))
           WEB_ROLLOUT_DONE=false
           while [ $(date +%s) -lt $WEB_ROLLOUT_DEADLINE ]; do
-            if kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=90s 2>&1; then
+            WEB_ROLLOUT_OUT=$(kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=90s 2>&1)
+            WEB_ROLLOUT_RC=$?
+            echo "$WEB_ROLLOUT_OUT"
+            if [ $WEB_ROLLOUT_RC -eq 0 ]; then
               WEB_ROLLOUT_DONE=true
+              break
+            fi
+            if echo "$WEB_ROLLOUT_OUT" | grep -q "exceeded its progress deadline"; then
+              echo "❌ aivio-web Kubernetes progress deadline exceeded — genuine deployment failure"
               break
             fi
             REMAINING=$((WEB_ROLLOUT_DEADLINE - $(date +%s)))
