@@ -338,7 +338,12 @@ export function LeistungsplanungKlientenTab({ patientId }: LeistungsplanungKlien
           bundesland="NRW"
           onAdd={(input) => {
             if (showLkModal) {
-              handleAddPosition(showLkModal.einsatzId, input);
+              handleAddPosition(showLkModal.einsatzId, {
+                leistungskomplexId: input.leistungskomplexId ?? "",
+                menge: 1,
+                einheit: "Stück",
+                budgetArt: input.budgetArt ?? "sachleistung",
+              });
             }
           }}
           onClose={() => setShowLkModal(null)}
