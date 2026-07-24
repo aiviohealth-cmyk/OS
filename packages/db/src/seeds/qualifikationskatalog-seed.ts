@@ -14,15 +14,18 @@ async function seed() {
 
   try {
     // Insert all qualifications
-    const insertedCount = 0;
     for (const qual of qualificationsData) {
-      await db.insert(qualifications).values({
-        bundesland: qual.bundesland as any,
-        name: qual.name,
-        description: qual.description,
-        category: qual.category as any,
-        recommendedVollkostensatzEurPerHour: qual.recommended_vollkostensatz_eur_per_hour,
-      });
+      await db
+        .insert(qualifications)
+        .values({
+          bundesland: qual.bundesland as any,
+          name: qual.name,
+          description: qual.description,
+          category: qual.category as any,
+          recommendedVollkostensatzEurPerHour: qual.recommended_vollkostensatz_eur_per_hour,
+          isSystem: true,
+        })
+        .onConflictDoNothing();
     }
 
     console.log(`✓ Successfully inserted ${qualificationsData.length} qualifications`);

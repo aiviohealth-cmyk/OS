@@ -55,7 +55,6 @@ export async function registerVollkostensaetzeRoutes(fastify: any) {
           qualificationId: z.string(),
           rateEurPerHour: z.number().positive(),
           gueltigAb: z.string(),
-          gueltigBis: z.string().optional().nullable(),
         });
         const body = schema.parse(request.body) as CreateVollkostensatzData;
         const service = new TenantVollkostensaetzeService(asTenantId(tenantId));
@@ -95,7 +94,6 @@ export async function registerVollkostensaetzeRoutes(fastify: any) {
           .object({
             rateEurPerHour: z.number().positive().optional(),
             gueltigAb: z.string().optional(),
-            gueltigBis: z.string().optional().nullable(),
           })
           .parse(request.body);
 

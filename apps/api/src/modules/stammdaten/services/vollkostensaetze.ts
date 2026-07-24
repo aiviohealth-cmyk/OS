@@ -5,7 +5,7 @@ import {
   qualifications,
   tenants,
 } from "@orai/db";
-import { and, eq, isNull } from "@orai/db";
+import { and, eq, lte, desc } from "@orai/db";
 
 /**
  * Normalizes legacy 3-letter Bundesland codes to ISO-2 codes.
@@ -42,7 +42,6 @@ export interface Vollkostensatz {
   qualificationName: string;
   rateEurPerHour: number;
   gueltigAb: Date;
-  gueltigBis: Date | null;
   isDefault: boolean;
 }
 
@@ -50,13 +49,11 @@ export interface CreateVollkostensatzData {
   qualificationId: string;
   rateEurPerHour: number;
   gueltigAb: string;
-  gueltigBis?: string | null;
 }
 
 export interface UpdateVollkostensatzData {
   rateEurPerHour?: number;
   gueltigAb?: string;
-  gueltigBis?: string | null;
 }
 
 export class TenantVollkostensaetzeService {
@@ -84,20 +81,31 @@ export class TenantVollkostensaetzeService {
       .from(qualifications)
       .where(eq(qualifications.bundesland, bundeslandCode as any));
 
-    const tenantRates = await db
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tenantRatesRaw = await db
       .select()
       .from(tenantVollkostensaetze)
       .where(
         and(
           eq(tenantVollkostensaetze.tenantId, this.tenantId),
-          isNull(tenantVollkostensaetze.gueltigBis)
+          lte(tenantVollkostensaetze.gueltigAb, today)
         )
-      );
+      )
+      .orderBy(desc(tenantVollkostensaetze.gueltigAb));
+
+    const latestRateMap = new Map<string, (typeof tenantRatesRaw)[0]>();
+    for (const rate of tenantRatesRaw) {
+      if (!latestRateMap.has(rate.qualificationId)) {
+        latestRateMap.set(rate.qualificationId, rate);
+      }
+    }
 
     const result: Vollkostensatz[] = [];
 
     for (const qual of allQualifications) {
-      const tenantRate = tenantRates.find((rate) => rate.qualificationId === qual.id);
+      const tenantRate = latestRateMap.get(qual.id);
 
       if (tenantRate) {
         result.push({
@@ -106,7 +114,6 @@ export class TenantVollkostensaetzeService {
           qualificationName: qual.name,
           rateEurPerHour: tenantRate.rateEurPerHour as unknown as number,
           gueltigAb: tenantRate.gueltigAb,
-          gueltigBis: tenantRate.gueltigBis,
           isDefault: false,
         });
       } else {
@@ -116,7 +123,6 @@ export class TenantVollkostensaetzeService {
           qualificationName: qual.name,
           rateEurPerHour: (qual.recommendedVollkostensatzEurPerHour as unknown as number) || 0,
           gueltigAb: new Date(),
-          gueltigBis: null,
           isDefault: true,
         });
       }
@@ -128,21 +134,6 @@ export class TenantVollkostensaetzeService {
   async create(data: CreateVollkostensatzData) {
     const db = await createTenantDb(this.tenantId);
 
-    const existing = await db
-      .select()
-      .from(tenantVollkostensaetze)
-      .where(
-        and(
-          eq(tenantVollkostensaetze.tenantId, this.tenantId),
-          eq(tenantVollkostensaetze.qualificationId, data.qualificationId),
-          isNull(tenantVollkostensaetze.gueltigBis)
-        )
-      );
-
-    if (existing.length > 0) {
-      throw new Error("Vollkostensatz already exists for this qualification");
-    }
-
     const [result] = await db
       .insert(tenantVollkostensaetze)
       .values({
@@ -150,7 +141,6 @@ export class TenantVollkostensaetzeService {
         qualificationId: data.qualificationId,
         rateEurPerHour: data.rateEurPerHour,
         gueltigAb: new Date(data.gueltigAb),
-        gueltigBis: data.gueltigBis ? new Date(data.gueltigBis) : null,
       } as any)
       .returning();
 
@@ -170,10 +160,6 @@ export class TenantVollkostensaetzeService {
 
     if (data.gueltigAb !== undefined) {
       updates.gueltigAb = new Date(data.gueltigAb);
-    }
-
-    if (data.gueltigBis !== undefined) {
-      updates.gueltigBis = data.gueltigBis ? new Date(data.gueltigBis) : null;
     }
 
     const [result] = await db

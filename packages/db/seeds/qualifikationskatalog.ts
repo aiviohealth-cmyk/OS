@@ -12,6 +12,7 @@ const qualificationsData = [
     description: "Ausgebildete Pflegefachkraft gemäß Pflegeberufegesetz (PflBG)",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 45,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -19,6 +20,7 @@ const qualificationsData = [
     description: "Kraft mit qualifizierter Pflegebasisausbildung",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 32,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -26,6 +28,7 @@ const qualificationsData = [
     description: "Zusatzqualifikation für Behandlungspflege nach § 37 SGB V",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -33,6 +36,7 @@ const qualificationsData = [
     description: "Zertifizierte Wundmanagerin/Experte nach ICW-Standard",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -40,6 +44,7 @@ const qualificationsData = [
     description: "Zusatzqualifikation Palliativpflege",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 58,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -47,6 +52,7 @@ const qualificationsData = [
     description: "Fachkraft für Demenzberatung und -begleitung",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -54,6 +60,7 @@ const qualificationsData = [
     description: "Zertifizierte Praxisanleitung in der Pflege",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -61,6 +68,7 @@ const qualificationsData = [
     description: "Hygienefachkraft für ambulante Pflegeeinrichtungen",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -68,6 +76,7 @@ const qualificationsData = [
     description: "Zusatzqualifikation Ernährungsberatung in der Pflege",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "BW",
@@ -75,6 +84,7 @@ const qualificationsData = [
     description: "Zertifizierte Diabetesberaterin DDG",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
 
   // BAYERN (BY)
@@ -84,6 +94,7 @@ const qualificationsData = [
     description: "Pflegefachkraft nach Pflegeberufegesetz",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 45,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -91,6 +102,7 @@ const qualificationsData = [
     description: "Gelernte Pflegehilfskraft",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 31,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -98,6 +110,7 @@ const qualificationsData = [
     description: "Abschluss als Gesundheits- und Krankenpfleger (alt)",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -105,6 +118,7 @@ const qualificationsData = [
     description: "Abschluss als Kinderkrankenpfleger",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 45,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -112,6 +126,7 @@ const qualificationsData = [
     description: "Staatlich geprüfte Altenpflegerin",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -119,6 +134,7 @@ const qualificationsData = [
     description: "Zertifizierte Palliativfachkraft",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 58,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -126,6 +142,7 @@ const qualificationsData = [
     description: "Wundmanagerin nach ICW-Standard",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -133,6 +150,7 @@ const qualificationsData = [
     description: "Fachkraft Demenz mit Zertifikat",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -140,6 +158,7 @@ const qualificationsData = [
     description: "Zusatzqualifikation Medikationsmanagement",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "BY",
@@ -147,6 +166,7 @@ const qualificationsData = [
     description: "Fortbildung Sturzprävention",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 50,
+    is_system: true,
   },
 
   // BERLIN (BE)
@@ -156,6 +176,7 @@ const qualificationsData = [
     description: "Staatlich anerkannte Pflegefachkraft",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 46,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -163,6 +184,7 @@ const qualificationsData = [
     description: "Ausgebildete Pflegehilfskraft",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 33,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -170,6 +192,7 @@ const qualificationsData = [
     description: "Qualifikation Behandlungspflege SGB V",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -177,6 +200,7 @@ const qualificationsData = [
     description: "Zertifizierte Wundmanagerin",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -184,6 +208,7 @@ const qualificationsData = [
     description: "Palliative Care Zertifizierung",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 59,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -191,6 +216,7 @@ const qualificationsData = [
     description: "Demenzberatung und -coaching",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -198,6 +224,7 @@ const qualificationsData = [
     description: "Fachkraft psychiatrische Pflege",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -205,6 +232,7 @@ const qualificationsData = [
     description: "Hygienebeauftragte Pflegeeinrichtung",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -212,6 +240,7 @@ const qualificationsData = [
     description: "Qualitätsmanagement in der Pflege",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "BE",
@@ -219,6 +248,7 @@ const qualificationsData = [
     description: "Praxisanleitung Pflege",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
 
   // BRANDENBURG (BB)
@@ -228,6 +258,7 @@ const qualificationsData = [
     description: "Pflegefachkraft nach PflBG",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -235,6 +266,7 @@ const qualificationsData = [
     description: "Gelernte Pflegehilfskraft",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 31,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -242,6 +274,7 @@ const qualificationsData = [
     description: "Staatlich geprüfte Altenpflegerin",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -249,6 +282,7 @@ const qualificationsData = [
     description: "Gesundheits- und Krankenpfleger",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -256,6 +290,7 @@ const qualificationsData = [
     description: "Wundmanagement Zertifizierung",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -263,6 +298,7 @@ const qualificationsData = [
     description: "Palliative Care Qualifikation",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 57,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -270,6 +306,7 @@ const qualificationsData = [
     description: "Demenzberatung mit Zertifikat",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -277,6 +314,7 @@ const qualificationsData = [
     description: "Ernährungsberatung Pflege",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -284,6 +322,7 @@ const qualificationsData = [
     description: "Hygiene in der Pflege",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "BB",
@@ -291,6 +330,7 @@ const qualificationsData = [
     description: "QM in ambulanten Diensten",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
 
   // BREMEN (HB)
@@ -300,6 +340,7 @@ const qualificationsData = [
     description: "Pflegefachkraft PflBG",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 45,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -307,6 +348,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft qualifiziert",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 32,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -314,6 +356,7 @@ const qualificationsData = [
     description: "Gesundheits- und Krankenpfleger",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -321,6 +364,7 @@ const qualificationsData = [
     description: "Wundmanagement ICW",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -328,6 +372,7 @@ const qualificationsData = [
     description: "Palliative Care",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 58,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -335,6 +380,7 @@ const qualificationsData = [
     description: "Demenz mit Zertifikat",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -342,6 +388,7 @@ const qualificationsData = [
     description: "Diabetesberatung DDG",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -349,6 +396,7 @@ const qualificationsData = [
     description: "Hygienebeauftragte",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -356,6 +404,7 @@ const qualificationsData = [
     description: "Praxisanleitung",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "HB",
@@ -363,6 +412,7 @@ const qualificationsData = [
     description: "QM Pflege",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
 
   // HAMBURG (HH)
@@ -372,6 +422,7 @@ const qualificationsData = [
     description: "Pflegefachkraft nach PflBG",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 47,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -379,6 +430,7 @@ const qualificationsData = [
     description: "Qualifizierte Pflegehilfskraft",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 34,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -386,6 +438,7 @@ const qualificationsData = [
     description: "Altenpflege Abschluss",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 46,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -393,6 +446,7 @@ const qualificationsData = [
     description: "Krankenpflege Abschluss",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 46,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -400,6 +454,7 @@ const qualificationsData = [
     description: "Wundmanagement",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 57,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -407,6 +462,7 @@ const qualificationsData = [
     description: "Palliative Care HH",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 60,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -414,6 +470,7 @@ const qualificationsData = [
     description: "Demenzberatung",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -421,6 +478,7 @@ const qualificationsData = [
     description: "Psychiatrische Qualifikation",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -428,6 +486,7 @@ const qualificationsData = [
     description: "Hygiene Hamburg",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "HH",
@@ -435,6 +494,7 @@ const qualificationsData = [
     description: "Praxisanleitung HH",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
 
   // HESSEN (HE)
@@ -444,6 +504,7 @@ const qualificationsData = [
     description: "Pflegefachkraft PflBG",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 45,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -451,6 +512,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 32,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -458,6 +520,7 @@ const qualificationsData = [
     description: "Altenpflege HE",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -465,6 +528,7 @@ const qualificationsData = [
     description: "Krankenpflege HE",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -472,6 +536,7 @@ const qualificationsData = [
     description: "Wundmanagement ICW",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -479,6 +544,7 @@ const qualificationsData = [
     description: "Palliativversorgung",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 58,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -486,6 +552,7 @@ const qualificationsData = [
     description: "Demenzexpertin",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -493,6 +560,7 @@ const qualificationsData = [
     description: "Ernährungsberatung",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -500,6 +568,7 @@ const qualificationsData = [
     description: "Hygiene HE",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "HE",
@@ -507,6 +576,7 @@ const qualificationsData = [
     description: "QM HE",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
 
   // MECKLENBURG-VORPOMMERN (MV)
@@ -516,6 +586,7 @@ const qualificationsData = [
     description: "Pflegefachkraft",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -523,6 +594,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft MV",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 30,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -530,6 +602,7 @@ const qualificationsData = [
     description: "Altenpflege MV",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 42,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -537,6 +610,7 @@ const qualificationsData = [
     description: "Krankenpflege MV",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 42,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -544,6 +618,7 @@ const qualificationsData = [
     description: "Wundmanagement",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -551,6 +626,7 @@ const qualificationsData = [
     description: "Palliative Care MV",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -558,6 +634,7 @@ const qualificationsData = [
     description: "Demenzberatung MV",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -565,6 +642,7 @@ const qualificationsData = [
     description: "Hygiene MV",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -572,6 +650,7 @@ const qualificationsData = [
     description: "Praxisanleitung MV",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "MV",
@@ -579,6 +658,7 @@ const qualificationsData = [
     description: "Qualitätsmanagement MV",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
 
   // NIEDERSACHSEN (NI)
@@ -588,6 +668,7 @@ const qualificationsData = [
     description: "Pflegefachkraft PflBG",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 45,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -595,6 +676,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft NI",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 32,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -602,6 +684,7 @@ const qualificationsData = [
     description: "Altenpflege NI",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -609,6 +692,7 @@ const qualificationsData = [
     description: "Krankenpflege NI",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -616,6 +700,7 @@ const qualificationsData = [
     description: "Wundmanagement NI",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -623,6 +708,7 @@ const qualificationsData = [
     description: "Palliative Care NI",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 58,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -630,6 +716,7 @@ const qualificationsData = [
     description: "Demenzexpertin NI",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -637,6 +724,7 @@ const qualificationsData = [
     description: "Diabetesberatung NI",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -644,6 +732,7 @@ const qualificationsData = [
     description: "Hygiene NI",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "NI",
@@ -651,6 +740,7 @@ const qualificationsData = [
     description: "Praxisanleitung NI",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
 
   // NORDRHEIN-WESTFALEN (NW)
@@ -660,6 +750,7 @@ const qualificationsData = [
     description: "Pflegefachkraft PflBG NW",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 46,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -667,6 +758,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft NW",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 33,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -674,6 +766,7 @@ const qualificationsData = [
     description: "Altenpflege NW",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 45,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -681,6 +774,7 @@ const qualificationsData = [
     description: "Krankenpflege NW",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 45,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -688,6 +782,7 @@ const qualificationsData = [
     description: "Wundmanagement NW",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -695,6 +790,7 @@ const qualificationsData = [
     description: "Palliative Care NW",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 59,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -702,6 +798,7 @@ const qualificationsData = [
     description: "Demenzberatung NW",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 55,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -709,6 +806,7 @@ const qualificationsData = [
     description: "Ernährungsberatung NW",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -716,6 +814,7 @@ const qualificationsData = [
     description: "Hygiene NW",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -723,6 +822,7 @@ const qualificationsData = [
     description: "Praxisanleitung NW",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "NW",
@@ -730,6 +830,7 @@ const qualificationsData = [
     description: "Qualitätsmanagement NW",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
 
   // RHEINLAND-PFALZ (RP)
@@ -739,6 +840,7 @@ const qualificationsData = [
     description: "Pflegefachkraft RP",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -746,6 +848,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft RP",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 31,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -753,6 +856,7 @@ const qualificationsData = [
     description: "Altenpflege RP",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -760,6 +864,7 @@ const qualificationsData = [
     description: "Krankenpflege RP",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -767,6 +872,7 @@ const qualificationsData = [
     description: "Wundmanagement RP",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -774,6 +880,7 @@ const qualificationsData = [
     description: "Palliative Care RP",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 57,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -781,6 +888,7 @@ const qualificationsData = [
     description: "Demenz RP",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -788,6 +896,7 @@ const qualificationsData = [
     description: "Hygiene RP",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -795,6 +904,7 @@ const qualificationsData = [
     description: "Praxisanleitung RP",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "RP",
@@ -802,6 +912,7 @@ const qualificationsData = [
     description: "QM RP",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
 
   // SAARLAND (SL)
@@ -811,6 +922,7 @@ const qualificationsData = [
     description: "Pflegefachkraft SL",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -818,6 +930,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft SL",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 31,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -825,6 +938,7 @@ const qualificationsData = [
     description: "Altenpflege SL",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -832,6 +946,7 @@ const qualificationsData = [
     description: "Krankenpflege SL",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -839,6 +954,7 @@ const qualificationsData = [
     description: "Wundmanagement SL",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -846,6 +962,7 @@ const qualificationsData = [
     description: "Palliative Care SL",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 57,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -853,6 +970,7 @@ const qualificationsData = [
     description: "Demenz SL",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -860,6 +978,7 @@ const qualificationsData = [
     description: "Hygiene SL",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -867,6 +986,7 @@ const qualificationsData = [
     description: "Praxisanleitung SL",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "SL",
@@ -874,6 +994,7 @@ const qualificationsData = [
     description: "QM SL",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
 
   // SACHSEN (SN)
@@ -883,6 +1004,7 @@ const qualificationsData = [
     description: "Pflegefachkraft SN",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -890,6 +1012,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft SN",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 30,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -897,6 +1020,7 @@ const qualificationsData = [
     description: "Altenpflege SN",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 42,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -904,6 +1028,7 @@ const qualificationsData = [
     description: "Krankenpflege SN",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 42,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -911,6 +1036,7 @@ const qualificationsData = [
     description: "Wundmanagement SN",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -918,6 +1044,7 @@ const qualificationsData = [
     description: "Palliative Care SN",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -925,6 +1052,7 @@ const qualificationsData = [
     description: "Demenz SN",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -932,6 +1060,7 @@ const qualificationsData = [
     description: "Hygiene SN",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -939,6 +1068,7 @@ const qualificationsData = [
     description: "Praxisanleitung SN",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "SN",
@@ -946,6 +1076,7 @@ const qualificationsData = [
     description: "QM SN",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 50,
+    is_system: true,
   },
 
   // SACHSEN-ANHALT (ST)
@@ -955,6 +1086,7 @@ const qualificationsData = [
     description: "Pflegefachkraft ST",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -962,6 +1094,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft ST",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 30,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -969,6 +1102,7 @@ const qualificationsData = [
     description: "Altenpflege ST",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 42,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -976,6 +1110,7 @@ const qualificationsData = [
     description: "Krankenpflege ST",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 42,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -983,6 +1118,7 @@ const qualificationsData = [
     description: "Wundmanagement ST",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -990,6 +1126,7 @@ const qualificationsData = [
     description: "Palliative Care ST",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -997,6 +1134,7 @@ const qualificationsData = [
     description: "Demenz ST",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -1004,6 +1142,7 @@ const qualificationsData = [
     description: "Hygiene ST",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -1011,6 +1150,7 @@ const qualificationsData = [
     description: "Praxisanleitung ST",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "ST",
@@ -1018,6 +1158,7 @@ const qualificationsData = [
     description: "QM ST",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 50,
+    is_system: true,
   },
 
   // SCHLESWIG-HOLSTEIN (SH)
@@ -1027,6 +1168,7 @@ const qualificationsData = [
     description: "Pflegefachkraft SH",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 44,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1034,6 +1176,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft SH",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 31,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1041,6 +1184,7 @@ const qualificationsData = [
     description: "Altenpflege SH",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1048,6 +1192,7 @@ const qualificationsData = [
     description: "Krankenpflege SH",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1055,6 +1200,7 @@ const qualificationsData = [
     description: "Wundmanagement SH",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1062,6 +1208,7 @@ const qualificationsData = [
     description: "Palliative Care SH",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 57,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1069,6 +1216,7 @@ const qualificationsData = [
     description: "Demenz SH",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1076,6 +1224,7 @@ const qualificationsData = [
     description: "Hygiene SH",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1083,6 +1232,7 @@ const qualificationsData = [
     description: "Praxisanleitung SH",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "SH",
@@ -1090,6 +1240,7 @@ const qualificationsData = [
     description: "QM SH",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
 
   // THÜRINGEN (TH)
@@ -1099,6 +1250,7 @@ const qualificationsData = [
     description: "Pflegefachkraft TH",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 43,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1106,6 +1258,7 @@ const qualificationsData = [
     description: "Pflegehilfskraft TH",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 30,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1113,6 +1266,7 @@ const qualificationsData = [
     description: "Altenpflege TH",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 42,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1120,6 +1274,7 @@ const qualificationsData = [
     description: "Krankenpflege TH",
     category: "berufsabschluss",
     recommended_vollkostensatz_eur_per_hour: 42,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1127,6 +1282,7 @@ const qualificationsData = [
     description: "Wundmanagement TH",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 53,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1134,6 +1290,7 @@ const qualificationsData = [
     description: "Palliative Care TH",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 56,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1141,6 +1298,7 @@ const qualificationsData = [
     description: "Demenz TH",
     category: "zusatzqualifikation",
     recommended_vollkostensatz_eur_per_hour: 52,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1148,6 +1306,7 @@ const qualificationsData = [
     description: "Hygiene TH",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 51,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1155,6 +1314,7 @@ const qualificationsData = [
     description: "Praxisanleitung TH",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 54,
+    is_system: true,
   },
   {
     bundesland: "TH",
@@ -1162,6 +1322,7 @@ const qualificationsData = [
     description: "QM TH",
     category: "fortbildung",
     recommended_vollkostensatz_eur_per_hour: 50,
+    is_system: true,
   },
 ] as const;
 

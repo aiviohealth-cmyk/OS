@@ -1,4 +1,4 @@
-import { integer, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { boolean, integer, pgEnum, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
 export const bundeslandEnum = pgEnum("bundesland_type", [
   "BW",
@@ -36,6 +36,7 @@ export const qualifications = pgTable("qualifications", {
   description: text("description"),
   category: catalogQualificationCategoryEnum("category").notNull().default("berufsabschluss"),
   recommendedVollkostensatzEurPerHour: integer("recommended_vollkostensatz_eur_per_hour"),
+  isSystem: boolean("is_system").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
