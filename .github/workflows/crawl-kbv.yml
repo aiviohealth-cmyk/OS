@@ -49,10 +49,10 @@ jobs:
     timeout-minutes: 210
     strategy:
       fail-fast: false
-      # GRAAAAAA-13531: Max 5 concurrent shards to prevent OOM-killing
+      # GRAAAAAA-13531: Max 2 concurrent shards to prevent OOM-killing
       # the single-node staging cluster (only 3819 MB total).
-      # 5 jobs × 512Mi limit = 2.5 GiB → leaves ~1.3 GiB for api/web/pg.
-      max-parallel: 5
+      # 2 jobs × 384Mi limit = 768Mi → leaves ~2.1 GiB for api/web/pg/monitoring.
+      max-parallel: 2
       matrix:
         shard: >-
           ${{
@@ -172,15 +172,15 @@ jobs:
                           secretKeyRef:
                             name: aivio-secrets
                             key: database-url
-                    # GRAAAAAA-13531: Conservative limits + max-parallel=5
-                    # ensures headroom (384Mi request, 512Mi limit).
+                    # GRAAAAAA-13531: Reduced memory limits for single-node staging
+                    # 2 jobs × 384Mi = 768Mi total, leaving 2.1Gi for other services.
                     resources:
                       requests:
                         cpu: 50m
                         memory: 128Mi
                       limits:
                         cpu: 500m
-                        memory: 512Mi
+                        memory: 384Mi
           JOBEOF
 
               echo 'Job created. Waiting for pod...'
