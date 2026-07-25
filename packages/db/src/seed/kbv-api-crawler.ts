@@ -34,6 +34,9 @@ const PAGE_SIZE = 120;
 const RATE_LIMIT_MS = 200;
 const BATCH_SIZE = 500;
 
+// F5 BIG-IP WAF session cookie — acquired via homepage pre-flight, required for /api/data
+let sessionCookie: string | null = null;
+
 // Real German city PLZ codes with r=50km coverage of entire Germany
 // Each city PLZ acts as a search center; the API returns doctors within radius
 // 37 cities tested 2026-07-25 on 116117.de API — all return valid JSON
@@ -114,6 +117,26 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function acquireSessionCookie(): Promise<string | null> {
+  try {
+    const resp = await fetch("https://arztsuche.116117.de/", {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "de-DE,de;q=0.9",
+      },
+    });
+    await resp.text();
+    const setCookie = resp.headers.get("set-cookie");
+    if (!setCookie) return null;
+    const match = setCookie.match(/^([^;]+)/);
+    return match?.[1]?.trim() ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<ApiResponse | null> {
   const payload = {
     r: radiusKm,
@@ -133,19 +156,22 @@ async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<A
   const maxRetries = 5;
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: AUTH,
+        "req-val": computeReqVal(plz),
+        "User-Agent":
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+        Referer: "https://arztsuche.116117.de/",
+        Origin: "https://arztsuche.116117.de",
+        "X-Requested-With": "XMLHttpRequest",
+      };
+      if (sessionCookie) headers["Cookie"] = sessionCookie;
+
       const resp = await fetch(API_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Authorization: AUTH,
-          "req-val": computeReqVal(plz),
-          "User-Agent":
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
-          Referer: "https://arztsuche.116117.de/",
-          Origin: "https://arztsuche.116117.de",
-          "X-Requested-With": "XMLHttpRequest",
-        },
+        headers,
         body: JSON.stringify(payload),
       });
 
@@ -154,19 +180,24 @@ async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<A
         if (body.startsWith("{")) {
           return JSON.parse(body) as ApiResponse;
         }
+        process.stderr.write(`[WARN] ${plz} p${page}: HTTP 200 non-JSON body: ${body.slice(0, 200)}\n`);
         return null;
       }
 
-      // Transient errors (429, 503) — retry with exponential backoff
+      // Transient errors (429, 503, 5xx) — retry with exponential backoff
       if (resp.status === 429 || resp.status === 503 || resp.status >= 500) {
+        process.stderr.write(`[WARN] ${plz} p${page} att${attempt}: HTTP ${resp.status}\n`);
         const delay = Math.min(200 * Math.pow(2, attempt), 10000);
         if (attempt < maxRetries - 1) {
           await sleep(delay);
           continue;
         }
+      } else {
+        process.stderr.write(`[WARN] ${plz} p${page}: HTTP ${resp.status} (no retry)\n`);
       }
       return null;
-    } catch {
+    } catch (e) {
+      process.stderr.write(`[WARN] ${plz} p${page} att${attempt}: fetch error: ${e}\n`);
       if (attempt < maxRetries - 1) {
         const delay = Math.min(200 * Math.pow(2, attempt), 10000);
         await sleep(delay);
@@ -274,6 +305,15 @@ async function main() {
     console.log(`Target: ${singlePlz} | Radius: ${radiusKm}km`);
   }
   if (!dryRun) console.log("Writing to doctors_directory...");
+
+  process.stdout.write("Acquiring F5 session cookie...\n");
+  sessionCookie = await acquireSessionCookie();
+  if (!sessionCookie) {
+    process.stderr.write("[WARN] F5 session cookie not acquired — API may return 503\n");
+  } else {
+    process.stdout.write("Session cookie acquired.\n");
+  }
+
   console.log();
 
   let grandTotal = 0;
