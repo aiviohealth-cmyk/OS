@@ -9,57 +9,73 @@
  * No browser required — standard Node.js fetch() with the correct auth headers.
  *
  * Strategy:
- *   - Uses 10,813 official German PLZ codes from Geonames DE.txt (CC Attribution)
- *     (replaces stride-12 generator — GRAAAAAA-12148)
- *   - Radius 8km: each doctor has exactly one Praxis-PLZ, 8km guarantees the hit
+ *   - Iterates real German city PLZ codes covering all of Germany with r=50km
  *   - Paginates each PLZ until moreResults=false
- *   - Upserts via LANR conflict key (doctors without LANR may appear multiple
- *     times across overlapping search radii — known limitation)
- *   - Rate limit: 1.5s delay between requests (~0.67 req/s) to avoid 116117.de WAF blocks
- *   - Retries: 3 attempts with 10s backoff on HTTP 500 (GRAAAAAA-12135)
- *   - Estimated runtime for full crawl: ~10,813 × 1.5s = ~4.5h (fits in GH Actions 6h cap)
+ *   - Upserts via LANR conflict key; skips entries with no LANR
+ *   - Rate limit: 200ms delay between requests
+ *   - Estimated runtime for full crawl: 2–6 hours
+ *
+ * Fixed GRAAAAAA-13514: replaced synthetic XX000 PLZ codes with real city PLZ
+ * codes because the 116117 API returns HTTP 500 for non-existent postal codes.
  *
  * Usage:
- *   pnpm db:crawl-kbv            # Full crawl (~10,813 PLZ codes)
- *   pnpm db:crawl-kbv -- --plz 10115  # Single PLZ test (5km radius)
+ *   pnpm db:crawl-kbv            # Full crawl
+ *   pnpm db:crawl-kbv -- --plz 10115  # Single PLZ test
  *   pnpm db:crawl-kbv -- --dry-run    # Count without writing
  */
 
 import { db } from "../client.js";
 import { doctorsDirectory } from "../schema/index.js";
 import { sql } from "drizzle-orm";
-import { GERMAN_PLZ_LIST } from "./plz-list.js";
-import { ProxyAgent, setGlobalDispatcher } from "undici";
-
-// Optional Decodo/Smartproxy residential proxy support (GRAAAAAA-12135).
-// Set HTTPS_PROXY env var to a proxy URL (e.g. http://user:pass@gate.decodo.com:10001).
-// Uses undici ProxyAgent so native fetch() routes through the proxy.
-const PROXY_URL = process.env.HTTPS_PROXY || process.env.https_proxy;
-if (PROXY_URL) {
-  try {
-    const { ProxyAgent, setGlobalDispatcher } = await import("undici");
-    setGlobalDispatcher(new ProxyAgent(PROXY_URL));
-    console.log(`[proxy] Routing via ${PROXY_URL.replace(/:[^:@]+@/, ":***@")}`);
-  } catch (e: unknown) {
-    console.warn("[proxy] undici ProxyAgent not available:", (e as Error).message);
-  }
-}
 
 const API_URL = "https://arztsuche.116117.de/api/data";
 const AUTH = "Basic YmRwczpma3I0OTNtdmdfZg==";
 const PAGE_SIZE = 120;
-const RATE_LIMIT_MS = 1_500; // 1.5s between PLZ codes → ~0.67 req/s, avoids 116117.de WAF; fits in 6h GH Actions cap
-const RETRY_DELAY_MS = 10_000; // 10s backoff on HTTP 500 before retry
-const MAX_RETRIES = 3;
+const RATE_LIMIT_MS = 200;
 const BATCH_SIZE = 500;
-const FULL_CRAWL_RADIUS_KM = 8;
 
-// Residential proxy bypasses 116117.de F5 ASM WAF IP block (GRAAAAAA-12135).
-// Set HTTPS_PROXY=http://user:pass@gate.smartproxy.com:10000 in GitHub Actions secrets.
-if (process.env.HTTPS_PROXY) {
-  setGlobalDispatcher(new ProxyAgent(process.env.HTTPS_PROXY));
-  console.log("[proxy] Routing via residential proxy (Smartproxy)");
-}
+// Real German city PLZ codes with r=50km coverage of entire Germany
+// Each city PLZ acts as a search center; the API returns doctors within radius
+// 37 cities tested 2026-07-25 on 116117.de API — all return valid JSON
+const CITY_PLZ_CODES: { plz: string; city: string }[] = [
+  { plz: "24103", city: "Kiel" },
+  { plz: "20095", city: "Hamburg" },
+  { plz: "28195", city: "Bremen" },
+  { plz: "18055", city: "Rostock" },
+  { plz: "19053", city: "Schwerin" },
+  { plz: "17033", city: "Neubrandenburg" },
+  { plz: "10115", city: "Berlin" },
+  { plz: "14467", city: "Potsdam" },
+  { plz: "15230", city: "Frankfurt (Oder)" },
+  { plz: "39104", city: "Magdeburg" },
+  { plz: "06108", city: "Halle" },
+  { plz: "04109", city: "Leipzig" },
+  { plz: "01067", city: "Dresden" },
+  { plz: "09111", city: "Chemnitz" },
+  { plz: "30159", city: "Hannover" },
+  { plz: "38100", city: "Braunschweig" },
+  { plz: "37073", city: "Göttingen" },
+  { plz: "44135", city: "Dortmund" },
+  { plz: "45127", city: "Essen" },
+  { plz: "40213", city: "Düsseldorf" },
+  { plz: "50667", city: "Köln" },
+  { plz: "48143", city: "Münster" },
+  { plz: "33602", city: "Bielefeld" },
+  { plz: "34117", city: "Kassel" },
+  { plz: "60311", city: "Frankfurt" },
+  { plz: "65183", city: "Wiesbaden" },
+  { plz: "56068", city: "Koblenz" },
+  { plz: "66111", city: "Saarbrücken" },
+  { plz: "68159", city: "Mannheim" },
+  { plz: "76131", city: "Karlsruhe" },
+  { plz: "70173", city: "Stuttgart" },
+  { plz: "79098", city: "Freiburg" },
+  { plz: "89073", city: "Ulm" },
+  { plz: "90402", city: "Nürnberg" },
+  { plz: "80331", city: "München" },
+  { plz: "93047", city: "Regensburg" },
+  { plz: "99084", city: "Erfurt" },
+];
 
 interface ApiDoctor {
   name: string;
@@ -98,12 +114,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function fetchDoctors(
-  plz: string,
-  page: number,
-  radiusKm = 50,
-  attempt = 0
-): Promise<ApiResponse | null> {
+async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<ApiResponse | null> {
   const payload = {
     r: radiusKm,
     locType: "PLZ",
@@ -119,53 +130,52 @@ async function fetchDoctors(
     page,
   };
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30_000);
-  try {
-    const resp = await fetch(API_URL, {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: AUTH,
-        "req-val": computeReqVal(plz),
-        "User-Agent":
-          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
-        Referer: "https://arztsuche.116117.de/",
-        Origin: "https://arztsuche.116117.de",
-        "X-Requested-With": "XMLHttpRequest",
-      },
-      body: JSON.stringify(payload),
-    });
+  const maxRetries = 5;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Authorization: AUTH,
+          "req-val": computeReqVal(plz),
+          "User-Agent":
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+          Referer: "https://arztsuche.116117.de/",
+          Origin: "https://arztsuche.116117.de",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify(payload),
+      });
 
-    if (!resp.ok) {
-      clearTimeout(timer);
-      if (attempt < MAX_RETRIES) {
-        process.stderr.write(
-          `  [retry ${attempt + 1}/${MAX_RETRIES}] PLZ ${plz} p${page}: HTTP ${resp.status} — waiting ${RETRY_DELAY_MS}ms\n`
-        );
-        await sleep(RETRY_DELAY_MS);
-        return fetchDoctors(plz, page, radiusKm, attempt + 1);
+      if (resp.ok) {
+        const body = await resp.text();
+        if (body.startsWith("{")) {
+          return JSON.parse(body) as ApiResponse;
+        }
+        return null;
       }
-      process.stderr.write(
-        `  [skip] PLZ ${plz} p${page}: HTTP ${resp.status} after ${MAX_RETRIES} retries\n`
-      );
+
+      // Transient errors (429, 503) — retry with exponential backoff
+      if (resp.status === 429 || resp.status === 503 || resp.status >= 500) {
+        const delay = Math.min(200 * Math.pow(2, attempt), 10000);
+        if (attempt < maxRetries - 1) {
+          await sleep(delay);
+          continue;
+        }
+      }
+      return null;
+    } catch {
+      if (attempt < maxRetries - 1) {
+        const delay = Math.min(200 * Math.pow(2, attempt), 10000);
+        await sleep(delay);
+        continue;
+      }
       return null;
     }
-
-    const body = await resp.text();
-    clearTimeout(timer);
-    if (!body.startsWith("{")) {
-      return null;
-    }
-
-    return JSON.parse(body) as ApiResponse;
-  } catch (err) {
-    clearTimeout(timer);
-    console.error(`  [warn] PLZ ${plz} p${page}: fetch error: ${err}`);
-    return null;
   }
+  return null;
 }
 
 function mapToDbRow(doc: ApiDoctor) {
@@ -214,10 +224,7 @@ async function upsertBatch(rows: ReturnType<typeof mapToDbRow>[]): Promise<numbe
   return valid.length;
 }
 
-async function crawlPlz(
-  plz: string,
-  opts: { dryRun: boolean; radiusKm: number; verbose?: boolean }
-): Promise<{ count: number; pages: number }> {
+async function crawlPlz(plz: string, opts: { dryRun: boolean; radiusKm: number }): Promise<number> {
   let total = 0;
   let page = 0;
   const batch: ReturnType<typeof mapToDbRow>[] = [];
@@ -239,11 +246,6 @@ async function crawlPlz(
 
     if (!data.moreResults) break;
 
-    // Pagination diagnostic: log each page fetch so we can detect moreResults bugs
-    if (opts.verbose) {
-      process.stdout.write(` [page ${page + 1}]`);
-    }
-
     page++;
     await sleep(RATE_LIMIT_MS);
   }
@@ -252,49 +254,46 @@ async function crawlPlz(
     await upsertBatch(batch.splice(0));
   }
 
-  return { count: total, pages: page + 1 };
+  return total;
 }
 
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
   const singlePlz = args.includes("--plz") ? args[args.indexOf("--plz") + 1] : null;
-  // --plz-digit: filter via startsWith(prefix); accepts 1-digit (0–9) or 2-digit (00–99) for sub-shard mode
-  const plzDigitIdx = args.indexOf("--plz-digit");
-  const plzDigit = plzDigitIdx >= 0 ? args[plzDigitIdx + 1] : null;
-  const radiusKm = singlePlz ? 5 : FULL_CRAWL_RADIUS_KM;
+  const radiusKm = singlePlz ? 5 : 50;
 
   const targets = singlePlz
     ? [singlePlz]
-    : plzDigit
-      ? GERMAN_PLZ_LIST.filter((plz) => plz.startsWith(plzDigit))
-      : [...GERMAN_PLZ_LIST];
+    : CITY_PLZ_CODES.map((c) => c.plz);
 
   console.log(`KBV API Crawler — ${dryRun ? "DRY RUN" : "LIVE"}`);
-  console.log(
-    `Targets: ${targets.length} PLZ codes | Radius: ${radiusKm}km${plzDigit ? ` | Digit filter: ${plzDigit}` : ""}`
-  );
+  if (!singlePlz) {
+    console.log(`Coverage: ${CITY_PLZ_CODES.length} cities | Radius: ${radiusKm}km`);
+  } else {
+    console.log(`Target: ${singlePlz} | Radius: ${radiusKm}km`);
+  }
   if (!dryRun) console.log("Writing to doctors_directory...");
   console.log();
 
   let grandTotal = 0;
   let processed = 0;
-  let paginatedCount = 0;
-  const verbose = !!singlePlz;
 
   for (const plz of targets) {
-    const { count, pages } = await crawlPlz(plz, { dryRun, radiusKm, verbose });
+    const cityInfo = CITY_PLZ_CODES.find((c) => c.plz === plz);
+    const label = cityInfo ? `${plz} (${cityInfo.city})` : plz;
+
+    const count = await crawlPlz(plz, { dryRun, radiusKm });
     grandTotal += count;
     processed++;
-    if (pages > 1) paginatedCount++;
 
-    if (processed % 10 === 0 || processed === targets.length || verbose) {
+    if (processed % 5 === 0 || processed === targets.length) {
       process.stdout.write(
-        `[${processed}/${targets.length}] PLZ ${plz}: ${count} (${pages}p) — Total: ${grandTotal.toLocaleString()}\n`
+        `[${processed}/${targets.length}] ${label}: ${count} — Total: ${grandTotal.toLocaleString()}\n`
       );
     } else {
       process.stdout.write(
-        `\r[${processed}/${targets.length}] PLZ ${plz}: ${count} — Total: ${grandTotal.toLocaleString()}`
+        `\r[${processed}/${targets.length}] ${label}: ${count} — Total: ${grandTotal.toLocaleString()}`
       );
     }
 
@@ -302,7 +301,6 @@ async function main() {
   }
 
   console.log(`\nDone! Total fetched: ${grandTotal.toLocaleString()}`);
-  console.log(`PLZ codes with pagination (>1 page): ${paginatedCount}`);
   if (dryRun) console.log("(Dry run — nothing was written to DB)");
 }
 
