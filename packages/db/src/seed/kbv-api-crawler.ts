@@ -130,36 +130,52 @@ async function fetchDoctors(plz: string, page: number, radiusKm = 50): Promise<A
     page,
   };
 
-  try {
-    const resp = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: AUTH,
-        "req-val": computeReqVal(plz),
-        "User-Agent":
-          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
-        Referer: "https://arztsuche.116117.de/",
-        Origin: "https://arztsuche.116117.de",
-        "X-Requested-With": "XMLHttpRequest",
-      },
-      body: JSON.stringify(payload),
-    });
+  const maxRetries = 5;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Authorization: AUTH,
+          "req-val": computeReqVal(plz),
+          "User-Agent":
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+          Referer: "https://arztsuche.116117.de/",
+          Origin: "https://arztsuche.116117.de",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify(payload),
+      });
 
-    if (!resp.ok) {
+      if (resp.ok) {
+        const body = await resp.text();
+        if (body.startsWith("{")) {
+          return JSON.parse(body) as ApiResponse;
+        }
+        return null;
+      }
+
+      // Transient errors (429, 503) — retry with exponential backoff
+      if (resp.status === 429 || resp.status === 503 || resp.status >= 500) {
+        const delay = Math.min(200 * Math.pow(2, attempt), 10000);
+        if (attempt < maxRetries - 1) {
+          await sleep(delay);
+          continue;
+        }
+      }
+      return null;
+    } catch {
+      if (attempt < maxRetries - 1) {
+        const delay = Math.min(200 * Math.pow(2, attempt), 10000);
+        await sleep(delay);
+        continue;
+      }
       return null;
     }
-
-    const body = await resp.text();
-    if (!body.startsWith("{")) {
-      return null;
-    }
-
-    return JSON.parse(body) as ApiResponse;
-  } catch {
-    return null;
   }
+  return null;
 }
 
 function mapToDbRow(doc: ApiDoctor) {

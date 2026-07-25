@@ -135,8 +135,8 @@ jobs:
                           secretKeyRef:
                             name: aivio-secrets
                             key: database-url
-                    # GRAAAAAA-13531: Reduced memory limits for single-node staging
-                    # 2 jobs × 384Mi = 768Mi total, leaving 2.1Gi for other services.
+                    # GRAAAAAA-13531: Reduced memory limits for single-node staging.
+                    # Single job × 384Mi limit → leaves ~3.4 GiB for api/web/pg/monitoring.
                     resources:
                       requests:
                         cpu: 50m
