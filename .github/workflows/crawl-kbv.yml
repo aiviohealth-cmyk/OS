@@ -4,15 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       waiting_issue_id:
-        description: 'Paperclip issue ID to comment on when done (e.g. GRAAAAAA-12135)'
-        required: false
-        default: ''
-      plz_digit:
-        description: 'PLZ prefix to crawl: 1-digit (0–9) or 2-digit sub-shard (00–99). Leave empty for full parallel crawl.'
+        description: 'Paperclip issue ID to comment on when done (e.g. GRAAAAAA-13514)'
         required: false
         default: ''
       plz_single:
-        description: 'Single 5-digit PLZ for quick test (e.g. "10115"). Overrides plz_digit.'
+        description: 'Single 5-digit PLZ for quick test (e.g. "10115"). Runs full crawl if empty.'
         required: false
         default: ''
       target_namespace:
@@ -29,37 +25,18 @@ env:
   DEPLOY_HOST: 178.105.36.41
 
 jobs:
-  # Matrix job: one k8s Job per PLZ shard. Non-dense digits (4–7) use one job per digit.
-  # Dense digits (0,1,2,3,8,9 — Berlin, Hamburg, Leipzig, Hannover, München, Nürnberg)
-  # are sub-sharded by 2-digit prefix to stay under GitHub Actions' 6-hour hard cap.
-  # Total: 64 shards (4 single-digit + 60 two-digit sub-shards).
+  # Single-job crawl: the refactored crawler iterates 37 real German city PLZ codes
+  # with r=50km, making per-PLZ sharding obsolete. Runtime ~20–30 min vs the old
+  # ~4.5h (10,813 synthetic codes × 1.5s). One K8s Job, one SSH connection.
   #
-  # Architecture: the crawler runs as a k8s Job with hostNetwork:true on the staging server.
-  # This uses the server's actual IP (not a GitHub Actions datacenter IP), bypassing the
-  # 116117.de F5 ASM WAF block. No residential proxy required — no external dependency.
-  #
-  # The compiled crawler lives at /app/packages/db/dist/seed/kbv-api-crawler.js inside the
-  # aivio-api Docker image (included via tsconfig + Dockerfile COPY packages/db/dist).
-  # DATABASE_URL is sourced directly from the k8s secret — correct for the target namespace.
+  # Architecture: crawler runs as a k8s Job with hostNetwork:true on the staging
+  # server. This uses the server's actual IP (not a GitHub Actions datacenter IP),
+  # bypassing the 116117.de F5 ASM WAF block.
   crawl-kbv:
-    name: "Crawl PLZ ${{ matrix.shard != '' && format('prefix {0}', matrix.shard) || inputs.plz_single && format('single {0}', inputs.plz_single) || 'all' }}"
+    name: "KBV Arztverzeichnis Import (37 cities, r=50km)"
     runs-on: ubuntu-latest
     environment: staging
-    # Each shard: k8s Job runs up to 3h (10,800s). Dense PLZ codes like Berlin have 50+ pages each.
     timeout-minutes: 210
-    strategy:
-      fail-fast: false
-      # GRAAAAAA-13531: Max 2 concurrent shards to prevent OOM-killing
-      # the single-node staging cluster (only 3819 MB total).
-      # 2 jobs × 384Mi limit = 768Mi → leaves ~2.1 GiB for api/web/pg/monitoring.
-      max-parallel: 2
-      matrix:
-        shard: >-
-          ${{
-            inputs.plz_single != '' && fromJSON('[""]') ||
-            inputs.plz_digit != '' && fromJSON(format('["{0}"]', inputs.plz_digit)) ||
-            fromJSON('["4","5","6","7","00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99"]')
-          }}
 
     steps:
       - name: Setup SSH for staging access
@@ -68,34 +45,21 @@ jobs:
           echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/staging_key
           chmod 600 ~/.ssh/staging_key
           # StrictHostKeyChecking=no is set on all SSH calls so keyscan failure is non-fatal.
-          # When 64 shards connect simultaneously the server hits MaxStartups → immediate TCP RST.
           ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null || true
 
       - name: Launch k8s crawler Job on staging server
         id: crawl
         env:
           PLZ_SINGLE: ${{ inputs.plz_single }}
-          PLZ_SHARD: ${{ matrix.shard }}
           TARGET_NS: ${{ inputs.target_namespace || 'aivio-staging' }}
         run: |
           set +e
 
-          # Stagger shard launches to avoid overwhelming sshd MaxStartups.
-          # 10# prefix forces decimal parsing — prevents octal errors on shards like "08","09".
-          # Increased from 3s to 15s per group: 64 shards spread across 0–135s instead of 0–27s,
-          # keeping simultaneous SSH connections to ~6 at any point.
-          SHARD_NUM=$((10#${PLZ_SHARD:-0}))
-          sleep $(( (SHARD_NUM % 10) * 15 ))
+          JOB_NAME="kbv-crawl-${{ github.run_id }}"
+          JOB_NAME="${JOB_NAME:0:63}"
 
-          SHARD_LABEL="${PLZ_SHARD:-${PLZ_SINGLE:-all}}"
-          JOB_NAME="kbv-crawl-${{ github.run_id }}-${SHARD_LABEL:-all}"
-          JOB_NAME="${JOB_NAME:0:63}"  # k8s name limit
-
-          # Build crawler args JSON array for the k8s Job spec
           if [ -n "$PLZ_SINGLE" ]; then
             CRAWLER_ARGS='["--", "--plz", "'"${PLZ_SINGLE}"'"]'
-          elif [ -n "$PLZ_SHARD" ]; then
-            CRAWLER_ARGS='["--", "--plz-digit", "'"${PLZ_SHARD}"'"]'
           else
             CRAWLER_ARGS='[]'
           fi
@@ -112,10 +76,6 @@ jobs:
           echo "Namespace: $TARGET_NS"
           echo "Args:      $CRAWLER_ARGS"
 
-          # SSH to staging and run the k8s Job there.
-          # hostNetwork: true  → pod uses host network stack (server IP, not pod CIDR)
-          # dnsPolicy: ClusterFirstWithHostNet → retains k8s DNS while using host network
-          # DATABASE_URL from namespace secret → always targets the right DB for the environment
           SSH_OUT=$(ssh -i ~/.ssh/staging_key \
             -o StrictHostKeyChecking=no \
             -o ConnectTimeout=30 \
@@ -202,7 +162,6 @@ jobs:
               JOB_EXIT=\$?
 
               if [ \$JOB_EXIT -ne 0 ]; then
-                # Check if it failed (vs timeout)
                 STATUS=\$(kubectl get job '${JOB_NAME}' -n '${TARGET_NS}' \
                   -o jsonpath='{.status.conditions[?(@.type==\"Failed\")].status}' 2>/dev/null)
                 echo \"Job status at exit: failed=\${STATUS}\"
@@ -223,70 +182,35 @@ jobs:
           if echo "$SSH_OUT" | grep -q "Done! Total fetched"; then
             FETCHED=$(echo "$SSH_OUT" | grep "Done! Total fetched" | grep -oP 'Total fetched: \K[\d,]+' | tail -1)
             echo "fetched=${FETCHED}" >> "$GITHUB_OUTPUT"
-            if [ "${FETCHED}" = "0" ]; then
-              echo "CRAWL_RESULT=ℹ️ Shard ${SHARD_LABEL}: 0 neue Ärzte (bereits aktuell)." >> "$GITHUB_ENV"
-            else
-              echo "CRAWL_RESULT=✅ Shard ${SHARD_LABEL}: ${FETCHED} Einträge." >> "$GITHUB_ENV"
-            fi
           else
             echo "fetched=0" >> "$GITHUB_OUTPUT"
-            echo "CRAWL_RESULT=❌ Shard ${SHARD_LABEL}: Crawl fehlgeschlagen (exit ${EXIT_CODE})." >> "$GITHUB_ENV"
             exit 1
           fi
 
-      - name: Save shard result as artifact
-        if: always()
-        run: |
-          SHARD="${{ matrix.shard != '' && matrix.shard || inputs.plz_single != '' && inputs.plz_single || 'all' }}"
-          FETCHED="${{ steps.crawl.outputs.fetched || 0 }}"
-          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          mkdir -p /tmp/shard-results
-          echo "{\"shard\":\"${SHARD}\",\"fetched\":\"${FETCHED}\",\"result\":\"${CRAWL_RESULT:-error}\",\"url\":\"${RUN_URL}\"}" \
-            > /tmp/shard-results/shard-${SHARD}.json
-
-      - name: Upload shard result
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shard-result-${{ matrix.shard != '' && matrix.shard || inputs.plz_single != '' && inputs.plz_single || 'all' }}
-          path: /tmp/shard-results/
-          retention-days: 7
-
-  # Summary job: runs after all matrix shards, posts one aggregated comment to Paperclip.
+  # Notify Paperclip on completion (success or failure)
   summarize:
-    name: Summarize and notify Paperclip
+    name: Notify Paperclip
     runs-on: ubuntu-latest
     needs: crawl-kbv
     if: always() && inputs.waiting_issue_id != ''
     steps:
-      - name: Download all shard results
-        uses: actions/download-artifact@v4
-        with:
-          pattern: shard-result-*
-          path: /tmp/shard-results
-          merge-multiple: true
-
-      - name: Build summary and comment on Paperclip
+      - name: Comment on Paperclip issue
         env:
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
           PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
           WAITING_ISSUE_ID: ${{ inputs.waiting_issue_id }}
           TARGET_NS: ${{ inputs.target_namespace || 'aivio-staging' }}
+          CRAWL_STATUS: ${{ needs.crawl-kbv.result }}
+          FETCHED: ${{ needs.crawl-kbv.outputs.fetched || '0' }}
         run: |
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          TOTAL=0
-          LINES=""
+          TOTAL_FMT=$(printf "%'.0f" ${FETCHED//,/} 2>/dev/null || echo "$FETCHED")
 
-          for f in /tmp/shard-results/*.json; do
-            SHARD=$(jq -r '.shard' "$f")
-            FETCHED=$(jq -r '.fetched' "$f")
-            RESULT=$(jq -r '.result' "$f")
-            LINES="${LINES}\n- Shard ${SHARD}: ${RESULT}"
-            TOTAL=$((TOTAL + ${FETCHED//,/}))
-          done
-
-          TOTAL_FMT=$(printf "%'.0f" $TOTAL || echo "$TOTAL")
-          MESSAGE="✅ KBV Vollimport abgeschlossen — **${TOTAL_FMT} Ärzte** importiert (Namespace: \`${TARGET_NS}\`).\n\nShards:${LINES}\n\nCI: ${RUN_URL}"
+          if [ "$CRAWL_STATUS" = "success" ]; then
+            MESSAGE="✅ KBV Import abgeschlossen — **${TOTAL_FMT} Ärzte** importiert (Namespace: \`${TARGET_NS}\`).\n\nCI: ${RUN_URL}"
+          else
+            MESSAGE="❌ KBV Import fehlgeschlagen (status: ${CRAWL_STATUS}).\n\nCI: ${RUN_URL}"
+          fi
 
           PAPERCLIP_API_URL_HTTPS=$(echo "$PAPERCLIP_API_URL" | sed 's|^http:|https:|')
           curl -s -X POST "${PAPERCLIP_API_URL_HTTPS}/api/issues/${WAITING_ISSUE_ID}/comments" \
