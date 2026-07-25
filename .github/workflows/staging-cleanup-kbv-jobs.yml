@@ -1,0 +1,99 @@
+name: Staging — Cleanup KBV Crawl Jobs (GRAAAAAA-13527)
+
+on:
+  workflow_dispatch:
+    inputs:
+      restart_deployments:
+        description: 'Restart aivio-api and aivio-web deployments after cleanup'
+        type: boolean
+        default: true
+      waiting_issue_id:
+        description: 'Paperclip issue ID to notify when done'
+        required: false
+        default: ''
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  cleanup-kbv-jobs:
+    name: Cleanup KBV crawl jobs from aivio-staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+
+    steps:
+      - name: Delete kbv-crawl jobs and restart staging pods
+        uses: appleboy/ssh-action@v1
+        env:
+          RESTART_DEPLOYMENTS: ${{ inputs.restart_deployments }}
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          envs: RESTART_DEPLOYMENTS
+          timeout: 30s
+          command_timeout: 480s
+          script: |
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== Before cleanup: Memory ==="
+            free -m
+
+            echo ""
+            echo "=== Deleting all kbv-crawl Jobs in aivio-staging ==="
+            JOB_COUNT=$(kubectl get jobs -n aivio-staging --no-headers 2>/dev/null | grep "^kbv-crawl" | wc -l)
+            echo "Found $JOB_COUNT kbv-crawl jobs to delete"
+            kubectl delete jobs -n aivio-staging -l "app=kbv-crawl" --grace-period=0 2>&1 || true
+            # Also delete by name pattern as fallback
+            kubectl get jobs -n aivio-staging --no-headers 2>/dev/null | awk '/^kbv-crawl/{print $1}' | \
+              xargs -r kubectl delete job -n aivio-staging --grace-period=0 2>&1 || true
+            # Delete completed/failed pods from kbv-crawl jobs
+            kubectl get pods -n aivio-staging --no-headers 2>/dev/null | awk '/^kbv-crawl/{print $1}' | \
+              xargs -r kubectl delete pod -n aivio-staging --grace-period=0 --force 2>&1 || true
+            echo "KBV crawl job cleanup complete"
+
+            echo ""
+            echo "=== After cleanup: Pod count in aivio-staging ==="
+            kubectl get pods -n aivio-staging -o wide 2>&1 | head -20
+
+            echo ""
+            echo "=== After cleanup: Memory ==="
+            free -m
+
+            if [ "$RESTART_DEPLOYMENTS" = "true" ]; then
+              echo ""
+              echo "=== Restarting aivio-api and aivio-web ==="
+              kubectl rollout restart deployment/aivio-api -n aivio-staging 2>&1 || echo "aivio-api restart failed"
+              kubectl rollout restart deployment/aivio-web -n aivio-staging 2>&1 || echo "aivio-web restart failed"
+
+              echo "=== Waiting for rollouts (2min timeout) ==="
+              kubectl rollout status deployment/aivio-api -n aivio-staging --timeout=120s 2>&1 || echo "aivio-api rollout timeout"
+              kubectl rollout status deployment/aivio-web -n aivio-staging --timeout=120s 2>&1 || echo "aivio-web rollout timeout"
+
+              echo "=== Final pod status ==="
+              kubectl get pods -n aivio-staging -o wide 2>&1 | grep -v "^kbv-crawl"
+            fi
+
+            echo ""
+            echo "=== Final Memory ==="
+            free -m
+
+            echo ""
+            echo "=== Cleanup Complete ==="
+
+      - name: Notify Paperclip
+        if: always() && inputs.waiting_issue_id != ''
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          PAPERCLIP_RUN_ID: ${{ secrets.PAPERCLIP_RUN_ID }}
+          ISSUE_ID: ${{ inputs.waiting_issue_id }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          BODY="[CI] KBV Crawl Cleanup: $JOB_STATUS — $RUN_URL"
+          curl -s -X POST "$PAPERCLIP_API_URL/api/issues/$ISSUE_ID/comments" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "$(node -e "console.log(JSON.stringify({body:process.env.BODY}))")" || true
