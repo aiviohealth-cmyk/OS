@@ -131,7 +131,7 @@ async function acquireSessionCookie(): Promise<string | null> {
     const setCookie = resp.headers.get("set-cookie");
     if (!setCookie) return null;
     const match = setCookie.match(/^([^;]+)/);
-    return match ? match[1].trim() : null;
+    return match?.[1]?.trim() ?? null;
   } catch {
     return null;
   }
