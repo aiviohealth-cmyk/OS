@@ -340,6 +340,17 @@ jobs:
           kubectl delete pod "$DB_CHECK_POD" -n aivio-staging --ignore-not-found
           echo "✅ Database connectivity verified"
 
+          # Delete residual KBV crawl Jobs + pods before rollout to free node memory (GRAAAAAA-13531)
+          # Old KBV jobs run without memory limits; they exhaust the node and OOMKill the API pod.
+          echo "🧹 Cleaning up KBV crawl jobs to free node memory before rollout..."
+          kubectl delete jobs -n aivio-staging -l "app=kbv-crawl" --grace-period=0 2>&1 || true
+          kubectl get jobs -n aivio-staging --no-headers 2>/dev/null | awk '/^kbv-crawl/{print $1}' | \
+            xargs -r kubectl delete job -n aivio-staging --grace-period=0 2>&1 || true
+          kubectl get pods -n aivio-staging --no-headers 2>/dev/null | awk '/^kbv-crawl/{print $1}' | \
+            xargs -r kubectl delete pod -n aivio-staging --grace-period=0 --force 2>&1 || true
+          echo "✅ KBV job cleanup done. Memory after cleanup:"
+          free -m 2>/dev/null || true
+
           # Pre-rollout stability check — GRAAAAAA-11633, improved GRAAAAAA-13337
           # Use a non-watch GET to avoid holding a long-lived TLS connection to the k3s API.
           echo "🔍 Pre-rollout: checking aivio-api pod readiness..."

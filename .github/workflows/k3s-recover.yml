@@ -55,6 +55,21 @@ jobs:
             echo "=== aivio-staging Pods ==="
             kubectl get pods -n aivio-staging -o wide 2>&1 || echo "kubectl get pods aivio-staging failed"
 
+            echo "=== KBV Crawl Jobs in aivio-staging ==="
+            kubectl get jobs -n aivio-staging --no-headers 2>/dev/null | grep "^kbv-crawl" | head -20 || echo "no kbv-crawl jobs found"
+
+            echo "=== Deleting KBV crawl Jobs + Pods (GRAAAAAA-13531 — free memory before deploy) ==="
+            kubectl delete jobs -n aivio-staging -l "app=kbv-crawl" --grace-period=0 2>&1 || true
+            kubectl get jobs -n aivio-staging --no-headers 2>/dev/null | awk '/^kbv-crawl/{print $1}' | \
+              xargs -r kubectl delete job -n aivio-staging --grace-period=0 2>&1 || true
+            kubectl get pods -n aivio-staging --no-headers 2>/dev/null | awk '/^kbv-crawl/{print $1}' | \
+              xargs -r kubectl delete pod -n aivio-staging --grace-period=0 --force 2>&1 || true
+            echo "KBV job cleanup done"
+
+            echo ""
+            echo "=== Memory after KBV cleanup ==="
+            free -m
+
             echo "=== aivio-api Deployment ==="
             kubectl get deployment/aivio-api -n aivio-staging 2>&1 || echo "failed"
 
