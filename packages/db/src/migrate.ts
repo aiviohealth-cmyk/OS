@@ -618,6 +618,12 @@ END $$`,
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS kv_status text DEFAULT 'entwurf'",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_token text",
   "ALTER TABLE leistungsplanungen ADD COLUMN IF NOT EXISTS signatur_expires_at timestamptz",
+  // GRAAAAAA-13520: migrations 0138–0140 journal-gap safety net — columns added by PR #1796
+  // but migrations not registered in _journal.json, so Drizzle skips them on deploy.
+  // These idempotent repairs ensure staging DB always matches the Drizzle schema types.
+  "ALTER TABLE qualifications ADD COLUMN IF NOT EXISTS is_system boolean NOT NULL DEFAULT false",
+  "CREATE INDEX IF NOT EXISTS idx_qualifications_is_system ON qualifications (is_system)",
+  "ALTER TABLE tenant_vollkostensaetze DROP COLUMN IF EXISTS gueltig_bis",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
