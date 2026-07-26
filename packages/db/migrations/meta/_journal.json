@@ -943,8 +943,8 @@
     {
       "idx": 134,
       "version": "7",
-      "when": 1784570400000,
-      "tag": "0139_qualifications_full_catalog_seed",
+      "when": 1785043154841,
+      "tag": "0141_fix_qualification_enum_basiskompetenzen",
       "breakpoints": true
     },
     {
@@ -957,8 +957,8 @@
     {
       "idx": 136,
       "version": "7",
-      "when": 1785043154841,
-      "tag": "0141_fix_qualification_enum_basiskompetenzen",
+      "when": 1784570400000,
+      "tag": "0139_qualifications_full_catalog_seed",
       "breakpoints": true
     }
   ]
