@@ -21,11 +21,6 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 
--- If qualification_category_type already existed (from migration 0074 without basiskompetenzen/spezialkompetenzen),
--- the CREATE above silently skips. Ensure the values exist via ADD VALUE IF NOT EXISTS.
-ALTER TYPE qualification_category_type ADD VALUE IF NOT EXISTS 'basiskompetenzen';
-ALTER TYPE qualification_category_type ADD VALUE IF NOT EXISTS 'spezialkompetenzen';
-
 CREATE TABLE IF NOT EXISTS "qualifications" (
   "id" text PRIMARY KEY DEFAULT gen_random_uuid(),
   "bundesland" "bundesland_type" NOT NULL,
