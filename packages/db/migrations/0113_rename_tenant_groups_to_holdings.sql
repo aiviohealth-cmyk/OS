@@ -58,12 +58,16 @@ ALTER TABLE user_holding_memberships DROP CONSTRAINT IF EXISTS user_group_member
 ALTER TABLE tenants DROP CONSTRAINT IF EXISTS tenants_group_id_tenant_groups_id_fk;
 ALTER TABLE invoices DROP CONSTRAINT IF EXISTS invoices_group_id_tenant_groups_id_fk;
 
--- 7. Rename tenant_groups → holdings
+-- 7. Rename tenant_groups → holdings (guard: holdings may already exist from REPAIR_SQL on fresh DB)
 DO $$ BEGIN
-  IF EXISTS (
-    SELECT 1 FROM information_schema.tables WHERE table_name = 'tenant_groups'
-  ) THEN
-    ALTER TABLE tenant_groups RENAME TO holdings;
+  IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'tenant_groups') THEN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'holdings') THEN
+      ALTER TABLE tenant_groups RENAME TO holdings;
+    ELSE
+      -- holdings already exists (e.g. created by REPAIR_SQL before migrations ran on a fresh DB);
+      -- drop the now-redundant tenant_groups (it is empty on a fresh DB).
+      DROP TABLE tenant_groups;
+    END IF;
   END IF;
 END $$;
 
