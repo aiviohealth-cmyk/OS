@@ -20,7 +20,7 @@
     "build": "tsc --project tsconfig.json",
     "dev": "tsc --watch",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node dist/migrate.js",
     "db:studio": "drizzle-kit studio",
     "lint": "biome check src/",
     "type-check": "tsc --noEmit",
