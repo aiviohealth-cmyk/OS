@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { db } from "../client.js";
 import { doctorsDirectory } from "../schema/index.js";
 
@@ -440,13 +441,23 @@ function generateDoctor(seed: number): {
 
 const TARGET_COUNT = 3000;
 
-const doctorsData = Array.from({ length: TARGET_COUNT }, (_, i) => generateDoctor(i));
-
 export async function seedDoctorsDirectory() {
+  // Skip entirely if already fully seeded — avoids OOM during seed on memory-constrained pods.
+  // GRAAAAAA-13830: generating + inserting 3000 rows while API server is running causes OOM kill.
+  const { count } = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(doctorsDirectory)
+    .then((rows) => rows[0]);
+  if (count >= TARGET_COUNT) {
+    console.log(`doctors_directory: ${count} rows already present, skipping seed`);
+    return;
+  }
+
+  // Generate data lazily inside the function — not at module load time.
+  const doctorsData = Array.from({ length: TARGET_COUNT }, (_, i) => generateDoctor(i));
+
   // Insert in batches of 100 using ON CONFLICT DO NOTHING on lanr (UNIQUE constraint).
   // Idempotent: existing doctors are skipped, missing ones are added.
-  // Previously the function skipped entirely when ANY entry existed, leaving staging
-  // with stale/incomplete data after schema reseeds (GRAAAAAA-8727).
   const BATCH = 100;
   for (let i = 0; i < doctorsData.length; i += BATCH) {
     await db
