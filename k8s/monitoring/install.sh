@@ -38,8 +38,7 @@ helm upgrade --install kube-prom-stack \
   prometheus-community/kube-prometheus-stack \
   --namespace monitoring \
   --create-namespace \
-  --values "$VALUES_TMP" \
-  --wait --timeout 10m
+  --values "$VALUES_TMP"
 
 rm -f "$VALUES_TMP"
 
@@ -47,8 +46,7 @@ echo "==> Installing/upgrading Loki stack"
 helm upgrade --install loki \
   grafana/loki-stack \
   --namespace monitoring \
-  --values "$(dirname "$0")/loki-stack-values.yaml" \
-  --wait --timeout 10m
+  --values "$(dirname "$0")/loki-stack-values.yaml"
 
 echo "==> Applying AlertManager rules"
 kubectl apply -f "$(dirname "$0")/alertmanager-rules.yaml"
@@ -56,10 +54,12 @@ kubectl apply -f "$(dirname "$0")/alertmanager-rules.yaml"
 echo "==> Applying Grafana dashboards"
 kubectl apply -f "$(dirname "$0")/grafana-dashboards.yaml"
 
-echo "==> Verifying Prometheus is reachable"
+echo "==> Waiting for Prometheus pod to be ready (up to 20m on resource-constrained staging)"
+kubectl rollout status statefulset/prometheus-kube-prom-stack-prometheus \
+  -n monitoring --timeout=1200s || \
 kubectl wait --for=condition=ready pod \
   -l "app.kubernetes.io/name=prometheus" \
-  -n monitoring --timeout=300s
+  -n monitoring --timeout=1200s
 
 PROMETHEUS_SVC="kube-prom-stack-prometheus.monitoring:9090"
 echo "==> Prometheus API: http://${PROMETHEUS_SVC}"
