@@ -121,6 +121,16 @@ function classifyAlert(alert) {
     };
   }
 
+  if (alertname === "AivioStagingDiskHigh") {
+    return {
+      action: "cto_direct",
+      priority: "medium",
+      title: `[Infra] Staging Disk >80%: ${alert.labels.instance ?? "node"}`,
+      description: `**AlertManager Alert — WARNING**\n\n${summary}\n\n${description}\n\nStagging-Node hat mehr als 80% Disk-Auslastung erreicht. Prometheus-Retention prüfen (\`k8s/monitoring/kube-prom-stack-values.yaml\`) oder Volume erweitern.`,
+      assigneeAgentId: PAPERCLIP_AGENT_ID,
+    };
+  }
+
   if (alertname === "AivioMigrationFailed") {
     return {
       action: "cto_direct",
