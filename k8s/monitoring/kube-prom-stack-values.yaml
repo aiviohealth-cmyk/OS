@@ -18,10 +18,10 @@ prometheus:
     retentionSize: "6GB"
     resources:
       requests:
-        memory: 256Mi
+        memory: 128Mi
         cpu: 100m
       limits:
-        memory: 512Mi
+        memory: 256Mi
         cpu: 500m
     # Allow scraping from all namespaces
     podMonitorNamespaceSelector: {}
@@ -39,6 +39,8 @@ prometheus:
               storage: 15Gi
 
 grafana:
+  # GRAAAAAA-13888: disabled on staging — CrashLooping + consuming OOM headroom on single-node cluster
+  replicas: 0
   adminPassword: "${GRAFANA_ADMIN_PASSWORD}"
   persistence:
     enabled: true
