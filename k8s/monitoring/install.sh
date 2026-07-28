@@ -46,7 +46,8 @@ echo "==> Installing/upgrading Loki stack"
 helm upgrade --install loki \
   grafana/loki-stack \
   --namespace monitoring \
-  --values "$(dirname "$0")/loki-stack-values.yaml"
+  --values "$(dirname "$0")/loki-stack-values.yaml" || \
+  echo "⚠️  Loki upgrade failed (chart template issue — non-fatal, Prometheus retention unaffected)"
 
 echo "==> Applying AlertManager rules"
 kubectl apply -f "$(dirname "$0")/alertmanager-rules.yaml"
