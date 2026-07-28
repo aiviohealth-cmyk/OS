@@ -1,0 +1,76 @@
+name: Staging Containerd Cleanup — 12G free (GRAAAAAA-13889)
+
+on:
+  workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: 'Paperclip issue ID to notify when done'
+        required: false
+        default: ''
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  clean-containerd:
+    name: Clean standalone containerd /var/lib/containerd
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+
+    steps:
+      - name: Clean standalone containerd on staging
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          timeout: 30s
+          command_timeout: 120s
+          script: |
+            echo "=== BEFORE ==="
+            df -h /
+
+            echo ""
+            echo "=== Verify standalone containerd is not active ==="
+            CONTAINERD_STATUS=$(systemctl is-active containerd 2>/dev/null || echo "inactive")
+            echo "Standalone containerd status: $CONTAINERD_STATUS"
+
+            if [ "$CONTAINERD_STATUS" = "active" ]; then
+              echo "ERROR: Standalone containerd is ACTIVE — aborting cleanup (k3s may depend on it)"
+              exit 1
+            fi
+
+            echo ""
+            echo "=== Clean /var/lib/containerd (standalone Docker leftover, 12G) ==="
+            if [ -d "/var/lib/containerd" ]; then
+              echo "Size before:"
+              du -sh /var/lib/containerd/ 2>/dev/null || true
+              rm -rf /var/lib/containerd/
+              echo "Cleaned /var/lib/containerd successfully"
+            else
+              echo "/var/lib/containerd not found — already cleaned or never existed"
+            fi
+
+            echo ""
+            echo "=== AFTER ==="
+            df -h /
+            DISK_PCT=$(df / | tail -1 | awk '{gsub(/%/,""); print $5}')
+            echo "Final disk usage: ${DISK_PCT}%"
+
+      - name: Notify Paperclip
+        if: always() && inputs.waiting_issue_id != ''
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          STATUS: ${{ job.status }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          HTTPS_URL=$(echo "$PAPERCLIP_API_URL" | sed 's|^http://|https://|')
+          MSG="Containerd cleanup completed (${STATUS}). Run: ${RUN_URL}"
+          curl -s -X POST "$HTTPS_URL/api/issues/${{ inputs.waiting_issue_id }}/comments" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"body\": \"${MSG}\"}" \
+            && echo "Paperclip notified" \
+            || echo "Paperclip notification failed (non-blocking)"
