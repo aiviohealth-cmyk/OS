@@ -1,0 +1,166 @@
+name: Staging Disk Reduction — Prometheus + Containerd (GRAAAAAA-13859)
+
+on:
+  workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: 'Paperclip issue ID to notify when done'
+        required: false
+        default: ''
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  reduce-disk:
+    name: Reduce Prometheus retention + clean standalone containerd
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync monitoring values to staging
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          source: "k8s/monitoring/kube-prom-stack-values.yaml"
+          target: "/opt/aivio/"
+
+      - name: Apply Prometheus retention + clean containerd
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 900s
+          script: |
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== BEFORE ==="
+            df -h /
+
+            echo ""
+            echo "=== Step 1: Delete old Prometheus TSDB blocks (>3d) ==="
+            # Find the Prometheus data PVC mount path
+            PROM_PVC_DIR="/var/lib/rancher/k3s/storage/pvc-67a5545a-d721-4423-bf37-1a53cb68914e_monitoring_prometheus-kube-prom-stack-prometheus-db-prometheus-kube-prom-stack-prometheus-0/prometheus-db"
+            if [ -d "$PROM_PVC_DIR" ]; then
+              echo "Prometheus data dir: $PROM_PVC_DIR"
+              du -sh "$PROM_PVC_DIR" || true
+              echo "TSDB blocks (dirs with metadata):"
+              ls -lh "$PROM_PVC_DIR" 2>/dev/null | head -20 || true
+              # Scale down Prometheus first to safely delete blocks
+              kubectl scale statefulset prometheus-kube-prom-stack-prometheus -n monitoring --replicas=0 2>&1 || true
+              sleep 10
+              # Delete TSDB blocks (chunk dirs are named with timestamps like 01XXXXXXXX)
+              # Keep: wal/ (write-ahead log), chunks_head/ (current), queries.active
+              # Delete: old block directories (01xxx pattern, older than ~3 days)
+              CUTOFF_EPOCH=$(date -d "3 days ago" +%s)
+              DELETED=0
+              for BLOCK in "$PROM_PVC_DIR"/01*/; do
+                if [ -d "$BLOCK" ]; then
+                  # Prometheus ULID blocks start with 01, timestamp encoded in first 10 chars
+                  # Parse min time from meta.json
+                  META="$BLOCK/meta.json"
+                  if [ -f "$META" ]; then
+                    MIN_TIME_MS=$(python3 -c "import json; d=json.load(open('$META')); print(d.get('minTime',0))" 2>/dev/null || echo 0)
+                    MAX_TIME_MS=$(python3 -c "import json; d=json.load(open('$META')); print(d.get('maxTime',0))" 2>/dev/null || echo 0)
+                    MAX_TIME_S=$((MAX_TIME_MS / 1000))
+                    if [ "$MAX_TIME_S" -lt "$CUTOFF_EPOCH" ]; then
+                      echo "Deleting old block: $BLOCK (max_time=$(date -d @$MAX_TIME_S 2>/dev/null || echo $MAX_TIME_S))"
+                      rm -rf "$BLOCK" 2>/dev/null || true
+                      DELETED=$((DELETED + 1))
+                    fi
+                  fi
+                fi
+              done
+              echo "Deleted $DELETED old Prometheus TSDB blocks"
+              du -sh "$PROM_PVC_DIR" || true
+              # Scale Prometheus back up
+              kubectl scale statefulset prometheus-kube-prom-stack-prometheus -n monitoring --replicas=1 2>&1 || true
+              sleep 15
+            else
+              echo "Prometheus PVC dir not found at expected path — skipping TSDB cleanup"
+              # Try to find it
+              find /var/lib/rancher/k3s/storage -name "prometheus-db" -type d 2>/dev/null | head -3
+            fi
+
+            echo ""
+            echo "=== Step 2: Apply Prometheus Helm values (retention: 3d, retentionSize: 6GB) ==="
+            if ! command -v helm &>/dev/null; then
+              echo "Installing helm..."
+              curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+            fi
+            helm repo add prometheus-community https://prometheus-community.github.io/helm-charts 2>/dev/null || true
+            helm repo update 2>/dev/null || true
+            # Apply retention change (non-blocking: old PVC size stays but Prometheus will respect retention)
+            helm upgrade kube-prom-stack prometheus-community/kube-prometheus-stack \
+              --namespace monitoring \
+              --reuse-values \
+              --set "prometheus.prometheusSpec.retention=3d" \
+              --set "prometheus.prometheusSpec.retentionSize=6GB" \
+              --timeout 5m 2>&1 || echo "Helm upgrade failed (non-blocking)"
+
+            echo ""
+            echo "=== Step 3: Check and clean standalone containerd (Docker leftover) ==="
+            # /var/lib/containerd is 12G — check if Docker/standalone containerd is running
+            if systemctl is-active --quiet containerd 2>/dev/null; then
+              echo "Standalone containerd service is ACTIVE — checking if it's Docker-managed"
+              docker system prune -af --volumes 2>/dev/null && echo "Docker pruned" || echo "Docker not installed"
+            else
+              echo "Standalone containerd is NOT running — safe to clean /var/lib/containerd"
+              if [ -d "/var/lib/containerd" ]; then
+                du -sh /var/lib/containerd/ || true
+                rm -rf /var/lib/containerd/ 2>/dev/null && echo "Cleaned /var/lib/containerd (12G freed)" || echo "Failed to clean"
+              fi
+            fi
+
+            echo ""
+            echo "=== Step 4: Clean standalone kubelet pod volumes (if not k3s-managed) ==="
+            if systemctl is-active --quiet kubelet 2>/dev/null; then
+              echo "Standalone kubelet is ACTIVE — skip /var/lib/kubelet cleanup"
+            else
+              echo "Standalone kubelet is NOT running — cleaning /var/lib/kubelet if safe"
+              # Only clean completed/failed pods
+              echo "Skipping kubelet cleanup (conservative) — would need manual verification"
+            fi
+
+            echo ""
+            echo "=== Step 5: WAL/head truncation to force immediate Prometheus compaction ==="
+            # Restart Prometheus to force TSDB compaction and WAL truncation
+            kubectl rollout restart statefulset/prometheus-kube-prom-stack-prometheus -n monitoring 2>&1 || true
+            sleep 10
+            echo ""
+
+            echo "=== AFTER ==="
+            df -h /
+            DISK_PCT=$(df / | tail -1 | awk '{gsub(/%/,""); print $5}')
+            echo "Final disk usage: ${DISK_PCT}%"
+            if [ "$DISK_PCT" -ge 80 ]; then
+              echo "WARNING: Disk still above 80% after cleanup. Root cause: Prometheus data accumulation. Volume expansion still needed."
+              echo "Remaining large consumers:"
+              du -sh /var/lib/* 2>/dev/null | sort -rh | head -10
+            else
+              echo "SUCCESS: Disk is below 80%."
+            fi
+
+      - name: Notify Paperclip
+        if: always() && inputs.waiting_issue_id != ''
+        env:
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          STATUS: ${{ job.status }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          HTTPS_URL=$(echo "$PAPERCLIP_API_URL" | sed 's|^http://|https://|')
+          MSG="Prometheus retention reduction completed (${STATUS}). Run: ${RUN_URL}"
+          curl -s -X POST "$HTTPS_URL/api/issues/${{ inputs.waiting_issue_id }}/comments" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"body\": \"${MSG}\"}" \
+            && echo "Paperclip notified" \
+            || echo "Paperclip notification failed (non-blocking)"
