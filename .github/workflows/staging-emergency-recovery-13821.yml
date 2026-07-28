@@ -1,0 +1,113 @@
+name: Staging Emergency Recovery — purge disk + restart k3s + helm (GRAAAAAA-13821)
+
+on:
+  workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: 'Paperclip issue ID to notify when done'
+        required: false
+        default: ''
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  purge-and-recover:
+    name: SSH purge containerd → restart k3s → helm upgrade Prometheus
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH — purge /var/lib/containerd and restart k3s
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          timeout: 30s
+          command_timeout: 600s
+          script: |
+            echo "=== Disk BEFORE ==="
+            df -h /
+
+            echo "=== Stop Docker if active ==="
+            systemctl stop docker 2>/dev/null || true
+            systemctl disable docker 2>/dev/null || true
+
+            echo "=== Purge /var/lib/containerd (orphaned Docker data) ==="
+            if [ -d /var/lib/containerd ]; then
+              echo "Size: $(du -sh /var/lib/containerd 2>/dev/null | cut -f1)"
+              rm -rf /var/lib/containerd
+              echo "Purged /var/lib/containerd"
+            else
+              echo "/var/lib/containerd does not exist — nothing to purge"
+            fi
+
+            echo "=== Disk AFTER purge ==="
+            df -h /
+
+            echo "=== Verify k3s containerd still intact ==="
+            ls /var/lib/rancher/k3s/agent/containerd/ 2>/dev/null | head -5 || echo "k3s containerd path check done"
+
+            echo "=== Restart k3s ==="
+            systemctl restart k3s
+            echo "k3s restarted. Waiting 60s for cluster to stabilize..."
+            sleep 60
+
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== Node Status post-restart ==="
+            kubectl get nodes -o wide 2>&1 || echo "kubectl get nodes failed"
+
+            echo "=== aivio-staging Pods ==="
+            kubectl get pods -n aivio-staging -o wide 2>&1 || echo "kubectl get pods failed"
+
+            echo "=== Disk FINAL ==="
+            df -h /
+
+      - name: Install Helm
+        run: curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+      - name: Set up kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG_STAGING }}" > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Add Prometheus community chart repo
+        run: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo update
+
+      - name: Helm upgrade — Prometheus retention 7d / 4GB
+        run: |
+          helm upgrade kube-prom-stack prometheus-community/kube-prometheus-stack \
+            --namespace monitoring \
+            --reuse-values \
+            -f k8s/monitoring/kube-prom-stack-values.yaml \
+            --set prometheus.prometheusSpec.retention=7d \
+            --set prometheus.prometheusSpec.retentionSize=4GB \
+            --timeout 5m \
+            --wait
+
+      - name: Verify Prometheus pod running
+        run: |
+          kubectl get pods -n monitoring -l app.kubernetes.io/name=prometheus
+          kubectl rollout status statefulset/prometheus-kube-prom-stack-prometheus -n monitoring --timeout=120s
+
+      - name: Notify Paperclip
+        if: always() && inputs.waiting_issue_id != ''
+        env:
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          STATUS: ${{ job.status }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          HTTPS_URL="https://paperclip-sqfb.srv1601158.hstgr.cloud"
+          MSG="Emergency recovery workflow completed (${STATUS}). Logs: ${RUN_URL}"
+          curl -s -X POST "$HTTPS_URL/api/issues/${{ inputs.waiting_issue_id }}/comments" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"body\": \"${MSG}\"}" && echo "Paperclip notified" || echo "Paperclip notification failed (non-blocking)"
