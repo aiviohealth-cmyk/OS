@@ -1,0 +1,65 @@
+name: Staging Disk Cleanup — crictl image prune (GRAAAAAA-13769)
+
+on:
+  workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: 'Paperclip issue ID to notify when done'
+        required: false
+        default: ''
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  disk-cleanup:
+    name: Prune unused container images + verify disk
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+
+    steps:
+      - name: Prune unused images and verify disk usage
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          timeout: 30s
+          command_timeout: 600s
+          script: |
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+            echo "=== Disk Usage BEFORE ==="
+            df -h /
+
+            echo ""
+            echo "=== Container Images BEFORE ==="
+            k3s crictl images 2>/dev/null | wc -l || crictl images 2>/dev/null | wc -l || echo "crictl not accessible"
+
+            echo ""
+            echo "=== Pruning unused container images ==="
+            k3s crictl rmi --prune 2>&1 || crictl rmi --prune 2>&1 || echo "crictl rmi --prune failed, trying ctr"
+            ctr -n k8s.io images prune --all 2>&1 || true
+
+            echo ""
+            echo "=== Disk Usage AFTER ==="
+            df -h /
+
+            echo ""
+            echo "=== Pod Status ==="
+            kubectl get pods -n aivio-staging -o wide 2>&1 | head -20 || echo "kubectl get pods failed"
+
+            echo ""
+            echo "=== Traefik Status ==="
+            kubectl get pods -n kube-system -l app.kubernetes.io/name=traefik 2>&1 || \
+              kubectl get pods -n kube-system | grep traefik || echo "traefik pod not found"
+
+            echo ""
+            echo "=== Traefik HTTP Check ==="
+            curl -s -o /dev/null -w "HTTP %{http_code}\n" --connect-timeout 10 http://localhost:80/ || \
+              curl -s -o /dev/null -w "HTTP %{http_code}\n" --connect-timeout 10 http://127.0.0.1:80/ || \
+              echo "local HTTP check failed"
+
+            echo ""
+            echo "=== Done ==="
