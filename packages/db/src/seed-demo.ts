@@ -2,6 +2,7 @@ import { randomBytes, scryptSync } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { endAllPools } from "./client.js";
 import * as schema from "./schema/index.js";
 import seedDienstplanungDemo from "./seeds/dienstplanung-demo.js";
 import { seedDoctorsDirectory } from "./seeds/doctorsDirectory.js";
@@ -1194,4 +1195,8 @@ try {
   console.error("⚠️  Dienstplanung demo seed failed (non-blocking):", err);
 }
 
+// Close seed's own pool and any shared pools opened by imported modules (dienstplanung-demo, doctorsDirectory).
+// Without this, open idle connections keep the event loop alive for ~4 min, causing OOM risk while the
+// API server is also running inside the same pod cgroup. GRAAAAAA-13830.
+await endAllPools();
 await client.end();
