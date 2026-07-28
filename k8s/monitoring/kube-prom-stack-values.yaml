@@ -14,8 +14,8 @@ fullnameOverride: kube-prom-stack
 
 prometheus:
   prometheusSpec:
-    retention: 30d
-    retentionSize: "40GB"
+    retention: 7d
+    retentionSize: "4GB"
     resources:
       requests:
         memory: 256Mi
@@ -36,7 +36,7 @@ prometheus:
           accessModes: ["ReadWriteOnce"]
           resources:
             requests:
-              storage: 50Gi
+              storage: 8Gi
 
 grafana:
   adminPassword: "${GRAFANA_ADMIN_PASSWORD}"
