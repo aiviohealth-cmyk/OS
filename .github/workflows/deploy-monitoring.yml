@@ -64,6 +64,15 @@ jobs:
             fi
             export GRAFANA_ADMIN_PASSWORD
 
+            echo "=== Clearing any stuck helm operations ==="
+            for release in kube-prom-stack loki; do
+              if helm status "$release" -n monitoring 2>/dev/null | grep -q "pending"; then
+                echo "  -> Rolling back stuck release: $release"
+                helm rollback "$release" -n monitoring 2>/dev/null || \
+                  helm uninstall "$release" -n monitoring 2>/dev/null || true
+              fi
+            done
+
             echo "=== Running monitoring install ==="
             chmod +x /opt/aivio/k8s/monitoring/install.sh
             cd /opt/aivio && /opt/aivio/k8s/monitoring/install.sh
