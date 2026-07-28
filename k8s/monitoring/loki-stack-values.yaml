@@ -79,7 +79,7 @@ promtail:
     snippets:
       pipelineStages:
         - cri: {}
-      scrapeConfigs:
+      scrapeConfigs: |
         - job_name: kubernetes-pods
           pipeline_stages:
             - cri: {}
