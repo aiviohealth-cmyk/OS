@@ -105,3 +105,20 @@ spec:
           annotations:
             summary: "PostgreSQL connection count above 160 (80% of max_connections=200)"
             description: "Current connections: {{ $value }}. Threshold is 80% of max_connections (200). Investigate connection pool leaks or consider adding PgBouncer."
+
+        - alert: AivioStagingDiskHigh
+          expr: |
+            (
+              1 - (
+                node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint="/"}
+                / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint="/"}
+              )
+            ) * 100 > 80
+          for: 5m
+          labels:
+            severity: warning
+            team: infrastructure
+            env: staging
+          annotations:
+            summary: "Staging disk usage above 80% on {{ $labels.instance }}"
+            description: "Disk usage on {{ $labels.instance }} (mountpoint /) is {{ printf \"%.1f\" $value }}%. Threshold: 80%. Free up Prometheus retention data or expand the volume."
