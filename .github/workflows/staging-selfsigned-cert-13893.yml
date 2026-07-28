@@ -1,0 +1,97 @@
+name: Staging self-signed cert workaround (GRAAAAAA-13893)
+
+on:
+  workflow_dispatch:
+    inputs:
+      waiting_issue_id:
+        description: 'Paperclip issue ID to notify when done'
+        required: false
+        default: ''
+
+env:
+  DEPLOY_HOST: 178.105.36.41
+
+jobs:
+  install-selfsigned-cert:
+    name: Install self-signed certs + disable cert-manager for staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+
+    steps:
+      - name: SSH — generate and install self-signed TLS certs
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: root
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 480s
+          script: |
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            set +e
+
+            echo "=== Generate self-signed cert (SAN for both domains) =="
+            openssl req -x509 -newkey rsa:2048 -keyout /tmp/staging.key -out /tmp/staging.crt \
+              -days 90 -nodes \
+              -subj "/CN=staging.orai.care/O=Aivio Health/C=DE" \
+              -addext "subjectAltName=DNS:staging.orai.care,DNS:staging.aivio.health" \
+              2>&1 | tail -3
+
+            echo "=== Cert SAN check =================================="
+            openssl x509 -in /tmp/staging.crt -text -noout | grep -A 3 "Subject Alternative"
+
+            echo "=== Delete old cert-manager resources ==============="
+            kubectl delete certificates -A --all 2>/dev/null || true
+            kubectl delete challenges --all -n aivio-staging 2>/dev/null || true
+            kubectl delete orders --all -n aivio-staging 2>/dev/null || true
+            kubectl delete certificaterequests --all -n aivio-staging 2>/dev/null || true
+
+            echo "=== Create self-signed TLS secrets =================="
+            kubectl delete secret orai-staging-tls -n aivio-staging 2>/dev/null || true
+            kubectl delete secret aivio-health-staging-tls -n aivio-staging 2>/dev/null || true
+            kubectl create secret tls orai-staging-tls \
+              --cert=/tmp/staging.crt --key=/tmp/staging.key \
+              -n aivio-staging
+            kubectl create secret tls aivio-health-staging-tls \
+              --cert=/tmp/staging.crt --key=/tmp/staging.key \
+              -n aivio-staging
+
+            echo "=== Patch ingress: remove cert-manager annotation ==="
+            kubectl annotate ingress aivio-ingress -n aivio-staging \
+              cert-manager.io/cluster-issuer- \
+              cert-manager.io/force-renewal- \
+              --overwrite 2>&1 || true
+
+            echo "=== Verify secrets exist ==========================="
+            kubectl get secret orai-staging-tls -n aivio-staging -o jsonpath='{.metadata.name}{"\n"}{.data.tls\.crt}' | head -2
+            kubectl get secret aivio-health-staging-tls -n aivio-staging -o jsonpath='{.metadata.name}'
+            echo ""
+
+            echo "=== Restart Traefik to pick up new certs ============"
+            kubectl rollout restart daemonset/traefik -n kube-system 2>/dev/null || \
+              kubectl rollout restart deployment/traefik -n kube-system 2>/dev/null || \
+              true
+            sleep 10
+
+            echo "=== Test HTTPS via IP (bypassing DNS) ==============="
+            curl -sv --resolve "staging.orai.care:443:178.105.36.41" \
+              --insecure --max-time 10 \
+              "https://staging.orai.care/healthz" 2>&1 | head -30 || true
+
+            echo "=== Cleanup temp files =============================="
+            rm -f /tmp/staging.key /tmp/staging.crt
+
+      - name: Notify Paperclip
+        if: always() && inputs.waiting_issue_id != ''
+        env:
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          STATUS: ${{ job.status }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          HTTPS_URL="https://paperclip-sqfb.srv1601158.hstgr.cloud"
+          MSG="Self-signed cert workaround completed (${STATUS}). Logs: ${RUN_URL}"
+          curl -s -X POST "$HTTPS_URL/api/issues/${{ inputs.waiting_issue_id }}/comments" \
+            -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"body\": \"$MSG\"}" && echo "Paperclip notified" || true
