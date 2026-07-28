@@ -444,10 +444,8 @@ const TARGET_COUNT = 3000;
 export async function seedDoctorsDirectory() {
   // Skip entirely if already fully seeded — avoids OOM during seed on memory-constrained pods.
   // GRAAAAAA-13830: generating + inserting 3000 rows while API server is running causes OOM kill.
-  const { count } = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(doctorsDirectory)
-    .then((rows) => rows[0]);
+  const rows = await db.select({ count: sql<number>`count(*)::int` }).from(doctorsDirectory);
+  const count = rows[0]?.count ?? 0;
   if (count >= TARGET_COUNT) {
     console.log(`doctors_directory: ${count} rows already present, skipping seed`);
     return;
