@@ -104,6 +104,10 @@ jobs:
           echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/staging_key
           chmod 600 ~/.ssh/staging_key
           ssh-keyscan -H ${{ env.DEPLOY_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+          # DNS workaround: orai.care DNS broken (GRAAAAAA-13931) — add staging host to /etc/hosts
+          # so curl, k6, and Playwright can reach staging by domain name without DNS resolution.
+          # Remove once GCP DNS zones are restored.
+          echo "${{ env.DEPLOY_HOST }} staging.orai.care" | sudo tee -a /etc/hosts
 
       - name: Deploy to staging server
         timeout-minutes: 35
@@ -490,12 +494,16 @@ jobs:
             HEALTHZ_OK=false
             ROOT_OK=false
             HEALTHZ_START=$(date +%s%3N)
-            HEALTHZ_STATUS=$(curl -sf -o /dev/null -w "%{http_code}" --max-time 5 https://staging.orai.care/healthz 2>/dev/null || echo "000")
+            # -k: accept self-signed cert (GRAAAAAA-13893). DNS resolved via /etc/hosts (GRAAAAAA-13931).
+            # Remove -k when cert-manager is restored with valid Let's Encrypt cert.
+            HEALTHZ_STATUS=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 5 \
+              https://staging.orai.care/healthz 2>/dev/null || echo "000")
             HEALTHZ_END=$(date +%s%3N)
             HEALTHZ_LATENCY=$((HEALTHZ_END - HEALTHZ_START))
             # Follow redirects (-L) to verify the login page actually renders (200), not just that a redirect exists (307).
             # Cold-start Next.js SSR errors surface as 5xx on the rendered page, not on the initial redirect.
-            ROOT_STATUS=$(curl -sfL -o /dev/null -w "%{http_code}" --max-time 10 https://staging.orai.care 2>/dev/null || echo "000")
+            ROOT_STATUS=$(curl -skL -o /dev/null -w "%{http_code}" --max-time 10 \
+              https://staging.orai.care 2>/dev/null || echo "000")
             ROOT_END=$(date +%s%3N)
             ROOT_LATENCY=$((ROOT_END - HEALTHZ_START))
             if [ "$HEALTHZ_STATUS" = "200" ] && [ $HEALTHZ_LATENCY -lt 500 ]; then
@@ -523,6 +531,7 @@ jobs:
         run: |
           k6 run k6/smoke-test.js \
             -e BASE_URL=https://staging.orai.care \
+            --insecure-skip-tls-verify \
             --out json=/tmp/k6-results.json \
             || {
               echo "⚠️  k6 smoke test failed — thresholds exceeded"
