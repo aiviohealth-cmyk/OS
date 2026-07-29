@@ -35,7 +35,7 @@ jobs:
             openssl req -x509 -newkey rsa:2048 -keyout /tmp/staging.key -out /tmp/staging.crt \
               -days 90 -nodes \
               -subj "/CN=staging.orai.care/O=Aivio Health/C=DE" \
-              -addext "subjectAltName=DNS:staging.orai.care,DNS:staging.aivio.health" \
+              -addext "subjectAltName=DNS:staging.orai.care" \
               2>&1 | tail -3
 
             echo "=== Cert SAN check =================================="
