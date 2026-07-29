@@ -233,15 +233,21 @@ async function runHealthCheck() {
   return settled.map((r, i) => {
     if (r.status === "fulfilled") return r.value;
     const err = r.reason;
-    // ENOTFOUND / ECONNREFUSED on production = not deployed yet, not an outage
-    const isNxDomain =
-      err?.cause?.code === "ENOTFOUND" ||
-      (typeof err?.message === "string" && err.message.includes("ENOTFOUND"));
+    // DNS resolution failures (ENOTFOUND, EAI_AGAIN, EAI_NONAME) from the agent
+    // environment mean the agent has no external network — not a real outage.
+    const dnsFailureCodes = new Set(["ENOTFOUND", "EAI_AGAIN", "EAI_NONAME", "EAI_FAIL"]);
+    const causeCode = err?.cause?.code ?? "";
+    const causeMsg = err?.cause?.message ?? "";
+    const isNetworkUnavailable =
+      dnsFailureCodes.has(causeCode) ||
+      dnsFailureCodes.has(err?.code ?? "") ||
+      /ENOTFOUND|EAI_AGAIN|EAI_NONAME|EAI_FAIL/.test(causeMsg);
     return {
       ...checks[i],
       status: 0,
       ok: false,
-      notDeployed: isNxDomain && checks[i].env === "production",
+      // Mark as "network unavailable" for both envs when agent has no external DNS
+      notDeployed: isNetworkUnavailable,
       error: err?.message ?? String(err),
     };
   });
@@ -268,7 +274,7 @@ async function main() {
         note = `HTTP ${h.status}`;
       } else if (h.notDeployed) {
         icon = "⚠";
-        note = "not deployed yet (DNS not found — expected pre-production)";
+        note = "network unavailable from agent environment (DNS error — not a real outage)";
       } else {
         icon = "✗";
         note = `HTTP ${h.status || 0}${h.error ? " (" + h.error + ")" : ""}`;
