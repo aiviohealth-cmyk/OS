@@ -5,55 +5,16 @@ metadata:
   namespace: aivio-staging
   annotations:
     kubernetes.io/ingress.class: traefik
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+    # cert-manager annotation removed — using self-signed cert workaround (GRAAAAAA-13985)
+    # DNS for orai.care is broken (GRAAAAAA-13931). Restore when DNS is fixed.
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   tls:
     - hosts:
         - staging.orai.care
       secretName: orai-staging-tls
-    - hosts:
-        - staging.aivio.health
-      secretName: aivio-health-staging-tls
   rules:
     - host: staging.orai.care
-      http:
-        paths:
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: aivio-api
-                port:
-                  number: 3001
-          - path: /health
-            pathType: Exact
-            backend:
-              service:
-                name: aivio-api
-                port:
-                  number: 3001
-          - path: /healthz
-            pathType: Exact
-            backend:
-              service:
-                name: aivio-api
-                port:
-                  number: 3001
-          - path: /readyz
-            pathType: Exact
-            backend:
-              service:
-                name: aivio-api
-                port:
-                  number: 3001
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: aivio-web
-                port:
-                  number: 3000
-    - host: staging.aivio.health
       http:
         paths:
           - path: /api
