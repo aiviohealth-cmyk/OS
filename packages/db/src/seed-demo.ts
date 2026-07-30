@@ -476,7 +476,7 @@ if (existingGkv.length === 0) {
 }
 
 // Seed doctors directory (idempotent)
-seedDoctorsDirectory();
+await seedDoctorsDirectory();
 
 // Kostentraeger seeding ( Pflegekassen, Krankenkassen, Sozialhilfe, Privat )
 const existingKostentraeger = await db
