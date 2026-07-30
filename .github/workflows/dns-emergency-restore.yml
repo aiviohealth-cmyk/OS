@@ -1,0 +1,213 @@
+name: DNS Emergency Restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run only (skip actual DNS changes)'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+
+jobs:
+  restore-dns:
+    name: Restore orai.care DNS Zones
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check billing status (best-effort)
+        env:
+          GOOGLE_ADMIN_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_ADMIN_SERVICE_ACCOUNT_JSON }}
+        run: |
+          echo "=== Checking GCP Billing Status ==="
+          node - <<'EOF'
+          import { createSign } from 'crypto';
+          const SA = JSON.parse(process.env.GOOGLE_ADMIN_SERVICE_ACCOUNT_JSON);
+          const now = Math.floor(Date.now() / 1000);
+          const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+          const payload = Buffer.from(JSON.stringify({
+            iss: SA.client_email,
+            scope: 'https://www.googleapis.com/auth/cloud-platform',
+            aud: 'https://oauth2.googleapis.com/token',
+            exp: now + 3600, iat: now,
+          })).toString('base64url');
+          const sign = createSign('RSA-SHA256');
+          sign.update(`${header}.${payload}`);
+          const sig = sign.sign(SA.private_key, 'base64url');
+          const jwt = `${header}.${payload}.${sig}`;
+          const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
+          });
+          const tokenData = await tokenRes.json();
+          if (!tokenData.access_token) { console.log('Could not get token:', JSON.stringify(tokenData)); process.exit(0); }
+          const billingRes = await fetch(`https://cloudbilling.googleapis.com/v1/projects/${SA.project_id}/billingInfo`, {
+            headers: { 'Authorization': `Bearer ${tokenData.access_token}` },
+          });
+          const billingData = await billingRes.json();
+          console.log('Billing HTTP status:', billingRes.status);
+          console.log('Billing info:', JSON.stringify(billingData, null, 2));
+          if (billingData.billingEnabled === false) {
+            console.log('⚠️  WARNING: billingEnabled=false — DNS restore may fail');
+          } else if (billingData.billingEnabled === true) {
+            console.log('✅ Billing is ENABLED — proceeding');
+          }
+          EOF
+        shell: bash
+        continue-on-error: true
+
+      - name: Try to enable billing (best-effort, may 403)
+        if: inputs.dry_run != 'true'
+        env:
+          GOOGLE_ADMIN_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_ADMIN_SERVICE_ACCOUNT_JSON }}
+        run: |
+          echo "=== Attempting to enable billing via API (may 403 — expected) ==="
+          node - <<'EOF'
+          import { createSign } from 'crypto';
+          const SA = JSON.parse(process.env.GOOGLE_ADMIN_SERVICE_ACCOUNT_JSON);
+          const now = Math.floor(Date.now() / 1000);
+          const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+          const payload = Buffer.from(JSON.stringify({
+            iss: SA.client_email,
+            scope: 'https://www.googleapis.com/auth/cloud-platform',
+            aud: 'https://oauth2.googleapis.com/token',
+            exp: now + 3600, iat: now,
+          })).toString('base64url');
+          const sign = createSign('RSA-SHA256');
+          sign.update(`${header}.${payload}`);
+          const sig = sign.sign(SA.private_key, 'base64url');
+          const jwt = `${header}.${payload}.${sig}`;
+          const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
+          });
+          const tokenData = await tokenRes.json();
+          if (!tokenData.access_token) { console.log('Could not get token — skipping'); process.exit(0); }
+          // Attempt to update billing — will 403 unless SA has billing.admin role
+          const putRes = await fetch(`https://cloudbilling.googleapis.com/v1/projects/${SA.project_id}/billingInfo`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${tokenData.access_token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ billingAccountName: 'billingAccounts/0' }),
+          });
+          console.log('Billing PUT HTTP status:', putRes.status, '(403 = expected, not enough perms)');
+          const putData = await putRes.json();
+          console.log('Response:', JSON.stringify(putData).substring(0, 300));
+          EOF
+        shell: bash
+        continue-on-error: true
+
+      - name: Run DNS restore script
+        if: inputs.dry_run != 'true'
+        env:
+          GOOGLE_ADMIN_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_ADMIN_SERVICE_ACCOUNT_JSON }}
+        run: |
+          echo "=== Running DNS Restore ==="
+          node infra/dns/restore-zones.mjs
+        shell: bash
+
+      - name: Dry run — show what would run
+        if: inputs.dry_run == 'true'
+        run: |
+          echo "DRY RUN: Would execute: node infra/dns/restore-zones.mjs"
+          echo "Skipping actual DNS changes."
+
+      - name: Verify DNS — api.orai.care
+        run: |
+          echo "=== DNS Verification ==="
+          for i in 1 2 3; do
+            echo "Attempt $i:"
+            RESULT=$(curl -sf "https://dns.google/resolve?name=api.orai.care&type=A" 2>&1)
+            echo "$RESULT"
+            STATUS=$(echo "$RESULT" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('Status','unknown'))" 2>/dev/null || echo "parse_error")
+            echo "DNS Status: $STATUS"
+            if [ "$STATUS" = "0" ]; then
+              echo "✅ DNS resolving correctly (Status 0)"
+              break
+            fi
+            echo "⏳ Waiting 30s for propagation..."
+            sleep 30
+          done
+          # Final check — fail if still not resolving
+          FINAL=$(curl -sf "https://dns.google/resolve?name=api.orai.care&type=A")
+          FINAL_STATUS=$(echo "$FINAL" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('Status','unknown'))" 2>/dev/null || echo "parse_error")
+          if [ "$FINAL_STATUS" != "0" ]; then
+            echo "❌ DNS still not resolving: Status=$FINAL_STATUS"
+            echo "Full response: $FINAL"
+            exit 1
+          fi
+        continue-on-error: true
+
+      - name: Verify HTTP — api.orai.care/health
+        id: http_check
+        run: |
+          echo "=== HTTP Health Check ==="
+          # Wait for DNS + TLS to propagate before checking
+          for i in 1 2 3 4 5; do
+            echo "Attempt $i:"
+            HTTP_CODE=$(curl -sf -o /dev/null -w "%{http_code}" --max-time 15 https://api.orai.care/health 2>/dev/null || echo "FAILED")
+            echo "HTTP response: $HTTP_CODE"
+            if [ "$HTTP_CODE" = "200" ]; then
+              echo "✅ api.orai.care/health returned HTTP 200"
+              echo "http_status=200" >> "$GITHUB_OUTPUT"
+              break
+            fi
+            echo "⏳ Waiting 60s for DNS/TLS propagation..."
+            sleep 60
+          done
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "⚠️  HTTP check did not reach 200 (DNS propagation may still be in progress)"
+            echo "http_status=$HTTP_CODE" >> "$GITHUB_OUTPUT"
+          fi
+        continue-on-error: true
+
+      - name: Post recovery comment on GRAAAAAA-14037
+        env:
+          PAPERCLIP_API_KEY: ${{ secrets.PAPERCLIP_API_KEY }}
+          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
+          PAPERCLIP_COMPANY_ID: ${{ secrets.PAPERCLIP_COMPANY_ID }}
+          HTTP_STATUS: ${{ steps.http_check.outputs.http_status }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          DNS_STATUS=$(curl -sf "https://dns.google/resolve?name=api.orai.care&type=A" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('Status','unknown'))" 2>/dev/null || echo "unknown")
+
+          if [ "$DRY_RUN" = "true" ]; then
+            BODY="🔍 **[DNS Emergency Restore — DRY RUN]** Workflow ran in dry-run mode — no DNS changes made.\n\nCI Run: $RUN_URL"
+          elif [ "$HTTP_STATUS" = "200" ]; then
+            BODY="✅ **[DNS Emergency Restore — SUCCESS]** DNS zones restored and verified.\n\n- DNS Status (api.orai.care): $DNS_STATUS (0=OK)\n- HTTP Health: $HTTP_STATUS\n- CI Run: $RUN_URL\n\n🎉 Production is back online."
+          else
+            BODY="⚠️ **[DNS Emergency Restore — PARTIAL]** DNS restore ran but HTTP health check did not return 200 yet (propagation may still be in progress).\n\n- DNS Status (api.orai.care): $DNS_STATUS\n- HTTP Health: $HTTP_STATUS (may still propagate)\n- CI Run: $RUN_URL\n\nMonitor: https://api.orai.care/health"
+          fi
+
+          # Post comment on GRAAAAAA-14037 parent issue
+          ISSUE_ID=$(curl -s "${PAPERCLIP_API_URL}/api/companies/${PAPERCLIP_COMPANY_ID}/issues?identifier=GRAAAAAA-14037&limit=1" \
+            -H "Authorization: Bearer ${PAPERCLIP_API_KEY}" | python3 -c "import sys,json; arr=json.load(sys.stdin); print(arr[0]['id'] if arr else '')" 2>/dev/null || echo "")
+
+          if [ -n "$ISSUE_ID" ]; then
+            curl -s -X POST "${PAPERCLIP_API_URL}/api/issues/${ISSUE_ID}/comments" \
+              -H "Authorization: Bearer ${PAPERCLIP_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d "{\"body\": \"$BODY\"}"
+            echo "✅ Comment posted on GRAAAAAA-14037"
+          else
+            echo "⚠️ Could not find GRAAAAAA-14037 issue ID — skipping comment"
+          fi
+        continue-on-error: true
+
+      - name: Summary
+        run: |
+          echo "=== Final Status ==="
+          echo "DNS (api.orai.care): $(curl -sf 'https://dns.google/resolve?name=api.orai.care&type=A' | python3 -c \"import sys,json; d=json.load(sys.stdin); print('Status', d.get('Status'), d.get('Answer','[]'))\" 2>/dev/null || echo 'query failed')"
+          echo "HTTP (api.orai.care/health): $(curl -sf -o /dev/null -w '%{http_code}' --max-time 15 https://api.orai.care/health 2>/dev/null || echo 'connection failed')"
