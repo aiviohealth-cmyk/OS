@@ -12,8 +12,8 @@ export default defineConfig({
   snapshotDir: "./tests/visual/snapshots",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  // 1 retry in CI for intermittent staging login slowness.
-  retries: process.env.CI ? 1 : 0,
+  // 2 retries in CI for intermittent staging cold-start login slowness.
+  retries: process.env.CI ? 2 : 0,
   workers: 1,
   timeout: 90_000,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "html",
