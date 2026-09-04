@@ -175,17 +175,20 @@ function EigenanteilRow({ item, onEdit }: EigenanteilRowProps) {
 
 interface BudgetSidebarProps {
   patientId: string;
-  year: number;
-  month: number;
+  year?: number;
+  month?: number;
   onKostentraegerChange?: () => void;
 }
 
 export function BudgetSidebar({
   patientId,
-  year,
-  month,
+  year: yearProp,
+  month: monthProp,
   onKostentraegerChange,
 }: BudgetSidebarProps) {
+  const now = new Date();
+  const year = yearProp ?? now.getFullYear();
+  const month = monthProp ?? now.getMonth() + 1;
   const [popupOpen, setPopupOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<KostentraegerEigenanteil | null>(null);
 
