@@ -3,7 +3,7 @@ import {
   and,
   createTenantDb,
   eq,
-  sql,
+  inArray,
   leistungsplanungen,
   leistungsplanungBlocks,
   leistungsplanungEinsaetze,
@@ -379,10 +379,23 @@ export class KlientenLpService {
       })
       .returning();
 
+    const planBlocks = await db.query.leistungsplanungBlocks.findMany({
+      where: and(
+        eq(leistungsplanungBlocks.leistungsplanungId, activePlan.id),
+        eq(leistungsplanungBlocks.tenantId, this.tenantId)
+      ),
+    });
+
+    if (planBlocks.length === 0) {
+      return estimate;
+    }
+
+    const blockIds = planBlocks.map((b) => b.id);
+
     const einsaetze = await db.query.leistungsplanungEinsaetze.findMany({
       where: and(
         eq(leistungsplanungEinsaetze.tenantId, this.tenantId),
-        sql`${leistungsplanungEinsaetze.blockId} IN (SELECT id FROM leistungsplanung_blocks WHERE leistungsplanung_id = ${activePlan.id} AND tenant_id = ${this.tenantId})`
+        inArray(leistungsplanungEinsaetze.blockId, blockIds)
       ),
     });
 

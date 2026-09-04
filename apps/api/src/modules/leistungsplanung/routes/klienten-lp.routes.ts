@@ -49,7 +49,8 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
           leistungskomplexId: body.leistungskomplexId,
           wochentagBitmask: body.wochentagBitmask,
           wunschzeit: body.wunschzeit,
-          wunschzeitTyp: body.wunschzeitTyp || "flex",
+          wunschzeitTyp:
+            (body.wunschzeitTyp === "flexibel" ? "flex" : body.wunschzeitTyp) || "flex",
           reihenfolge: body.reihenfolge,
           positionen: body.positionen,
         });
@@ -166,12 +167,12 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
             leistungsplanungEinsatzId: einsatzId,
             leistungskomplexId: body.leistungskomplexId,
             description: body.description,
-            unit: body.unit || body.einheit || "einsatz",
+            unit: body.einheit || body.unit || "einsatz",
             frequency: body.frequency || "weekly",
-            unitsPerPeriod: body.unitsPerPeriod ?? body.menge ?? 1,
+            unitsPerPeriod: body.menge ?? body.unitsPerPeriod ?? 1,
             priceCents: body.priceCents || 0,
             position: body.position || 0,
-            kostentraeger: body.kostentraeger || body.budgetArt || "sgb_xi",
+            kostentraeger: body.budgetArt || body.kostentraeger || "sgb_xi",
           })
           .returning();
 
@@ -267,7 +268,7 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
         const service = new KlientenLpService(tenantId);
         const budget = await service.getPatientBudgets(id);
 
-        return reply.code(200).send(budget ?? []);
+        return reply.code(200).send(budget ? [budget] : []);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Failed to fetch budgets";
         fastify.log.error({ err, patientId: id }, "getBudgets failed");
