@@ -13,7 +13,7 @@ import {
 } from "@/hooks/useLeistungsplanung";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
-import { Plus, Trash2, Copy, ChevronDown, X } from "lucide-react";
+import { Plus, Trash2, Copy, ChevronDown, Clock, X } from "lucide-react";
 import type {
   KlientenEinsatz,
   KlientenPosition,
