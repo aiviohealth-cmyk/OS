@@ -31,8 +31,7 @@ interface LeistungsplanungKlientenTabProps {
 
 const BLOCKS = [
   { id: "morgen", name: "Morgen", time: "06:00–09:00" },
-  { id: "vormittag", name: "Vormittag", time: "09:00–12:00" },
-  { id: "nachmittag", name: "Nachmittag", time: "12:00–15:00" },
+  { id: "mittag", name: "Mittag", time: "09:00–15:00" },
   { id: "abend", name: "Abend", time: "18:00–21:00" },
   { id: "nacht", name: "Nacht", time: "21:00–06:00" },
 ] as const;
@@ -339,7 +338,7 @@ export function LeistungsplanungKlientenTab({ patientId }: LeistungsplanungKlien
           onAdd={(input) => {
             if (showLkModal) {
               handleAddPosition(showLkModal.einsatzId, {
-                leistungskomplexId: input.leistungskomplexId ?? "",
+                leistungskomplexId: input.leistungskomplexId ?? null,
                 menge: 1,
                 einheit: "Stück",
                 budgetArt: input.budgetArt ?? "sachleistung",

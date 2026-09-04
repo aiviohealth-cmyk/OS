@@ -125,7 +125,7 @@ export class KlientenLpService {
 
         result.tageszeiten[tageszeit].einsaetze.push({
           ...einsatz,
-          positionen,
+          leistungen: positionen,
         });
       }
     }
@@ -382,10 +382,7 @@ export class KlientenLpService {
     const einsaetze = await db.query.leistungsplanungEinsaetze.findMany({
       where: and(
         eq(leistungsplanungEinsaetze.tenantId, this.tenantId),
-        eq(
-          leistungsplanungEinsaetze.blockId,
-          sql`(SELECT id FROM leistungsplanung_blocks WHERE leistungsplanung_id = ${activePlan.id})`
-        )
+        sql`${leistungsplanungEinsaetze.blockId} IN (SELECT id FROM leistungsplanung_blocks WHERE leistungsplanung_id = ${activePlan.id} AND tenant_id = ${this.tenantId})`
       ),
     });
 

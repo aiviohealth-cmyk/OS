@@ -500,8 +500,7 @@ export {
 export interface KlientenLpResponse {
   tageszeiten: {
     morgen: { blockId: string; einsaetze: KlientenEinsatz[] };
-    vormittag: { blockId: string; einsaetze: KlientenEinsatz[] };
-    nachmittag: { blockId: string; einsaetze: KlientenEinsatz[] };
+    mittag: { blockId: string; einsaetze: KlientenEinsatz[] };
     abend: { blockId: string; einsaetze: KlientenEinsatz[] };
     nacht: { blockId: string; einsaetze: KlientenEinsatz[] };
   };
@@ -542,7 +541,7 @@ export interface UpdateEinsatzInput {
 }
 
 export interface AddPositionInput {
-  leistungskomplexId: string;
+  leistungskomplexId: string | null;
   menge: number;
   einheit: string;
   budgetArt: string;

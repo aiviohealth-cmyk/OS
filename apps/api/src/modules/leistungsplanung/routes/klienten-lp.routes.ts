@@ -144,7 +144,7 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
       const body = request.body as any;
 
       try {
-        const db = createTenantDb(tenantId);
+        const db = await createTenantDb(tenantId);
 
         const activePlan = await db.query.leistungsplanungen.findFirst({
           where: and(
@@ -166,12 +166,12 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
             leistungsplanungEinsatzId: einsatzId,
             leistungskomplexId: body.leistungskomplexId,
             description: body.description,
-            unit: body.unit || "einsatz",
+            unit: body.unit || body.einheit || "einsatz",
             frequency: body.frequency || "weekly",
-            unitsPerPeriod: body.unitsPerPeriod || 1,
+            unitsPerPeriod: body.unitsPerPeriod ?? body.menge ?? 1,
             priceCents: body.priceCents || 0,
             position: body.position || 0,
-            kostentraeger: body.kostentraeger || "sgb_xi",
+            kostentraeger: body.kostentraeger || body.budgetArt || "sgb_xi",
           })
           .returning();
 
@@ -267,7 +267,7 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
         const service = new KlientenLpService(tenantId);
         const budget = await service.getPatientBudgets(id);
 
-        return reply.code(200).send(budget || { data: null });
+        return reply.code(200).send(budget ?? []);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Failed to fetch budgets";
         fastify.log.error({ err, patientId: id }, "getBudgets failed");
@@ -307,7 +307,7 @@ export async function registerKlientenLpRoutes(fastify: FastifyInstance) {
         const service = new KlientenLpService(tenantId);
         const estimates = await service.getKostenvoranschlaege(id);
 
-        return reply.code(200).send({ data: estimates });
+        return reply.code(200).send(estimates);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Failed to fetch Kostenvoranschlaege";
         fastify.log.error({ err, patientId: id }, "getKostenvoranschlaege failed");
