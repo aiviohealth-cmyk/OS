@@ -9,12 +9,11 @@ import {
   useCloneKlientenEinsatz,
   useAddPosition,
   useDeletePosition,
-  useKlientenBudgets,
   useCreateKostenvoranschlag,
 } from "@/hooks/useLeistungsplanung";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
-import { Plus, Trash2, Copy, Clock, X } from "lucide-react";
+import { Plus, Trash2, Copy, ChevronDown, X } from "lucide-react";
 import type {
   KlientenEinsatz,
   KlientenPosition,
@@ -22,8 +21,10 @@ import type {
 } from "@/lib/api/leistungsplanung";
 import { ConfirmModal } from "@/components/organisms/ConfirmModal";
 import { useToast } from "@/components/ui/Toaster";
+import { useTenant } from "@/contexts/TenantContext";
 import { LkKatalogModal } from "./LkKatalogModal";
 import { KvPreviewModal } from "./KvPreviewModal";
+import { BudgetSidebar } from "./BudgetSidebar";
 
 interface LeistungsplanungKlientenTabProps {
   patientId: string;
@@ -53,8 +54,8 @@ export function LeistungsplanungKlientenTab({ patientId }: LeistungsplanungKlien
   const cloneEinsatz = useCloneKlientenEinsatz(patientId);
   const addPosition = useAddPosition(patientId);
   const deletePosition = useDeletePosition(patientId);
-  const { data: budgets } = useKlientenBudgets(patientId);
   const createKv = useCreateKostenvoranschlag(patientId);
+  const { activeTenant } = useTenant();
 
   const handleToggleBlock = (blockId: string) => {
     setExpandedBlocks((prev) => ({ ...prev, [blockId]: !prev[blockId] }));
@@ -194,7 +195,7 @@ export function LeistungsplanungKlientenTab({ patientId }: LeistungsplanungKlien
           />
         </div>
         <div className="flex-1 min-w-[240px] max-w-[300px] shrink-0">
-          <BudgetSidebar budgets={budgets || []} />
+          <BudgetSidebar patientId={patientId} />
         </div>
       </div>
     );
@@ -273,7 +274,7 @@ export function LeistungsplanungKlientenTab({ patientId }: LeistungsplanungKlien
                     <Plus className="h-3 w-3" />
                     Einsatz
                   </button>
-                  <ClockIcon
+                  <ChevronDown
                     className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
                   />
                 </div>
@@ -315,7 +316,7 @@ export function LeistungsplanungKlientenTab({ patientId }: LeistungsplanungKlien
       </div>
 
       <div className="flex-1 min-w-[240px] max-w-[300px] shrink-0">
-        <BudgetSidebar budgets={budgets || []} />
+        <BudgetSidebar patientId={patientId} />
       </div>
 
       {deleteConfirm && (
@@ -334,7 +335,7 @@ export function LeistungsplanungKlientenTab({ patientId }: LeistungsplanungKlien
 
       {showLkModal && (
         <LkKatalogModal
-          bundesland="NRW"
+          bundesland={activeTenant?.bundesland ?? "NRW"}
           onAdd={(input) => {
             if (showLkModal) {
               handleAddPosition(showLkModal.einsatzId, {
@@ -543,54 +544,6 @@ function EinsatzCard({
         )}
       </div>
     </div>
-  );
-}
-
-function BudgetSidebar({ budgets }: { budgets: any[] }) {
-  return (
-    <div className="bg-white rounded-lg border border-gray-200 p-4">
-      <h3 className="text-sm font-semibold text-gray-900 mb-3">Budget-Übersicht</h3>
-      {budgets.length === 0 ? (
-        <p className="text-xs text-gray-400">Keine Budgetdaten verfügbar</p>
-      ) : (
-        <div className="space-y-3">
-          {budgets.map((budget) => (
-            <div key={budget.id} className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="font-medium">{budget.label}</span>
-                <span className="text-gray-600">{(budget.remainingCents / 100).toFixed(2)} €</span>
-              </div>
-              <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div
-                  className={`h-full ${budget.remainingCents < 0 ? "bg-red-500" : "bg-[var(--brand-ink)]"}`}
-                  style={{
-                    width: `${Math.min(100, (budget.usedCents / budget.budgetCents) * 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ClockIcon(props: any) {
-  return (
-    <svg
-      {...props}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
   );
 }
 
