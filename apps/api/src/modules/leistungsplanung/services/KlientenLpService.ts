@@ -3,7 +3,7 @@ import {
   and,
   createTenantDb,
   eq,
-  sql,
+  inArray,
   leistungsplanungen,
   leistungsplanungBlocks,
   leistungsplanungEinsaetze,
@@ -125,7 +125,7 @@ export class KlientenLpService {
 
         result.tageszeiten[tageszeit].einsaetze.push({
           ...einsatz,
-          positionen,
+          leistungen: positionen,
         });
       }
     }
@@ -379,13 +379,23 @@ export class KlientenLpService {
       })
       .returning();
 
+    const planBlocks = await db.query.leistungsplanungBlocks.findMany({
+      where: and(
+        eq(leistungsplanungBlocks.leistungsplanungId, activePlan.id),
+        eq(leistungsplanungBlocks.tenantId, this.tenantId)
+      ),
+    });
+
+    if (planBlocks.length === 0) {
+      return estimate;
+    }
+
+    const blockIds = planBlocks.map((b) => b.id);
+
     const einsaetze = await db.query.leistungsplanungEinsaetze.findMany({
       where: and(
         eq(leistungsplanungEinsaetze.tenantId, this.tenantId),
-        eq(
-          leistungsplanungEinsaetze.blockId,
-          sql`(SELECT id FROM leistungsplanung_blocks WHERE leistungsplanung_id = ${activePlan.id})`
-        )
+        inArray(leistungsplanungEinsaetze.blockId, blockIds)
       ),
     });
 
