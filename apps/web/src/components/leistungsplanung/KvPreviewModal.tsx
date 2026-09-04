@@ -6,7 +6,7 @@ import type { KlientenEinsatz } from "@/lib/api/leistungsplanung";
 
 interface KvPreviewModalProps {
   einsaetze: KlientenEinsatz[];
-  onConfirm: () => void;
+  onConfirm: () => Promise<void>;
   onCancel: () => void;
 }
 
@@ -18,9 +18,13 @@ export function KvPreviewModal({ einsaetze, onConfirm, onCancel }: KvPreviewModa
     0
   );
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     setIsCreating(true);
-    onConfirm();
+    try {
+      await onConfirm();
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   return (
