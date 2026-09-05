@@ -126,7 +126,6 @@ interface Vollkostensatz {
   qualificationName: string;
   rateEurPerHour: number;
   gueltigAb: string;
-  gueltigBis: string | null;
   isDefault: boolean;
 }
 
@@ -134,7 +133,6 @@ interface VollkostensatzFormData {
   qualificationId: string;
   rateEurPerHour: string;
   gueltigAb: string;
-  gueltigBis: string;
 }
 
 interface BlockConfig {
@@ -3419,7 +3417,6 @@ function QualifikationskatalogTab({
       qualificationId: "",
       rateEurPerHour: "",
       gueltigAb: new Date().toISOString().split("T")[0]!,
-      gueltigBis: "",
     });
     setEditingId(null);
     setShowModal(true);
@@ -3430,7 +3427,6 @@ function QualifikationskatalogTab({
       qualificationId: item.qualificationId,
       rateEurPerHour: item.rateEurPerHour.toString(),
       gueltigAb: new Date(item.gueltigAb).toISOString().split("T")[0]!,
-      gueltigBis: item.gueltigBis ? new Date(item.gueltigBis).toISOString().split("T")[0]! : "",
     });
     setEditingId(item.id);
     setShowModal(true);
@@ -3457,7 +3453,6 @@ function QualifikationskatalogTab({
         qualificationId: formData.qualificationId,
         rateEurPerHour: Number.parseFloat(formData.rateEurPerHour.replace(",", ".")),
         gueltigAb: formData.gueltigAb,
-        gueltigBis: formData.gueltigBis || null,
       };
 
       if (editingId) {
@@ -3490,9 +3485,7 @@ function QualifikationskatalogTab({
       .delete(`/api/v1/tenants/${selectedTenantId}/vollkostensaetze/${item.id}`)
       .then(() => {
         setItems((prev) =>
-          prev.map((i) =>
-            i.id === item.id ? { ...i, rateEurPerHour: 0, isDefault: true, gueltigBis: null } : i
-          )
+          prev.map((i) => (i.id === item.id ? { ...i, rateEurPerHour: 0, isDefault: true } : i))
         );
         onSaved("Auf Standard zurückgesetzt");
       })
@@ -3540,9 +3533,6 @@ function QualifikationskatalogTab({
                 <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
                   Gültig ab
                 </th>
-                <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
-                  Gültig bis
-                </th>
                 <th className="text-center px-4 py-3 font-medium text-gray-600 dark:text-gray-400">
                   Aktionen
                 </th>
@@ -3578,9 +3568,6 @@ function QualifikationskatalogTab({
                   </td>
                   <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
                     {new Date(item.gueltigAb).toLocaleDateString("de-DE")}
-                  </td>
-                  <td className="text-right px-4 py-3 text-gray-600 dark:text-gray-400">
-                    {item.gueltigBis ? new Date(item.gueltigBis).toLocaleDateString("de-DE") : "–"}
                   </td>
                   <td className="text-center px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
@@ -3699,23 +3686,6 @@ function QualifikationskatalogTab({
                   required
                 />
               </div>
-            </div>
-            <div>
-              <label
-                htmlFor="gueltigBis"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Gültig bis (optional)
-              </label>
-              <input
-                id="gueltigBis"
-                type="date"
-                value={formData.gueltigBis}
-                onChange={(e) =>
-                  setFormData((prev) => prev && { ...prev, gueltigBis: e.target.value })
-                }
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-              />
             </div>
           </form>
         </Modal>
