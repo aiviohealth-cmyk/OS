@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "../login.module.css";
+import styles from "./OAuthButtons.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -66,7 +66,7 @@ const PROVIDERS: { id: OAuthProvider; label: string; icon: React.ReactNode }[] =
   },
 ];
 
-function startOAuth(provider: OAuthProvider, mode: string, module: string | null) {
+function startOAuth(provider: OAuthProvider, mode: string, module: string | null | undefined) {
   const params = new URLSearchParams();
   params.set("mode", mode);
   if (module) params.set("module", module);
@@ -77,7 +77,7 @@ function startOAuth(provider: OAuthProvider, mode: string, module: string | null
 export default function OAuthButtons({ mode, module }: OAuthButtonsProps) {
   return (
     <fieldset className={styles["oauth-group"]} aria-label="Anmeldung über externen Provider">
-      <legend className="sr-only">OAuth Provider Auswahl</legend>
+      <legend className={styles["sr-only"]}>OAuth Provider Auswahl</legend>
       {PROVIDERS.map((provider) => (
         <button
           key={provider.id}

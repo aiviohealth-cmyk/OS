@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
-export default function ConsentPage() {
+function ConsentContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
@@ -126,5 +126,22 @@ export default function ConsentPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ConsentPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full text-center">
+            <h2 className="text-lg font-semibold text-gray-800 mb-2">Wird geladen...</h2>
+            <p className="text-sm text-gray-500">Bitte warten Sie einen Moment.</p>
+          </div>
+        </div>
+      }
+    >
+      <ConsentContent />
+    </Suspense>
   );
 }

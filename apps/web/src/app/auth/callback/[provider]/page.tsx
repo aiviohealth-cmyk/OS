@@ -2,7 +2,7 @@
 
 import { setStoredUser } from "@/lib/auth";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -34,7 +34,7 @@ interface OAuthCallbackData {
   returnTo?: string;
 }
 
-export default function OAuthCallbackPage() {
+function OAuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const params = useParams<{ provider: string }>();
@@ -252,5 +252,24 @@ export default function OAuthCallbackPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function OAuthCallbackPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full text-center">
+            <h2 className="text-lg font-semibold text-gray-800 mb-2">
+              Anmeldung wird verarbeitet...
+            </h2>
+            <p className="text-sm text-gray-500">Bitte warten Sie einen Moment.</p>
+          </div>
+        </div>
+      }
+    >
+      <OAuthCallbackContent />
+    </Suspense>
   );
 }

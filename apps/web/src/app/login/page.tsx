@@ -26,6 +26,7 @@ function LoginForm() {
   const registered = searchParams.get("registered") === "1";
   const invited = searchParams.get("invited") === "1";
   const prefillEmail = searchParams.get("email") ?? "";
+  const module = searchParams.get("module");
   const [identifier, setIdentifier] = useState(prefillEmail);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -376,7 +377,7 @@ function LoginForm() {
               <div className={styles["divider"]}>oder</div>
 
               {/* OAuth Provider Buttons */}
-              <OAuthButtons mode="login" module={null} />
+              <OAuthButtons mode="login" module={module} />
 
               {/* WebAuthn / Passkey Button */}
               {isWebAuthnAvailable && (
