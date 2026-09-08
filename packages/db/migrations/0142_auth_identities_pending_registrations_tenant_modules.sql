@@ -34,10 +34,10 @@ CREATE INDEX IF NOT EXISTS pending_registrations_expires_at_idx ON pending_regis
 -- Table: tenant_modules (module activation tracking)
 CREATE TABLE IF NOT EXISTS tenant_modules (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
   module_key TEXT NOT NULL,
   activated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  activated_by UUID NOT NULL REFERENCES users(id),
+  activated_by TEXT NOT NULL REFERENCES users(id),
   expires_at TIMESTAMPTZ
 );
 

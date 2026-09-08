@@ -1,6 +1,9 @@
 import { randomBytes, scryptSync } from "node:crypto";
 import { db, tenants, users, eq } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import Fastify from "fastify";
+import jwt from "@fastify/jwt";
+import { registerOAuthRoutes } from "../routes/oauth.js";
 import { AuthService } from "../services/auth.js";
 import { OAuthService } from "../services/oauth.service.js";
 
@@ -265,6 +268,68 @@ describe("OAuthService", () => {
 
       const isActive = await oauthService.isModuleActive(TENANT_ID, "expired-module");
       expect(isActive).toBe(false);
+    });
+  });
+
+  describe("OAuth route integration", () => {
+    it("should complete registration with a real UUID pendingId", async () => {
+      const app = Fastify({ logger: false });
+      await app.register(jwt, { secret: "test-secret" });
+      await registerOAuthRoutes(app);
+
+      const email = `integration-${Date.now()}@example.com`;
+      const pendingId = await oauthService.createPendingRegistration({
+        provider: "google",
+        providerSubject: `google-sub-${Date.now()}`,
+        email,
+        firstName: "Integration",
+        lastName: "Test",
+        moduleLink: "voice-agent",
+        expiresInMs: 60 * 1000,
+      });
+
+      // The pendingId must be a valid UUID so the route's Zod schema accepts it
+      expect(pendingId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/v1/auth/oauth/complete-registration",
+        payload: {
+          pendingId,
+          tenantName: "OAuth Integration Tenant",
+          tenantSlug: `oauth-integration-${Date.now()}`,
+          bundesland: "NRW",
+          consent: true,
+        },
+      });
+
+      expect(response.statusCode).toBe(201);
+      const body = JSON.parse(response.body);
+      expect(body.accessToken).toBeDefined();
+      expect(body.user.email).toBe(email);
+
+      // Cleanup: remove tenant (cascades user + auth_identity created by the endpoint)
+      await db.delete(tenants).where(eq(tenants.id, body.user.tenantId));
+    });
+
+    it("should reject a non-UUID pendingId", async () => {
+      const app = Fastify({ logger: false });
+      await app.register(jwt, { secret: "test-secret" });
+      await registerOAuthRoutes(app);
+
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/v1/auth/oauth/complete-registration",
+        payload: {
+          pendingId: "not-a-valid-uuid",
+          tenantName: "OAuth Integration Tenant",
+          tenantSlug: `oauth-integration-invalid-${Date.now()}`,
+          bundesland: "NRW",
+          consent: true,
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
     });
   });
 });

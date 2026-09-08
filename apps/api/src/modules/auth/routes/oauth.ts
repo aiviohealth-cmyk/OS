@@ -62,8 +62,8 @@ interface OIDCTokenResponse {
 }
 
 interface OIDCUserInfo {
-  sub: string;
-  email: string;
+  sub?: string;
+  email?: string;
   email_verified?: boolean;
   given_name?: string;
   family_name?: string;
@@ -199,6 +199,59 @@ function validateModuleLink(moduleLink: string | undefined): string | undefined 
   return moduleLink;
 }
 
+function readModuleLink(input: { moduleLink?: string; module?: string }): string | undefined {
+  return input.moduleLink ?? input.module;
+}
+
+function getFrontendCallbackUrl(provider: Provider, path?: string): string {
+  const appUrl = process.env.APP_URL || "http://localhost:3000";
+  return `${appUrl}/auth/callback/${provider}${path ?? ""}`;
+}
+
+function buildFrontendCallbackRedirect(
+  reply: FastifyReply,
+  provider: Provider,
+  result: {
+    status: "existing_user" | "pending_registration" | "requires_consent";
+    accessToken?: string;
+    user?: any;
+    pendingId?: string;
+    existingEmail?: string;
+    profile?: { firstName?: string; lastName?: string; email?: string };
+    module?: string;
+    error?: string;
+  }
+): FastifyReply {
+  const params = new URLSearchParams();
+  params.set("status", result.status);
+
+  if (result.accessToken) {
+    params.set("accessToken", result.accessToken);
+  }
+  if (result.user) {
+    params.set("user", encodeURIComponent(JSON.stringify(result.user)));
+  }
+  if (result.pendingId) {
+    params.set("pendingId", result.pendingId);
+  }
+  if (result.existingEmail) {
+    params.set("existingEmail", result.existingEmail);
+  }
+  if (result.profile) {
+    params.set("profile", encodeURIComponent(JSON.stringify(result.profile)));
+  }
+  if (result.module) {
+    params.set("module", result.module);
+  }
+  if (result.error) {
+    params.set("error", result.error);
+  }
+
+  const redirectUrl = getFrontendCallbackUrl(provider, `?${params.toString()}`);
+  void reply.header("Set-Cookie", clearOAuthStateCookie());
+  return reply.redirect(redirectUrl);
+}
+
 export async function registerOAuthRoutes(fastify: any) {
   const oauthService = new OAuthService(dbInstance);
   const authService = new AuthService(dbInstance);
@@ -220,6 +273,7 @@ export async function registerOAuthRoutes(fastify: any) {
           properties: {
             redirectUri: { type: "string" },
             moduleLink: { type: "string" },
+            module: { type: "string" },
           },
         },
         response: {
@@ -229,15 +283,20 @@ export async function registerOAuthRoutes(fastify: any) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const params = request.params as { provider: string };
-      const query = request.query as { redirectUri?: string; moduleLink?: string };
+      const query = request.query as {
+        redirectUri?: string;
+        moduleLink?: string;
+        module?: string;
+      };
 
       const provider = params.provider as Provider;
       if (!PROVIDERS.includes(provider)) {
         return reply.code(400).send({ error: "Invalid provider" });
       }
 
+      const moduleLink = readModuleLink(query);
       try {
-        validateModuleLink(query.moduleLink);
+        validateModuleLink(moduleLink);
       } catch (error: any) {
         return reply.code(400).send({ error: error.message });
       }
@@ -255,7 +314,7 @@ export async function registerOAuthRoutes(fastify: any) {
           .send({ error: `${provider.toUpperCase()}_CLIENT_ID not configured` });
       }
 
-      const stateCookie = createSignedOAuthCookie(provider, state, nonce, query.moduleLink);
+      const stateCookie = createSignedOAuthCookie(provider, state, nonce, moduleLink);
       void reply.header("Set-Cookie", stateCookie);
 
       let authUrl: string;
@@ -360,18 +419,14 @@ export async function registerOAuthRoutes(fastify: any) {
       }
 
       try {
-        const result = await handleOAuthCallback(
-          fastify,
-          provider,
-          query.code!,
-          statePayload,
-          reply
-        );
-        return reply.code(200).send(result);
+        await handleOAuthCallback(fastify, provider, query.code!, statePayload, reply);
+        return;
       } catch (error: any) {
         fastify.log.error({ err: error }, "OAuth callback failed");
-        void reply.header("Set-Cookie", clearOAuthStateCookie());
-        return reply.code(400).send({ error: error.message || "OAuth failed" });
+        return buildFrontendCallbackRedirect(reply, provider, {
+          status: "pending_registration",
+          error: error.message || "OAuth failed",
+        });
       }
     }
   );
@@ -419,12 +474,14 @@ export async function registerOAuthRoutes(fastify: any) {
       }
 
       try {
-        const result = await handleOAuthCallback(fastify, provider, body.code, statePayload, reply);
-        return reply.code(200).send(result);
+        await handleOAuthCallback(fastify, provider, body.code, statePayload, reply);
+        return;
       } catch (error: any) {
         fastify.log.error({ err: error }, "OAuth callback failed");
-        void reply.header("Set-Cookie", clearOAuthStateCookie());
-        return reply.code(400).send({ error: error.message || "OAuth failed" });
+        return buildFrontendCallbackRedirect(reply, provider, {
+          status: "pending_registration",
+          error: error.message || "OAuth failed",
+        });
       }
     }
   );
@@ -617,7 +674,7 @@ export async function registerOAuthRoutes(fastify: any) {
     code: string,
     statePayload: OAuthStatePayload,
     reply: FastifyReply
-  ): Promise<any> {
+  ): Promise<FastifyReply> {
     const clientId = process.env[`${provider.toUpperCase()}_CLIENT_ID`];
     const clientSecret = process.env[`${provider.toUpperCase()}_CLIENT_SECRET`];
     const appUrl = process.env.APP_URL || "http://localhost:3000";
@@ -635,10 +692,17 @@ export async function registerOAuthRoutes(fastify: any) {
           code,
           redirectUri: callbackUrl,
         });
-        userInfo = await fetchUserInfo({
-          url: "https://www.googleapis.com/oauth2/v3/userinfo",
-          accessToken: tokenResponse.access_token,
-        });
+        if (tokenResponse.id_token) {
+          userInfo = decodeIdToken(tokenResponse.id_token, clientId!, [
+            "https://accounts.google.com",
+            "accounts.google.com",
+          ]);
+        } else {
+          userInfo = await fetchUserInfo({
+            url: "https://www.googleapis.com/oauth2/v3/userinfo",
+            accessToken: tokenResponse.access_token,
+          });
+        }
         break;
 
       case "microsoft": {
@@ -650,10 +714,13 @@ export async function registerOAuthRoutes(fastify: any) {
           code,
           redirectUri: callbackUrl,
         });
-        userInfo = await fetchUserInfo({
-          url: "https://graph.microsoft.com/v1.0/me",
-          accessToken: tokenResponse.access_token,
-        });
+        if (!tokenResponse.id_token) {
+          throw new Error("No id_token from Microsoft");
+        }
+        userInfo = decodeIdToken(tokenResponse.id_token, clientId!, [
+          `https://login.microsoftonline.com/${tenantId}/v2.0`,
+          "https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0",
+        ]);
         break;
       }
 
@@ -676,13 +743,19 @@ export async function registerOAuthRoutes(fastify: any) {
         throw new Error("Provider not supported");
     }
 
-    const providerSubject = userInfo.sub || userInfo.oid!;
-    const email = userInfo.email!;
+    const providerSubject = userInfo.sub || userInfo.oid;
+    const email = userInfo.email;
+
+    if (!providerSubject) {
+      throw new Error("Provider did not return a stable subject identifier");
+    }
+    if (!email) {
+      throw new Error("Provider did not return an email address");
+    }
 
     // Step 1: identity already exists -> login
     const existingUserId = await oauthService.lookupByIdentity(provider, providerSubject);
     if (existingUserId) {
-      void reply.header("Set-Cookie", clearOAuthStateCookie());
       const userRecord = await dbInstance
         .select()
         .from(users)
@@ -691,7 +764,12 @@ export async function registerOAuthRoutes(fastify: any) {
       if (userRecord.length === 0) {
         throw new Error("User not found");
       }
-      return buildTokenResponse(fastifyInstance, authService, userRecord[0]);
+      const tokenPayload = await buildTokenResponse(fastifyInstance, authService, userRecord[0]);
+      return buildFrontendCallbackRedirect(reply, provider, {
+        status: "existing_user",
+        accessToken: tokenPayload.accessToken,
+        user: tokenPayload.user,
+      });
     }
 
     // Step 2: email matches existing user -> require explicit consent (no auto-link)
@@ -707,13 +785,12 @@ export async function registerOAuthRoutes(fastify: any) {
         expiresInMs: 24 * 60 * 60 * 1000,
       });
 
-      return {
-        pending: true,
-        consentRequired: true,
+      return buildFrontendCallbackRedirect(reply, provider, {
+        status: "requires_consent",
         pendingId,
-        email,
-        provider,
-      };
+        existingEmail: email,
+        module: statePayload.moduleLink,
+      });
     }
 
     // Step 3: new user -> pending registration for onboarding wizard
@@ -727,13 +804,16 @@ export async function registerOAuthRoutes(fastify: any) {
       expiresInMs: 24 * 60 * 60 * 1000,
     });
 
-    return {
-      pending: true,
+    return buildFrontendCallbackRedirect(reply, provider, {
+      status: "pending_registration",
       pendingId,
-      email,
-      provider,
-      moduleLink: statePayload.moduleLink,
-    };
+      profile: {
+        firstName: userInfo.given_name || userInfo.name?.split(" ")[0],
+        lastName: userInfo.family_name || userInfo.name?.split(" ")[1],
+        email,
+      },
+      module: statePayload.moduleLink,
+    });
   }
 
   /**
@@ -786,6 +866,56 @@ export async function registerOAuthRoutes(fastify: any) {
     }
 
     return response.json();
+  }
+
+  /**
+   * Decode a generic OIDC ID token and verify issuer/audience/expiration.
+   * Returns normalized OIDCUserInfo with sub/oid/email mapped.
+   */
+  function decodeIdToken(
+    idToken: string,
+    expectedAud: string,
+    expectedIssuers: string[]
+  ): OIDCUserInfo {
+    const [headerPart, payloadPart] = idToken.split(".");
+    if (!headerPart || !payloadPart) {
+      throw new Error("Invalid ID token format");
+    }
+
+    let payload: any;
+    try {
+      payload = JSON.parse(base64UrlDecode(payloadPart));
+    } catch (error) {
+      throw new Error("Failed to decode ID token payload");
+    }
+
+    // Verify issuer
+    if (!expectedIssuers.includes(payload.iss)) {
+      throw new Error(`Invalid ID token issuer: ${payload.iss}`);
+    }
+
+    // Verify audience
+    if (payload.aud !== expectedAud) {
+      throw new Error("Invalid ID token audience");
+    }
+
+    // Verify expiration
+    if (payload.exp && Date.now() > payload.exp * 1000) {
+      throw new Error("ID token has expired");
+    }
+
+    // Microsoft uses `oid` as the stable user identifier; Google/Apple use `sub`.
+    // `preferred_username` is common for Microsoft when email is not in the token.
+    return {
+      sub: payload.sub,
+      email: payload.email || payload.preferred_username,
+      email_verified: payload.email_verified,
+      given_name: payload.given_name,
+      family_name: payload.family_name,
+      name: payload.name,
+      oid: payload.oid,
+      nonce: payload.nonce,
+    };
   }
 
   /**

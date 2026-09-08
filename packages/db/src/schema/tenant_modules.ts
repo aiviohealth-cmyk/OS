@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, index, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, index } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
 
@@ -6,12 +6,12 @@ export const tenant_modules = pgTable(
   "tenant_modules",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    tenantId: uuid("tenant_id")
+    tenantId: text("tenant_id")
       .notNull()
       .references(() => tenants.id, { onDelete: "cascade" }),
     moduleKey: text("module_key").notNull(), // e.g., 'voice-agent', 'billing-module'
     activatedAt: timestamp("activated_at", { withTimezone: true }).notNull().defaultNow(),
-    activatedBy: uuid("activated_by")
+    activatedBy: text("activated_by")
       .notNull()
       .references(() => users.id),
     expiresAt: timestamp("expires_at", { withTimezone: true }), // Optional expiry

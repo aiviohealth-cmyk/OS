@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { auth_identities, pending_registrations, tenant_modules, users } from "@orai/db";
 import { eq, and, lt } from "drizzle-orm";
 import type { User } from "@orai/db";
@@ -100,7 +100,7 @@ export class OAuthService {
    * Store pending registration (TTL-based, no FK)
    */
   async createPendingRegistration(data: PendingOnboardingData): Promise<string> {
-    const id = randomBytes(16).toString("hex");
+    const id = randomUUID();
     const expiresAt = new Date(Date.now() + data.expiresInMs);
 
     await this.db.insert(pending_registrations).values({
