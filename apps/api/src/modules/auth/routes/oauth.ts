@@ -512,7 +512,7 @@ export async function registerOAuthRoutes(fastify: any) {
 
         await oauthService.createIdentity({
           userId,
-          provider: pending.provider,
+          provider: pending.provider as Provider,
           providerSubject: pending.providerSubject,
           email: pending.email,
         });
@@ -587,7 +587,7 @@ export async function registerOAuthRoutes(fastify: any) {
 
         await oauthService.createIdentity({
           userId: existingUser.id,
-          provider: pending.provider,
+          provider: pending.provider as Provider,
           providerSubject: pending.providerSubject,
           email: pending.email,
         });

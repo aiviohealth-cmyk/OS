@@ -77,6 +77,81 @@ export class AuthService {
     return { tenantId, userId };
   }
 
+  /**
+   * Complete OAuth-based registration for a new tenant+user.
+   * Mirrors the atomic signup transaction but creates a secure random placeholder
+   * password because OAuth users do not set a password during onboarding.
+   */
+  async completeOAuthRegistration(data: {
+    tenantName: string;
+    tenantSlug: string;
+    bundesland: string;
+    ikNummer?: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    consentGivenAt: Date;
+  }) {
+    const {
+      tenantName,
+      tenantSlug,
+      bundesland,
+      ikNummer,
+      email,
+      firstName,
+      lastName,
+      consentGivenAt,
+    } = data;
+
+    const [existingEmail] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    if (existingEmail) throw new Error("Email already registered");
+
+    const [existingSlug] = await this.db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(eq(tenants.slug, tenantSlug))
+      .limit(1);
+    if (existingSlug) throw new Error("Tenant slug already taken");
+
+    // Secure placeholder password — OAuth users authenticate via identity provider
+    const placeholderPassword = randomBytes(32).toString("hex");
+    const passwordHash = this.hashPassword(placeholderPassword);
+
+    const { tenantId, userId } = await this.db.transaction(async (tx: any) => {
+      const [tenant] = await tx
+        .insert(tenants)
+        .values({
+          name: tenantName,
+          slug: tenantSlug,
+          bundesland,
+          ikNummer: ikNummer ?? null,
+        })
+        .returning({ id: tenants.id });
+
+      const [user] = await tx
+        .insert(users)
+        .values({
+          tenantId: tenant.id,
+          email,
+          passwordHash,
+          firstName,
+          lastName,
+          role: "admin",
+          active: true,
+          consentGivenAt,
+        })
+        .returning({ id: users.id });
+
+      return { tenantId: tenant.id, userId: user.id };
+    });
+
+    return { tenantId, userId };
+  }
+
   async login(input: LoginInput) {
     let foundUser: typeof users.$inferSelect | undefined;
 
