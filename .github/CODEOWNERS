@@ -125,8 +125,8 @@
 # due to two parallel PRs on the same component (GRAAAAAA-7771).
 # GRAAAAAA-10525: added layout/ subdir (contains legacy Sidebar; directory covered proactively)
 /apps/web/src/components/layout/**                      @aiviohealth-cmyk/cto-review
-/apps/web/src/components/organisms/Sidebar.tsx          @aiviohealth-cmyk/cto-review
-/apps/web/src/components/organisms/TopBar.tsx           @aiviohealth-cmyk/cto-review
+/apps/web/src/components/organisms/navigation/Sidebar.tsx @aiviohealth-cmyk/cto-review
+/apps/web/src/components/organisms/navigation/TopBar.tsx  @aiviohealth-cmyk/cto-review
 /apps/web/src/components/organisms/AppShell.tsx         @aiviohealth-cmyk/cto-review
 /apps/web/src/components/organisms/navigation/**        @aiviohealth-cmyk/cto-review
 /apps/web/src/components/organisms/MobileDrawer.tsx     @aiviohealth-cmyk/cto-review
