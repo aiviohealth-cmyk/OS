@@ -218,6 +218,30 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 | `POST /api/v1/holdings/:id/tenants` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
 | `DELETE /api/v1/holdings/:id/tenants/:tenantId` | `apps/api/src/modules/holdings/routes/holdings.ts` | `admin` |
 
+### KI-Agent-Status API (GRAAAAAA-14418)
+
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /api/v1/settings/tenant/agents` | `apps/api/src/modules/stammdaten/routes/tenant-agents.ts` | Authenticated |
+| `PATCH /api/v1/settings/tenant/agents` | `apps/api/src/modules/stammdaten/routes/tenant-agents.ts` | Authenticated |
+
+**Schema:** `packages/db/src/schema/tenant_config.ts` (agentsEnabled column)
+
+### Staff / Mitarbeitenden-API (GRAAAAAA-14421)
+
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /api/v1/staff` | `apps/api/src/modules/stammdaten/routes/staff.ts` | Authenticated |
+| `POST /api/v1/staff` | `apps/api/src/modules/stammdaten/routes/staff.ts` | Authenticated |
+| `GET /api/v1/staff/:id` | `apps/api/src/modules/stammdaten/routes/staff.ts` | Authenticated |
+| `PATCH /api/v1/staff/:id` | `apps/api/src/modules/stammdaten/routes/staff.ts` | Authenticated |
+| `PUT /api/v1/staff/:id/availability` | `apps/api/src/modules/stammdaten/routes/staff.ts` | Authenticated |
+| `DELETE /api/v1/staff/:id` | `apps/api/src/modules/stammdaten/routes/staff.ts` | Authenticated |
+
+**Service:** `apps/api/src/modules/stammdaten/services/staff.ts`
+
+**Schema:** `packages/db/src/schema/staff.ts`
+
 ### Leistungsplanung API (GRAAAAAA-12249 / GRAAAAAA-12251 / GRAAAAAA-12841)
 
 | API-Route | Owned Module / Files | RBAC |

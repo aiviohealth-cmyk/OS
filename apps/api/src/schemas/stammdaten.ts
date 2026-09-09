@@ -215,6 +215,7 @@ export const StaffCreateSchema = z.object({
   // Person data (Personaldaten)
   salutation: SalutationEnum.optional(),
   mobilePhone: z.string().max(20).optional(),
+  handzeichen: z.string().max(3).optional(),
   emergencyContact: z
     .object({
       name: z.string().optional(),

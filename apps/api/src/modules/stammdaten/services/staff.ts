@@ -1,4 +1,10 @@
-import { type TenantId, createTenantDb, staff } from "@orai/db";
+import {
+  type TenantId,
+  createTenantDb,
+  staff,
+  employeeQualifications,
+  qualifications,
+} from "@orai/db";
 import { and, desc, eq, sql } from "@orai/db";
 import type { StaffCreate, StaffUpdate } from "../../../schemas/stammdaten.js";
 import { applyStaffAutoDerivation } from "./gender-salutation.service.js";
@@ -56,6 +62,7 @@ export class StaffService {
         availability: data.availability as any,
         salutation: data.salutation as any,
         mobilePhone: data.mobilePhone,
+        handzeichen: data.handzeichen,
         emergencyContact: data.emergencyContact as any,
         taxId: data.taxId,
         socialSecurityNumber: data.socialSecurityNumber,
@@ -81,7 +88,26 @@ export class StaffService {
       where: and(eq(staff.id, id), eq(staff.tenantId, this.tenantId)),
     });
 
-    return this.filterSensitiveFields(result, userRole);
+    if (!result) return null;
+
+    const catalogQuals = await db
+      .select({
+        id: employeeQualifications.id,
+        qualificationId: employeeQualifications.qualificationId,
+        name: qualifications.name,
+        shortcode: qualifications.shortcode,
+        category: qualifications.category,
+      })
+      .from(employeeQualifications)
+      .innerJoin(qualifications, eq(employeeQualifications.qualificationId, qualifications.id))
+      .where(
+        and(
+          eq(employeeQualifications.staffId, id),
+          eq(employeeQualifications.tenantId, this.tenantId)
+        )
+      );
+
+    return this.filterSensitiveFields({ ...result, catalogQualifications: catalogQuals }, userRole);
   }
 
   async list(
@@ -131,9 +157,59 @@ export class StaffService {
         .where(and(...whereConditions)),
     ]);
 
-    const filteredData = data.map((staffMember: any) =>
-      this.filterSensitiveFields(staffMember, userRole)
-    );
+    const staffIds = data.map((s: any) => s.id);
+
+    const qualMap = new Map<
+      string,
+      Array<{
+        id: string;
+        qualificationId: string;
+        name: string;
+        shortcode: string | null;
+        category: string;
+      }>
+    >();
+    if (staffIds.length > 0) {
+      const allQuals = await db
+        .select({
+          staffId: employeeQualifications.staffId,
+          id: employeeQualifications.id,
+          qualificationId: employeeQualifications.qualificationId,
+          name: qualifications.name,
+          shortcode: qualifications.shortcode,
+          category: qualifications.category,
+        })
+        .from(employeeQualifications)
+        .innerJoin(qualifications, eq(employeeQualifications.qualificationId, qualifications.id))
+        .where(
+          and(
+            sql`${employeeQualifications.staffId} = ANY(ARRAY[${sql.join(
+              staffIds.map((id: string) => sql`${id}::text`),
+              sql`, `
+            )}])`,
+            eq(employeeQualifications.tenantId, this.tenantId)
+          )
+        );
+
+      for (const q of allQuals) {
+        if (!qualMap.has(q.staffId)) qualMap.set(q.staffId, []);
+        qualMap.get(q.staffId)!.push({
+          id: q.id,
+          qualificationId: q.qualificationId,
+          name: q.name,
+          shortcode: q.shortcode,
+          category: q.category,
+        });
+      }
+    }
+
+    const filteredData = data.map((staffMember: any) => {
+      const enriched = {
+        ...staffMember,
+        catalogQualifications: qualMap.get(staffMember.id) ?? [],
+      };
+      return this.filterSensitiveFields(enriched, userRole);
+    });
 
     return {
       data: filteredData,
@@ -172,6 +248,7 @@ export class StaffService {
     if (data.availability !== undefined) updateData.availability = data.availability;
     if (data.salutation !== undefined) updateData.salutation = derivedData.salutation;
     if (data.mobilePhone !== undefined) updateData.mobilePhone = data.mobilePhone;
+    if (data.handzeichen !== undefined) updateData.handzeichen = data.handzeichen;
     if (data.emergencyContact !== undefined) updateData.emergencyContact = data.emergencyContact;
     if (data.taxId !== undefined) updateData.taxId = data.taxId;
     if (data.socialSecurityNumber !== undefined)
