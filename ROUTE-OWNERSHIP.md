@@ -135,10 +135,10 @@ Diese Bereiche gehören **allen Routen** und werden serialisiert bearbeitet. Nie
 
 | Datei / Verzeichnis | Warum kritisch |
 |---------------------|----------------|
-| `apps/web/src/components/organisms/Sidebar.tsx` | Globale Navigation — jede Route nutzt sie |
-| `apps/web/src/components/organisms/TopBar.tsx` | Globale Navigation — jede Route nutzt sie |
+| `apps/web/src/components/organisms/navigation/Sidebar.tsx` | Globale Navigation — jede Route nutzt sie |
+| `apps/web/src/components/organisms/navigation/TopBar.tsx` | Globale Navigation — jede Route nutzt sie |
 | `apps/web/src/components/organisms/AppShell.tsx` | Wrapper für alle Core-Routen |
-| `apps/web/src/components/organisms/navigation/` | BottomTabBar, MobileDrawer — alle Routen |
+| `apps/web/src/components/organisms/navigation/` | Sidebar, TopBar, BottomTabBar, MobileDrawer — alle Routen |
 | `apps/web/src/components/organisms/MobileDrawer.tsx` | Mobile-Navigation |
 | `apps/web/src/app/(core)/layout.tsx` | Core-Gruppen-Layout |
 | `apps/web/src/app/(admin)/layout.tsx` | Admin-Gruppen-Layout |
