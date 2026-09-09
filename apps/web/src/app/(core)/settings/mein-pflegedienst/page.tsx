@@ -4584,7 +4584,10 @@ function MeinPflegedienstContent({
   const showSelector = tenants.length > 1;
 
   return (
-    <div className="w-full max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-0">
+    <div
+      className="w-full max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-0"
+      style={{ backgroundColor: "var(--surface-page)" }}
+    >
       <div className="mb-6">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm mb-2">
           <span className="text-gray-400 dark:text-gray-500">Mein Pflegedienst</span>

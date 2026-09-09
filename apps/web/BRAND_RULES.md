@@ -29,6 +29,10 @@ Spec version: v1.0.17
 --surface-sunken-dark: #050508
 --text-primary-dark: #f0f2f5
 
+## Kap.02 — Surface Tokens
+
+--surface-page: #f9fafb
+
 ## Kap.04 — Gray Scale
 
 --white: #ffffff
