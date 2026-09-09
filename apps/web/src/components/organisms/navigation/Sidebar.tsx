@@ -165,7 +165,7 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 const EXTENDED_NAV_GROUPS: NavGroup[] = [
-  ...NAV_GROUPS.slice(0, 4),
+  ...NAV_GROUPS.slice(0, 3),
   {
     label: "VERWALTUNG",
     items: [
@@ -196,6 +196,7 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
       },
     ],
   },
+  NAV_GROUPS[4],
 ];
 
 export function Sidebar() {
