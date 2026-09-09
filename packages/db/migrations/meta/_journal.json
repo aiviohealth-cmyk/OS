@@ -960,6 +960,13 @@
       "when": 1784570400000,
       "tag": "0139_qualifications_full_catalog_seed",
       "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1814086400000,
+      "tag": "0142_auth_identities_pending_registrations_tenant_modules",
+      "breakpoints": true
     }
   ]
 }
