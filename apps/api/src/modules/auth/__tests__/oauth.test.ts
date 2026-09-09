@@ -298,7 +298,7 @@ describe("OAuthService", () => {
           pendingId,
           tenantName: "OAuth Integration Tenant",
           tenantSlug: `oauth-integration-${Date.now()}`,
-          bundesland: "NRW",
+          bundesland: "NW",
           consent: true,
         },
       });
