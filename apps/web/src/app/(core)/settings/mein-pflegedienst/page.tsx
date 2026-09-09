@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
-import { AddressAutocomplete } from "@/components/molecules/AddressAutocomplete";
 import { Card, CardContent, CardHeader } from "@/components/molecules/Card";
 import { Modal } from "@/components/molecules/Modal";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
@@ -12,7 +11,7 @@ import { apiClient } from "@/lib/api/client";
 import { getCatalogQualifications } from "@/lib/api/staff";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
 import { useTenant } from "@/contexts/TenantContext";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -163,37 +162,6 @@ type Tab =
   | "vollkostensaetze"
   | "tageszeit-blöcke";
 
-// ─── Logo Preview with Fallback ─────────────────────────────────────────────
-
-function LogoPreviewSection({ form }: { form: { logoUrl: string } }) {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  if (!form.logoUrl) {
-    return (
-      <div className="h-16 w-auto rounded border border-gray-200 dark:border-gray-700 p-1 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
-        <p className="text-xs text-gray-500">Noch kein Logo hochgeladen</p>
-      </div>
-    );
-  }
-
-  if (imgFailed) {
-    return (
-      <div className="h-16 w-auto rounded border border-gray-200 dark:border-gray-700 p-1 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
-        <p className="text-xs text-gray-500">Logo konnte nicht geladen werden</p>
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={form.logoUrl}
-      alt="Logo-Vorschau"
-      className="h-16 w-auto object-contain rounded border border-gray-200 dark:border-gray-700 p-1"
-      onError={() => setImgFailed(true)}
-    />
-  );
-}
-
 // ─── Toast ───────────────────────────────────────────────────────────────────
 
 function Toast({ message, onDone }: { message: string; onDone: () => void }) {
@@ -243,6 +211,7 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void 
 }
 
 // ─── Tab 1: Organisationsdaten ────────────────────────────────────────────────
+// Neuimplementierung nach Handoff Abschnitt 6 (GRAAAAAA-14419)
 
 function OrgTab({
   tenant,
@@ -256,40 +225,92 @@ function OrgTab({
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const cfg = tenant?.config;
+
+  const parsePlzOrt = (val: string | null | undefined): { plz: string; ort: string } => {
+    if (!val) return { plz: "", ort: "" };
+    const idx = val.indexOf(" ");
+    return idx >= 0 ? { plz: val.slice(0, idx), ort: val.slice(idx + 1) } : { plz: val, ort: "" };
+  };
+
+  const joinPlzOrt = (plz: string, ort: string): string => {
+    const p = plz.trim();
+    const o = ort.trim();
+    return p && o ? `${p} ${o}` : p || o;
+  };
+
+  const initialPlzOrt = parsePlzOrt(cfg?.plzOrt);
+
   const [form, setForm] = useState({
     name: tenant?.name ?? "",
     ikNummer: tenant?.ikNummer ?? "",
     logoUrl: cfg?.logoUrl ?? "",
     strasseHausnummer: cfg?.strasseHausnummer ?? "",
-    plzOrt: cfg?.plzOrt ?? "",
+    plz: initialPlzOrt.plz,
+    ort: initialPlzOrt.ort,
     telefon: cfg?.telefon ?? "",
     email: cfg?.email ?? "",
-    datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
-    datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
+    dsbName: cfg?.datenschutzbeauftragterName ?? "",
+    dsbEmail: cfg?.datenschutzbeauftragterEmail ?? "",
   });
   const [initialSnapshot, setInitialSnapshot] = useState<typeof form | null>(null);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [ikError, setIkError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
+  const [logoImgFailed, setLogoImgFailed] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
+  const [logoRemoved, setLogoRemoved] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
 
+  const resetForm = useCallback(() => {
+    if (!initialSnapshot) return;
+    setForm({ ...initialSnapshot });
+    setLogoImgFailed(false);
+    setLogoUploadError(null);
+    setLogoRemoved(false);
+  }, [initialSnapshot]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: parsePlzOrt is defined inline
   useEffect(() => {
     if (tenant && initialSnapshot === null) {
-      setInitialSnapshot({
+      const p = parsePlzOrt(cfg?.plzOrt);
+      const snap = {
         name: tenant?.name ?? "",
         ikNummer: tenant?.ikNummer ?? "",
         logoUrl: cfg?.logoUrl ?? "",
         strasseHausnummer: cfg?.strasseHausnummer ?? "",
-        plzOrt: cfg?.plzOrt ?? "",
+        plz: p.plz,
+        ort: p.ort,
         telefon: cfg?.telefon ?? "",
         email: cfg?.email ?? "",
-        datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
-        datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
-      });
+        dsbName: cfg?.datenschutzbeauftragterName ?? "",
+        dsbEmail: cfg?.datenschutzbeauftragterEmail ?? "",
+      };
+      setInitialSnapshot(snap);
+      setForm(snap);
     }
   }, [tenant, cfg, initialSnapshot]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: parsePlzOrt is defined inline
+  useEffect(() => {
+    if (tenant) {
+      const p = parsePlzOrt(cfg?.plzOrt);
+      setForm((f) => ({
+        ...f,
+        name: tenant.name ?? "",
+        ikNummer: tenant.ikNummer ?? "",
+        logoUrl: cfg?.logoUrl ?? "",
+        strasseHausnummer: cfg?.strasseHausnummer ?? "",
+        plz: p.plz,
+        ort: p.ort,
+        telefon: cfg?.telefon ?? "",
+        email: cfg?.email ?? "",
+        dsbName: cfg?.datenschutzbeauftragterName ?? "",
+        dsbEmail: cfg?.datenschutzbeauftragterEmail ?? "",
+      }));
+      setLogoImgFailed(false);
+    }
+  }, [tenant, cfg]);
 
   const isDirty =
     initialSnapshot !== null &&
@@ -297,366 +318,897 @@ function OrgTab({
       form.ikNummer !== initialSnapshot.ikNummer ||
       form.logoUrl !== initialSnapshot.logoUrl ||
       form.strasseHausnummer !== initialSnapshot.strasseHausnummer ||
-      form.plzOrt !== initialSnapshot.plzOrt ||
+      form.plz !== initialSnapshot.plz ||
+      form.ort !== initialSnapshot.ort ||
       form.telefon !== initialSnapshot.telefon ||
       form.email !== initialSnapshot.email ||
-      form.datenschutzbeauftragterName !== initialSnapshot.datenschutzbeauftragterName ||
-      form.datenschutzbeauftragterEmail !== initialSnapshot.datenschutzbeauftragterEmail);
+      form.dsbName !== initialSnapshot.dsbName ||
+      form.dsbEmail !== initialSnapshot.dsbEmail);
 
   useEffect(() => {
-    onDirtyChange(isDirty);
+    if (onDirtyChange) onDirtyChange(isDirty);
   }, [isDirty, onDirtyChange]);
-
-  useEffect(() => {
-    if (tenant) {
-      setForm({
-        name: tenant.name ?? "",
-        ikNummer: tenant.ikNummer ?? "",
-        logoUrl: cfg?.logoUrl ?? "",
-        strasseHausnummer: cfg?.strasseHausnummer ?? "",
-        plzOrt: cfg?.plzOrt ?? "",
-        telefon: cfg?.telefon ?? "",
-        email: cfg?.email ?? "",
-        datenschutzbeauftragterName: cfg?.datenschutzbeauftragterName ?? "",
-        datenschutzbeauftragterEmail: cfg?.datenschutzbeauftragterEmail ?? "",
-      });
-    }
-  }, [tenant, cfg]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (isDirty) {
         e.preventDefault();
         e.returnValue = "";
-        return "";
       }
     };
-
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isDirty]);
 
-  async function handleLogoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const dirtyFieldCount = useMemo(() => {
+    if (!initialSnapshot) return 0;
+    let n = 0;
+    const s = initialSnapshot;
+    if (form.name !== s.name) n++;
+    if (form.ikNummer !== s.ikNummer) n++;
+    if (form.logoUrl !== s.logoUrl) n++;
+    if (form.strasseHausnummer !== s.strasseHausnummer) n++;
+    if (form.plz !== s.plz) n++;
+    if (form.ort !== s.ort) n++;
+    if (form.telefon !== s.telefon) n++;
+    if (form.email !== s.email) n++;
+    if (form.dsbName !== s.dsbName) n++;
+    if (form.dsbEmail !== s.dsbEmail) n++;
+    return n;
+  }, [form, initialSnapshot]);
+
+  function setField(field: keyof typeof form, value: string) {
+    setForm((f) => ({ ...f, [field]: value }));
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  }
+
+  function validateIkNummer(v: string): string | null {
+    if (!v) return null;
+    return /^\d{9}$/.test(v) ? null : "IK-Nummer muss aus 9 Ziffern bestehen.";
+  }
+
+  function validateEmail(v: string): string | null {
+    if (!v) return null;
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    return re.test(v) ? null : "Bitte eine gültige E-Mail-Adresse eingeben.";
+  }
+
+  function validatePlz(v: string): string | null {
+    if (!v) return null;
+    return /^\d{5}$/.test(v) ? null : "PLZ muss aus 5 Ziffern bestehen.";
+  }
+
+  function validateField(field: string, value: string): string | null {
+    if (!value) return "Dieses Feld ist erforderlich";
+    if (field === "name" && value.length > 120)
+      return "Bitte den Namen des Pflegedienstes eingeben.";
+    if (field === "ikNummer") return validateIkNummer(value);
+    if (field === "plz") return validatePlz(value);
+    if (field === "ort" && !value.trim()) return "Bitte den Ort eingeben.";
+    if (field === "strasseHausnummer" && !value.trim())
+      return "Bitte Straße und Hausnummer eingeben.";
+    if (field === "email" && value) return validateEmail(value);
+    return null;
+  }
+
+  async function handleLogoUpload(file: File) {
     if (!["image/png", "image/jpeg", "image/svg+xml"].includes(file.type)) {
-      setLogoUploadError("Nur PNG, JPG oder SVG erlaubt.");
+      setLogoUploadError("Nur PNG, JPG oder SVG möglich.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setLogoUploadError("Datei darf max. 5 MB groß sein.");
+      setLogoUploadError("Datei ist größer als 5 MB.");
       return;
     }
     setLogoUploading(true);
     setLogoUploadError(null);
+    setLogoImgFailed(false);
+    setLogoRemoved(false);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const token = typeof window !== "undefined" ? localStorage.getItem("auth-token") : null;
+      const fd = new FormData();
+      fd.append("file", file);
+      const token = localStorage.getItem("auth-token");
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
       const res = await fetch(`${baseUrl}/api/v1/settings/tenant/logo`, {
         method: "POST",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: formData,
+        body: fd,
       });
       if (!res.ok) throw new Error("Upload fehlgeschlagen");
       const { logoUrl } = await res.json();
       setForm((f) => ({ ...f, logoUrl }));
     } catch {
-      setLogoUploadError("Logo-Upload fehlgeschlagen. Bitte erneut versuchen.");
+      setLogoUploadError("Upload fehlgeschlagen. Bitte erneut versuchen.");
     } finally {
       setLogoUploading(false);
     }
   }
 
-  function set(field: string, value: string) {
-    setForm((f) => ({ ...f, [field]: value }));
+  async function handleRemoveLogo() {
+    setForm((f) => ({ ...f, logoUrl: "" }));
+    setLogoImgFailed(false);
+    setLogoRemoved(true);
+    setTimeout(() => setLogoRemoved(false), 8000);
   }
 
-  function validateIkNummer(value: string): string | null {
-    if (!value) return null;
-    if (!/^\d{9}$/.test(value)) {
-      return "IK-Nummer muss genau 9 Ziffern enthalten";
+  function handleRetryLogo() {
+    if (form.logoUrl) {
+      const bustUrl = form.logoUrl.includes("?")
+        ? `${form.logoUrl}&_=${Date.now()}`
+        : `${form.logoUrl}?_=${Date.now()}`;
+      setForm((f) => ({ ...f, logoUrl: bustUrl }));
+      setLogoImgFailed(false);
     }
-    return null;
-  }
-
-  function setWithIkValidation(value: string) {
-    setForm((f) => ({ ...f, ikNummer: value }));
-    const error = validateIkNummer(value);
-    setIkError(error);
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (ikError) return;
 
     const errors: Record<string, string | undefined> = {};
-    if (!form.name) errors.name = "Dieses Feld ist erforderlich";
-    if (!form.ikNummer) errors.ikNummer = "Dieses Feld ist erforderlich";
-    if (!form.strasseHausnummer) errors.strasseHausnummer = "Dieses Feld ist erforderlich";
-    if (!form.plzOrt) errors.plzOrt = "Dieses Feld ist erforderlich";
+    const requiredFields: (keyof typeof form)[] = [
+      "name",
+      "ikNummer",
+      "strasseHausnummer",
+      "plz",
+      "ort",
+    ];
+    for (const f of requiredFields) {
+      const val = form[f];
+      if (f === "plz") {
+        if (!val) errors.plz = "Dieses Feld ist erforderlich";
+        else {
+          const plzErr = validatePlz(val);
+          if (plzErr) errors.plz = plzErr;
+        }
+      } else {
+        const err = validateField(f, val as string);
+        if (err) errors[f] = err;
+      }
+    }
+    const ikErr = validateIkNummer(form.ikNummer);
+    if (ikErr) errors.ikNummer = ikErr;
+    if (form.email) {
+      const emailErr = validateEmail(form.email);
+      if (emailErr) errors.email = emailErr;
+    }
+
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      const firstKey = Object.keys(errors)[0] as keyof typeof form;
+      const firstEl = formRef.current?.querySelector(`[name="${firstKey}"]`) as HTMLElement;
+      firstEl?.focus();
       return;
     }
 
     setSaving(true);
-    setError(null);
+    setSaveError(null);
     setFieldErrors({});
     try {
+      const plzOrtValue = joinPlzOrt(form.plz, form.ort);
       const response = await apiClient.put<TenantData>("/api/v1/settings/tenant/config", {
-        ...form,
         name: form.name || null,
         ikNummer: form.ikNummer || null,
         logoUrl: form.logoUrl || null,
         strasseHausnummer: form.strasseHausnummer || null,
-        plzOrt: form.plzOrt || null,
+        plzOrt: plzOrtValue || null,
         telefon: form.telefon || null,
         email: form.email || null,
-        datenschutzbeauftragterName: form.datenschutzbeauftragterName || null,
-        datenschutzbeauftragterEmail: form.datenschutzbeauftragterEmail || null,
+        datenschutzbeauftragterName: form.dsbName || null,
+        datenschutzbeauftragterEmail: form.dsbEmail || null,
       });
       onTenantUpdate(response);
-      setInitialSnapshot({
-        name: form.name,
-        ikNummer: form.ikNummer,
-        logoUrl: form.logoUrl,
-        strasseHausnummer: form.strasseHausnummer,
-        plzOrt: form.plzOrt,
-        telefon: form.telefon,
-        email: form.email,
-        datenschutzbeauftragterName: form.datenschutzbeauftragterName,
-        datenschutzbeauftragterEmail: form.datenschutzbeauftragterEmail,
-      });
-      onSaved("Organisationsdaten gespeichert");
+      const snap = { ...form };
+      setInitialSnapshot(snap);
+      onSaved("Organisationsdaten gespeichert.");
     } catch {
-      setError("Fehler beim Speichern. Bitte erneut versuchen.");
+      setSaveError(
+        "Speichern fehlgeschlagen — Verbindung unterbrochen. Deine Änderungen sind noch da."
+      );
     } finally {
       setSaving(false);
     }
   }
 
+  const showLogoErrorAlert = form.logoUrl && logoImgFailed;
+
   return (
-    <form onSubmit={handleSave} className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <Card>
-          <CardHeader>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
-              Pflegedienst
-            </h2>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4 mb-4">
-              <div className="space-y-1">
-                <label
-                  htmlFor="form-name"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Name <span className="text-red-600">*</span>
-                </label>
-                <Input
-                  id="form-name"
-                  value={form.name}
-                  onChange={(e) => {
-                    set("name", e.target.value);
-                    if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
-                  }}
-                  placeholder="Pflegedienst Name"
-                />
-                {fieldErrors.name && (
-                  <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>
-                )}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <p className="text-sm text-gray-500">Bundesland</p>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
-                  {tenant?.bundesland ?? "–"}
-                </p>
-                <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor="form-ik-nummer"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  IK-Nummer <span className="text-red-600">*</span>
-                </label>
-                <Input
-                  id="form-ik-nummer"
-                  value={form.ikNummer}
-                  onChange={(e) => {
-                    setWithIkValidation(e.target.value);
-                    if (fieldErrors.ikNummer)
-                      setFieldErrors({ ...fieldErrors, ikNummer: undefined });
-                  }}
-                  placeholder="123456789"
-                  maxLength={9}
-                />
-                {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
-                {fieldErrors.ikNummer && !ikError && (
-                  <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
-              Kontaktdaten
-            </h2>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="space-y-1">
-                <label
-                  htmlFor="form-strasse-hausnummer"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Straße & Hausnummer <span className="text-red-600">*</span>
-                </label>
-                <AddressAutocomplete
-                  inputId="form-strasse-hausnummer"
-                  value={form.strasseHausnummer}
-                  inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                  placeholder="Musterstraße 1"
-                  onChange={(value) => {
-                    set("strasseHausnummer", value);
-                    if (fieldErrors.strasseHausnummer)
-                      setFieldErrors({
-                        ...fieldErrors,
-                        strasseHausnummer: undefined,
-                      });
-                  }}
-                  onSelect={(address) => {
-                    const fullStreet = `${address.street} ${address.houseNumber}`.trim();
-                    const plzOrtValue = `${address.postalCode} ${address.city}`.trim();
-                    setForm((f) => ({
-                      ...f,
-                      strasseHausnummer: fullStreet,
-                      plzOrt: plzOrtValue,
-                    }));
-                  }}
-                />
-                {fieldErrors.strasseHausnummer && (
-                  <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
-                )}
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor="form-plz-ort"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  PLZ & Ort <span className="text-red-600">*</span>
-                </label>
-                <Input
-                  id="form-plz-ort"
-                  value={form.plzOrt}
-                  onChange={(e) => {
-                    set("plzOrt", e.target.value);
-                    if (fieldErrors.plzOrt) setFieldErrors({ ...fieldErrors, plzOrt: undefined });
-                  }}
-                  placeholder="12345 Musterstadt"
-                />
-                {fieldErrors.plzOrt && (
-                  <p className="text-xs text-red-600 mt-1">{fieldErrors.plzOrt}</p>
-                )}
-              </div>
-              <Input
-                label="Telefon"
-                type="tel"
-                value={form.telefon}
-                onChange={(e) => set("telefon", e.target.value)}
-                placeholder="+49 221 123456"
-              />
-              <Input
-                label="E-Mail"
-                type="email"
-                value={form.email}
-                onChange={(e) => set("email", e.target.value)}
-                placeholder="kontakt@pflegedienst.de"
-              />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Logo</h2>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <LogoPreviewSection form={form} />
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Logo hochladen (PNG, JPG, SVG — max. 5 MB)
+    <div className="space-y-6" ref={formRef}>
+      {/* ── Single Card ── */}
+      <div className="bg-white border border-gray-200 rounded-xl px-6">
+        {/* Sektion A: Pflegedienst */}
+        <div className="grid grid-cols-1 @[1052px]:grid-cols-[240px_1fr] gap-8 py-6 border-b border-gray-100">
+          <div>
+            <h2 className="text-base font-semibold text-[var(--brand-ink)]">Pflegedienst</h2>
+            <p className="text-[13px] leading-normal text-gray-500 mt-1">
+              Rechtlicher Name und Institutionskennzeichen. Das Bundesland ist an die Abrechnung
+              gebunden.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 max-w-[560px]">
+            {/* Name */}
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="org-name"
+                className="text-[13px] font-medium leading-[1.3] text-gray-700"
+              >
+                Name{" "}
+                <span className="text-[var(--color-danger)] ml-[3px]" aria-hidden="true">
+                  *
                 </span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml"
-                  onChange={handleLogoFileChange}
-                  disabled={logoUploading}
-                  className="mt-1 block w-full text-sm text-gray-500 file:mr-3 file:rounded file:border-0 file:bg-gray-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 dark:file:bg-gray-700 dark:file:text-gray-300 disabled:opacity-50"
-                />
               </label>
-              {logoUploading && <p className="text-sm text-gray-500">Wird hochgeladen…</p>}
-              {logoUploadError && <p className="text-sm text-red-600">{logoUploadError}</p>}
+              <div
+                className={`h-9 px-3 flex items-center gap-2 bg-white border text-sm text-[var(--brand-ink)] rounded-md transition-[border-color,box-shadow] duration-[120ms]
+                ${fieldErrors.name ? "border-[var(--color-danger)] shadow-[inset_0_0_0_1px_var(--color-danger)]" : "border-gray-300"}
+                focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)]`}
+              >
+                <input
+                  id="org-name"
+                  name="name"
+                  value={form.name}
+                  onChange={(e) => setField("name", e.target.value)}
+                  placeholder="Pflegedienst Sonnenschein GmbH"
+                  maxLength={120}
+                  aria-required="true"
+                  aria-invalid={!!fieldErrors.name}
+                  className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                />
+              </div>
+              {fieldErrors.name && (
+                <p className="text-xs leading-[1.4] text-[var(--color-danger)]" role="alert">
+                  {fieldErrors.name}
+                </p>
+              )}
             </div>
-          </CardContent>
-        </Card>
+            {/* IK-Nummer + Bundesland Grid */}
+            <div className="grid grid-cols-2 gap-4">
+              {/* IK-Nummer */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="org-ik"
+                  className="text-[13px] font-medium leading-[1.3] text-gray-700"
+                >
+                  IK-Nummer{" "}
+                  <span className="text-[var(--color-danger)] ml-[3px]" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <div
+                  className={`h-9 px-3 flex items-center gap-2 bg-white border text-sm text-[var(--brand-ink)] rounded-md transition-[border-color,box-shadow] duration-[120ms]
+                  ${fieldErrors.ikNummer ? "border-[var(--color-danger)] shadow-[inset_0_0_0_1px_var(--color-danger)]" : "border-gray-300"}
+                  focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)]`}
+                >
+                  <input
+                    id="org-ik"
+                    name="ikNummer"
+                    value={form.ikNummer}
+                    onChange={(e) => setField("ikNummer", e.target.value)}
+                    placeholder="260123456"
+                    maxLength={9}
+                    inputMode="numeric"
+                    aria-required="true"
+                    aria-invalid={!!fieldErrors.ikNummer}
+                    className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                  />
+                </div>
+                {fieldErrors.ikNummer && (
+                  <p className="text-xs leading-[1.4] text-[var(--color-danger)]" role="alert">
+                    {fieldErrors.ikNummer}
+                  </p>
+                )}
+                {!fieldErrors.ikNummer && (
+                  <p className="text-xs leading-[1.4] text-gray-500">
+                    9-stelliges Institutionskennzeichen
+                  </p>
+                )}
+              </div>
+              {/* Bundesland (read-only) */}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[13px] font-medium leading-[1.3] text-gray-700">
+                  Bundesland
+                </span>
+                <output className="h-9 px-3 flex items-center gap-2 bg-[#F9FAFB] border border-gray-200 text-sm rounded-md text-[var(--brand-ink)]">
+                  <svg
+                    className="w-[14px] h-[14px] text-gray-400 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                    />
+                  </svg>
+                  <span className="flex-1">
+                    {tenant?.bundesland === "NRW"
+                      ? "Nordrhein-Westfalen"
+                      : (tenant?.bundesland ?? "–")}
+                  </span>
+                </output>
+                <p className="text-xs leading-[1.4] text-gray-500">Änderung über Support</p>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">Datenschutz</h2>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <Input
-                label="Datenschutzbeauftragte(r) – Name"
-                value={form.datenschutzbeauftragterName}
-                onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
-                placeholder="Max Mustermann"
-              />
-              <Input
-                label="Datenschutzbeauftragte(r) – E-Mail"
-                type="email"
-                value={form.datenschutzbeauftragterEmail}
-                onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
-                placeholder="dsb@pflegedienst.de"
-              />
+        {/* Sektion B: Kontaktdaten */}
+        <div className="grid grid-cols-1 @[1052px]:grid-cols-[240px_1fr] gap-8 py-6 border-b border-gray-100">
+          <div>
+            <h2 className="text-base font-semibold text-[var(--brand-ink)]">Kontaktdaten</h2>
+            <p className="text-[13px] leading-normal text-gray-500 mt-1">
+              Erscheint auf Rechnungen, Verordnungen und im Klient:innen-Portal.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 max-w-[560px]">
+            {/* Straße & Hausnummer */}
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="org-strasse"
+                className="text-[13px] font-medium leading-[1.3] text-gray-700"
+              >
+                Straße & Hausnummer{" "}
+                <span className="text-[var(--color-danger)] ml-[3px]" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <div
+                className={`h-9 px-3 flex items-center gap-2 bg-white border text-sm text-[var(--brand-ink)] rounded-md transition-[border-color,box-shadow] duration-[120ms]
+                ${fieldErrors.strasseHausnummer ? "border-[var(--color-danger)] shadow-[inset_0_0_0_1px_var(--color-danger)]" : "border-gray-300"}
+                focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)]`}
+              >
+                <input
+                  id="org-strasse"
+                  name="strasseHausnummer"
+                  value={form.strasseHausnummer}
+                  onChange={(e) => setField("strasseHausnummer", e.target.value)}
+                  placeholder="Wilhelmstraße 16"
+                  aria-required="true"
+                  aria-invalid={!!fieldErrors.strasseHausnummer}
+                  className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                />
+              </div>
+              {fieldErrors.strasseHausnummer && (
+                <p className="text-xs leading-[1.4] text-[var(--color-danger)]" role="alert">
+                  {fieldErrors.strasseHausnummer}
+                </p>
+              )}
             </div>
-          </CardContent>
-        </Card>
+            {/* PLZ + Ort Grid */}
+            <div className="grid grid-cols-[140px_1fr] gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="org-plz"
+                  className="text-[13px] font-medium leading-[1.3] text-gray-700"
+                >
+                  PLZ{" "}
+                  <span className="text-[var(--color-danger)] ml-[3px]" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <div
+                  className={`h-9 px-3 flex items-center gap-2 bg-white border text-sm text-[var(--brand-ink)] rounded-md transition-[border-color,box-shadow] duration-[120ms]
+                  ${fieldErrors.plz ? "border-[var(--color-danger)] shadow-[inset_0_0_0_1px_var(--color-danger)]" : "border-gray-300"}
+                  focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)]`}
+                >
+                  <input
+                    id="org-plz"
+                    name="plz"
+                    value={form.plz}
+                    onChange={(e) => setField("plz", e.target.value)}
+                    placeholder="50996"
+                    maxLength={5}
+                    inputMode="numeric"
+                    aria-required="true"
+                    aria-invalid={!!fieldErrors.plz}
+                    className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                  />
+                </div>
+                {fieldErrors.plz && (
+                  <p className="text-xs leading-[1.4] text-[var(--color-danger)]" role="alert">
+                    {fieldErrors.plz}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="org-ort"
+                  className="text-[13px] font-medium leading-[1.3] text-gray-700"
+                >
+                  Ort{" "}
+                  <span className="text-[var(--color-danger)] ml-[3px]" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <div
+                  className={`h-9 px-3 flex items-center gap-2 bg-white border text-sm text-[var(--brand-ink)] rounded-md transition-[border-color,box-shadow] duration-[120ms]
+                  ${fieldErrors.ort ? "border-[var(--color-danger)] shadow-[inset_0_0_0_1px_var(--color-danger)]" : "border-gray-300"}
+                  focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)]`}
+                >
+                  <input
+                    id="org-ort"
+                    name="ort"
+                    value={form.ort}
+                    onChange={(e) => setField("ort", e.target.value)}
+                    placeholder="Köln"
+                    aria-required="true"
+                    aria-invalid={!!fieldErrors.ort}
+                    className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                  />
+                </div>
+                {fieldErrors.ort && (
+                  <p className="text-xs leading-[1.4] text-[var(--color-danger)]" role="alert">
+                    {fieldErrors.ort}
+                  </p>
+                )}
+              </div>
+            </div>
+            {/* Telefon + E-Mail Grid */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="org-telefon"
+                  className="text-[13px] font-medium leading-[1.3] text-gray-700"
+                >
+                  Telefon
+                </label>
+                <div className="h-9 px-3 flex items-center gap-2 bg-white border border-gray-300 text-sm text-[var(--brand-ink)] rounded-md focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)] transition-[border-color,box-shadow] duration-[120ms]">
+                  <svg
+                    className="w-4 h-4 text-gray-500 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                    />
+                  </svg>
+                  <input
+                    id="org-telefon"
+                    name="telefon"
+                    type="tel"
+                    value={form.telefon}
+                    onChange={(e) => setField("telefon", e.target.value)}
+                    placeholder="+49 221 1234567"
+                    className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="org-email"
+                  className="text-[13px] font-medium leading-[1.3] text-gray-700"
+                >
+                  E-Mail
+                </label>
+                <div
+                  className={`h-9 px-3 flex items-center gap-2 bg-white border text-sm text-[var(--brand-ink)] rounded-md transition-[border-color,box-shadow] duration-[120ms]
+                  ${fieldErrors.email ? "border-[var(--color-danger)] shadow-[inset_0_0_0_1px_var(--color-danger)]" : "border-gray-300"}
+                  focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)]`}
+                >
+                  <svg
+                    className="w-4 h-4 text-gray-500 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    />
+                  </svg>
+                  <input
+                    id="org-email"
+                    name="email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setField("email", e.target.value)}
+                    placeholder="info@pflegedienst-sonnenschein.de"
+                    aria-invalid={!!fieldErrors.email}
+                    className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                  />
+                </div>
+                {fieldErrors.email && (
+                  <p className="text-xs leading-[1.4] text-[var(--color-danger)]" role="alert">
+                    {fieldErrors.email}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sektion C: Logo */}
+        <div className="grid grid-cols-1 @[1052px]:grid-cols-[240px_1fr] gap-8 py-6 border-b border-gray-100">
+          <div>
+            <h2 className="text-base font-semibold text-[var(--brand-ink)]">Logo</h2>
+            <p className="text-[13px] leading-normal text-gray-500 mt-1">
+              PNG, JPG, SVG — max. 5 MB. Quadratisch oder Querformat.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 max-w-[560px]">
+            {/* Logo loading error inline alert */}
+            {showLogoErrorAlert && (
+              <div
+                className="flex items-start gap-3 p-3.5 bg-[#FEF3C7] border border-[#FDE68A] rounded-lg w-full"
+                role="alert"
+              >
+                <svg
+                  className="w-[18px] h-[18px] text-[#D97706] shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
+                </svg>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13px] text-[#78350F]">
+                    Logo konnte nicht geladen werden. Lade es erneut hoch oder entferne es.
+                  </p>
+                </div>
+              </div>
+            )}
+            {/* Logo Preview Row */}
+            <div className="flex items-center gap-4 max-w-[560px]">
+              {/* Preview */}
+              <div className="size-[72px] shrink-0 rounded-lg bg-[#F9FAFB] border border-gray-200 grid place-items-center overflow-hidden">
+                {!form.logoUrl || logoRemoved ? (
+                  <svg
+                    className="w-6 h-6 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+                    />
+                  </svg>
+                ) : logoImgFailed ? (
+                  <svg
+                    className="w-6 h-6 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+                    />
+                  </svg>
+                ) : logoUploading ? (
+                  <div className="size-full bg-[#F3F4F6] animate-pulse" />
+                ) : (
+                  <img
+                    src={form.logoUrl}
+                    alt={tenant?.name ?? "Pflegedienst Logo"}
+                    className="size-full object-contain p-1.5"
+                    onError={() => setLogoImgFailed(true)}
+                    onLoad={() => setLogoImgFailed(false)}
+                  />
+                )}
+              </div>
+              {/* Actions */}
+              <div className="flex flex-col gap-2 flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 h-7 px-3 rounded-md text-[13px] font-medium bg-white border-[1.5px] border-gray-300 text-[var(--brand-ink)] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
+                    <svg
+                      className="w-[14px] h-[14px]"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                      />
+                    </svg>
+                    Logo hochladen
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg,.svg"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleLogoUpload(file);
+                      }}
+                      disabled={logoUploading}
+                      className="sr-only"
+                    />
+                  </label>
+                  {form.logoUrl && !logoRemoved && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveLogo}
+                      className="inline-flex items-center gap-1.5 h-7 px-3 rounded-md text-[13px] font-medium bg-transparent text-[var(--color-danger)] hover:bg-[#FEE2E2] transition-colors"
+                    >
+                      <svg
+                        className="w-[14px] h-[14px]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
+                      </svg>
+                      Entfernen
+                    </button>
+                  )}
+                  {showLogoErrorAlert && (
+                    <button
+                      type="button"
+                      onClick={handleRetryLogo}
+                      className="inline-flex items-center gap-1.5 h-7 px-3 rounded-md text-[13px] font-medium bg-white border-[1.5px] border-gray-300 text-[var(--brand-ink)] hover:bg-[#F5F7FA] transition-colors"
+                    >
+                      Erneut laden
+                    </button>
+                  )}
+                </div>
+                {/* Status text */}
+                {logoUploading && (
+                  <p className="text-xs text-gray-500 flex items-center gap-1">
+                    <svg
+                      className="w-3 h-3 text-[var(--brand-ink)] animate-spin"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      />
+                    </svg>
+                    Wird hochgeladen …
+                  </p>
+                )}
+                {!logoUploading && logoUploadError && (
+                  <p className="text-xs text-[var(--color-danger)]">{logoUploadError}</p>
+                )}
+                {!logoUploading && !logoUploadError && logoRemoved && (
+                  <p className="text-xs text-gray-500">
+                    Logo entfernt —{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLogoRemoved(false);
+                        resetForm();
+                      }}
+                      className="font-semibold text-[var(--brand-ink)] hover:underline"
+                    >
+                      Rückgängig
+                    </button>
+                  </p>
+                )}
+                {!logoUploading && !logoUploadError && !logoRemoved && !form.logoUrl && (
+                  <p className="text-xs text-gray-500">Noch kein Logo hinterlegt</p>
+                )}
+                {!logoUploading &&
+                  !logoUploadError &&
+                  !logoRemoved &&
+                  form.logoUrl &&
+                  !showLogoErrorAlert && <p className="text-xs text-gray-500">Logo geladen</p>}
+              </div>
+            </div>
+            {/* Upload error resets preview border */}
+          </div>
+        </div>
+
+        {/* Sektion D: Datenschutz */}
+        <div className="grid grid-cols-1 @[1052px]:grid-cols-[240px_1fr] gap-8 py-6">
+          <div>
+            <h2 className="text-base font-semibold text-[var(--brand-ink)]">Datenschutz</h2>
+            <p className="text-[13px] leading-normal text-gray-500 mt-1">
+              Datenschutzbeauftragte:r nach Art. 37 DSGVO.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 max-w-[560px]">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="org-dsb-name"
+                  className="text-[13px] font-medium leading-[1.3] text-gray-700"
+                >
+                  Datenschutzbeauftragte(r) – Name
+                </label>
+                <div className="h-9 px-3 flex items-center gap-2 bg-white border border-gray-300 text-sm text-[var(--brand-ink)] rounded-md focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)] transition-[border-color,box-shadow] duration-[120ms]">
+                  <input
+                    id="org-dsb-name"
+                    name="dsbName"
+                    value={form.dsbName}
+                    onChange={(e) => setField("dsbName", e.target.value)}
+                    placeholder="Maria Muste"
+                    maxLength={120}
+                    className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="org-dsb-email"
+                  className="text-[13px] font-medium leading-[1.3] text-gray-700"
+                >
+                  Datenschutzbeauftragte(r) – E-Mail
+                </label>
+                <div
+                  className={`h-9 px-3 flex items-center gap-2 bg-white border text-sm text-[var(--brand-ink)] rounded-md transition-[border-color,box-shadow] duration-[120ms]
+                  ${fieldErrors.dsbEmail ? "border-[var(--color-danger)] shadow-[inset_0_0_0_1px_var(--color-danger)]" : "border-gray-300"}
+                  focus-within:border-[var(--brand-ink)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-ink)]`}
+                >
+                  <input
+                    id="org-dsb-email"
+                    name="dsbEmail"
+                    type="email"
+                    value={form.dsbEmail}
+                    onChange={(e) => setField("dsbEmail", e.target.value)}
+                    placeholder="datenschutz@pflegedienst-sonnenschein.de"
+                    aria-invalid={!!fieldErrors.dsbEmail}
+                    className="w-full bg-transparent text-sm text-[var(--brand-ink)] placeholder:text-gray-400 focus:outline-none h-full"
+                  />
+                </div>
+                {fieldErrors.dsbEmail && (
+                  <p className="text-xs leading-[1.4] text-[var(--color-danger)]" role="alert">
+                    {fieldErrors.dsbEmail}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-
-      <div className="flex items-center justify-end gap-3">
-        {isDirty && (
-          <output aria-live="polite" className="flex items-center gap-1.5 text-sm">
-            <span className="w-2 h-2 rounded-full bg-[var(--status-warning-text-light)] dark:bg-[var(--status-warning-text-dark)]" />
-            <span className="text-[var(--status-warning-text-light)] dark:text-[var(--status-warning-text-dark)] font-medium">
-              Nicht gespeicherte Änderungen
-            </span>
-          </output>
-        )}
-        <Button
-          type="submit"
-          variant="primary"
-          isLoading={saving}
-          disabled={!isDirty}
-          aria-disabled={!isDirty}
+      {/* Save error alert */}
+      {saveError && (
+        <div
+          className="flex items-center gap-3 p-3.5 bg-[#FEE2E2] border border-[#FECACA] rounded-lg"
+          role="alert"
         >
-          Speichern
-        </Button>
+          <svg
+            className="w-4 h-4 text-[var(--color-danger)] shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <p className="text-[13px] text-[var(--color-danger)] flex-1">{saveError}</p>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="h-7 px-3 rounded-md text-[13px] font-medium bg-white border-[1.5px] border-gray-300 text-[var(--brand-ink)] hover:bg-[#F5F7FA] transition-colors"
+          >
+            Erneut versuchen
+          </button>
+        </div>
+      )}
+
+      {/* ── Sticky Save Bar ── */}
+      <div
+        className={`sticky bottom-0 -mx-8 px-8 h-16 bg-white border-t border-gray-200 z-[200] flex items-center justify-between transition-transform duration-[200ms] ease-out ${
+          isDirty ? "translate-y-0" : "translate-y-full"
+        }`}
+        aria-hidden={!isDirty}
+      >
+        <div className="flex items-center gap-2 text-[13px] text-gray-700">
+          {saving ? (
+            <>
+              <svg
+                className="w-[14px] h-[14px] text-[var(--brand-ink)] animate-spin"
+                fill="none"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                />
+              </svg>
+              <span>Wird gespeichert …</span>
+            </>
+          ) : Object.keys(fieldErrors).length > 0 && isDirty ? (
+            <>
+              <svg
+                className="w-[14px] h-[14px] text-[var(--color-danger)] shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <span className="text-[var(--color-danger)]">
+                {Object.keys(fieldErrors).length === 1
+                  ? "1 Feld prüfen"
+                  : `${Object.keys(fieldErrors).length} Felder prüfen`}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="w-2 h-2 rounded-full bg-[var(--color-warning)]" aria-hidden="true" />
+              <span>
+                {dirtyFieldCount === 1
+                  ? "Ungespeicherte Änderungen in 1 Feld"
+                  : `Ungespeicherte Änderungen in ${dirtyFieldCount} Feldern`}
+              </span>
+            </>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={resetForm}
+            disabled={saving}
+            className="h-9 px-4 rounded-md bg-white border-[1.5px] border-gray-300 text-[var(--brand-ink)] text-sm font-medium hover:bg-[#F5F7FA] disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+          >
+            Verwerfen
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || !isDirty}
+            aria-busy={saving}
+            className="h-9 px-4 rounded-md bg-[var(--brand-ink)] text-white text-sm font-medium hover:bg-[var(--brand-slate)] disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+          >
+            Speichern
+          </button>
+        </div>
       </div>
-    </form>
+    </div>
   );
 }
 
@@ -4071,7 +4623,7 @@ function MeinPflegedienstContent({
       <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
         <TabBar active={activeTab} onChange={handleTabChange} />
 
-        <div className="p-4 md:p-6">
+        <div className="p-4 md:p-6 @container">
           {activeTab === "organisation" &&
             (loadingTenant ? (
               <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
