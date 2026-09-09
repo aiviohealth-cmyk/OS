@@ -164,40 +164,9 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-const EXTENDED_NAV_GROUPS: NavGroup[] = [
-  ...NAV_GROUPS.slice(0, 3),
-  {
-    label: "VERWALTUNG",
-    items: [
-      // Removed: /standorte/nutzerverwaltung route and Mitarbeiter:innen sidebar entry per GRAAAAAA-9015
-      // {
-      //   href: "/standorte/nutzerverwaltung",
-      //   label: "Mitarbeiter:innen",
-      //   exact: false,
-      //   icon: <UserCog className="w-5 h-5" />,
-      // },
-      {
-        href: "/abrechnung",
-        label: "Abrechnung",
-        exact: false,
-        icon: <Euro className="w-5 h-5" />,
-      },
-      {
-        href: "/auswertungen",
-        label: "Auswertungen",
-        exact: false,
-        icon: <TrendingUp className="w-5 h-5" />,
-      },
-      {
-        href: "/settings/mein-pflegedienst",
-        label: "Mein Pflegedienst",
-        exact: false,
-        icon: <Building2 className="w-5 h-5" />,
-      },
-    ],
-  },
-  NAV_GROUPS[4],
-];
+// VERWALTUNG content is identical for both roles since GRAAAAAA-9015 removed the
+// GF/PDL-only Mitarbeiter:innen entry, so the extended list is just NAV_GROUPS.
+const EXTENDED_NAV_GROUPS: NavGroup[] = NAV_GROUPS;
 
 export function Sidebar() {
   const pathname = usePathname();
