@@ -121,6 +121,9 @@
   --lg-beihilfe: #4a5468;
   --lg-selbstzahler: #6b7280;
 
+  /* Surface Colors */
+  --surface-page: #f9fafb;
+
   /* Gray Scale — for border, text, bg */
   --white: #ffffff;
   --gray-50: #f9fafb;
@@ -313,6 +316,7 @@
 
 /* Dark mode token overrides — BG v1.0.16 Kap.28 (GRAAAAAA-5500) */
 .dark {
+  --surface-page: #15151c;
   --brand-mist: #1f1f28;
   --surface-warm-1: #15151c;
   --surface-warm-2: #15151c; /* R8.1: matches --surface-warm-1 dark per R6 */
