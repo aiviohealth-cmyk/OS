@@ -967,6 +967,13 @@
       "when": 1814086400000,
       "tag": "0142_auth_identities_pending_registrations_tenant_modules",
       "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "7",
+      "when": 1814172800000,
+      "tag": "0137_add_staff_handzeichen",
+      "breakpoints": true
     }
   ]
 }
