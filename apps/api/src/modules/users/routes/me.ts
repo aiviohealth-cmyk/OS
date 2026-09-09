@@ -165,6 +165,8 @@ export async function registerUserMeRoutes(fastify: any) {
         id: staffRecord.id,
         firstName: staffRecord.firstName,
         lastName: staffRecord.lastName,
+        handzeichen: staffRecord.handzeichen ?? null,
+        qualifications: staffRecord.qualifications ?? [],
         salutation: staffRecord.salutation ?? null,
         gender: staffRecord.gender ?? null,
         phone: staffRecord.phone ?? null,
