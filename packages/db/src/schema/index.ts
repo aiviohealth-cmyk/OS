@@ -124,3 +124,6 @@ export * from "./kostentraeger_eigenanteil.js";
 export * from "./leistungsplanung_blocks.js";
 export * from "./leistungsplanung_einsaetze.js";
 export * from "./org_units.js";
+export * from "./auth_identities.js";
+export * from "./pending_registrations.js";
+export * from "./tenant_modules.js";

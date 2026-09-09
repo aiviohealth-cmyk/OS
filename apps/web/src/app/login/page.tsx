@@ -4,6 +4,7 @@ import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
 import { Eye, EyeOff, Fingerprint, Shield, Lock, MapPin } from "@/components/icons/lucide-compat";
 import { login } from "@/lib/api/auth";
 import { getDefaultRouteForRole, setStoredUser } from "@/lib/auth";
+import OAuthButtons from "./components/OAuthButtons";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useState, useEffect, useRef } from "react";
@@ -25,6 +26,7 @@ function LoginForm() {
   const registered = searchParams.get("registered") === "1";
   const invited = searchParams.get("invited") === "1";
   const prefillEmail = searchParams.get("email") ?? "";
+  const module = searchParams.get("module");
   const [identifier, setIdentifier] = useState(prefillEmail);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -373,6 +375,9 @@ function LoginForm() {
 
               {/* Divider */}
               <div className={styles["divider"]}>oder</div>
+
+              {/* OAuth Provider Buttons */}
+              <OAuthButtons mode="login" module={module} />
 
               {/* WebAuthn / Passkey Button */}
               {isWebAuthnAvailable && (

@@ -2,8 +2,9 @@
 
 import { setStoredTenant, setStoredUser } from "@/lib/auth";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useId, useEffect, useState } from "react";
+import OAuthButtons from "../login/components/OAuthButtons";
 import styles from "./signup-form.module.css";
 
 const BUNDESLAENDER = [
@@ -68,7 +69,9 @@ function StepBar({ step }: { step: WizardStep }) {
 
 export default function SignupForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const uid = useId();
+  const module = searchParams.get("module");
 
   const [step, setStep] = useState<WizardStep>(1);
   const [tenantName, setTenantName] = useState("");
@@ -84,6 +87,28 @@ export default function SignupForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [globalError, setGlobalError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  // Prefill firstName/lastName/email from OAuth provider profile when returning
+  // from the callback with pending_registration status.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = localStorage.getItem("oauth-prefill");
+    if (!raw) return;
+    try {
+      const profile = JSON.parse(raw) as {
+        firstName?: string;
+        lastName?: string;
+        email?: string;
+      };
+      if (profile.firstName) setFirstName(profile.firstName);
+      if (profile.lastName) setLastName(profile.lastName);
+      if (profile.email) setEmail(profile.email);
+      // Clean up so a normal page refresh does not re-apply stale data.
+      localStorage.removeItem("oauth-prefill");
+    } catch {
+      // ignore malformed profile data
+    }
+  }, []);
 
   function handleTenantNameChange(value: string) {
     setTenantName(value);
@@ -553,6 +578,13 @@ export default function SignupForm() {
             </div>
           )}
         </div>
+
+        {step < 3 && (
+          <>
+            <div className={styles["oauth-divider"]}>oder</div>
+            <OAuthButtons mode="signup" module={module} />
+          </>
+        )}
       </div>
 
       <p className={styles["login-link"]}>
