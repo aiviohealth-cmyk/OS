@@ -19,7 +19,9 @@ import {
   Euro,
   Building2,
   TrendingUp,
-  ClipboardList,
+  Phone,
+  Calculator,
+  UserPlus,
 } from "lucide-react";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
 import { useTenant } from "@/contexts/TenantContext";
@@ -56,7 +58,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "PFLEGE",
+    label: "VERSORGUNG",
     items: [
       {
         href: "/klienten",
@@ -75,12 +77,6 @@ const NAV_GROUPS: NavGroup[] = [
         label: "Meine Touren",
         exact: false,
         icon: <Navigation className="w-5 h-5" />,
-      },
-      {
-        href: "/aufgaben",
-        label: "Aufgaben",
-        exact: false,
-        icon: <ClipboardList className="w-5 h-5" />,
       },
       {
         href: "/meine-qprs",
@@ -143,10 +139,33 @@ const NAV_GROUPS: NavGroup[] = [
       },
     ],
   },
+  {
+    label: "KI-AGENTS",
+    items: [
+      {
+        href: "#",
+        label: "Telefonzentrale",
+        exact: false,
+        icon: <Phone className="w-5 h-5" />,
+      },
+      {
+        href: "#",
+        label: "Finanzbuchhaltung",
+        exact: false,
+        icon: <Calculator className="w-5 h-5" />,
+      },
+      {
+        href: "#",
+        label: "Onboarding",
+        exact: false,
+        icon: <UserPlus className="w-5 h-5" />,
+      },
+    ],
+  },
 ];
 
 const EXTENDED_NAV_GROUPS: NavGroup[] = [
-  ...NAV_GROUPS.slice(0, 3),
+  ...NAV_GROUPS.slice(0, 4),
   {
     label: "VERWALTUNG",
     items: [
@@ -292,6 +311,9 @@ export function Sidebar() {
                             className={`${!isExpanded ? "mx-auto relative" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[var(--brand-ink)]" : ""}`}
                           >
                             {item.icon}
+                            {!isExpanded && group.label === "KI-AGENTS" && (
+                              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#10B981] border-2 border-white dark:border-[var(--surface-raised)]" />
+                            )}
                             {!isExpanded && item.badge !== undefined && (
                               <span className="absolute -top-1 -right-1 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[var(--brand-ink)] text-white text-[9px] font-semibold leading-none px-1">
                                 {item.badge}
@@ -301,7 +323,15 @@ export function Sidebar() {
                         )}
                         {isExpanded && (
                           <>
-                            <span className="text-[13px]">{item.label}</span>
+                            <span className="flex-1 flex items-center gap-2">
+                              <span className="text-[13px]">{item.label}</span>
+                              {group.label === "KI-AGENTS" && (
+                                <span className="flex items-center gap-1 text-[10px] text-[#9CA3AF] dark:text-gray-500">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                                  Aktiv
+                                </span>
+                              )}
+                            </span>
                             {item.badge !== undefined && (
                               <span className="ml-auto min-w-[20px] h-5 flex items-center justify-center rounded-full bg-[var(--brand-ink)] text-white text-[10px] font-semibold leading-none px-1.5">
                                 {item.badge}
