@@ -38,8 +38,8 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
         </button>
       </header>
 
-      {/* Desktop TopBar — full viewport width, 60px height, fixed position */}
-      <header className="h-[60px] fixed top-0 left-0 right-0 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] z-[50] hidden md:flex items-center px-6 gap-4">
+      {/* Desktop TopBar — full viewport width, 56px height (Handoff-Baseline), fixed position */}
+      <header className="h-[56px] fixed top-0 left-0 right-0 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] z-[50] hidden md:flex items-center px-6 gap-4">
         {/* Logo - left aligned, 30px height, inline SVG */}
         <div className="flex-shrink-0 w-[calc(var(--sidebar-width)-24px)]">
           <Link href="/dashboard" className="inline-flex items-center">

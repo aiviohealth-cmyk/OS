@@ -247,8 +247,8 @@ export function Sidebar() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Spacer matching fixed TopBar height — content below TopBar */}
-      <div className="h-[60px] shrink-0" aria-hidden="true" />
+      {/* Spacer matching fixed TopBar height (56px) — content below TopBar */}
+      <div className="h-[56px] shrink-0" aria-hidden="true" />
 
       {/* Mandant section — expanded: HierarchyDropdown; collapsed: avatar (32px) */}
       {isExpanded ? (
