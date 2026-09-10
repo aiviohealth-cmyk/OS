@@ -685,7 +685,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                     </h3>
                   </div>
 
-                  {/* Desktop table — 7.6/7.7: native tabIndex on rows for keyboard nav */}
+                  {/* Desktop table — 7.6: aria-live region in parent container; 7.7: native tabIndex on action buttons/inputs for keyboard accessibility */}
                   <div className="hidden md:block overflow-x-auto">
                     <table className="min-w-full text-sm">
                       <thead>
