@@ -3,6 +3,8 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 const UpdateUserStaffSchema = z.object({
+  handzeichen: z.string().max(3).nullable().optional(),
+  qualifications: z.array(z.string()).optional(),
   // Existing fields
   primaryQualification: z
     .enum([
@@ -89,6 +91,8 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
         body: {
           type: "object",
           properties: {
+            handzeichen: { type: "string", nullable: true },
+            qualifications: { type: "array", items: { type: "string" } },
             primaryQualification: { type: "string" },
             driverLicenseClass: { type: "string" },
             homeLatitude: { type: "number", nullable: true },
@@ -177,6 +181,8 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
 
         const updateData: Record<string, unknown> = {};
         const nonPayrollFields = [
+          "handzeichen",
+          "qualifications",
           "primaryQualification",
           "driverLicenseClass",
           "homeLatitude",
@@ -257,6 +263,8 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
         return reply.code(200).send({
           data: {
             id: updatedStaff.id,
+            handzeichen: updatedStaff.handzeichen ?? null,
+            qualifications: updatedStaff.qualifications ?? [],
             primaryQualification: updatedStaff.primaryQualification ?? null,
             driverLicenseClass: updatedStaff.driverLicenseClass ?? null,
             homeLatitude: updatedStaff.homeLatitude ?? null,

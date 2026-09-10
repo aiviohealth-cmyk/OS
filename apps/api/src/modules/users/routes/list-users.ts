@@ -10,6 +10,8 @@ import {
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 const STAFF_FIELDS = {
+  handzeichen: (staffTable as any).handzeichen,
+  qualifications: (staffTable as any).qualifications,
   primaryQualification: (staffTable as any).primaryQualification,
   driverLicenseClass: (staffTable as any).driverLicenseClass,
   homeLatitude: (staffTable as any).homeLatitude,

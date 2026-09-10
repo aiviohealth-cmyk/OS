@@ -69,7 +69,9 @@ export const staff = pgTable("staff", {
   houseNumber: varchar("house_number", { length: 20 }),
   postalCode: varchar("postal_code", { length: 10 }),
   city: varchar("city", { length: 100 }),
-  // Qualifications (array of strings: e.g., ['Pflegefachkraft', 'HK', 'Hauswirtschaft'])
+  // Initials/short code for display (2-3 characters, fallback: first name + last name initials)
+  handzeichen: varchar("handzeichen", { length: 3 }),
+  // Qualifications (array of NRW codes: e.g., ['PPFK', 'PFK', 'PFA LG3', 'MFA LG3', 'PH LG1-2', 'PA', 'PK', 'HWK', 'BK', 'AUS', 'FSJ-BJD'])
   qualifications: text("qualifications").array().default([]),
   // Employment details
   employmentType: employmentTypeEnum("employment_type").notNull().default("teilzeit"),
