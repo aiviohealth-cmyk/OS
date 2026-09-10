@@ -209,7 +209,7 @@ export function Sidebar() {
 
   return (
     <aside
-      className="h-screen sticky top-0 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col shrink-0 overflow-hidden transition-all duration-200"
+      className="h-screen fixed left-0 top-0 z-40 bg-white dark:bg-[var(--surface-raised)] border-r border-gray-200 dark:border-[var(--surface-overlay)] flex flex-col overflow-hidden transition-all duration-200"
       style={{ width: isExpanded ? "var(--sidebar-width)" : "64px" }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -280,7 +280,7 @@ export function Sidebar() {
                             {item.icon}
                             {!isExpanded && group.label === "KI-AGENTS" && item.aiStatus && (
                               <span
-                                className={`absolute -top-[2px] -right-[6px] w-2 h-2 rounded-full border-2 border-white dark:border-[var(--surface-raised)] ${
+                                className={`absolute -top-[5px] -right-[6px] w-2 h-2 rounded-full border-2 border-white dark:border-[var(--surface-raised)] ${
                                   item.aiStatus === "active" ? "bg-[#16A34A]" : "bg-[#9CA3AF]"
                                 }`}
                               />
