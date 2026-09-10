@@ -127,6 +127,8 @@ export async function registerTenantSettingsRoutes(fastify: any) {
           configUpdates.datenschutzbeauftragterName = validated.datenschutzbeauftragterName;
         if (validated.datenschutzbeauftragterEmail !== undefined)
           configUpdates.datenschutzbeauftragterEmail = validated.datenschutzbeauftragterEmail;
+        if (validated.agentsEnabled !== undefined)
+          configUpdates.agentsEnabled = validated.agentsEnabled;
 
         const [existingConfig] = await db
           .select({ tenantId: tenantConfig.tenantId })

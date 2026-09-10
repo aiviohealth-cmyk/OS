@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { privatleistungen } from "./privatleistungen.js";
 import { tenants } from "./tenants.js";
 
@@ -26,6 +26,7 @@ export const tenantConfig = pgTable("tenant_config", {
   // Factoring preferences (migration 0042_factoring_preferences)
   defaultPaymentTermType: text("default_payment_term_type"),
   defaultFactoringDays: integer("default_factoring_days"),
+  agentsEnabled: jsonb("agents_enabled").notNull().default({}),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   leistungsgrundlagen: text("leistungsgrundlagen")
     .array()
