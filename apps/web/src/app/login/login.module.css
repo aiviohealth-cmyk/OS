@@ -296,7 +296,6 @@
   max-width: 280px;
   margin-top: 16px;
   user-select: none;
-  filter: brightness(0) invert(1);
 }
 
 .brand-tagline {
