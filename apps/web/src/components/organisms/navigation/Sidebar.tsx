@@ -15,7 +15,6 @@ import {
   Pill,
   Map as MapIcon,
   CalendarDays,
-  UserCog,
   Euro,
   Building2,
   TrendingUp,
@@ -32,6 +31,7 @@ interface NavItem {
   exact?: boolean;
   icon?: ReactNode;
   badge?: number | string;
+  aiStatus?: "active" | "inactive";
 }
 
 interface NavGroup {
@@ -65,12 +65,6 @@ const NAV_GROUPS: NavGroup[] = [
         label: "Klient:innen",
         exact: false,
         icon: <Users className="w-5 h-5" />,
-      },
-      {
-        href: "/mitarbeitende",
-        label: "Mitarbeitende",
-        exact: false,
-        icon: <UserCog className="w-5 h-5" />,
       },
       {
         href: "/meine-touren",
@@ -117,7 +111,7 @@ const NAV_GROUPS: NavGroup[] = [
       //   href: "/standorte/nutzerverwaltung",
       //   label: "Mitarbeiter:innen",
       //   exact: false,
-      //   icon: <UserCog className="w-5 h-5" />,
+      //   icon: <Users className="w-5 h-5" />,
       // },
       {
         href: "/abrechnung",
@@ -147,18 +141,21 @@ const NAV_GROUPS: NavGroup[] = [
         label: "Telefonzentrale",
         exact: false,
         icon: <Phone className="w-5 h-5" />,
+        aiStatus: "active",
       },
       {
         href: "#",
         label: "Finanzbuchhaltung",
         exact: false,
         icon: <Calculator className="w-5 h-5" />,
+        aiStatus: "active",
       },
       {
         href: "#",
         label: "Onboarding",
         exact: false,
         icon: <UserPlus className="w-5 h-5" />,
+        aiStatus: "inactive",
       },
     ],
   },
@@ -281,8 +278,12 @@ export function Sidebar() {
                             className={`${!isExpanded ? "mx-auto relative" : ""} ${isExpanded ? "[\\&>svg]:w-[18px] [\\&>svg]:h-[18px]" : ""} ${active ? "text-[var(--brand-ink)]" : ""}`}
                           >
                             {item.icon}
-                            {!isExpanded && group.label === "KI-AGENTS" && (
-                              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#10B981] border-2 border-white dark:border-[var(--surface-raised)]" />
+                            {!isExpanded && group.label === "KI-AGENTS" && item.aiStatus && (
+                              <span
+                                className={`absolute -top-[2px] -right-[6px] w-2 h-2 rounded-full border-2 border-white dark:border-[var(--surface-raised)] ${
+                                  item.aiStatus === "active" ? "bg-[#16A34A]" : "bg-[#9CA3AF]"
+                                }`}
+                              />
                             )}
                             {!isExpanded && item.badge !== undefined && (
                               <span className="absolute -top-1 -right-1 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[var(--brand-ink)] text-white text-[9px] font-semibold leading-none px-1">
@@ -295,10 +296,18 @@ export function Sidebar() {
                           <>
                             <span className="flex-1 flex items-center gap-2">
                               <span className="text-[13px]">{item.label}</span>
-                              {group.label === "KI-AGENTS" && (
-                                <span className="flex items-center gap-1 text-[10px] text-[#9CA3AF] dark:text-gray-500">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-                                  Aktiv
+                              {group.label === "KI-AGENTS" && item.aiStatus && (
+                                <span
+                                  className={`flex items-center gap-1.5 text-[10px] ${item.aiStatus === "active" ? "text-[var(--brand-ink)]" : "text-[#9CA3AF]"}`}
+                                >
+                                  <span
+                                    className={`w-2 h-2 rounded-full ${
+                                      item.aiStatus === "active"
+                                        ? "bg-[#16A34A] ring-[2px] ring-[rgba(22,163,74,0.15)]"
+                                        : "bg-[#9CA3AF]"
+                                    }`}
+                                  />
+                                  {item.aiStatus === "active" ? "Aktiv" : "Inaktiv"}
                                 </span>
                               )}
                             </span>
