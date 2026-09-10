@@ -100,6 +100,18 @@ spec:
                   name: aivio-secrets
                   key: stripe-annual-price-id
                   optional: true
+            - name: GOOGLE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: aivio-secrets
+                  key: google-client-id
+                  optional: true
+            - name: GOOGLE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aivio-secrets
+                  key: google-client-secret
+                  optional: true
           readinessProbe:
             httpGet:
               path: /readyz
