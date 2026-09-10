@@ -12,10 +12,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-screen bg-white dark:bg-[var(--surface-base)]">
-      {/* Desktop Sidebar — fixed overlay, content does NOT shift on hover */}
-      <Sidebar />
+      {/* Desktop Sidebar - fixed/absolute overlay approach: content does NOT shift on hover */}
+      <div className="hidden md:block">
+        <Sidebar />
+      </div>
 
-      {/* Main Content Area — md:ml-[64px] as static placeholder for fixed collapsed sidebar */}
+      {/* Main Content Area - md:ml-[64px] for fixed sidebar overlay */}
       <div className="flex-1 flex flex-col min-w-0 md:ml-[64px]">
         {/* Top Bar — desktop header + mobile header */}
         <TopBar onMenuOpen={() => setMobileDrawerOpen(true)} />
