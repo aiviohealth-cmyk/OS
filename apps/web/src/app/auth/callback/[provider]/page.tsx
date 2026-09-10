@@ -30,6 +30,7 @@ interface OAuthCallbackData {
     isDemoTenant?: boolean;
   };
   profile?: OAuthProfile;
+  pendingId?: string;
   existingEmail?: string;
   returnTo?: string;
 }
@@ -80,6 +81,7 @@ function OAuthCallbackContent() {
             status: statusParam,
             accessToken: searchParams.get("accessToken") || undefined,
             refreshToken: searchParams.get("refreshToken") || undefined,
+            pendingId: searchParams.get("pendingId") || undefined,
             existingEmail: searchParams.get("existingEmail") || undefined,
             returnTo: searchParams.get("returnTo") || undefined,
             profile: profileParam ? JSON.parse(decodeURIComponent(profileParam)) : undefined,
@@ -121,9 +123,13 @@ function OAuthCallbackContent() {
           searchParams.get("requires_consent") === "true"
         ) {
           const existingEmail = result.existingEmail || searchParams.get("existingEmail") || "";
-          router.push(
-            `/auth/consent?provider=${provider}&email=${encodeURIComponent(existingEmail)}&module=${module || ""}`
-          );
+          const pendingId = result.pendingId || searchParams.get("pendingId") || "";
+          const consentParams = new URLSearchParams();
+          consentParams.set("provider", provider);
+          consentParams.set("email", existingEmail);
+          if (pendingId) consentParams.set("pendingId", pendingId);
+          if (module) consentParams.set("module", module);
+          router.push(`/auth/consent?${consentParams.toString()}`);
           return;
         }
 

@@ -10,9 +10,11 @@ function ConsentContent() {
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [password, setPassword] = useState("");
 
   const provider = searchParams.get("provider") || "provider";
   const existingEmail = searchParams.get("email") || "Ihre E-Mail-Adresse";
+  const pendingId = searchParams.get("pendingId") || "";
   const module = searchParams.get("module");
 
   const providerName =
@@ -25,17 +27,19 @@ function ConsentContent() {
           : provider;
 
   async function handleConfirm() {
+    if (!pendingId) {
+      setError("Verknüpfungs-ID fehlt. Bitte starten Sie den Vorgang erneut.");
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
     try {
-      const res = await fetch(`${API_URL}/api/v1/auth/oauth/${provider}/consent`, {
+      const res = await fetch(`${API_URL}/api/v1/auth/oauth/consent-link`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: existingEmail,
-          module: module || undefined,
-        }),
+        body: JSON.stringify({ pendingId, password }),
       });
 
       if (res.ok) {
@@ -98,18 +102,33 @@ function ConsentContent() {
           </div>
         )}
 
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
           <p className="text-xs text-blue-800">
             <strong>Hinweis:</strong> Durch die Verknüpfung können Sie sich mit beiden Methoden
             anmelden. Ihre bestehenden Daten bleiben erhalten.
           </p>
         </div>
 
+        <div className="mb-4">
+          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+            Bestätigen Sie Ihr bestehendes Passwort für {existingEmail}
+          </label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Passwort eingeben"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            autoComplete="current-password"
+          />
+        </div>
+
         <div className="flex flex-col gap-3">
           <button
             type="button"
             onClick={handleConfirm}
-            disabled={isLoading}
+            disabled={isLoading || !password}
             className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isLoading ? "Wird verknüpft..." : "Ja, verknüpfen"}
