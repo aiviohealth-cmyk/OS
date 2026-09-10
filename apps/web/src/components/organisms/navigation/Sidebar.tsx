@@ -280,7 +280,7 @@ export function Sidebar() {
                             {item.icon}
                             {!isExpanded && group.label === "KI-AGENTS" && item.aiStatus && (
                               <span
-                                className={`absolute -top-[2px] -right-[6px] w-2 h-2 rounded-full border-2 border-white dark:border-[var(--surface-raised)] ${
+                                className={`absolute -top-[5px] -right-[6px] w-2 h-2 rounded-full border-2 border-white dark:border-[var(--surface-raised)] ${
                                   item.aiStatus === "active" ? "bg-[#16A34A]" : "bg-[#9CA3AF]"
                                 }`}
                               />
