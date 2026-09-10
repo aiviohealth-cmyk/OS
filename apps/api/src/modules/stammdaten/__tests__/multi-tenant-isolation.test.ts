@@ -271,7 +271,7 @@ describe("Stammdaten Multi-Tenant RLS Isolation", () => {
 
     it("Tenant B should NOT be able to access Tenant A's staff", async () => {
       const found = await staffServiceB.findById(STAFF_A_ID);
-      expect(found).toBeUndefined();
+      expect(found).toBeNull();
     });
 
     it("Tenant A staff list should only contain Tenant A staff", async () => {
