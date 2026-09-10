@@ -45,6 +45,7 @@ export interface QualificationCatalogItem {
   category: string;
   recommendedVollkostensatzEurPerHour: number | null;
   isSystem: boolean;
+  shortcode: string | null;
 }
 
 export interface StaffQualificationWithDetails {
@@ -53,6 +54,7 @@ export interface StaffQualificationWithDetails {
   qualificationId: string;
   qualificationName: string;
   qualificationDescription: string | null;
+  shortcode: string | null;
   bundesland: string;
   isSystem: boolean;
   assignedAt: Date;
@@ -105,6 +107,7 @@ export class QualificationsService {
         | number
         | null,
       isSystem: (row.isSystem as boolean) ?? false,
+      shortcode: (row.shortcode as string) ?? null,
     }));
   }
 
@@ -155,6 +158,7 @@ export class QualificationsService {
         qualificationId: employeeQualifications.qualificationId,
         qualificationName: qualifications.name,
         qualificationDescription: qualifications.description,
+        shortcode: qualifications.shortcode,
         bundesland: qualifications.bundesland,
         isSystem: qualifications.isSystem,
         assignedAt: sql<string>`employee_qualifications.created_at`,
@@ -182,6 +186,7 @@ export class QualificationsService {
         qualificationName: qual.qualificationName,
         qualificationDescription: qual.qualificationDescription ?? null,
         bundesland: qual.bundesland,
+        shortcode: (qual.shortcode as string) ?? null,
         isSystem: (qual.isSystem as boolean) ?? false,
         assignedAt: qual.assignedAt ?? new Date(),
         documentCount: docs.length,

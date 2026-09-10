@@ -624,6 +624,9 @@ END $$`,
   "ALTER TABLE qualifications ADD COLUMN IF NOT EXISTS is_system boolean NOT NULL DEFAULT false",
   "CREATE INDEX IF NOT EXISTS idx_qualifications_is_system ON qualifications (is_system)",
   "ALTER TABLE tenant_vollkostensaetze DROP COLUMN IF EXISTS gueltig_bis",
+  // GRAAAAAA-14421: migration 0142 — staff handzeichen + qualifications shortcode
+  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS handzeichen varchar(3)",
+  "ALTER TABLE qualifications ADD COLUMN IF NOT EXISTS shortcode varchar(10)",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

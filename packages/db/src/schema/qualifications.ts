@@ -36,6 +36,7 @@ export const qualifications = pgTable("qualifications", {
   description: text("description"),
   category: catalogQualificationCategoryEnum("category").notNull().default("berufsabschluss"),
   recommendedVollkostensatzEurPerHour: integer("recommended_vollkostensatz_eur_per_hour"),
+  shortcode: varchar("shortcode", { length: 10 }), // e.g. PPFK, PFK, PFA LG3 — Handoff display codes
   isSystem: boolean("is_system").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
