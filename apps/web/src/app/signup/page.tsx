@@ -27,9 +27,9 @@ export default function SignupPage() {
                 <AtmenderRing size="xl" darkCore />
               </div>
 
-              {/* Wordmark - SVG on dark background */}
+              {/* Wordmark - white on dark (wordmark-only, no ring - AtmenderRing is sibling) */}
               <img
-                src="/logo/orai-wordmark-only-dark.svg"
+                src="/logo/orai-wordmark-only-dark.png"
                 alt="Orai care"
                 className={styles["brand-wordmark"]}
               />

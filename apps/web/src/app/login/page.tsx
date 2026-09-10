@@ -230,9 +230,9 @@ function LoginForm() {
                 <AtmenderRing size="xl" darkCore />
               </div>
 
-              {/* Wordmark - SVG for dark background */}
+              {/* Wordmark - board PNG (black text) inverted to white via CSS */}
               <img
-                src="/logo/orai-wordmark-only-dark.svg"
+                src="/logo/orai-care-wordmark-board.png"
                 alt="Orai care"
                 className={styles["brand-wordmark"]}
               />

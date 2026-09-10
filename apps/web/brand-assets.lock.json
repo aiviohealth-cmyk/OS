@@ -10,8 +10,6 @@
     "logo/orai-wordmark-only-light.png": "bf21c84555001bf0902ffe1b71ac4b23696c968e9e446e2fde44562fcaeb2442",
     "logo/orai-wordmark-only-dark.png": "2c2e373f4bb5e5c34e4491b07d610b8f1ceceaba5fa8885b0286fbfdaea9c35e",
     "logo/orai-care-wordmark-board.png": "5009caa218ca4893f1df18b79ccedf620c31e08db31e09f3b43d0db262d36c74",
-    "logo/orai-wordmark-only-dark.svg": "c3aadb090bc461127d5e093802c3b407fe818bd54d9c28d76098d520e8f0cfb6",
-    "logo/orai-wordmark-only-light.svg": "75e26accbe518486c93b204bc88b0d4d5db6cb74aecb2462e3227eb3934ea162",
     "og-image.png": "26471e8b41a43e32824fab577e43eb847846e7b01cee55342c489e611684867c",
     "favicon/favicon-16.png": "29531d2abffe3862c58c494de7a3acf246276ce0ed31fbf2391c1fb7808c0640",
     "favicon/favicon-32.png": "8f5da8973a1bdc03ebda330d0532ee300552ecc0ed2e24c4c436a97f869d5e48",
@@ -24,7 +22,8 @@
     "site.webmanifest": "ab2c910a94bedc50023ac0a4cd3fc90c82623a27b6cf8de9d1e3b0a8e71efed9"
   },
   "allowedPatterns": [
-    "logo/*.svg",
+    "logo/orai-*.png",
+    "logo/orai-*.svg",
     "og-image.png",
     "favicon/favicon-*.{png,ico}",
     "app-icon/app-icon-*.{png,ico}",
