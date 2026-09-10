@@ -61,9 +61,9 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           {/* Full-width Search Input */}
           <SearchBar />
 
-          {/* Action Cluster (right) */}
-          <div className="flex items-center gap-2">
-            {/* Chats with badge */}
+          {/* Action Cluster (right) — gap-3 = 12px per Handoff */}
+          <div className="flex items-center gap-3">
+            {/* Chats with badge (ink color, not danger) */}
             <div className="relative">
               <button
                 type="button"
@@ -75,7 +75,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
                   aria-hidden="true"
                 />
               </button>
-              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--brand-ink)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 5
               </span>
             </div>
