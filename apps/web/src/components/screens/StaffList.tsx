@@ -661,12 +661,12 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   key={group.key}
                   className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
                 >
-                  {/* Group header */}
-                  <div className="px-4 py-2.5 bg-[var(--brand-mist)] dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                      {group.label}
-                      <span className="ml-2 text-xs font-normal text-gray-500">
-                        ({items.length})
+                  {/* Group header — Handoff 7.1.3 */}
+                  <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700">
+                    <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400">
+                      {group.label.toUpperCase()}
+                      <span className="ml-0.5 text-[11px] font-bold text-gray-400 dark:text-gray-500">
+                        · {items.length}
                       </span>
                     </h3>
                   </div>
