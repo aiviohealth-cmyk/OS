@@ -632,13 +632,6 @@ function OrgTab({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-lg">
                 <div className="space-y-1">
-                  <p className="text-sm text-gray-500">Bundesland</p>
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
-                    {tenant?.bundesland ?? "–"}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
-                </div>
-                <div className="space-y-1">
                   <label
                     htmlFor="form-ik-nummer"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -660,6 +653,13 @@ function OrgTab({
                   {fieldErrors.ikNummer && !ikError && (
                     <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
                   )}
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm text-gray-500">Bundesland</p>
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
+                    {tenant?.bundesland ?? "–"}
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
                 </div>
               </div>
             </div>
