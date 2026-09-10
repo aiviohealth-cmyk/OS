@@ -14,7 +14,7 @@ on:
       create_pr:
         description: 'Create a PR after update instead of pushing directly (true/false)'
         required: false
-        default: 'false'
+        default: 'true'
 
 env:
   NODE_VERSION: "24"
