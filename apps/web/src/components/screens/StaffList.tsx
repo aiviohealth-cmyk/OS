@@ -605,20 +605,34 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
     setEditingUserId(userId);
   }
 
+  const activeGroupCount = useMemo(
+    () => ROLE_GROUPS.filter((g) => groupedUsers[g.key].length > 0).length,
+    [groupedUsers]
+  );
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       {inviteOpen && (
         <InviteDialog onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
       )}
 
-      {/* Header */}
+      {/* Header — Handoff 7.1.1 */}
       <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
-        <div className="flex items-center justify-between mb-3">
-          <h1 className="text-h2 font-bold">Mitarbeiter:innen</h1>
+        <div className="flex items-start justify-between mb-3">
+          <div className="min-w-0">
+            <h1 className="text-h2 font-bold">Mitarbeiter:innen</h1>
+            <p
+              className="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {totalFiltered} Mitarbeitende in {activeGroupCount} Bereichen
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2 shrink-0"
           >
             <UserPlus className="w-4 h-4" aria-hidden="true" />
             Einladen
@@ -635,8 +649,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         />
       </div>
 
-      {/* Content */}
-      <div className="px-4 py-4">
+      {/* Content — 7.6: aria-live region for screenreader announcements */}
+      <div className="px-4 py-4" aria-live="polite" aria-atomic="true">
         {invitedEmails.length > 0 && (
           <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800 mb-4">
             <strong>
@@ -671,7 +685,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                     </h3>
                   </div>
 
-                  {/* Desktop table */}
+                  {/* Desktop table — 7.6/7.7: native tabIndex on rows for keyboard nav */}
                   <div className="hidden md:block overflow-x-auto">
                     <table className="min-w-full text-sm">
                       <thead>
