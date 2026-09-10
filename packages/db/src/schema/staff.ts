@@ -105,7 +105,6 @@ export const staff = pgTable("staff", {
   // Person data (Personaldaten)
   salutation: salutationTypeEnum("salutation").default("keine_angabe"),
   mobilePhone: varchar("mobile_phone", { length: 20 }),
-  handzeichen: varchar("handzeichen", { length: 3 }), // 2-3 character sign, fallback to initials
   emergencyContact: jsonb("emergency_contact").$type<{
     name?: string;
     relationship?: string;
