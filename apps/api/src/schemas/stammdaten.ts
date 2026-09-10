@@ -506,6 +506,7 @@ export const TenantSettingsUpdateSchema = z.object({
   approvedKassen: z.array(ikNumberSchema).optional(),
   billingAgencyName: z.string().nullable().optional(),
   billingAgencyIk: ikNumberSchema.nullable().optional(),
+  agentsEnabled: z.record(z.boolean()).optional(),
 });
 
 export type TenantSettingsUpdate = z.infer<typeof TenantSettingsUpdateSchema>;
