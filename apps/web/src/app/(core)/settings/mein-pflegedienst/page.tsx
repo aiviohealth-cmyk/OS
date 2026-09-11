@@ -164,6 +164,32 @@ type Tab =
   | "vollkostensaetze"
   | "tageszeit-blöcke";
 
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const BUNDESLAND_NAMES: Record<string, string> = {
+  BW: "Baden-Württemberg",
+  BY: "Bayern",
+  BE: "Berlin",
+  BB: "Brandenburg",
+  HB: "Bremen",
+  HH: "Hamburg",
+  HE: "Hessen",
+  MV: "Mecklenburg-Vorpommern",
+  NI: "Niedersachsen",
+  NW: "Nordrhein-Westfalen",
+  RP: "Rheinland-Pfalz",
+  SL: "Saarland",
+  SN: "Sachsen",
+  ST: "Sachsen-Anhalt",
+  SH: "Schleswig-Holstein",
+  TH: "Thüringen",
+};
+
+function displayBundesland(value: string | null | undefined): string {
+  if (!value) return "–";
+  return BUNDESLAND_NAMES[value] ?? value;
+}
+
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
 
 interface LogoInfo {
@@ -609,57 +635,74 @@ function OrgTab({
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
               Pflegedienst
             </h2>
-            <div className="space-y-4">
-              <div className="space-y-1 max-w-lg">
-                <label
-                  htmlFor="form-name"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Name <span className="text-red-600">*</span>
-                </label>
-                <Input
-                  id="form-name"
-                  value={form.name}
-                  onChange={(e) => {
-                    set("name", e.target.value);
-                    if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
-                  }}
-                  placeholder="z. B. Ambulanter Pflegedienst Mustermann"
-                />
-                {fieldErrors.name && (
-                  <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>
-                )}
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6">
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Rechtlicher Name und Institutionskennzeichen Ihres Pflegedienstes.
+                </p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-lg">
+              <div className="space-y-4">
                 <div className="space-y-1">
                   <label
-                    htmlFor="form-ik-nummer"
+                    htmlFor="form-name"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300"
                   >
-                    IK-Nummer <span className="text-red-600">*</span>
+                    Name <span className="text-red-600">*</span>
                   </label>
                   <Input
-                    id="form-ik-nummer"
-                    value={form.ikNummer}
+                    id="form-name"
+                    value={form.name}
                     onChange={(e) => {
-                      setWithIkValidation(e.target.value);
-                      if (fieldErrors.ikNummer)
-                        setFieldErrors({ ...fieldErrors, ikNummer: undefined });
+                      set("name", e.target.value);
+                      if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
                     }}
-                    placeholder="123456789"
-                    maxLength={9}
+                    placeholder="z. B. Ambulanter Pflegedienst Mustermann"
                   />
-                  {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
-                  {fieldErrors.ikNummer && !ikError && (
-                    <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
+                  {fieldErrors.name && (
+                    <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>
                   )}
                 </div>
-                <div className="space-y-1">
-                  <p className="text-sm text-gray-500">Bundesland</p>
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
-                    {tenant?.bundesland ?? "–"}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="form-ik-nummer"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      IK-Nummer <span className="text-red-600">*</span>
+                    </label>
+                    <Input
+                      id="form-ik-nummer"
+                      value={form.ikNummer}
+                      onChange={(e) => {
+                        setWithIkValidation(e.target.value);
+                        if (fieldErrors.ikNummer)
+                          setFieldErrors({ ...fieldErrors, ikNummer: undefined });
+                      }}
+                      placeholder="123456789"
+                      maxLength={9}
+                    />
+                    {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
+                    {fieldErrors.ikNummer && !ikError && (
+                      <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm text-gray-500">Bundesland</p>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        readOnly
+                        value={displayBundesland(tenant?.bundesland)}
+                        className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm pr-10"
+                        aria-label="Bundesland"
+                      />
+                      <Lock
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="text-xs text-gray-400">Änderung über Support</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -672,95 +715,102 @@ function OrgTab({
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
               Kontaktdaten
             </h2>
-            <div className="space-y-4 max-w-lg">
-              <div className="space-y-1">
-                <label
-                  htmlFor="form-strasse-hausnummer"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Straße & Hausnummer <span className="text-red-600">*</span>
-                </label>
-                <AddressAutocomplete
-                  inputId="form-strasse-hausnummer"
-                  value={form.strasseHausnummer}
-                  inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
-                  placeholder="Musterstraße 1"
-                  onChange={(value) => {
-                    set("strasseHausnummer", value);
-                    if (fieldErrors.strasseHausnummer)
-                      setFieldErrors({ ...fieldErrors, strasseHausnummer: undefined });
-                  }}
-                  onSelect={(address) => {
-                    const fullStreet = `${address.street} ${address.houseNumber}`.trim();
-                    setForm((f) => ({
-                      ...f,
-                      strasseHausnummer: fullStreet,
-                      plz: address.postalCode ?? f.plz,
-                      ort: address.city ?? f.ort,
-                    }));
-                  }}
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6">
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Erscheint auf Rechnungen und offiziellen Dokumenten.
+                </p>
+              </div>
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="form-strasse-hausnummer"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  >
+                    Straße & Hausnummer <span className="text-red-600">*</span>
+                  </label>
+                  <AddressAutocomplete
+                    inputId="form-strasse-hausnummer"
+                    value={form.strasseHausnummer}
+                    inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                    placeholder="Musterstraße 1"
+                    onChange={(value) => {
+                      set("strasseHausnummer", value);
+                      if (fieldErrors.strasseHausnummer)
+                        setFieldErrors({ ...fieldErrors, strasseHausnummer: undefined });
+                    }}
+                    onSelect={(address) => {
+                      const fullStreet = `${address.street} ${address.houseNumber}`.trim();
+                      setForm((f) => ({
+                        ...f,
+                        strasseHausnummer: fullStreet,
+                        plz: address.postalCode ?? f.plz,
+                        ort: address.city ?? f.ort,
+                      }));
+                    }}
+                  />
+                  {fieldErrors.strasseHausnummer && (
+                    <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="form-plz"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      PLZ <span className="text-red-600">*</span>
+                    </label>
+                    <Input
+                      id="form-plz"
+                      value={form.plz}
+                      onChange={(e) => {
+                        set("plz", e.target.value);
+                        if (fieldErrors.plz) setFieldErrors({ ...fieldErrors, plz: undefined });
+                      }}
+                      placeholder="12345"
+                      maxLength={5}
+                    />
+                    {fieldErrors.plz && (
+                      <p className="text-xs text-red-600 mt-1">{fieldErrors.plz}</p>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="form-ort"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      Ort <span className="text-red-600">*</span>
+                    </label>
+                    <Input
+                      id="form-ort"
+                      value={form.ort}
+                      onChange={(e) => {
+                        set("ort", e.target.value);
+                        if (fieldErrors.ort) setFieldErrors({ ...fieldErrors, ort: undefined });
+                      }}
+                      placeholder="Musterstadt"
+                    />
+                    {fieldErrors.ort && (
+                      <p className="text-xs text-red-600 mt-1">{fieldErrors.ort}</p>
+                    )}
+                  </div>
+                </div>
+                <Input
+                  label="Telefon"
+                  type="tel"
+                  value={form.telefon}
+                  onChange={(e) => set("telefon", e.target.value)}
+                  placeholder="+49 221 123456"
                 />
-                {fieldErrors.strasseHausnummer && (
-                  <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
-                )}
+                <Input
+                  label="E-Mail"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => set("email", e.target.value)}
+                  placeholder="kontakt@pflegedienst.de"
+                />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="form-plz"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                  >
-                    PLZ <span className="text-red-600">*</span>
-                  </label>
-                  <Input
-                    id="form-plz"
-                    value={form.plz}
-                    onChange={(e) => {
-                      set("plz", e.target.value);
-                      if (fieldErrors.plz) setFieldErrors({ ...fieldErrors, plz: undefined });
-                    }}
-                    placeholder="12345"
-                    maxLength={5}
-                  />
-                  {fieldErrors.plz && (
-                    <p className="text-xs text-red-600 mt-1">{fieldErrors.plz}</p>
-                  )}
-                </div>
-                <div className="space-y-1">
-                  <label
-                    htmlFor="form-ort"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                  >
-                    Ort <span className="text-red-600">*</span>
-                  </label>
-                  <Input
-                    id="form-ort"
-                    value={form.ort}
-                    onChange={(e) => {
-                      set("ort", e.target.value);
-                      if (fieldErrors.ort) setFieldErrors({ ...fieldErrors, ort: undefined });
-                    }}
-                    placeholder="Musterstadt"
-                  />
-                  {fieldErrors.ort && (
-                    <p className="text-xs text-red-600 mt-1">{fieldErrors.ort}</p>
-                  )}
-                </div>
-              </div>
-              <Input
-                label="Telefon"
-                type="tel"
-                value={form.telefon}
-                onChange={(e) => set("telefon", e.target.value)}
-                placeholder="+49 221 123456"
-              />
-              <Input
-                label="E-Mail"
-                type="email"
-                value={form.email}
-                onChange={(e) => set("email", e.target.value)}
-                placeholder="kontakt@pflegedienst.de"
-              />
             </div>
           </div>
         </div>
@@ -881,23 +931,27 @@ function OrgTab({
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
               Datenschutz
             </h2>
-            <div className="space-y-4 max-w-lg">
-              <p className="text-sm text-gray-500">
-                Angaben zur datenschutzrechtlichen Verantwortung Ihres Pflegedienstes.
-              </p>
-              <Input
-                label="Datenschutzbeauftragte(r) – Name"
-                value={form.datenschutzbeauftragterName}
-                onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
-                placeholder="Max Mustermann"
-              />
-              <Input
-                label="Datenschutzbeauftragte(r) – E-Mail"
-                type="email"
-                value={form.datenschutzbeauftragterEmail}
-                onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
-                placeholder="dsb@pflegedienst.de"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6">
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Angaben zur datenschutzrechtlichen Verantwortung Ihres Pflegedienstes.
+                </p>
+              </div>
+              <div className="space-y-4">
+                <Input
+                  label="Datenschutzbeauftragte(r) – Name"
+                  value={form.datenschutzbeauftragterName}
+                  onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
+                  placeholder="Max Mustermann"
+                />
+                <Input
+                  label="Datenschutzbeauftragte(r) – E-Mail"
+                  type="email"
+                  value={form.datenschutzbeauftragterEmail}
+                  onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
+                  placeholder="dsb@pflegedienst.de"
+                />
+              </div>
             </div>
           </div>
         </div>
