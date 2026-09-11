@@ -3,6 +3,8 @@
 import { setStoredUser } from "@/lib/auth";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { Loader2, CircleCheck, CircleX } from "@/components/icons/lucide-compat";
+import styles from "./callback.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -39,7 +41,6 @@ function OAuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const params = useParams<{ provider: string }>();
-  // Next.js 15: params is a Promise, use useParams hook properly
   const provider = Array.isArray(params?.provider) ? params.provider[0] : (params?.provider ?? "");
   const [state, setState] = useState<CallbackState>("loading");
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +73,6 @@ function OAuthCallbackContent() {
 
         let result: OAuthCallbackData | null = null;
 
-        // If backend sends result data directly via query params
         const statusParam = searchParams.get("status") as OAuthCallbackData["status"] | null;
         if (statusParam) {
           const profileParam = searchParams.get("profile");
@@ -88,7 +88,6 @@ function OAuthCallbackContent() {
             user: userParam ? JSON.parse(decodeURIComponent(userParam)) : undefined,
           };
         } else if (code) {
-          // Exchange code with backend for result
           try {
             const exchangeRes = await fetch(`${API_URL}/api/v1/auth/oauth/${provider}/callback`, {
               method: "POST",
@@ -104,7 +103,6 @@ function OAuthCallbackContent() {
             result = await exchangeRes.json();
           } catch (exchangeErr) {
             console.error("OAuth code exchange error:", exchangeErr);
-            // Fallback for development
             result = {
               status: "pending_registration",
             };
@@ -117,7 +115,6 @@ function OAuthCallbackContent() {
           return;
         }
 
-        // Handle identity linking consent
         if (
           result.status === "requires_consent" ||
           searchParams.get("requires_consent") === "true"
@@ -133,7 +130,6 @@ function OAuthCallbackContent() {
           return;
         }
 
-        // New user / pending registration -> signup with pre-filled profile
         if (result.status === "pending_registration") {
           const profile: OAuthProfile = result.profile || {};
           const profileFromUrl = searchParams.get("profile");
@@ -156,7 +152,6 @@ function OAuthCallbackContent() {
           return;
         }
 
-        // Existing user -> complete login
         if (result.accessToken && result.user) {
           localStorage.setItem("auth-token", result.accessToken);
           if (result.refreshToken) {
@@ -180,77 +175,37 @@ function OAuthCallbackContent() {
   }, [searchParams, provider, router]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full text-center">
+    <div className={styles["callback-root"]}>
+      <div className={styles["callback-card"]}>
         {state === "loading" || state === "processing" ? (
           <>
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg
-                className="w-6 h-6 text-blue-600 animate-spin"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-labelledby="loading-icon-title"
-              >
-                <title id="loading-icon-title">Wird geladen</title>
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                />
-              </svg>
+            <div className={styles["icon-wrap"]}>
+              <Loader2 className={styles["icon-spinner"]} />
             </div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-2">
+            <h2 className={styles["title"]}>
               {state === "loading" ? "Anmeldung wird verarbeitet..." : "Daten werden übernommen..."}
             </h2>
-            <p className="text-sm text-gray-500">Bitte warten Sie einen Moment.</p>
+            <p className={styles["description"]}>Bitte warten Sie einen Moment.</p>
           </>
         ) : state === "success" ? (
           <>
-            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg
-                className="w-6 h-6 text-green-600"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-labelledby="success-icon-title"
-              >
-                <title id="success-icon-title">Erfolgreich</title>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
+            <div className={styles["icon-wrap-success"]}>
+              <CircleCheck className={styles["icon-success"]} />
             </div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-2">Erfolgreich angemeldet</h2>
-            <p className="text-sm text-gray-500">Sie werden weitergeleitet...</p>
+            <h2 className={styles["title"]}>Erfolgreich angemeldet</h2>
+            <p className={styles["description"]}>Sie werden weitergeleitet...</p>
           </>
         ) : (
           <>
-            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg
-                className="w-6 h-6 text-red-600"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-labelledby="error-icon-title"
-              >
-                <title id="error-icon-title">Fehler</title>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+            <div className={styles["icon-wrap-error"]}>
+              <CircleX className={styles["icon-error"]} />
             </div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-2">Fehler bei der Anmeldung</h2>
-            {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+            <h2 className={styles["title"]}>Fehler bei der Anmeldung</h2>
+            {error && <p className={styles["error-text"]}>{error}</p>}
             <button
               type="button"
               onClick={() => router.push("/login")}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+              className={styles["btn-primary"]}
             >
               Zur Anmeldung
             </button>
@@ -265,12 +220,13 @@ export default function OAuthCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full text-center">
-            <h2 className="text-lg font-semibold text-gray-800 mb-2">
-              Anmeldung wird verarbeitet...
-            </h2>
-            <p className="text-sm text-gray-500">Bitte warten Sie einen Moment.</p>
+        <div className={styles["callback-root"]}>
+          <div className={styles["callback-card"]}>
+            <div className={styles["icon-wrap"]}>
+              <Loader2 className={styles["icon-spinner"]} />
+            </div>
+            <h2 className={styles["title"]}>Anmeldung wird verarbeitet...</h2>
+            <p className={styles["description"]}>Bitte warten Sie einen Moment.</p>
           </div>
         </div>
       }
