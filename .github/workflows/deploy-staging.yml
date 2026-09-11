@@ -121,6 +121,10 @@ jobs:
           STRIPE_ANNUAL_PRICE_ID: ${{ secrets.STRIPE_ANNUAL_PRICE_ID }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID_STAGING }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET_STAGING }}
+          MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID_STAGING }}
+          MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET_STAGING }}
+          APPLE_CLIENT_ID: ${{ secrets.APPLE_CLIENT_ID_STAGING }}
+          APPLE_CLIENT_SECRET: ${{ secrets.APPLE_CLIENT_SECRET_STAGING }}
           PAPERCLIP_CRASHLOOP_SECRET: ${{ secrets.PAPERCLIP_CRASHLOOP_WEBHOOK_SECRET }}
           PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
         run: |
@@ -133,10 +137,12 @@ jobs:
 
           # Build safe export block for remote environment (printf %q handles special chars)
           REMOTE_ENV=$(printf \
-            'export GHCR_TOKEN=%q; export GHCR_USER=%q; export SENDGRID_API_KEY=%q; export STRIPE_SECRET_KEY=%q; export STRIPE_WEBHOOK_SECRET=%q; export STRIPE_MONTHLY_PRICE_ID=%q; export STRIPE_ANNUAL_PRICE_ID=%q; export GOOGLE_CLIENT_ID=%q; export GOOGLE_CLIENT_SECRET=%q; export PAPERCLIP_CRASHLOOP_SECRET=%q; export PAPERCLIP_API_URL=%q; export IMAGE_TAG=%q; export API_IMAGE=%q; export WEB_IMAGE=%q; export DEPLOY_SHA=%q; export DEPLOY_REF=%q; export KUBECONFIG=/etc/rancher/k3s/k3s.yaml' \
+            'export GHCR_TOKEN=%q; export GHCR_USER=%q; export SENDGRID_API_KEY=%q; export STRIPE_SECRET_KEY=%q; export STRIPE_WEBHOOK_SECRET=%q; export STRIPE_MONTHLY_PRICE_ID=%q; export STRIPE_ANNUAL_PRICE_ID=%q; export GOOGLE_CLIENT_ID=%q; export GOOGLE_CLIENT_SECRET=%q; export MICROSOFT_CLIENT_ID=%q; export MICROSOFT_CLIENT_SECRET=%q; export APPLE_CLIENT_ID=%q; export APPLE_CLIENT_SECRET=%q; export PAPERCLIP_CRASHLOOP_SECRET=%q; export PAPERCLIP_API_URL=%q; export IMAGE_TAG=%q; export API_IMAGE=%q; export WEB_IMAGE=%q; export DEPLOY_SHA=%q; export DEPLOY_REF=%q; export KUBECONFIG=/etc/rancher/k3s/k3s.yaml' \
             "$GHCR_TOKEN" "$GHCR_USER" "$SENDGRID_API_KEY" "$STRIPE_SECRET_KEY" \
             "$STRIPE_WEBHOOK_SECRET" "$STRIPE_MONTHLY_PRICE_ID" "$STRIPE_ANNUAL_PRICE_ID" \
             "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" \
+            "$MICROSOFT_CLIENT_ID" "$MICROSOFT_CLIENT_SECRET" \
+            "$APPLE_CLIENT_ID" "$APPLE_CLIENT_SECRET" \
             "$PAPERCLIP_CRASHLOOP_SECRET" "$PAPERCLIP_API_URL" \
             "$IMAGE_TAG" "$API_IMAGE" "$WEB_IMAGE" "$DEPLOY_SHA" "$DEPLOY_REF")
 
@@ -183,6 +189,26 @@ jobs:
             kubectl patch secret aivio-secrets -n aivio-staging \
               --type=json \
               -p="[{\"op\":\"add\",\"path\":\"/data/google-client-secret\",\"value\":\"$(echo -n "${GOOGLE_CLIENT_SECRET}" | base64 -w 0)\"}]"
+          fi
+          if [ -n "${MICROSOFT_CLIENT_ID}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/microsoft-client-id\",\"value\":\"$(echo -n "${MICROSOFT_CLIENT_ID}" | base64 -w 0)\"}]"
+          fi
+          if [ -n "${MICROSOFT_CLIENT_SECRET}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/microsoft-client-secret\",\"value\":\"$(echo -n "${MICROSOFT_CLIENT_SECRET}" | base64 -w 0)\"}]"
+          fi
+          if [ -n "${APPLE_CLIENT_ID}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/apple-client-id\",\"value\":\"$(echo -n "${APPLE_CLIENT_ID}" | base64 -w 0)\"}]"
+          fi
+          if [ -n "${APPLE_CLIENT_SECRET}" ]; then
+            kubectl patch secret aivio-secrets -n aivio-staging \
+              --type=json \
+              -p="[{\"op\":\"add\",\"path\":\"/data/apple-client-secret\",\"value\":\"$(echo -n "${APPLE_CLIENT_SECRET}" | base64 -w 0)\"}]"
           fi
 
           # Create/refresh GHCR image pull secret
