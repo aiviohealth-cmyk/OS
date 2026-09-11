@@ -68,7 +68,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               <button
                 type="button"
                 aria-label="Chats"
-                className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
               >
                 <MessageCircle
                   className="w-5 h-5 text-gray-600 dark:text-gray-400"
@@ -84,7 +84,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <button
               type="button"
               aria-label="Community"
-              className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
             >
               <Users className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
             </button>
@@ -94,11 +94,11 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               <button
                 type="button"
                 aria-label="Benachrichtigungen"
-                className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
               >
                 <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
               </button>
-              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--brand-ink)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 3
               </span>
             </div>

@@ -219,11 +219,13 @@ export function Sidebar() {
 
       {/* Mandant section — expanded: HierarchyDropdown; collapsed: avatar (32px) */}
       {isExpanded ? (
-        <div className="h-12 flex items-center px-3 border-b border-gray-200 dark:border-[var(--surface-overlay)] overflow-hidden">
-          <HierarchyDropdown compact />
+        <div className="h-14 flex items-center px-4 border-b border-gray-200 dark:border-[var(--surface-overlay)] overflow-hidden">
+          <div className="w-full rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)]">
+            <HierarchyDropdown compact />
+          </div>
         </div>
       ) : (
-        <div className="h-12 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
+        <div className="h-14 flex items-center justify-center border-b border-gray-200 dark:border-[var(--surface-overlay)]">
           <div
             className="w-8 h-8 rounded-md bg-[var(--brand-blue)] flex items-center justify-center text-white text-[10px] font-semibold cursor-pointer"
             title={mandantName}
@@ -244,7 +246,7 @@ export function Sidebar() {
             <div key={group.label}>
               {/* Group label — always rendered, invisible in collapsed as height placeholder */}
               <h3
-                className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-4" : "mt-2"} ${!isExpanded ? "invisible" : ""}`}
+                className={`px-[var(--sidebar-section-padding)] mb-[var(--sidebar-group-spacing)] text-[10px] font-semibold text-[var(--section-header-text)] uppercase tracking-wider h-[16px] flex items-center ${index > 0 ? "mt-3" : "mt-1"} ${!isExpanded ? "invisible" : ""}`}
               >
                 {group.label}
               </h3>
@@ -280,7 +282,7 @@ export function Sidebar() {
                             {item.icon}
                             {!isExpanded && group.label === "KI-AGENTS" && item.aiStatus && (
                               <span
-                                className={`absolute -top-[5px] -right-[6px] w-2 h-2 rounded-full border-2 border-white dark:border-[var(--surface-raised)] ${
+                                className={`absolute top-0 right-0 w-2 h-2 rounded-full border-2 border-white dark:border-[var(--surface-raised)] ${
                                   item.aiStatus === "active" ? "bg-[#16A34A]" : "bg-[#9CA3AF]"
                                 }`}
                               />
@@ -295,7 +297,11 @@ export function Sidebar() {
                         {isExpanded && (
                           <>
                             <span className="flex-1 flex items-center gap-2">
-                              <span className="text-[13px]">{item.label}</span>
+                              <span
+                                className={`text-[13px] ${active ? "font-semibold" : "font-normal"}`}
+                              >
+                                {item.label}
+                              </span>
                               {group.label === "KI-AGENTS" && item.aiStatus && (
                                 <span
                                   className={`flex items-center gap-1.5 text-[10px] ${item.aiStatus === "active" ? "text-[var(--brand-ink)]" : "text-[#9CA3AF]"}`}
