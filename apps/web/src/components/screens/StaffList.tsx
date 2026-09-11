@@ -570,15 +570,38 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
     loadData();
   }, []);
 
+  const displayUsers = useMemo(() => {
+    if (users.length > 0) return users;
+    if (staffMembers.length === 0) return [];
+    return staffMembers.map((sm) => ({
+      id: sm.userId,
+      firstName: sm.firstName,
+      lastName: sm.lastName,
+      email: sm.email,
+      role: "caregiver" as string,
+      scopeLevel: "tenant" as const,
+      subTenantIds: [],
+      phone: sm.phone ?? null,
+      mobilePhone: sm.mobilePhone ?? null,
+      street: sm.street ?? null,
+      houseNumber: sm.houseNumber ?? null,
+      postalCode: sm.postalCode ?? null,
+      city: sm.city ?? null,
+      status: sm.status ?? null,
+      primaryQualification: sm.primaryQualification ?? null,
+      driverLicenseClass: sm.driverLicenseClass ?? null,
+    }));
+  }, [users, staffMembers]);
+
   const groupedUsers = useMemo(() => {
     const filtered = searchQuery.trim()
-      ? users.filter(
+      ? displayUsers.filter(
           (u) =>
             u.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.email.toLowerCase().includes(searchQuery.toLowerCase())
         )
-      : users;
+      : displayUsers;
 
     const groups: Record<RoleGroup, User[]> = {
       geschaeftsfuehrung: [],
@@ -593,7 +616,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
     }
 
     return groups;
-  }, [users, searchQuery]);
+  }, [displayUsers, searchQuery]);
 
   const totalFiltered = Object.values(groupedUsers).reduce((sum, arr) => sum + arr.length, 0);
 
