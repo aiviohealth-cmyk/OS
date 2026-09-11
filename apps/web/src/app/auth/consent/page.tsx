@@ -2,6 +2,8 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { TriangleAlert } from "@/components/icons/lucide-compat";
+import styles from "./consent.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -64,72 +66,55 @@ function ConsentContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full">
-        <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <svg
-            className="w-6 h-6 text-amber-600"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-labelledby="warning-icon-title"
-          >
-            <title id="warning-icon-title">Warnung</title>
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            />
-          </svg>
+    <div className={styles["consent-root"]}>
+      <div className={styles["consent-card"]}>
+        <div className={styles["icon-wrap"]}>
+          <TriangleAlert className={styles["icon-warning"]} />
         </div>
 
-        <h2 className="text-lg font-semibold text-gray-800 text-center mb-2">
-          E-Mail-Adresse bereits vorhanden
-        </h2>
+        <h2 className={styles["title"]}>E-Mail-Adresse bereits vorhanden</h2>
 
-        <p className="text-sm text-gray-600 text-center mb-6">
+        <p className={styles["description"]}>
           Die E-Mail-Adresse <strong>{existingEmail}</strong> ist bereits in einem anderen Konto
           registriert. Möchten Sie dieses Konto mit dem {providerName}-Konto verknüpfen?
         </p>
 
         {error && (
-          <div
-            role="alert"
-            className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-4"
-          >
+          <div role="alert" className={styles["alert-error"]}>
             {error}
           </div>
         )}
 
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-          <p className="text-xs text-blue-800">
+        <div className={styles["info-box"]}>
+          <p className={styles["info-text"]}>
             <strong>Hinweis:</strong> Durch die Verknüpfung können Sie sich mit beiden Methoden
             anmelden. Ihre bestehenden Daten bleiben erhalten.
           </p>
         </div>
 
-        <div className="mb-4">
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+        <div className={styles["field"]}>
+          <label className={styles["field-label"]} htmlFor="password">
             Bestätigen Sie Ihr bestehendes Passwort für {existingEmail}
           </label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Passwort eingeben"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            autoComplete="current-password"
-          />
+          <div className={styles["input-wrap"]}>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Passwort eingeben"
+              className={styles["input"]}
+              autoComplete="current-password"
+            />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className={styles["actions"]}>
           <button
             type="button"
             onClick={handleConfirm}
             disabled={isLoading || !password}
-            className="w-full min-h-[48px] bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className={styles["btn-primary"]}
           >
             {isLoading ? "Wird verknüpft..." : "Ja, verknüpfen"}
           </button>
@@ -138,7 +123,7 @@ function ConsentContent() {
             type="button"
             onClick={() => router.push("/login")}
             disabled={isLoading}
-            className="w-full min-h-[48px] bg-white text-gray-700 rounded-lg text-sm font-medium border border-gray-300 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+            className={styles["btn-secondary"]}
           >
             Abbrechen
           </button>
@@ -152,10 +137,10 @@ export default function ConsentPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full text-center">
-            <h2 className="text-lg font-semibold text-gray-800 mb-2">Wird geladen...</h2>
-            <p className="text-sm text-gray-500">Bitte warten Sie einen Moment.</p>
+        <div className={styles["consent-root"]}>
+          <div className={styles["consent-card"]}>
+            <h2 className={styles["title"]}>Wird geladen...</h2>
+            <p className={styles["description"]}>Bitte warten Sie einen Moment.</p>
           </div>
         </div>
       }
