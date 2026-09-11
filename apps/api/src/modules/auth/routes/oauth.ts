@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, createPrivateKey, randomBytes, sign, timingSafeEqual } from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { OAuthService } from "../services/oauth.service.js";
@@ -728,7 +728,7 @@ export async function registerOAuthRoutes(fastify: any) {
         tokenResponse = await exchangeCodeForToken({
           url: "https://appleid.apple.com/auth/token",
           clientId: clientId!,
-          clientSecret: clientSecret!,
+          clientSecret: buildAppleClientSecret(),
           code,
           redirectUri: callbackUrl,
         });
@@ -968,6 +968,59 @@ export async function registerOAuthRoutes(fastify: any) {
       oid: payload.sub,
       nonce: payload.nonce,
     };
+  }
+
+  /**
+   * Build a signed JWT client_secret for Apple Sign-In.
+   * Apple does not provide a static client_secret — instead it must be
+   * generated server-side as an ES256-signed JWT with:
+   *   - iss: Apple Team ID
+   *   - kid: Apple Key ID (in JWT header)
+   *   - sub: Apple Services ID (= client_id)
+   *   - aud: https://appleid.apple.com
+   *   - exp: <= 6 months from now
+   *
+   * Expects env vars:
+   *   APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_CLIENT_ID, APPLE_PRIVATE_KEY
+   * (APPLE_PRIVATE_KEY = PEM content of the .p8 file)
+   */
+  function buildAppleClientSecret(): string {
+    const teamId = process.env["APPLE_TEAM_ID"];
+    const keyId = process.env["APPLE_KEY_ID"];
+    const clientId = process.env["APPLE_CLIENT_ID"];
+    const privateKeyPem = process.env["APPLE_PRIVATE_KEY"];
+
+    if (!teamId || !keyId || !clientId || !privateKeyPem) {
+      const missing = ["APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_ID", "APPLE_PRIVATE_KEY"]
+        .filter((k) => !process.env[k])
+        .join(", ");
+      throw new Error(`Apple Sign-In misconfigured: missing ${missing}`);
+    }
+
+    const header = { alg: "ES256", kid: keyId, typ: "JWT" };
+    const now = Math.floor(Date.now() / 1000);
+    const payload = {
+      iss: teamId,
+      iat: now,
+      exp: now + 86400 * 180, // 6 months max
+      aud: "https://appleid.apple.com",
+      sub: clientId,
+    };
+
+    const headerB64 = Buffer.from(JSON.stringify(header)).toString("base64url");
+    const payloadB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
+    const signingInput = `${headerB64}.${payloadB64}`;
+
+    const privateKey = createPrivateKey({
+      key: privateKeyPem,
+      format: "pem",
+      type: "pkcs8",
+    });
+
+    const signature = sign(null, Buffer.from(signingInput, "utf-8"), privateKey);
+    const signatureB64 = signature.toString("base64url");
+
+    return `${signingInput}.${signatureB64}`;
   }
 
   /**

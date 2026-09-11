@@ -136,11 +136,23 @@ spec:
                   name: aivio-secrets
                   key: apple-client-id
                   optional: true
-            - name: APPLE_CLIENT_SECRET
+            - name: APPLE_TEAM_ID
               valueFrom:
                 secretKeyRef:
                   name: aivio-secrets
-                  key: apple-client-secret
+                  key: apple-team-id
+                  optional: true
+            - name: APPLE_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: aivio-secrets
+                  key: apple-key-id
+                  optional: true
+            - name: APPLE_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aivio-secrets
+                  key: apple-private-key
                   optional: true
           readinessProbe:
             httpGet:
