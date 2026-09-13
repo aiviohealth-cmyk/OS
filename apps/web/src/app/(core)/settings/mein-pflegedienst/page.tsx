@@ -12,7 +12,7 @@ import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
 import { getCatalogQualifications } from "@/lib/api/staff";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
-import { Lock } from "@/components/icons/lucide-compat";
+import { ImageOff, Lock, AlertTriangle } from "lucide-react";
 import { useTenant } from "@/contexts/TenantContext";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -209,20 +209,7 @@ function LogoPreviewSection({
   if (!form.logoUrl) {
     return (
       <div className="flex items-center gap-3 p-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[var(--surface-overlay)]">
-        <svg
-          className="w-5 h-5 text-gray-400 shrink-0"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-          />
-        </svg>
+        <ImageOff className="w-5 h-5 text-gray-400 shrink-0" aria-hidden="true" />
         <p className="text-sm text-gray-500 dark:text-gray-400">Noch kein Logo hinterlegt</p>
       </div>
     );
@@ -231,20 +218,7 @@ function LogoPreviewSection({
   if (imgFailed) {
     return (
       <div className="flex items-center gap-3 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30">
-        <svg
-          className="w-5 h-5 text-red-500 shrink-0"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-          />
-        </svg>
+        <AlertTriangle className="w-5 h-5 text-red-500 shrink-0" aria-hidden="true" />
         <div>
           <p className="text-sm font-medium text-red-800 dark:text-red-200">
             Logo konnte nicht geladen werden
@@ -853,20 +827,7 @@ function OrgTab({
 
               {!form.logoUrl && (
                 <div className="text-center">
-                  <svg
-                    className="mx-auto h-8 w-8 text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
+                  <ImageOff className="mx-auto h-8 w-8 text-gray-400" aria-hidden="true" />
                   <p className="mt-2 text-sm text-gray-500">
                     Logo hier ablegen oder{" "}
                     <button
@@ -923,20 +884,7 @@ function OrgTab({
               {logoUploading && <p className="text-sm text-gray-500">Wird hochgeladen…</p>}
               {logoUploadError && (
                 <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30">
-                  <svg
-                    className="w-4 h-4 text-red-500 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                    />
-                  </svg>
+                  <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
                   <p className="text-sm text-red-700 dark:text-red-300">{logoUploadError}</p>
                 </div>
               )}
@@ -978,20 +926,7 @@ function OrgTab({
 
       {error && (
         <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30 mt-4">
-          <svg
-            className="w-4 h-4 text-red-500 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            />
-          </svg>
+          <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
           <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
         </div>
       )}
