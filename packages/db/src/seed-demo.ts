@@ -40,7 +40,7 @@ async function connectWithRetry(maxRetries: number = 10, delayMs: number = 2000)
 }
 const NRW_LK_DATA = [
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "01a",
     name: "Grundpflege - Teilleistung - Körperpflege",
     sgbType: "XI" as const,
@@ -48,7 +48,7 @@ const NRW_LK_DATA = [
     timeMinutes: 25,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "01b",
     name: "Grundpflege - Teilleistung - Kontinenzförderung",
     sgbType: "XI" as const,
@@ -56,7 +56,7 @@ const NRW_LK_DATA = [
     timeMinutes: 10,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "02",
     name: "Grundpflege - Vollleistung",
     sgbType: "XI" as const,
@@ -64,7 +64,7 @@ const NRW_LK_DATA = [
     timeMinutes: 45,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "03a",
     name: "Behandlungspflege - Injektionen, Blutentnahmen, Verbandswechsel",
     sgbType: "XI" as const,
@@ -72,7 +72,7 @@ const NRW_LK_DATA = [
     timeMinutes: 15,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "03b",
     name: "Behandlungspflege - Kompressionstherapie, Wundbehandlung",
     sgbType: "XI" as const,
@@ -80,7 +80,7 @@ const NRW_LK_DATA = [
     timeMinutes: 20,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "03c",
     name: "Behandlungspflege - Katheteraustausch, Stomaversorgung",
     sgbType: "XI" as const,
@@ -88,7 +88,7 @@ const NRW_LK_DATA = [
     timeMinutes: 25,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "04a",
     name: "Hauswirtschaftliche Versorgung - Reinigung Wohnung",
     sgbType: "XI" as const,
@@ -96,7 +96,7 @@ const NRW_LK_DATA = [
     timeMinutes: 25,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "04b",
     name: "Hauswirtschaftliche Versorgung - Wäscheversorgung",
     sgbType: "XI" as const,
@@ -104,7 +104,7 @@ const NRW_LK_DATA = [
     timeMinutes: 15,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "04c",
     name: "Hauswirtschaftliche Versorgung - Versorgung mit Lebensmitteln",
     sgbType: "XI" as const,
@@ -112,7 +112,7 @@ const NRW_LK_DATA = [
     timeMinutes: 20,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "04d",
     name: "Hauswirtschaftliche Versorgung - Zubereitung von Mahlzeiten",
     sgbType: "XI" as const,
@@ -120,7 +120,7 @@ const NRW_LK_DATA = [
     timeMinutes: 20,
   },
   {
-    bundesland: "NRW",
+    bundesland: "NW",
     lkNumber: "05a",
     name: "Betreuung - Beaufsichtigung & Anleitung (grundsätzlich)",
     sgbType: "XI" as const,
@@ -222,14 +222,14 @@ await db
     id: TENANT_ID,
     name: "Pflegedienst Sonnenschein GmbH",
     slug: "sonnenschein-pflegedienst",
-    bundesland: "NRW",
+    bundesland: "NW",
     ikNummer: "260123456",
   })
   .onConflictDoUpdate({
     target: schema.tenants.id,
     set: {
       name: "Pflegedienst Sonnenschein GmbH",
-      bundesland: "NRW",
+      bundesland: "NW",
       ikNummer: "260123456",
       // slug absichtlich nicht aktualisieren — bestehenden Slug beibehalten
     },
@@ -292,7 +292,7 @@ await db
   .update(schema.tenants)
   .set({
     name: "Pflegedienst Sonnenschein GmbH",
-    bundesland: "NRW",
+    bundesland: "NW",
     ikNummer: "260123456",
   })
   .where(eq(schema.tenants.id, effectiveTenantId));
