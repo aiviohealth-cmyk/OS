@@ -6,11 +6,7 @@ describe("OAuthButtons", () => {
   const originalLocation = window.location;
 
   beforeEach(() => {
-    vi.stubGlobal(
-      "location",
-      // biome-ignore lint/suspicious/noExplicitAny: minimal location mock for redirect assertions
-      { href: "" } as any
-    );
+    vi.stubGlobal("location", { href: "" } as any);
   });
 
   afterEach(() => {
