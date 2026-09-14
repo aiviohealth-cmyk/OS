@@ -98,6 +98,9 @@ jobs:
       - name: Validate public asset references (no broken images)
         run: node scripts/validate-public-assets.mjs
 
+      - name: No inline <svg> outside lucide-react (Brand-Regel GRAAAAAA-3651, new occurrences only)
+        run: node scripts/check-no-inline-svg.mjs --pr
+
   test:
     name: Tests
     runs-on: ubuntu-latest
