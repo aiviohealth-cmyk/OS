@@ -151,6 +151,29 @@ This reports violations as warnings without failing (for informational use only)
 
 ---
 
+## Icon Usage — Lucide Only (Brand-Regel GRAAAAAA-3651)
+
+Icons in `apps/web/src/components/**` and `apps/web/src/app/**` must use
+[lucide-react](https://lucide.dev/) components, not raw `<svg>` tags (e.g. copy-pasted
+Heroicons paths). This keeps icon rendering (stroke width, sizing, a11y attributes)
+consistent across the app.
+
+**Exceptions:**
+- Icon-primitive implementations that legitimately render `<svg>` to define an icon
+  (e.g. the lucide-compat shim) live under `apps/web/src/components/icons/` and are
+  exempt.
+- One-off cases (brand logos, illustrations — not icons) can be marked with a comment
+  directly above the `<svg>` tag: `{/* svg-lint-allow: <reason> */}`.
+
+### CI enforcement
+
+The `lint-and-typecheck` CI job runs `node scripts/check-no-inline-svg.mjs --pr` on every
+pull request. Like the migration idempotency check above, it only flags **newly added**
+`<svg>` lines in the PR diff — pre-existing inline SVGs are grandfathered (see
+`node scripts/check-no-inline-svg.mjs --all` for a repo-wide audit, informational only).
+
+---
+
 ## VRT Baseline Maintenance
 
 Visual Regression Tests (VRT) compare screenshots against stored baselines. When the board approves a staging stand, the baselines must be updated immediately — before any other feature PRs are merged.
