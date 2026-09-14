@@ -1,9 +1,19 @@
 "use client";
 
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
-import { type User, getUsers, updateUserRoles } from "@/lib/api/users";
+import { type User, getUsers } from "@/lib/api/users";
 import { type StaffMember, getStaffList, getCatalogQualifications } from "@/lib/api/staff";
-import { Users, Search, AlertTriangle, Mail, Phone, MapPin, UserPlus, X } from "lucide-react";
+import {
+  Users,
+  Search,
+  AlertTriangle,
+  Mail,
+  Smartphone,
+  MapPin,
+  UserPlus,
+  X,
+  ChevronRight,
+} from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
@@ -27,12 +37,7 @@ interface RoleGroupMeta {
 const ROLE_GROUPS: RoleGroupMeta[] = [
   { key: "geschaeftsfuehrung", label: "Geschäftsführung", roles: ["admin"], order: 0 },
   { key: "pflegedienstleitung", label: "Pflegedienstleitung", roles: ["coordinator"], order: 1 },
-  {
-    key: "versorgung",
-    label: "Versorgung",
-    roles: ["caregiver", "pflegehilfe"],
-    order: 2,
-  },
+  { key: "versorgung", label: "Versorgung", roles: ["caregiver", "pflegehilfe"], order: 2 },
   { key: "verwaltung", label: "Verwaltung", roles: ["billing", "readonly"], order: 3 },
 ];
 
@@ -50,82 +55,66 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
 interface QualMapping {
   code: string;
   label: string;
-  color: string;
 }
-
-const NRW_QUAL_MAP: Record<string, QualMapping> = {
-  PFK: { code: "PFK", label: "Pflegefachkraft", color: "bg-[var(--q-fachkraft)] text-white" },
-  PHK: { code: "PHK", label: "Pflegehilfskraft", color: "bg-[var(--q-hilfskraft)] text-white" },
-  BTR: { code: "BTR", label: "Betreuungskraft", color: "bg-[var(--q-betreuung)] text-white" },
-  HWS: { code: "HWS", label: "Hauswirtschaft", color: "bg-[var(--q-hauswirtschaft)] text-white" },
-  PFL: {
-    code: "PFL",
-    label: "Pflegefachkraft (ex. Anerkennung)",
-    color: "bg-[var(--q-fachkraft)] text-white",
-  },
-  PA: { code: "PA", label: "Praxisanleiter", color: "bg-[var(--q-fachkraft)] text-white" },
-  WBL: { code: "WBL", label: "Wohnbereichsleitung", color: "bg-[var(--q-fachkraft)] text-white" },
-  VW: { code: "VW", label: "Verwaltung", color: "bg-[var(--q-verwaltung)] text-white" },
-};
 
 async function loadNRWQualifications(): Promise<Record<string, QualMapping>> {
   try {
     const catalog = await getCatalogQualifications("NW");
-    const map: Record<string, QualMapping> = { ...NRW_QUAL_MAP };
+    const map: Record<string, QualMapping> = {};
     for (const qual of catalog) {
       const code = qual.name.toUpperCase().slice(0, 3);
       if (!map[code]) {
         map[code] = {
           code,
           label: qual.name,
-          color: "bg-gray-500 text-white",
         };
       }
     }
     return map;
   } catch {
-    return NRW_QUAL_MAP;
+    return {};
   }
 }
 
 function renderQualPills(user: User, qualMap: Record<string, QualMapping>): React.ReactNode {
-  const quals: string[] = [];
+  const codes: string[] = [];
 
   if (user.primaryQualification) {
     const code = user.primaryQualification.toUpperCase().slice(0, 3);
-    quals.push(code);
-  }
-
-  if (quals.length === 0) {
-    const roleCode = getRoleShortCode(user.role);
-    const mapped = qualMap[roleCode];
-    if (mapped) {
-      quals.push(mapped.code);
+    if (qualMap[code]) {
+      codes.push(code);
     }
   }
 
   const MAX_VISIBLE = 3;
-  const visible = quals.slice(0, MAX_VISIBLE);
-  const remaining = quals.length - MAX_VISIBLE;
+  const visible = codes.slice(0, MAX_VISIBLE);
+  const remaining = codes.length - MAX_VISIBLE;
+
+  if (visible.length === 0) {
+    return <span className="text-[13px] text-gray-400">&mdash;</span>;
+  }
 
   return (
     <div className="flex flex-wrap gap-1">
       {visible.map((code) => {
         const mapping = qualMap[code];
+        if (!mapping) return null;
         return (
           <span
             key={code}
-            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium leading-tight ${
-              mapping?.color ?? "bg-gray-400 text-white"
-            }`}
-            title={mapping?.label ?? code}
+            className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none"
+            style={{ height: 22, backgroundColor: "var(--q-pill-bg)", color: "var(--q-pill-fg)" }}
+            title={mapping.label}
           >
-            {mapping?.label ?? code}
+            {code}
           </span>
         );
       })}
       {remaining > 0 && (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium leading-tight bg-gray-200 text-gray-600">
+        <span
+          className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none bg-gray-200 text-gray-500"
+          style={{ height: 22 }}
+        >
           +{remaining}
         </span>
       )}
@@ -135,32 +124,11 @@ function renderQualPills(user: User, qualMap: Record<string, QualMapping>): Reac
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function getRoleShortCode(role: string): string {
-  switch (role) {
-    case "admin":
-      return "GF";
-    case "coordinator":
-      return "PDL";
-    case "caregiver":
-      return "FK";
-    case "pflegehilfe":
-      return "PH";
-    case "billing":
-      return "VW";
-    default:
-      return role.slice(0, 2).toUpperCase();
-  }
-}
-
 function getInitials(firstName?: string, lastName?: string): string {
-  return `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
-}
-
-function getStatusColor(status?: string | null): string {
-  if (!status || status === "active") return "bg-green-500";
-  if (status === "inactive") return "bg-gray-400";
-  if (status === "on_leave") return "bg-amber-500";
-  return "bg-gray-400";
+  const f = firstName?.[0] ?? "";
+  const l = lastName?.[0] ?? "";
+  const m = firstName?.[1] ?? "";
+  return `${f}${m}${l}`.toUpperCase().slice(0, 3);
 }
 
 function getStandortLabel(user: User): string {
@@ -169,7 +137,7 @@ function getStandortLabel(user: User): string {
     return user.subTenantIds?.length
       ? `${user.subTenantIds.length} Standort(e)`
       : "Einzelner Standort";
-  return "-";
+  return "";
 }
 
 // ─── Einladen-Dialog (Handoff 7.6) ────────────────────────────────────────────
@@ -459,7 +427,7 @@ function InviteDialog({
   );
 }
 
-// ─── Table Row ────────────────────────────────────────────────────────────────
+// ─── Table Row (Delta 20, 21, 22, 23, 24, 25) ─────────────────────────────────
 
 function StaffTableRow({
   user,
@@ -471,67 +439,84 @@ function StaffTableRow({
   onEdit: (userId: string) => void;
 }) {
   const initials = getInitials(user.firstName, user.lastName);
-  const statusColor = getStatusColor(user.status);
-  const roleCode = getRoleShortCode(user.role);
 
   return (
-    <tr className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors group">
-      {/* Handzeichen-Avatar + Name */}
-      <td className="px-3 py-3">
-        <div className="flex items-center gap-3">
-          <div className="relative flex-shrink-0">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--brand-ink)] to-[var(--brand-slate)] flex items-center justify-center text-white text-sm font-bold shadow-sm">
-              {initials}
+    <tr className="group hover:bg-gray-50 transition-colors">
+      {/* Avatar 36px — P21 */}
+      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
+        <div className="flex items-center justify-center" style={{ height: 56 }}>
+          <div
+            className="rounded-full flex items-center justify-center text-white text-[12px] font-semibold shrink-0"
+            style={{ width: 36, height: 36, backgroundColor: "#1A1A2E" }}
+          >
+            {initials}
+          </div>
+        </div>
+      </td>
+
+      {/* Name 14/600 Ink — P20 */}
+      <td className="py-0" style={{ width: 200, padding: "0 16px" }}>
+        <div className="flex items-center" style={{ height: 56 }}>
+          <span className="text-[14px] font-semibold text-[var(--brand-ink)] truncate">
+            {user.firstName} {user.lastName}
+          </span>
+        </div>
+      </td>
+
+      {/* Qualifikation — P20, P23 */}
+      <td className="py-0" style={{ width: 170, padding: "0 16px" }}>
+        <div className="flex items-center" style={{ height: 56 }}>
+          {renderQualPills(user, qualMap)}
+        </div>
+      </td>
+
+      {/* E-Mail — P20, P24 */}
+      <td className="py-0" style={{ width: "1fr", minWidth: 150, padding: "0 16px" }}>
+        <div className="flex items-center" style={{ height: 56 }}>
+          <div className="flex items-center gap-2 text-[13px] text-gray-700">
+            <Mail className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
+            <span className="truncate">{user.email}</span>
+          </div>
+        </div>
+      </td>
+
+      {/* Mobil — P20, P24 */}
+      <td className="py-0" style={{ width: 150, padding: "0 16px" }}>
+        <div className="flex items-center" style={{ height: 56 }}>
+          {user.mobilePhone ? (
+            <div className="flex items-center gap-2 text-[13px] text-gray-700">
+              <Smartphone className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
+              <span className="truncate">{user.mobilePhone}</span>
             </div>
-            <div
-              className={`absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full ${statusColor} ring-2 ring-white`}
-            />
+          ) : (
+            <span className="text-[13px] text-gray-700">&nbsp;</span>
+          )}
+        </div>
+      </td>
+
+      {/* Standort — P20, P24 */}
+      <td className="py-0" style={{ width: 140, padding: "0 16px" }}>
+        <div className="flex items-center" style={{ height: 56 }}>
+          <div className="flex items-center gap-2 text-[13px] text-gray-700">
+            <MapPin className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
+            <span className="truncate">{getStandortLabel(user)}</span>
           </div>
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-gray-900 dark:text-gray-50 truncate">
-              {user.firstName} {user.lastName}
-            </p>
-            <p className="text-xs text-gray-500">{roleCode}</p>
-          </div>
         </div>
       </td>
 
-      {/* Qualifikations-Pills */}
-      <td className="px-3 py-3">{renderQualPills(user, qualMap)}</td>
-
-      {/* E-Mail */}
-      <td className="px-3 py-3">
-        <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
-          <Mail className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-          <span className="truncate max-w-[160px]">{user.email}</span>
+      {/* Aktion: IconButton chevron-right 36px — P25 */}
+      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
+        <div className="flex items-center justify-center" style={{ height: 56 }}>
+          <button
+            type="button"
+            onClick={() => onEdit(user.id)}
+            className="flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+            style={{ width: 36, height: 36 }}
+            aria-label="Profil öffnen"
+          >
+            <ChevronRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
+          </button>
         </div>
-      </td>
-
-      {/* Mobil */}
-      <td className="px-3 py-3">
-        <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
-          <Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-          <span className="truncate max-w-[140px]">{user.mobilePhone ?? user.phone ?? "-"}</span>
-        </div>
-      </td>
-
-      {/* Standort */}
-      <td className="px-3 py-3">
-        <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
-          <MapPin className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-          <span className="truncate max-w-[120px]">{getStandortLabel(user)}</span>
-        </div>
-      </td>
-
-      {/* Aktion */}
-      <td className="px-3 py-3 text-right">
-        <button
-          type="button"
-          onClick={() => onEdit(user.id)}
-          className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] rounded"
-        >
-          Profil
-        </button>
       </td>
     </tr>
   );
@@ -546,7 +531,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [users, setUsers] = useState<User[]>([]);
   const [staffMembers, setStaffMembers] = useState<(StaffMember & { id: string })[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [qualMap, setQualMap] = useState<Record<string, QualMapping>>(NRW_QUAL_MAP);
+  const [qualMap, setQualMap] = useState<Record<string, QualMapping>>({});
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -634,146 +619,101 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+    <div className="pb-4">
       {inviteOpen && (
         <InviteDialog onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
       )}
 
-      {/* Header — Handoff 7.1.1 */}
-      <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 z-10">
-        <div className="flex items-start justify-between mb-3">
-          <div className="min-w-0">
-            <h1 className="text-h2 font-bold">Mitarbeiter:innen</h1>
-            <p
-              className="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              {totalFiltered} Mitarbeitende in {activeGroupCount} Bereichen
-            </p>
-          </div>
+      {/* Header — P17: Single row: SearchField 320px · count 13px Gray-500 · Einladen */}
+      <div className="flex items-center gap-4 mb-5">
+        <div style={{ width: 320, flexShrink: 0 }}>
+          <Input
+            id="staff-search"
+            type="text"
+            placeholder="Nach Name oder Qualifikation suchen …"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <p className="text-[13px] text-gray-500 whitespace-nowrap">
+          {totalFiltered} Mitarbeitende in {activeGroupCount} Bereichen
+        </p>
+        <div className="ml-auto">
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] active:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2 shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
           >
             <UserPlus className="w-4 h-4" aria-hidden="true" />
             Einladen
           </button>
         </div>
-
-        <Input
-          id="staff-search"
-          type="text"
-          placeholder="Nach Name oder E-Mail suchen..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="mb-2 min-h-[44px]"
-        />
       </div>
 
-      {/* Content — 7.6: aria-live region for screenreader announcements */}
-      <div className="px-4 py-4" aria-live="polite" aria-atomic="true">
+      {/* Content */}
+      <div aria-live="polite" aria-atomic="true">
         {invitedEmails.length > 0 && (
           <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800 mb-4">
             <strong>
               {invitedEmails.length} Einladung{invitedEmails.length > 1 ? "en" : ""} ausstehend
-            </strong>{" "}
+            </strong>
             – E-Mail-Zustellung nach DNS-Konfiguration.
           </div>
         )}
 
         {isLoading ? (
           <div className="text-center py-12">
-            <p className="text-body text-gray-600 dark:text-gray-400">Wird geladen...</p>
+            <p className="text-sm text-gray-500">Wird geladen...</p>
           </div>
         ) : totalFiltered > 0 ? (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {ROLE_GROUPS.map((group) => {
               const items = groupedUsers[group.key];
               if (items.length === 0) return null;
 
               return (
-                <div
-                  key={group.key}
-                  className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
-                >
-                  {/* Group header — Handoff 7.1.3 */}
-                  <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700">
-                    <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400">
-                      {group.label.toUpperCase()}
-                      <span className="ml-0.5 text-[11px] font-bold text-gray-400 dark:text-gray-500">
-                        · {items.length}
-                      </span>
-                    </h3>
-                  </div>
+                <div key={group.key}>
+                  {/* Group label OUTSIDE card — P18: overline 11/700 uppercase 0.12em Gray-500 + counter Gray-400 */}
+                  <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-gray-500">
+                    {group.label}
+                    <span className="ml-0.5 text-[11px] font-bold text-gray-400">
+                      · {items.length}
+                    </span>
+                  </h3>
 
-                  {/* Desktop table — 7.6: aria-live region in parent container; 7.7: native tabIndex on action buttons/inputs for keyboard accessibility */}
-                  <div className="hidden md:block overflow-x-auto">
-                    <table className="min-w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                          <th
-                            scope="col"
-                            className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                          >
-                            Name
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                          >
-                            Qualifikation
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                          >
-                            E-Mail
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                          >
-                            Mobil
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                          >
-                            Standort
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-3 py-2.5 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                          >
-                            Aktion
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {items.map((user) => (
-                          <StaffTableRow
-                            key={user.id}
-                            user={user}
-                            qualMap={qualMap}
-                            onEdit={handleEdit}
-                          />
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  {/* Card — P20: no header row inside */}
+                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                    {/* Desktop table — P19: no thead, P20: grid rows */}
+                    <div className="hidden md:block">
+                      <table className="w-full" style={{ borderCollapse: "collapse" }}>
+                        <tbody>
+                          {items.map((user, idx) => (
+                            <React.Fragment key={user.id}>
+                              {idx > 0 && (
+                                <tr>
+                                  <td colSpan={7} className="px-0 py-0">
+                                    <div className="h-px bg-gray-100 mx-0" />
+                                  </td>
+                                </tr>
+                              )}
+                              <StaffTableRow user={user} qualMap={qualMap} onEdit={handleEdit} />
+                            </React.Fragment>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
 
-                  {/* Mobile cards */}
-                  <div className="md:hidden divide-y divide-gray-100 dark:divide-gray-800">
-                    {items.map((user) => (
-                      <MobileStaffCard
-                        key={user.id}
-                        user={user}
-                        qualMap={qualMap}
-                        onEdit={handleEdit}
-                      />
-                    ))}
+                    {/* Mobile cards */}
+                    <div className="md:hidden divide-y divide-gray-100">
+                      {items.map((user) => (
+                        <MobileStaffCard
+                          key={user.id}
+                          user={user}
+                          qualMap={qualMap}
+                          onEdit={handleEdit}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
               );
@@ -786,7 +726,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             description={
               searchQuery
                 ? "Keine Mitarbeitenden für diese Suche gefunden."
-                : "Fügen Sie Ihren ersten Mitarbeitenden hinzu, um zu starten."
+                : "Füge deine:n erste:n Mitarbeitende:n hinzu, um zu starten."
             }
             action={
               searchQuery
@@ -814,44 +754,44 @@ function MobileStaffCard({
   onEdit: (userId: string) => void;
 }) {
   const initials = getInitials(user.firstName, user.lastName);
-  const statusColor = getStatusColor(user.status);
 
   return (
     <div className="px-4 py-3 flex items-start gap-3">
-      <div className="relative flex-shrink-0">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--brand-ink)] to-[var(--brand-slate)] flex items-center justify-center text-white text-sm font-bold shadow-sm">
+      <div className="shrink-0">
+        <div
+          className="rounded-full flex items-center justify-center text-white text-[12px] font-semibold"
+          style={{ width: 36, height: 36, backgroundColor: "#1A1A2E" }}
+        >
           {initials}
         </div>
-        <div
-          className={`absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full ${statusColor} ring-2 ring-white`}
-        />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
+          <p className="text-[14px] font-semibold text-[var(--brand-ink)]">
             {user.firstName} {user.lastName}
           </p>
           <button
             type="button"
             onClick={() => onEdit(user.id)}
-            className="text-xs text-[var(--brand-ink)] dark:text-gray-400 hover:underline font-medium ml-2"
+            className="flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
+            style={{ width: 36, height: 36 }}
+            aria-label="Profil öffnen"
           >
-            Profil
+            <ChevronRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
           </button>
         </div>
-        <p className="text-xs text-gray-500 mt-0.5">{getRoleShortCode(user.role)}</p>
         <div className="mt-1.5">{renderQualPills(user, qualMap)}</div>
-        <div className="mt-1.5 space-y-1">
-          <div className="flex items-center gap-1 text-xs text-gray-500">
-            <Mail className="w-3 h-3" aria-hidden="true" />
+        <div className="mt-2 space-y-1">
+          <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
+            <Mail className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
             <span className="truncate">{user.email}</span>
           </div>
-          <div className="flex items-center gap-1 text-xs text-gray-500">
-            <Phone className="w-3 h-3" aria-hidden="true" />
-            <span>{user.mobilePhone ?? user.phone ?? "-"}</span>
+          <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
+            <Smartphone className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
+            <span>{user.mobilePhone ?? ""}</span>
           </div>
-          <div className="flex items-center gap-1 text-xs text-gray-500">
-            <MapPin className="w-3 h-3" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
+            <MapPin className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
             <span className="truncate">{getStandortLabel(user)}</span>
           </div>
         </div>
