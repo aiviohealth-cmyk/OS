@@ -4343,7 +4343,7 @@ function MeinPflegedienstContent({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <div className="w-full max-w-[1184px] mx-auto px-8 py-8 space-y-0">
+      <div className="w-full max-w-[1184px] mx-auto px-8 pt-[80px] pb-6 space-y-0">
         <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50 mb-6">
           Mein Pflegedienst
         </h2>
