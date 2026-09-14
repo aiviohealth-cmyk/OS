@@ -588,378 +588,368 @@ const OrgTab = React.forwardRef<
 
   return (
     <form id="org-tab-form" onSubmit={handleSave} className="space-y-0">
-          {/* ─── Sektion: Pflegedienst ─── */}
+      {/* ─── Sektion: Pflegedienst ─── */}
+      <div>
+        <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
-            <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
-              <div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
-                  Pflegedienst
-                </h2>
-                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                  Rechtlicher Name und Institutionskennzeichen. Das Bundesland ist an die Abrechnung
-                  gebunden.
-                </p>
-              </div>
-              <div className="space-y-4" style={{ maxWidth: "560px" }}>
-                <div>
-                  <label
-                    htmlFor="form-name"
-                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                  >
-                    Name <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    id="form-name"
-                    value={form.name}
-                    onChange={(e) => {
-                      set("name", e.target.value);
-                      if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
-                    }}
-                    placeholder="z. B. Ambulanter Pflegedienst Mustermann"
-                    className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
-                  />
-                  {fieldErrors.name && (
-                    <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="form-ik-nummer"
-                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                    >
-                      IK-Nummer <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      id="form-ik-nummer"
-                      value={form.ikNummer}
-                      onChange={(e) => {
-                        setWithIkValidation(e.target.value);
-                        if (fieldErrors.ikNummer)
-                          setFieldErrors({ ...fieldErrors, ikNummer: undefined });
-                      }}
-                      placeholder="123456789"
-                      maxLength={9}
-                      className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
-                    />
-                    <p className="text-xs text-gray-400 mt-1">
-                      9-stelliges Institutionskennzeichen
-                    </p>
-                    {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
-                    {fieldErrors.ikNummer && !ikError && (
-                      <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
-                    )}
-                  </div>
-                  <div>
-                    <p className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                      Bundesland
-                    </p>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        readOnly
-                        value={displayBundesland(tenant?.bundesland)}
-                        className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 text-sm pr-10 focus:outline-none"
-                        aria-label="Bundesland"
-                      />
-                      <Lock
-                        className="absolute right-3 top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-gray-400"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+              Pflegedienst
+            </h2>
+            <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
+              Rechtlicher Name und Institutionskennzeichen. Das Bundesland ist an die Abrechnung
+              gebunden.
+            </p>
           </div>
-
-          {/* Divider */}
-          <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
-
-          {/* ─── Sektion: Kontaktdaten ─── */}
-          <div>
-            <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
-              <div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
-                  Kontaktdaten
-                </h2>
-                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                  Erscheint auf Rechnungen, Verordnungen und im Klient:innen-Portal.
-                </p>
-              </div>
-              <div className="space-y-4" style={{ maxWidth: "560px" }}>
-                <div>
-                  <label
-                    htmlFor="form-strasse-hausnummer"
-                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                  >
-                    Straße & Hausnummer <span className="text-red-600">*</span>
-                  </label>
-                  <AddressAutocomplete
-                    inputId="form-strasse-hausnummer"
-                    value={form.strasseHausnummer}
-                    inputClass="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors"
-                    placeholder="Musterstraße 1"
-                    onChange={(value) => {
-                      set("strasseHausnummer", value);
-                      if (fieldErrors.strasseHausnummer)
-                        setFieldErrors({ ...fieldErrors, strasseHausnummer: undefined });
-                    }}
-                    onSelect={(address) => {
-                      const fullStreet = `${address.street} ${address.houseNumber}`.trim();
-                      setForm((f) => ({
-                        ...f,
-                        strasseHausnummer: fullStreet,
-                        plz: address.postalCode ?? f.plz,
-                        ort: address.city ?? f.ort,
-                      }));
-                    }}
-                  />
-                  {fieldErrors.strasseHausnummer && (
-                    <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
-                  )}
-                </div>
-                <div className="grid grid-cols-[140px_1fr] gap-4">
-                  <div>
-                    <label
-                      htmlFor="form-plz"
-                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                    >
-                      PLZ <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      id="form-plz"
-                      value={form.plz}
-                      onChange={(e) => {
-                        set("plz", e.target.value);
-                        if (fieldErrors.plz) setFieldErrors({ ...fieldErrors, plz: undefined });
-                      }}
-                      placeholder="12345"
-                      maxLength={5}
-                      className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
-                    />
-                    {fieldErrors.plz && (
-                      <p className="text-xs text-red-600 mt-1">{fieldErrors.plz}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="form-ort"
-                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                    >
-                      Ort <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      id="form-ort"
-                      value={form.ort}
-                      onChange={(e) => {
-                        set("ort", e.target.value);
-                        if (fieldErrors.ort) setFieldErrors({ ...fieldErrors, ort: undefined });
-                      }}
-                      placeholder="Musterstadt"
-                      className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
-                    />
-                    {fieldErrors.ort && (
-                      <p className="text-xs text-red-600 mt-1">{fieldErrors.ort}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="form-telefon"
-                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                    >
-                      Telefon
-                    </label>
-                    <div className="relative">
-                      <Phone
-                        className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
-                        aria-hidden="true"
-                      />
-                      <input
-                        id="form-telefon"
-                        type="tel"
-                        value={form.telefon}
-                        onChange={(e) => set("telefon", e.target.value)}
-                        placeholder="+49 221 123456"
-                        className="w-full pl-9 pr-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="form-email"
-                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                    >
-                      E-Mail
-                    </label>
-                    <div className="relative">
-                      <Mail
-                        className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
-                        aria-hidden="true"
-                      />
-                      <input
-                        id="form-email"
-                        type="email"
-                        value={form.email}
-                        onChange={(e) => handleEmailChange(e.target.value)}
-                        placeholder="kontakt@pflegedienst.de"
-                        className={`w-full pl-9 pr-3 h-9 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm ${
-                          emailError
-                            ? "border-2 border-red-500"
-                            : "border border-gray-300 dark:border-gray-600"
-                        }`}
-                      />
-                      {emailError && <p className="text-xs text-red-600 mt-1">{emailError}</p>}
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div className="space-y-4" style={{ maxWidth: "560px" }}>
+            <div>
+              <label
+                htmlFor="form-name"
+                className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
+                Name <span className="text-red-600">*</span>
+              </label>
+              <input
+                id="form-name"
+                value={form.name}
+                onChange={(e) => {
+                  set("name", e.target.value);
+                  if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
+                }}
+                placeholder="z. B. Ambulanter Pflegedienst Mustermann"
+                className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+              />
+              {fieldErrors.name && <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>}
             </div>
-          </div>
-
-          {/* Divider */}
-          <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
-
-          {/* ─── Sektion: Logo ─── */}
-          <div>
-            <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
-                  Logo
-                </h2>
-                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                  PNG, JPG, SVG — max. 5 MB. Quadratisch oder Querformat.
-                </p>
-              </div>
-              <div style={{ maxWidth: "560px" }}>
-                <div
-                  className={`rounded-lg border-2 border-dashed p-4 transition-colors ${
-                    logoDragging
-                      ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
-                      : "border-gray-300 dark:border-gray-600"
-                  }`}
-                  onDragEnter={handleDragEnter}
-                  onDragLeave={handleDragLeave}
-                  onDragOver={handleDragOver}
-                  onDrop={handleDrop}
+                <label
+                  htmlFor="form-ik-nummer"
+                  className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                 >
-                  <div className="flex items-start gap-4">
-                    {hasLogo && !logoImgFailed ? (
-                      <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden shrink-0">
-                        <img
-                          src={form.logoUrl}
-                          alt="Logo-Vorschau"
-                          className="max-w-full max-h-full object-contain"
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center shrink-0">
-                        <ImageIcon className="w-6 h-6 text-gray-400" aria-hidden="true" />
-                      </div>
-                    )}
-
-                    <div className="flex-1">
-                      {!hasLogo && (
-                        <p className="text-sm text-gray-500 mb-3">Noch kein Logo hinterlegt</p>
-                      )}
-
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => fileInputRef.current?.click()}
-                          disabled={logoUploading}
-                        >
-                          <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                          Logo hochladen
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleRemoveLogo}
-                          disabled={!hasLogo}
-                        >
-                          Entfernen
-                        </Button>
-                      </div>
-
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/png,image/jpeg,image/svg+xml"
-                        onChange={handleLogoFileChange}
-                        disabled={logoUploading}
-                        className="hidden"
-                      />
-                    </div>
-                  </div>
-
-                  {logoUploading && <p className="text-sm text-gray-500 mt-3">Wird hochgeladen…</p>}
-                  {logoUploadError && (
-                    <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30 mt-3">
-                      <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
-                      <p className="text-sm text-red-700 dark:text-red-300">{logoUploadError}</p>
-                    </div>
-                  )}
+                  IK-Nummer <span className="text-red-600">*</span>
+                </label>
+                <input
+                  id="form-ik-nummer"
+                  value={form.ikNummer}
+                  onChange={(e) => {
+                    setWithIkValidation(e.target.value);
+                    if (fieldErrors.ikNummer)
+                      setFieldErrors({ ...fieldErrors, ikNummer: undefined });
+                  }}
+                  placeholder="123456789"
+                  maxLength={9}
+                  className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                />
+                <p className="text-xs text-gray-400 mt-1">9-stelliges Institutionskennzeichen</p>
+                {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
+                {fieldErrors.ikNummer && !ikError && (
+                  <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
+                )}
+              </div>
+              <div>
+                <p className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  Bundesland
+                </p>
+                <div className="relative">
+                  <input
+                    type="text"
+                    readOnly
+                    value={displayBundesland(tenant?.bundesland)}
+                    className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 text-sm pr-10 focus:outline-none"
+                    aria-label="Bundesland"
+                  />
+                  <Lock
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-gray-400"
+                    aria-hidden="true"
+                  />
                 </div>
+                <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
               </div>
             </div>
-          </div>
-
-          {/* Divider */}
-          <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
-
-          {/* ─── Sektion: Datenschutz ─── */}
-          <div>
-            <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
-              <div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
-                  Datenschutz
-                </h2>
-                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                  Angaben zur datenschutzrechtlichen Verantwortung Ihres Pflegedienstes.
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-4" style={{ maxWidth: "560px" }}>
-                <div>
-                  <label
-                    htmlFor="form-dsb-name"
-                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                  >
-                    Datenschutzbeauftragte(r) – Name
-                  </label>
-                  <input
-                    id="form-dsb-name"
-                    value={form.datenschutzbeauftragterName}
-                    onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
-                    placeholder="Max Mustermann"
-                    className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="form-dsb-email"
-                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                  >
-                    Datenschutzbeauftragte(r) – E-Mail
-                  </label>
-                  <input
-                    id="form-dsb-email"
-                    type="email"
-                    value={form.datenschutzbeauftragterEmail}
-                    onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
-                    placeholder="dsb@pflegedienst.de"
-                    className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
-                  />
-                </div>
-              </div>
           </div>
         </div>
+      </div>
+
+      {/* Divider */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
+
+      {/* ─── Sektion: Kontaktdaten ─── */}
+      <div>
+        <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+              Kontaktdaten
+            </h2>
+            <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
+              Erscheint auf Rechnungen, Verordnungen und im Klient:innen-Portal.
+            </p>
+          </div>
+          <div className="space-y-4" style={{ maxWidth: "560px" }}>
+            <div>
+              <label
+                htmlFor="form-strasse-hausnummer"
+                className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
+                Straße & Hausnummer <span className="text-red-600">*</span>
+              </label>
+              <AddressAutocomplete
+                inputId="form-strasse-hausnummer"
+                value={form.strasseHausnummer}
+                inputClass="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors"
+                placeholder="Musterstraße 1"
+                onChange={(value) => {
+                  set("strasseHausnummer", value);
+                  if (fieldErrors.strasseHausnummer)
+                    setFieldErrors({ ...fieldErrors, strasseHausnummer: undefined });
+                }}
+                onSelect={(address) => {
+                  const fullStreet = `${address.street} ${address.houseNumber}`.trim();
+                  setForm((f) => ({
+                    ...f,
+                    strasseHausnummer: fullStreet,
+                    plz: address.postalCode ?? f.plz,
+                    ort: address.city ?? f.ort,
+                  }));
+                }}
+              />
+              {fieldErrors.strasseHausnummer && (
+                <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
+              )}
+            </div>
+            <div className="grid grid-cols-[140px_1fr] gap-4">
+              <div>
+                <label
+                  htmlFor="form-plz"
+                  className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                >
+                  PLZ <span className="text-red-600">*</span>
+                </label>
+                <input
+                  id="form-plz"
+                  value={form.plz}
+                  onChange={(e) => {
+                    set("plz", e.target.value);
+                    if (fieldErrors.plz) setFieldErrors({ ...fieldErrors, plz: undefined });
+                  }}
+                  placeholder="12345"
+                  maxLength={5}
+                  className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                />
+                {fieldErrors.plz && <p className="text-xs text-red-600 mt-1">{fieldErrors.plz}</p>}
+              </div>
+              <div>
+                <label
+                  htmlFor="form-ort"
+                  className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                >
+                  Ort <span className="text-red-600">*</span>
+                </label>
+                <input
+                  id="form-ort"
+                  value={form.ort}
+                  onChange={(e) => {
+                    set("ort", e.target.value);
+                    if (fieldErrors.ort) setFieldErrors({ ...fieldErrors, ort: undefined });
+                  }}
+                  placeholder="Musterstadt"
+                  className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                />
+                {fieldErrors.ort && <p className="text-xs text-red-600 mt-1">{fieldErrors.ort}</p>}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="form-telefon"
+                  className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                >
+                  Telefon
+                </label>
+                <div className="relative">
+                  <Phone
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="form-telefon"
+                    type="tel"
+                    value={form.telefon}
+                    onChange={(e) => set("telefon", e.target.value)}
+                    placeholder="+49 221 123456"
+                    className="w-full pl-9 pr-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="form-email"
+                  className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                >
+                  E-Mail
+                </label>
+                <div className="relative">
+                  <Mail
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="form-email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => handleEmailChange(e.target.value)}
+                    placeholder="kontakt@pflegedienst.de"
+                    className={`w-full pl-9 pr-3 h-9 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm ${
+                      emailError
+                        ? "border-2 border-red-500"
+                        : "border border-gray-300 dark:border-gray-600"
+                    }`}
+                  />
+                  {emailError && <p className="text-xs text-red-600 mt-1">{emailError}</p>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
+
+      {/* ─── Sektion: Logo ─── */}
+      <div>
+        <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">Logo</h2>
+            <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
+              PNG, JPG, SVG — max. 5 MB. Quadratisch oder Querformat.
+            </p>
+          </div>
+          <div style={{ maxWidth: "560px" }}>
+            <div
+              className={`rounded-lg border-2 border-dashed p-4 transition-colors ${
+                logoDragging
+                  ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
+                  : "border-gray-300 dark:border-gray-600"
+              }`}
+              onDragEnter={handleDragEnter}
+              onDragLeave={handleDragLeave}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+            >
+              <div className="flex items-start gap-4">
+                {hasLogo && !logoImgFailed ? (
+                  <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden shrink-0">
+                    <img
+                      src={form.logoUrl}
+                      alt="Logo-Vorschau"
+                      className="max-w-full max-h-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center shrink-0">
+                    <ImageIcon className="w-6 h-6 text-gray-400" aria-hidden="true" />
+                  </div>
+                )}
+
+                <div className="flex-1">
+                  {!hasLogo && (
+                    <p className="text-sm text-gray-500 mb-3">Noch kein Logo hinterlegt</p>
+                  )}
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={logoUploading}
+                    >
+                      <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                      Logo hochladen
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleRemoveLogo}
+                      disabled={!hasLogo}
+                    >
+                      Entfernen
+                    </Button>
+                  </div>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/svg+xml"
+                    onChange={handleLogoFileChange}
+                    disabled={logoUploading}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+
+              {logoUploading && <p className="text-sm text-gray-500 mt-3">Wird hochgeladen…</p>}
+              {logoUploadError && (
+                <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30 mt-3">
+                  <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
+                  <p className="text-sm text-red-700 dark:text-red-300">{logoUploadError}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
+
+      {/* ─── Sektion: Datenschutz ─── */}
+      <div>
+        <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+              Datenschutz
+            </h2>
+            <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
+              Angaben zur datenschutzrechtlichen Verantwortung Ihres Pflegedienstes.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-4" style={{ maxWidth: "560px" }}>
+            <div>
+              <label
+                htmlFor="form-dsb-name"
+                className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
+                Datenschutzbeauftragte(r) – Name
+              </label>
+              <input
+                id="form-dsb-name"
+                value={form.datenschutzbeauftragterName}
+                onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
+                placeholder="Max Mustermann"
+                className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="form-dsb-email"
+                className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
+                Datenschutzbeauftragte(r) – E-Mail
+              </label>
+              <input
+                id="form-dsb-email"
+                type="email"
+                value={form.datenschutzbeauftragterEmail}
+                onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
+                placeholder="dsb@pflegedienst.de"
+                className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
 
       {error && (
         <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30 mt-4">
