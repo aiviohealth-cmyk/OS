@@ -60,7 +60,7 @@ async function seedDienstplanungDemo(overrideTenantId?: string) {
       id: TENANT_ID,
       name: "Sonnenschein Pflegedienst (Demo)",
       slug: "sonnenschein-demo",
-      bundesland: "NRW",
+      bundesland: "NW",
     })
     .onConflictDoNothing();
   console.log("✅ Demo tenant ready");
