@@ -130,9 +130,9 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab", () => {
         const diffCtx = diffCanvas.getContext("2d")!;
         const diffImgData = diffCtx.createImageData(w, h);
 
-        const md = mockupData.data;
-        const sd = screenshotData.data;
-        const dd = diffImgData.data;
+        const md = mockupData.data!;
+        const sd = screenshotData.data!;
+        const dd = diffImgData.data!;
 
         for (let i = 0; i < md.length; i += 4) {
           const rDiff = Math.abs(md[i] - sd[i]) / 255;
@@ -184,7 +184,7 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab", () => {
     // Attach diff image as test artifact for manual inspection in the HTML report
     await test.info().attach("mockup-diff-output", {
       contentType: "image/png",
-      body: Buffer.from(result.diffImageBase64, "base64"),
+      body: Buffer.from(result.diffImageBase64 ?? "", "base64"),
     });
 
     console.log(
