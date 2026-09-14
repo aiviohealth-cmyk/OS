@@ -974,8 +974,8 @@ const OrgTab = React.forwardRef<
         </div>
       </div>
     </form>
-  }
-);
+  );
+});
 
 // ─── Unsaved Changes Modal ───────────────────────────────────────────────────
 
@@ -4359,20 +4359,20 @@ function MeinPflegedienstContent({
           <TabBar active={activeTab} onChange={handleTabChange} />
 
           <div className="p-6">
-      {activeTab === "organisation" &&
-            (loadingTenant ? (
-              <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
-            ) : (
-              <OrgTab
-                ref={orgFormRef}
-                tenant={tenant}
-                onSaved={setToast}
-                onTenantUpdate={(updatedTenant) => {
-                  setTenant(updatedTenant);
-                }}
-                onDirtyChange={handleOrgDirtyChange}
-              />
-            ))}
+            {activeTab === "organisation" &&
+              (loadingTenant ? (
+                <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
+              ) : (
+                <OrgTab
+                  ref={orgFormRef}
+                  tenant={tenant}
+                  onSaved={setToast}
+                  onTenantUpdate={(updatedTenant) => {
+                    setTenant(updatedTenant);
+                  }}
+                  onDirtyChange={handleOrgDirtyChange}
+                />
+              ))}
             {activeTab === "leistungen" && (
               <LeistungenTab onSaved={setToast} selectedTenantId={selectedTenantId} />
             )}
@@ -4382,7 +4382,9 @@ function MeinPflegedienstContent({
             {activeTab === "mitarbeiter" && (
               <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
             )}
-            {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
+            {activeTab === "ti-abrechnung" && (
+              <TiAbrechnungTab tenant={tenant} onSaved={setToast} />
+            )}
             {activeTab === "vollkostensaetze" && (
               <QualifikationskatalogTab
                 onSaved={setToast}
@@ -4396,38 +4398,41 @@ function MeinPflegedienstContent({
           </div>
         </div>
 
-      {toast && <Toast message={toast} onDone={clearToast} />}
+        {toast && <Toast message={toast} onDone={clearToast} />}
 
-      {/* Save Bar */}
-      <div
-        className={`fixed bottom-0 left-0 right-0 z-40 h-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 transition-all duration-200 ${
-          saveBarVisible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
-        }`}
-      >
-        <div className="w-full max-w-[1184px] mx-auto px-8 h-full flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
-            <span className="text-sm text-gray-600 dark:text-gray-400">
-              Ungespeicherte Änderungen in {dirtyFieldCount} {dirtyFieldCount === 1 ? "Feld" : "Feldern"}
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button type="button" variant="secondary" size="sm" onClick={handleSaveBarDiscard}>
-              Verwerfen
-            </Button>
-            <Button type="button" variant="primary" size="sm" onClick={handleSaveBarSave}>
-              Speichern
-            </Button>
+        {/* Save Bar */}
+        <div
+          className={`fixed bottom-0 left-0 right-0 z-40 h-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 transition-all duration-200 ${
+            saveBarVisible
+              ? "translate-y-0 opacity-100"
+              : "translate-y-full opacity-0 pointer-events-none"
+          }`}
+        >
+          <div className="w-full max-w-[1184px] mx-auto px-8 h-full flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
+              <span className="text-sm text-gray-600 dark:text-gray-400">
+                Ungespeicherte Änderungen in {dirtyFieldCount}{" "}
+                {dirtyFieldCount === 1 ? "Feld" : "Feldern"}
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button type="button" variant="secondary" size="sm" onClick={handleSaveBarDiscard}>
+                Verwerfen
+              </Button>
+              <Button type="button" variant="primary" size="sm" onClick={handleSaveBarSave}>
+                Speichern
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <UnsavedChangesModal
-        isOpen={showUnsavedModal}
-        onConfirm={handleConfirmLeave}
-        onCancel={handleCancelLeave}
-      />
-    </div>
+        <UnsavedChangesModal
+          isOpen={showUnsavedModal}
+          onConfirm={handleConfirmLeave}
+          onCancel={handleCancelLeave}
+        />
+      </div>
     </div>
   );
 }
