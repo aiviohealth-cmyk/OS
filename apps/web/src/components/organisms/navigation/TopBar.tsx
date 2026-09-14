@@ -75,7 +75,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
                   aria-hidden="true"
                 />
               </button>
-              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--brand-ink)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                 5
               </span>
             </div>
