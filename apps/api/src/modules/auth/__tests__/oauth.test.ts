@@ -3,7 +3,7 @@ import { db, tenants, users, eq } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import Fastify from "fastify";
 import jwt from "@fastify/jwt";
-import { registerOAuthRoutes } from "../routes/oauth.js";
+import { registerOAuthRoutes, buildAppleClientSecret } from "../routes/oauth.js";
 import { AuthService } from "../services/auth.js";
 import { OAuthService } from "../services/oauth.service.js";
 
@@ -271,6 +271,80 @@ describe("OAuthService", () => {
     });
   });
 
+  describe("Apple Sign-In client_secret (ES256 JWT)", () => {
+    const APPLE_TEAM_ID = "TEAM123456";
+    const APPLE_KEY_ID = "ABC123DEFG";
+    const APPLE_CLIENT_ID = "com.example.service";
+    const APPLE_PRIVATE_KEY = `-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgtmB6CRZa2k49Xes/
+fpPiflLTL7Yfb+G8wd9huWtPjWShRANCAASMKAk4AqroXaaBagmqqx1YYJFpZMly
+XBu46EwXlIXAG7cr6GsSeteAXnqygrUl1dIoGyq7m90Eu67l4KObFcWv
+-----END PRIVATE KEY-----`;
+
+    it("should build a valid ES256 JWT client_secret for Apple", () => {
+      process.env["APPLE_TEAM_ID"] = APPLE_TEAM_ID;
+      process.env["APPLE_KEY_ID"] = APPLE_KEY_ID;
+      process.env["APPLE_CLIENT_ID"] = APPLE_CLIENT_ID;
+      process.env["APPLE_PRIVATE_KEY"] = APPLE_PRIVATE_KEY;
+
+      const clientSecret = buildAppleClientSecret();
+
+      const parts = clientSecret.split(".");
+      expect(parts).toHaveLength(3);
+
+      // Decode header
+      const header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf-8"));
+      expect(header.alg).toBe("ES256");
+      expect(header.kid).toBe(APPLE_KEY_ID);
+      expect(header.typ).toBe("JWT");
+
+      // Decode payload
+      const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf-8"));
+      expect(payload.iss).toBe(APPLE_TEAM_ID);
+      expect(payload.sub).toBe(APPLE_CLIENT_ID);
+      expect(payload.aud).toBe("https://appleid.apple.com");
+      expect(payload.iat).toBeDefined();
+      expect(payload.exp).toBeDefined();
+
+      // exp must be <= 6 months from iat
+      const maxExpiry = payload.iat + 86400 * 180;
+      expect(payload.exp).toBeLessThanOrEqual(maxExpiry);
+      expect(payload.exp).toBeGreaterThan(payload.iat);
+
+      // Verify signature using public key
+      const publicKey = createPublicKeyForTest();
+      const isValid = verifySignature(`${parts[0]}.${parts[1]}`, parts[2], publicKey);
+      expect(isValid).toBe(true);
+    });
+
+    it("should throw if Apple env vars are missing", () => {
+      // biome-ignore lint/performance/noDelete: delete is intentional — process.env.X = undefined sets the string "undefined" (truthy), which breaks the intended falsy check.
+      delete process.env["APPLE_TEAM_ID"];
+      // biome-ignore lint/performance/noDelete: see above.
+      delete process.env["APPLE_KEY_ID"];
+      // biome-ignore lint/performance/noDelete: see above.
+      delete process.env["APPLE_CLIENT_ID"];
+      // biome-ignore lint/performance/noDelete: see above.
+      delete process.env["APPLE_PRIVATE_KEY"];
+
+      expect(() => buildAppleClientSecret()).toThrow(/Apple Sign-In misconfigured/);
+    });
+
+    it("should regenerate a different JWT on each call (different iat)", async () => {
+      process.env["APPLE_TEAM_ID"] = APPLE_TEAM_ID;
+      process.env["APPLE_KEY_ID"] = APPLE_KEY_ID;
+      process.env["APPLE_CLIENT_ID"] = APPLE_CLIENT_ID;
+      process.env["APPLE_PRIVATE_KEY"] = APPLE_PRIVATE_KEY;
+
+      const s1 = buildAppleClientSecret();
+      // Must wait at least 1 second for different iat
+      await new Promise((r) => setTimeout(r, 1100));
+      const s2 = buildAppleClientSecret();
+
+      expect(s1).not.toBe(s2);
+    });
+  });
+
   describe("OAuth route integration", () => {
     it("should complete registration with a real UUID pendingId", async () => {
       const app = Fastify({ logger: false });
@@ -344,4 +418,31 @@ function validateModuleLink(moduleLink: string | undefined): string | undefined 
     throw new Error(`Invalid module link: ${moduleLink}`);
   }
   return moduleLink;
+}
+
+// --- Apple Sign-In test helpers ---
+
+function createPublicKeyForTest() {
+  const publicKeyPem = [
+    "-----BEGIN PUBLIC KEY-----",
+    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjCgJOAKq6F2mgWoJqqsdWGCRaWTJ",
+    "clwbuOhMF5SFwBu3K+hrEnrXgF56soK1JdXSKBsqu5vdBLuu5eCjmxXFrw==",
+    "-----END PUBLIC KEY-----",
+  ].join("\n");
+  const { createPublicKey } = require("node:crypto");
+  return createPublicKey({ key: publicKeyPem, format: "pem", type: "spki" }).export({
+    format: "der",
+    type: "spki",
+  });
+}
+
+function verifySignature(data: string, signatureB64: string, publicKeyDer: Buffer): boolean {
+  const { createPublicKey, verify: vrfy } = require("node:crypto");
+  const publicKey = createPublicKey({ key: publicKeyDer, format: "der", type: "spki" });
+  return vrfy(
+    null,
+    Buffer.from(data, "utf-8"),
+    { key: publicKey, dsaEncoding: "ieee-p1363" },
+    Buffer.from(signatureB64, "base64url")
+  );
 }
