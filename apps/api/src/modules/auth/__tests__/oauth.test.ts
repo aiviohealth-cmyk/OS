@@ -318,10 +318,14 @@ XBu46EwXlIXAG7cr6GsSeteAXnqygrUl1dIoGyq7m90Eu67l4KObFcWv
     });
 
     it("should throw if Apple env vars are missing", () => {
-      process.env["APPLE_TEAM_ID"] = undefined;
-      process.env["APPLE_KEY_ID"] = undefined;
-      process.env["APPLE_CLIENT_ID"] = undefined;
-      process.env["APPLE_PRIVATE_KEY"] = undefined;
+      // biome-ignore lint/performance/noDelete: delete is intentional — process.env.X = undefined sets the string "undefined" (truthy), which breaks the intended falsy check.
+      delete process.env["APPLE_TEAM_ID"];
+      // biome-ignore lint/performance/noDelete: see above.
+      delete process.env["APPLE_KEY_ID"];
+      // biome-ignore lint/performance/noDelete: see above.
+      delete process.env["APPLE_CLIENT_ID"];
+      // biome-ignore lint/performance/noDelete: see above.
+      delete process.env["APPLE_PRIVATE_KEY"];
 
       expect(() => buildAppleClientSecret()).toThrow(/Apple Sign-In misconfigured/);
     });
