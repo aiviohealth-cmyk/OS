@@ -1,9 +1,9 @@
-import { createPrivateKey, randomBytes, scryptSync, sign } from "node:crypto";
+import { randomBytes, scryptSync } from "node:crypto";
 import { db, tenants, users, eq } from "@orai/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import Fastify from "fastify";
 import jwt from "@fastify/jwt";
-import { registerOAuthRoutes } from "../routes/oauth.js";
+import { registerOAuthRoutes, buildAppleClientSecret } from "../routes/oauth.js";
 import { AuthService } from "../services/auth.js";
 import { OAuthService } from "../services/oauth.service.js";
 
@@ -421,46 +421,6 @@ function validateModuleLink(moduleLink: string | undefined): string | undefined 
 }
 
 // --- Apple Sign-In test helpers ---
-
-// Re-export buildAppleClientSecret for testing
-function buildAppleClientSecret(): string {
-  const teamId = process.env["APPLE_TEAM_ID"];
-  const keyId = process.env["APPLE_KEY_ID"];
-  const clientId = process.env["APPLE_CLIENT_ID"];
-  const privateKeyPem = process.env["APPLE_PRIVATE_KEY"];
-
-  if (!teamId || !keyId || !clientId || !privateKeyPem) {
-    const missing = ["APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CLIENT_ID", "APPLE_PRIVATE_KEY"]
-      .filter((k) => !process.env[k])
-      .join(", ");
-    throw new Error(`Apple Sign-In misconfigured: missing ${missing}`);
-  }
-
-  const header = { alg: "ES256", kid: keyId, typ: "JWT" };
-  const now = Math.floor(Date.now() / 1000);
-  const payload = {
-    iss: teamId,
-    iat: now,
-    exp: now + 86400 * 180,
-    aud: "https://appleid.apple.com",
-    sub: clientId,
-  };
-
-  const headerB64 = Buffer.from(JSON.stringify(header)).toString("base64url");
-  const payloadB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signingInput = `${headerB64}.${payloadB64}`;
-
-  const privateKey = createPrivateKey({
-    key: privateKeyPem,
-    format: "pem",
-    type: "pkcs8",
-  });
-
-  const signature = sign(null, Buffer.from(signingInput, "utf-8"), privateKey);
-  const signatureB64 = signature.toString("base64url");
-
-  return `${signingInput}.${signatureB64}`;
-}
 
 function createPublicKeyForTest() {
   const publicKeyPem = [
