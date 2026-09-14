@@ -3,7 +3,17 @@
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { type User, getUsers } from "@/lib/api/users";
 import { type StaffMember, getStaffList, getCatalogQualifications } from "@/lib/api/staff";
-import { Users, Search, AlertTriangle, Mail, Smartphone, MapPin, UserPlus, X, ChevronRight } from "lucide-react";
+import {
+  Users,
+  Search,
+  AlertTriangle,
+  Mail,
+  Smartphone,
+  MapPin,
+  UserPlus,
+  X,
+  ChevronRight,
+} from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
@@ -46,8 +56,6 @@ interface QualMapping {
   code: string;
   label: string;
 }
-
-
 
 async function loadNRWQualifications(): Promise<Record<string, QualMapping>> {
   try {
@@ -103,8 +111,10 @@ function renderQualPills(user: User, qualMap: Record<string, QualMapping>): Reac
         );
       })}
       {remaining > 0 && (
-        <span className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none bg-gray-200 text-gray-500"
-          style={{ height: 22 }}>
+        <span
+          className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none bg-gray-200 text-gray-500"
+          style={{ height: 22 }}
+        >
           +{remaining}
         </span>
       )}
@@ -117,7 +127,7 @@ function renderQualPills(user: User, qualMap: Record<string, QualMapping>): Reac
 function getInitials(firstName?: string, lastName?: string): string {
   const f = firstName?.[0] ?? "";
   const l = lastName?.[0] ?? "";
-  const m = (firstName?.[1] ?? "");
+  const m = firstName?.[1] ?? "";
   return `${f}${m}${l}`.toUpperCase().slice(0, 3);
 }
 
@@ -686,11 +696,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                                   </td>
                                 </tr>
                               )}
-                              <StaffTableRow
-                                user={user}
-                                qualMap={qualMap}
-                                onEdit={handleEdit}
-                              />
+                              <StaffTableRow user={user} qualMap={qualMap} onEdit={handleEdit} />
                             </React.Fragment>
                           ))}
                         </tbody>

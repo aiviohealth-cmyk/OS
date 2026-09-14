@@ -974,8 +974,8 @@ const OrgTab = React.forwardRef<
         </div>
       </div>
     </form>
-  );
-}
+  }
+);
 
 // ─── Unsaved Changes Modal ───────────────────────────────────────────────────
 
