@@ -12,9 +12,9 @@ import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { apiClient } from "@/lib/api/client";
 import { getCatalogQualifications } from "@/lib/api/staff";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
-import { ImageOff, Lock, AlertTriangle } from "lucide-react";
+import { Lock, AlertTriangle, Phone, Mail, ImageIcon, Upload } from "lucide-react";
 import { useTenant } from "@/contexts/TenantContext";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -193,61 +193,6 @@ function displayBundesland(value: string | null | undefined): string {
 
 // ─── Logo Preview with Fallback ─────────────────────────────────────────────
 
-interface LogoInfo {
-  url: string;
-  fileName: string;
-  fileSizeKb: number;
-}
-
-function LogoPreviewSection({
-  form,
-  imgFailed,
-}: {
-  form: { logoUrl: string; logoFileName?: string; logoFileSizeKb?: number };
-  imgFailed: boolean;
-}) {
-  if (!form.logoUrl) {
-    return (
-      <div className="flex items-center gap-3 p-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[var(--surface-overlay)]">
-        <ImageOff className="w-5 h-5 text-gray-400 shrink-0" aria-hidden="true" />
-        <p className="text-sm text-gray-500 dark:text-gray-400">Noch kein Logo hinterlegt</p>
-      </div>
-    );
-  }
-
-  if (imgFailed) {
-    return (
-      <div className="flex items-center gap-3 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30">
-        <AlertTriangle className="w-5 h-5 text-red-500 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="text-sm font-medium text-red-800 dark:text-red-200">
-            Logo konnte nicht geladen werden
-          </p>
-          <p className="text-xs text-red-600 dark:text-red-400">
-            Bitte erneut hochladen oder Datei prüfen.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center gap-4">
-      <img
-        src={form.logoUrl}
-        alt="Logo-Vorschau"
-        className="h-16 w-auto object-contain rounded border border-gray-200 dark:border-gray-700 p-1"
-      />
-      {form.logoFileName && (
-        <div className="text-sm text-gray-600 dark:text-gray-400">
-          <p className="font-medium">{form.logoFileName}</p>
-          <p className="text-xs text-gray-400">{form.logoFileSizeKb} KB</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── Toast ───────────────────────────────────────────────────────────────────
 
 function Toast({ message, onDone }: { message: string; onDone: () => void }) {
@@ -340,17 +285,15 @@ function countDirtyFields(
   return count;
 }
 
-function OrgTab({
-  tenant,
-  onSaved,
-  onTenantUpdate,
-  onDirtyChange,
-}: {
-  tenant: TenantData | null;
-  onSaved: (msg: string) => void;
-  onTenantUpdate: (updatedTenant: TenantData) => void;
-  onDirtyChange: (dirty: boolean) => void;
-}) {
+const OrgTab = React.forwardRef<
+  { handleSave: () => void; handleReset: () => void },
+  {
+    tenant: TenantData | null;
+    onSaved: (msg: string) => void;
+    onTenantUpdate: (updatedTenant: TenantData) => void;
+    onDirtyChange: (dirty: boolean, count: number) => void;
+  }
+>(function OrgTab({ tenant, onSaved, onTenantUpdate, onDirtyChange }, ref) {
   const cfg = tenant?.config;
   const split = splitPlzOrt(cfg?.plzOrt);
   const [form, setForm] = useState({
@@ -375,6 +318,7 @@ function OrgTab({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ikError, setIkError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
@@ -422,8 +366,8 @@ function OrgTab({
   );
 
   useEffect(() => {
-    onDirtyChange(isDirty);
-  }, [isDirty, onDirtyChange]);
+    onDirtyChange(isDirty, dirtyFieldCount);
+  }, [isDirty, dirtyFieldCount, onDirtyChange]);
 
   useEffect(() => {
     if (tenant) {
@@ -505,16 +449,25 @@ function OrgTab({
     setLogoImgFailed(false);
   }
 
-  function handleUndoLogo() {
+  function handleReset() {
     if (!initialSnapshot) return;
-    setForm((f) => ({
-      ...f,
-      logoUrl: initialSnapshot.logoUrl,
-      logoFileName: initialSnapshot.logoFileName,
-      logoFileSizeKb: initialSnapshot.logoFileSizeKb,
-    }));
+    setForm({ ...initialSnapshot });
+    setIkError(null);
+    setEmailError(null);
+    setFieldErrors({});
+    setError(null);
     setLogoImgFailed(false);
   }
+
+  function handleExternalSave() {
+    const formEl = document.getElementById("org-tab-form") as HTMLFormElement | null;
+    formEl?.requestSubmit();
+  }
+
+  React.useImperativeHandle(ref, () => ({
+    handleSave: handleExternalSave,
+    handleReset,
+  }));
 
   // Drag & drop handlers
   function handleDragEnter(e: React.DragEvent) {
@@ -561,9 +514,23 @@ function OrgTab({
     setIkError(err);
   }
 
+  function validateEmail(value: string): string | null {
+    if (!value) return null;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return "Bitte eine gültige E-Mail-Adresse eingeben.";
+    }
+    return null;
+  }
+
+  function handleEmailChange(value: string) {
+    setForm((f) => ({ ...f, email: value }));
+    const err = validateEmail(value);
+    setEmailError(err);
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (ikError) return;
+    if (ikError || emailError) return;
 
     const errors: Record<string, string | undefined> = {};
     if (!form.name) errors.name = "Dieses Feld ist erforderlich";
@@ -617,32 +584,34 @@ function OrgTab({
     }
   }
 
-  const logoHasChanged = initialSnapshot && form.logoUrl !== initialSnapshot.logoUrl;
+  const hasLogo = !!form.logoUrl;
 
   return (
-    <form onSubmit={handleSave}>
-      <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
-        {/* ─── Sektion: Pflegedienst ─── */}
-        <div className="border-b border-gray-200 dark:border-gray-700">
-          <div className="px-4 md:px-6 pt-5 pb-4">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
-              Pflegedienst
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6">
+    <form id="org-tab-form" onSubmit={handleSave} className="space-y-0">
+      {/* Single white card */}
+      <div className="rounded-[10px] border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
+        <div className="px-6 py-6 space-y-0">
+          {/* ─── Sektion: Pflegedienst ─── */}
+          <div>
+            <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
               <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Rechtlicher Name und Institutionskennzeichen Ihres Pflegedienstes.
+                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+                  Pflegedienst
+                </h2>
+                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                  Rechtlicher Name und Institutionskennzeichen. Das Bundesland ist an die Abrechnung
+                  gebunden.
                 </p>
               </div>
-              <div className="space-y-4">
-                <div className="space-y-1">
+              <div className="space-y-4" style={{ maxWidth: "560px" }}>
+                <div>
                   <label
                     htmlFor="form-name"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                   >
                     Name <span className="text-red-600">*</span>
                   </label>
-                  <Input
+                  <input
                     id="form-name"
                     value={form.name}
                     onChange={(e) => {
@@ -650,20 +619,21 @@ function OrgTab({
                       if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
                     }}
                     placeholder="z. B. Ambulanter Pflegedienst Mustermann"
+                    className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
                   />
                   {fieldErrors.name && (
                     <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>
                   )}
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
                     <label
                       htmlFor="form-ik-nummer"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                     >
                       IK-Nummer <span className="text-red-600">*</span>
                     </label>
-                    <Input
+                    <input
                       id="form-ik-nummer"
                       value={form.ikNummer}
                       onChange={(e) => {
@@ -673,59 +643,66 @@ function OrgTab({
                       }}
                       placeholder="123456789"
                       maxLength={9}
+                      className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
                     />
+                    <p className="text-xs text-gray-400 mt-1">
+                      9-stelliges Institutionskennzeichen
+                    </p>
                     {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
                     {fieldErrors.ikNummer && !ikError && (
                       <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
                     )}
                   </div>
-                  <div className="space-y-1">
-                    <p className="text-sm text-gray-500">Bundesland</p>
+                  <div>
+                    <p className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                      Bundesland
+                    </p>
                     <div className="relative">
                       <input
                         type="text"
                         readOnly
                         value={displayBundesland(tenant?.bundesland)}
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm pr-10"
+                        className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-50 text-sm pr-10 focus:outline-none"
                         aria-label="Bundesland"
                       />
                       <Lock
-                        className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-gray-400"
                         aria-hidden="true"
                       />
                     </div>
-                    <p className="text-xs text-gray-400">Änderung über Support</p>
+                    <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* ─── Sektion: Kontaktdaten ─── */}
-        <div className="border-b border-gray-200 dark:border-gray-700">
-          <div className="px-4 md:px-6 pt-5 pb-4">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
-              Kontaktdaten
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6">
+          {/* Divider */}
+          <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
+
+          {/* ─── Sektion: Kontaktdaten ─── */}
+          <div>
+            <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
               <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Erscheint auf Rechnungen und offiziellen Dokumenten.
+                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+                  Kontaktdaten
+                </h2>
+                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                  Erscheint auf Rechnungen, Verordnungen und im Klient:innen-Portal.
                 </p>
               </div>
-              <div className="space-y-4">
-                <div className="space-y-1">
+              <div className="space-y-4" style={{ maxWidth: "560px" }}>
+                <div>
                   <label
                     htmlFor="form-strasse-hausnummer"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                   >
                     Straße & Hausnummer <span className="text-red-600">*</span>
                   </label>
                   <AddressAutocomplete
                     inputId="form-strasse-hausnummer"
                     value={form.strasseHausnummer}
-                    inputClass="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)]"
+                    inputClass="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors"
                     placeholder="Musterstraße 1"
                     onChange={(value) => {
                       set("strasseHausnummer", value);
@@ -746,15 +723,15 @@ function OrgTab({
                     <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
+                <div className="grid grid-cols-[140px_1fr] gap-4">
+                  <div>
                     <label
                       htmlFor="form-plz"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                     >
                       PLZ <span className="text-red-600">*</span>
                     </label>
-                    <Input
+                    <input
                       id="form-plz"
                       value={form.plz}
                       onChange={(e) => {
@@ -763,19 +740,20 @@ function OrgTab({
                       }}
                       placeholder="12345"
                       maxLength={5}
+                      className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
                     />
                     {fieldErrors.plz && (
                       <p className="text-xs text-red-600 mt-1">{fieldErrors.plz}</p>
                     )}
                   </div>
-                  <div className="space-y-1">
+                  <div>
                     <label
                       htmlFor="form-ort"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                     >
                       Ort <span className="text-red-600">*</span>
                     </label>
-                    <Input
+                    <input
                       id="form-ort"
                       value={form.ort}
                       onChange={(e) => {
@@ -783,141 +761,205 @@ function OrgTab({
                         if (fieldErrors.ort) setFieldErrors({ ...fieldErrors, ort: undefined });
                       }}
                       placeholder="Musterstadt"
+                      className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
                     />
                     {fieldErrors.ort && (
                       <p className="text-xs text-red-600 mt-1">{fieldErrors.ort}</p>
                     )}
                   </div>
                 </div>
-                <Input
-                  label="Telefon"
-                  type="tel"
-                  value={form.telefon}
-                  onChange={(e) => set("telefon", e.target.value)}
-                  placeholder="+49 221 123456"
-                />
-                <Input
-                  label="E-Mail"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => set("email", e.target.value)}
-                  placeholder="kontakt@pflegedienst.de"
-                />
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="form-telefon"
+                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
+                      Telefon
+                    </label>
+                    <div className="relative">
+                      <Phone
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id="form-telefon"
+                        type="tel"
+                        value={form.telefon}
+                        onChange={(e) => set("telefon", e.target.value)}
+                        placeholder="+49 221 123456"
+                        className="w-full pl-9 pr-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="form-email"
+                      className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
+                      E-Mail
+                    </label>
+                    <div className="relative">
+                      <Mail
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id="form-email"
+                        type="email"
+                        value={form.email}
+                        onChange={(e) => handleEmailChange(e.target.value)}
+                        placeholder="kontakt@pflegedienst.de"
+                        className={`w-full pl-9 pr-3 h-9 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm ${
+                          emailError
+                            ? "border-2 border-red-500"
+                            : "border border-gray-300 dark:border-gray-600"
+                        }`}
+                      />
+                      {emailError && <p className="text-xs text-red-600 mt-1">{emailError}</p>}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* ─── Sektion: Logo ─── */}
-        <div className="border-b border-gray-200 dark:border-gray-700">
-          <div className="px-4 md:px-6 pt-5 pb-4">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">Logo</h2>
-            <div
-              className={`space-y-4 max-w-lg rounded-lg border-2 border-dashed p-4 transition-colors ${
-                logoDragging
-                  ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
-                  : "border-gray-300 dark:border-gray-600"
-              }`}
-              onDragEnter={handleDragEnter}
-              onDragLeave={handleDragLeave}
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-            >
-              <LogoPreviewSection form={form} imgFailed={logoImgFailed} />
+          {/* Divider */}
+          <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
 
-              {!form.logoUrl && (
-                <div className="text-center">
-                  <ImageOff className="mx-auto h-8 w-8 text-gray-400" aria-hidden="true" />
-                  <p className="mt-2 text-sm text-gray-500">
-                    Logo hier ablegen oder{" "}
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="text-[var(--brand-ink)] underline font-medium"
-                    >
-                      Datei auswählen
-                    </button>
-                  </p>
-                  <p className="mt-1 text-xs text-gray-400">PNG, JPG oder SVG — max. 5 MB</p>
-                </div>
-              )}
+          {/* ─── Sektion: Logo ─── */}
+          <div>
+            <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+              <div>
+                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+                  Logo
+                </h2>
+                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                  PNG, JPG, SVG — max. 5 MB. Quadratisch oder Querformat.
+                </p>
+              </div>
+              <div style={{ maxWidth: "560px" }}>
+                <div
+                  className={`rounded-lg border-2 border-dashed p-4 transition-colors ${
+                    logoDragging
+                      ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
+                      : "border-gray-300 dark:border-gray-600"
+                  }`}
+                  onDragEnter={handleDragEnter}
+                  onDragLeave={handleDragLeave}
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
+                >
+                  <div className="flex items-start gap-4">
+                    {hasLogo && !logoImgFailed ? (
+                      <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden shrink-0">
+                        <img
+                          src={form.logoUrl}
+                          alt="Logo-Vorschau"
+                          className="max-w-full max-h-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center shrink-0">
+                        <ImageIcon className="w-6 h-6 text-gray-400" aria-hidden="true" />
+                      </div>
+                    )}
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/svg+xml"
-                onChange={handleLogoFileChange}
-                disabled={logoUploading}
-                className="hidden"
-              />
+                    <div className="flex-1">
+                      {!hasLogo && (
+                        <p className="text-sm text-gray-500 mb-3">Noch kein Logo hinterlegt</p>
+                      )}
 
-              {form.logoUrl && (
-                <div className="flex items-center gap-3">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={logoUploading}
-                  >
-                    Logo austauschen
-                  </Button>
-                  {logoHasChanged && initialSnapshot?.logoUrl && (
-                    <button
-                      type="button"
-                      onClick={handleUndoLogo}
-                      className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
-                    >
-                      Rückgängig
-                    </button>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={logoUploading}
+                        >
+                          <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                          Logo hochladen
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleRemoveLogo}
+                          disabled={!hasLogo}
+                        >
+                          Entfernen
+                        </Button>
+                      </div>
+
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/svg+xml"
+                        onChange={handleLogoFileChange}
+                        disabled={logoUploading}
+                        className="hidden"
+                      />
+                    </div>
+                  </div>
+
+                  {logoUploading && <p className="text-sm text-gray-500 mt-3">Wird hochgeladen…</p>}
+                  {logoUploadError && (
+                    <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30 mt-3">
+                      <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
+                      <p className="text-sm text-red-700 dark:text-red-300">{logoUploadError}</p>
+                    </div>
                   )}
-                  <button
-                    type="button"
-                    onClick={handleRemoveLogo}
-                    className="text-sm text-red-600 dark:text-red-400 hover:underline"
-                  >
-                    Entfernen
-                  </button>
                 </div>
-              )}
-
-              {logoUploading && <p className="text-sm text-gray-500">Wird hochgeladen…</p>}
-              {logoUploadError && (
-                <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30">
-                  <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
-                  <p className="text-sm text-red-700 dark:text-red-300">{logoUploadError}</p>
-                </div>
-              )}
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* ─── Sektion: Datenschutz ─── */}
-        <div>
-          <div className="px-4 md:px-6 pt-5 pb-4">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
-              Datenschutz
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6">
+          {/* Divider */}
+          <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
+
+          {/* ─── Sektion: Datenschutz ─── */}
+          <div>
+            <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
               <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+                  Datenschutz
+                </h2>
+                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
                   Angaben zur datenschutzrechtlichen Verantwortung Ihres Pflegedienstes.
                 </p>
               </div>
-              <div className="space-y-4">
-                <Input
-                  label="Datenschutzbeauftragte(r) – Name"
-                  value={form.datenschutzbeauftragterName}
-                  onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
-                  placeholder="Max Mustermann"
-                />
-                <Input
-                  label="Datenschutzbeauftragte(r) – E-Mail"
-                  type="email"
-                  value={form.datenschutzbeauftragterEmail}
-                  onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
-                  placeholder="dsb@pflegedienst.de"
-                />
+              <div className="grid grid-cols-2 gap-4" style={{ maxWidth: "560px" }}>
+                <div>
+                  <label
+                    htmlFor="form-dsb-name"
+                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
+                    Datenschutzbeauftragte(r) – Name
+                  </label>
+                  <input
+                    id="form-dsb-name"
+                    value={form.datenschutzbeauftragterName}
+                    onChange={(e) => set("datenschutzbeauftragterName", e.target.value)}
+                    placeholder="Max Mustermann"
+                    className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="form-dsb-email"
+                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
+                    Datenschutzbeauftragte(r) – E-Mail
+                  </label>
+                  <input
+                    id="form-dsb-email"
+                    type="email"
+                    value={form.datenschutzbeauftragterEmail}
+                    onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
+                    placeholder="dsb@pflegedienst.de"
+                    className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -930,31 +972,9 @@ function OrgTab({
           <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
         </div>
       )}
-
-      {/* ─── Sticky Save Bar ─── */}
-      <div
-        className={`sticky bottom-0 z-20 transition-all duration-200 ${
-          isDirty ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
-        }`}
-      >
-        <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-t-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-lg">
-          <output aria-live="polite" className="text-sm text-gray-600 dark:text-gray-400">
-            {dirtyFieldCount} {dirtyFieldCount === 1 ? "Feld" : "Felder"} ungespeichert
-          </output>
-          <Button
-            type="submit"
-            variant="primary"
-            isLoading={saving}
-            disabled={!isDirty}
-            aria-disabled={!isDirty}
-          >
-            Speichern
-          </Button>
-        </div>
-      </div>
     </form>
   );
-}
+});
 
 // ─── Unsaved Changes Modal ───────────────────────────────────────────────────
 
@@ -4285,6 +4305,8 @@ function MeinPflegedienstContent({
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [orgDirty, setOrgDirty] = useState(false);
+  const [orgDirtyCount, setOrgDirtyCount] = useState(0);
+  const orgTabRef = useRef<{ handleSave: () => void; handleReset: () => void }>(null);
 
   const handleTabChange = useCallback(
     (newTab: Tab) => {
@@ -4297,6 +4319,11 @@ function MeinPflegedienstContent({
     },
     [orgDirty, activeTab]
   );
+
+  const handleDirtyChange = useCallback((dirty: boolean, count: number) => {
+    setOrgDirty(dirty);
+    setOrgDirtyCount(count);
+  }, []);
 
   const handleConfirmLeave = useCallback(() => {
     setShowUnsavedModal(false);
@@ -4315,11 +4342,14 @@ function MeinPflegedienstContent({
 
   return (
     <div
-      className="w-full max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-0"
-      style={{ backgroundColor: "var(--surface-page)" }}
+      className="w-full max-w-[1184px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-0"
+      style={{ backgroundColor: "#F9FAFB" }}
     >
+      {/* Title on Gray-50 background */}
       <div className="mb-6">
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">Mein Pflegedienst</h1>
+        <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50">
+          Mein Pflegedienst
+        </h2>
       </div>
 
       {showSelector && (
@@ -4328,21 +4358,24 @@ function MeinPflegedienstContent({
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-        <TabBar active={activeTab} onChange={handleTabChange} />
+      {/* TabBar on Gray-50 background */}
+      <TabBar active={activeTab} onChange={handleTabChange} />
 
+      {/* White content card */}
+      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
         <div className="p-4 md:p-6">
           {activeTab === "organisation" &&
             (loadingTenant ? (
               <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
             ) : (
               <OrgTab
+                ref={orgTabRef}
                 tenant={tenant}
                 onSaved={setToast}
                 onTenantUpdate={(updatedTenant) => {
                   setTenant(updatedTenant);
                 }}
-                onDirtyChange={setOrgDirty}
+                onDirtyChange={handleDirtyChange}
               />
             ))}
           {activeTab === "leistungen" && (
@@ -4368,6 +4401,40 @@ function MeinPflegedienstContent({
         </div>
       </div>
 
+      {/* Save bar */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-30 h-16 bg-white border-t border-gray-200 dark:border-gray-700 transition-all duration-200 flex items-center justify-between px-4 md:px-6 lg:px-8 ${
+          orgDirty && activeTab === "organisation"
+            ? "translate-y-0 opacity-100"
+            : "translate-y-full opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />
+          <span className="text-sm text-gray-600 dark:text-gray-400">
+            Ungespeicherte Änderungen in {orgDirtyCount} {orgDirtyCount === 1 ? "Feld" : "Feldern"}
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => orgTabRef.current?.handleReset()}
+          >
+            Verwerfen
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => orgTabRef.current?.handleSave()}
+          >
+            Speichern
+          </Button>
+        </div>
+      </div>
+
       {toast && <Toast message={toast} onDone={clearToast} />}
 
       <UnsavedChangesModal
@@ -4375,6 +4442,9 @@ function MeinPflegedienstContent({
         onConfirm={handleConfirmLeave}
         onCancel={handleCancelLeave}
       />
+
+      {/* Spacer so content is not hidden behind fixed save bar */}
+      <div className="h-8" />
     </div>
   );
 }
