@@ -588,9 +588,6 @@ const OrgTab = React.forwardRef<
 
   return (
     <form id="org-tab-form" onSubmit={handleSave} className="space-y-0">
-      {/* Single white card */}
-      <div className="rounded-[10px] border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
-        <div className="px-6 py-6 space-y-0">
           {/* ─── Sektion: Pflegedienst ─── */}
           <div>
             <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
@@ -961,10 +958,8 @@ const OrgTab = React.forwardRef<
                   />
                 </div>
               </div>
-            </div>
           </div>
         </div>
-      </div>
 
       {error && (
         <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30 mt-4">
@@ -4354,9 +4349,9 @@ function MeinPflegedienstContent({
           </div>
         )}
 
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-          <TabBar active={activeTab} onChange={handleTabChange} />
+        <TabBar active={activeTab} onChange={handleTabChange} />
 
+        <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-4">
           <div className="p-6">
             {activeTab === "organisation" &&
               (loadingTenant ? (
