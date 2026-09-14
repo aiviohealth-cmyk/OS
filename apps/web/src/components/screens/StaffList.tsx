@@ -57,38 +57,52 @@ interface QualMapping {
   label: string;
 }
 
-async function loadNRWQualifications(): Promise<Record<string, QualMapping>> {
+type QualMapShape = { byNamePrefix: Record<string, QualMapping> };
+
+/**
+ * Builds a catalog lookup keyed by lowercase name prefix for fuzzy matching
+ * against the user's free-text primaryQualification field.
+ * Also stores the shortcode if available (from DB), falling back to 3-char uppercase slice.
+ */
+async function loadNRWQualifications(): Promise<{
+  byNamePrefix: Record<string, QualMapping>;
+}> {
   try {
     const catalog = await getCatalogQualifications("NW");
-    const map: Record<string, QualMapping> = {};
+    const byNamePrefix: Record<string, QualMapping> = {};
     for (const qual of catalog) {
-      const code = qual.name.toUpperCase().slice(0, 3);
-      if (!map[code]) {
-        map[code] = {
-          code,
-          label: qual.name,
-        };
+      const code = qual.shortcode ?? qual.name.toUpperCase().slice(0, 3);
+      const prefix = qual.name.toLowerCase().slice(0, 20);
+      if (!byNamePrefix[prefix]) {
+        byNamePrefix[prefix] = { code, label: qual.name };
       }
     }
-    return map;
+    return { byNamePrefix };
   } catch {
-    return {};
+    return { byNamePrefix: {} };
   }
 }
 
-function renderQualPills(user: User, qualMap: Record<string, QualMapping>): React.ReactNode {
-  const codes: string[] = [];
-
-  if (user.primaryQualification) {
-    const code = user.primaryQualification.toUpperCase().slice(0, 3);
-    if (qualMap[code]) {
-      codes.push(code);
+function getQualCode(user: User, qualMap: QualMapShape): string | null {
+  if (!user.primaryQualification) return null;
+  const needle = user.primaryQualification.toLowerCase().slice(0, 20);
+  const match = qualMap.byNamePrefix[needle];
+  if (match) return match.code;
+  for (const [prefix, mapping] of Object.entries(qualMap.byNamePrefix)) {
+    if (needle.startsWith(prefix) || prefix.startsWith(needle)) {
+      return mapping.code;
     }
   }
+  return null;
+}
+
+function renderQualPills(user: User, qualMap: QualMapShape): React.ReactNode {
+  const codes: string[] = [];
+  const code = getQualCode(user, qualMap);
+  if (code) codes.push(code);
 
   const MAX_VISIBLE = 3;
   const visible = codes.slice(0, MAX_VISIBLE);
-  const remaining = codes.length - MAX_VISIBLE;
 
   if (visible.length === 0) {
     return <span className="text-[13px] text-gray-400">&mdash;</span>;
@@ -96,28 +110,19 @@ function renderQualPills(user: User, qualMap: Record<string, QualMapping>): Reac
 
   return (
     <div className="flex flex-wrap gap-1">
-      {visible.map((code) => {
-        const mapping = qualMap[code];
-        if (!mapping) return null;
+      {visible.map((c) => {
+        const mapping = Object.values(qualMap.byNamePrefix).find((m) => m.code === c);
         return (
           <span
-            key={code}
+            key={c}
             className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none"
             style={{ height: 22, backgroundColor: "var(--q-pill-bg)", color: "var(--q-pill-fg)" }}
-            title={mapping.label}
+            title={mapping?.label ?? c}
           >
-            {code}
+            {c}
           </span>
         );
       })}
-      {remaining > 0 && (
-        <span
-          className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none bg-gray-200 text-gray-500"
-          style={{ height: 22 }}
-        >
-          +{remaining}
-        </span>
-      )}
     </div>
   );
 }
@@ -435,7 +440,7 @@ function StaffTableRow({
   onEdit,
 }: {
   user: User;
-  qualMap: Record<string, QualMapping>;
+  qualMap: QualMapShape;
   onEdit: (userId: string) => void;
 }) {
   const initials = getInitials(user.firstName, user.lastName);
@@ -531,7 +536,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [users, setUsers] = useState<User[]>([]);
   const [staffMembers, setStaffMembers] = useState<(StaffMember & { id: string })[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [qualMap, setQualMap] = useState<Record<string, QualMapping>>({});
+  const [qualMap, setQualMap] = useState<QualMapShape>({ byNamePrefix: {} });
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -750,7 +755,7 @@ function MobileStaffCard({
   onEdit,
 }: {
   user: User;
-  qualMap: Record<string, QualMapping>;
+  qualMap: QualMapShape;
   onEdit: (userId: string) => void;
 }) {
   const initials = getInitials(user.firstName, user.lastName);
