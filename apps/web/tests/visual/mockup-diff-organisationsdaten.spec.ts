@@ -11,6 +11,11 @@ import path from "path";
 //
 // Pixel comparison uses the Canvas API in the browser via page.evaluate().
 // No new vendor, no npm install needed.
+//
+// Threshold: 5% per-channel (line 173). Combined with 2× Figma export vs 1×
+// browser screenshot resize, effective global diff is ~38% clean baseline.
+// The 50% soft assert (line ~200) absorbs Canvas resize interpolation artifacts.
+// Production fix: use deviceScaleFactor: 2 or pre-scale mockup to 1×.
 // ---------------------------------------------------------------------------
 
 const MOCKUP_PATH = path.resolve(__dirname, "fixtures", "mockup-organisationsdaten.png");
