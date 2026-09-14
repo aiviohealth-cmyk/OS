@@ -439,5 +439,10 @@ function createPublicKeyForTest() {
 function verifySignature(data: string, signatureB64: string, publicKeyDer: Buffer): boolean {
   const { createPublicKey, verify: vrfy } = require("node:crypto");
   const publicKey = createPublicKey({ key: publicKeyDer, format: "der", type: "spki" });
-  return vrfy(null, Buffer.from(data, "utf-8"), publicKey, Buffer.from(signatureB64, "base64url"));
+  return vrfy(
+    null,
+    Buffer.from(data, "utf-8"),
+    { key: publicKey, dsaEncoding: "ieee-p1363" },
+    Buffer.from(signatureB64, "base64url")
+  );
 }
