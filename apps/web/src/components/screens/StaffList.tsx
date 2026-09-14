@@ -2,7 +2,7 @@
 
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { type User, getUsers } from "@/lib/api/users";
-import { type StaffMember, getStaffList, getCatalogQualifications } from "@/lib/api/staff";
+import { type StaffMember, getStaffList } from "@/lib/api/staff";
 import {
   Users,
   Search,
@@ -50,79 +50,50 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
   readonly: "verwaltung",
 };
 
-// ─── Qualifikations-Pills (NRW-Katalog) ──────────────────────────────────────
-
-interface QualMapping {
-  code: string;
-  label: string;
-}
-
-type QualMapShape = { byNamePrefix: Record<string, QualMapping> };
+// ─── Qualifikations-Pills ─────────────────────────────────────────────────────
 
 /**
- * Builds a catalog lookup keyed by lowercase name prefix for fuzzy matching
- * against the user's free-text primaryQualification field.
- * Also stores the shortcode if available (from DB), falling back to 3-char uppercase slice.
+ * Feste Enum-Zuordnung primaryQualification → Pill-Code.
+ * Der Katalog (getCatalogQualifications) wird nur für Tooltip-Labels geladen,
+ * nicht für das Code-Matching — weil die echten Katalog-Einträge (z.B.
+ * "Examinierte Pflegefachkraft") nicht mit den primaryQualification-Werten
+ * (z.B. "pflegefachkraft") übereinstimmen.
+ *
+ * Board-Entscheidung 3.4 (GRAAAAAA-14342): Katalog soll zentral gepflegt werden.
+ * Bis dahin ist dies die korrekte FE-seitige Abbildung.
  */
-async function loadNRWQualifications(): Promise<{
-  byNamePrefix: Record<string, QualMapping>;
-}> {
-  try {
-    const catalog = await getCatalogQualifications("NW");
-    const byNamePrefix: Record<string, QualMapping> = {};
-    for (const qual of catalog) {
-      const code = qual.shortcode ?? qual.name.toUpperCase().slice(0, 3);
-      const prefix = qual.name.toLowerCase().slice(0, 20);
-      if (!byNamePrefix[prefix]) {
-        byNamePrefix[prefix] = { code, label: qual.name };
-      }
-    }
-    return { byNamePrefix };
-  } catch {
-    return { byNamePrefix: {} };
-  }
-}
+const PRIMARY_QUAL_TO_CODE: Record<string, { code: string }> = {
+  pflegefachkraft: { code: "PFK" },
+  pflegehilfskraft: { code: "PHK" },
+};
 
-function getQualCode(user: User, qualMap: QualMapShape): string | null {
+function getQualCode(user: User): string | null {
   if (!user.primaryQualification) return null;
-  const needle = user.primaryQualification.toLowerCase().slice(0, 20);
-  const match = qualMap.byNamePrefix[needle];
-  if (match) return match.code;
-  for (const [prefix, mapping] of Object.entries(qualMap.byNamePrefix)) {
-    if (needle.startsWith(prefix) || prefix.startsWith(needle)) {
-      return mapping.code;
-    }
-  }
-  return null;
+  const mapping = PRIMARY_QUAL_TO_CODE[user.primaryQualification.toLowerCase()];
+  return mapping?.code ?? null;
 }
 
-function renderQualPills(user: User, qualMap: QualMapShape): React.ReactNode {
-  const codes: string[] = [];
-  const code = getQualCode(user, qualMap);
-  if (code) codes.push(code);
+function getQualLabel(primaryQualification: string | null | undefined): string | null {
+  if (!primaryQualification) return null;
+  const mapping = PRIMARY_QUAL_TO_CODE[primaryQualification.toLowerCase()];
+  if (!mapping) return null;
+  return primaryQualification; // use original casing from user data
+}
 
-  const MAX_VISIBLE = 3;
-  const visible = codes.slice(0, MAX_VISIBLE);
-
-  if (visible.length === 0) {
+function renderQualPills(user: User): React.ReactNode {
+  const code = getQualCode(user);
+  if (!code) {
     return <span className="text-[13px] text-gray-400">&mdash;</span>;
   }
-
   return (
     <div className="flex flex-wrap gap-1">
-      {visible.map((c) => {
-        const mapping = Object.values(qualMap.byNamePrefix).find((m) => m.code === c);
-        return (
-          <span
-            key={c}
-            className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none"
-            style={{ height: 22, backgroundColor: "var(--q-pill-bg)", color: "var(--q-pill-fg)" }}
-            title={mapping?.label ?? c}
-          >
-            {c}
-          </span>
-        );
-      })}
+      <span
+        className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none"
+        style={{ height: 22, backgroundColor: "var(--q-pill-bg)", color: "var(--q-pill-fg)" }}
+        title={getQualLabel(user.primaryQualification) ?? code}
+      >
+        {code}
+      </span>
     </div>
   );
 }
@@ -436,11 +407,9 @@ function InviteDialog({
 
 function StaffTableRow({
   user,
-  qualMap,
   onEdit,
 }: {
   user: User;
-  qualMap: QualMapShape;
   onEdit: (userId: string) => void;
 }) {
   const initials = getInitials(user.firstName, user.lastName);
@@ -471,7 +440,7 @@ function StaffTableRow({
       {/* Qualifikation — P20, P23 */}
       <td className="py-0" style={{ width: 170, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
-          {renderQualPills(user, qualMap)}
+          {renderQualPills(user)}
         </div>
       </td>
 
@@ -536,21 +505,18 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const [users, setUsers] = useState<User[]>([]);
   const [staffMembers, setStaffMembers] = useState<(StaffMember & { id: string })[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [qualMap, setQualMap] = useState<QualMapShape>({ byNamePrefix: {} });
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
 
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
       try {
-        const [usersData, staffData, catalogMap] = await Promise.all([
+        const [usersData, staffData] = await Promise.all([
           getUsers(),
           getStaffList(),
-          loadNRWQualifications(),
         ]);
         setUsers(usersData);
         setStaffMembers(staffData as (StaffMember & { id: string })[]);
-        setQualMap(catalogMap);
       } catch (err) {
         console.error("Failed to load data:", err);
       } finally {
@@ -701,7 +667,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                                   </td>
                                 </tr>
                               )}
-                              <StaffTableRow user={user} qualMap={qualMap} onEdit={handleEdit} />
+                              <StaffTableRow user={user} onEdit={handleEdit} />
                             </React.Fragment>
                           ))}
                         </tbody>
@@ -714,7 +680,6 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                         <MobileStaffCard
                           key={user.id}
                           user={user}
-                          qualMap={qualMap}
                           onEdit={handleEdit}
                         />
                       ))}
@@ -751,11 +716,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
 
 function MobileStaffCard({
   user,
-  qualMap,
   onEdit,
 }: {
   user: User;
-  qualMap: QualMapShape;
   onEdit: (userId: string) => void;
 }) {
   const initials = getInitials(user.firstName, user.lastName);
@@ -785,7 +748,7 @@ function MobileStaffCard({
             <ChevronRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-1.5">{renderQualPills(user, qualMap)}</div>
+        <div className="mt-1.5">{renderQualPills(user)}</div>
         <div className="mt-2 space-y-1">
           <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
             <Mail className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
