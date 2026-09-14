@@ -158,6 +158,7 @@ export interface CatalogQualification {
   description: string | null;
   category: string;
   recommendedVollkostensatzEurPerHour: number | null;
+  shortcode: string | null;
 }
 
 export interface CatalogQualificationAssignment {
