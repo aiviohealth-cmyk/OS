@@ -14,7 +14,7 @@ import { getCatalogQualifications } from "@/lib/api/staff";
 import { type VehicleDriverAssignment, type VehicleLogbookEntry, tourAPI } from "@/lib/api/tours";
 import { ImageOff, Lock, AlertTriangle } from "lucide-react";
 import { useTenant } from "@/contexts/TenantContext";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -515,7 +515,7 @@ const OrgTab = React.forwardRef<
   }
 
   function handleExternalSave() {
-    document.getElementById("org-tab-form")?.requestSubmit();
+    (document.getElementById("org-tab-form") as HTMLFormElement)?.requestSubmit();
   }
 
   React.useImperativeHandle(ref, () => ({
@@ -886,7 +886,7 @@ const OrgTab = React.forwardRef<
                   {logoHasChanged && initialSnapshot?.logoUrl && (
                     <button
                       type="button"
-                      onClick={handleUndoLogo}
+                      onClick={handleReset}
                       className="text-sm text-[var(--brand-ink)] dark:text-gray-400 hover:underline"
                     >
                       Rückgängig
