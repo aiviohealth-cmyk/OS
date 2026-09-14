@@ -443,7 +443,7 @@ function StaffTableRow({
   return (
     <tr className="group hover:bg-gray-50 transition-colors">
       {/* Avatar 36px — P21 */}
-      <td className="px-0 py-0" style={{ width: 36 }}>
+      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
         <div className="flex items-center justify-center" style={{ height: 56 }}>
           <div
             className="rounded-full flex items-center justify-center text-white text-[12px] font-semibold shrink-0"
@@ -455,7 +455,7 @@ function StaffTableRow({
       </td>
 
       {/* Name 14/600 Ink — P20 */}
-      <td className="px-0 py-0" style={{ width: 200 }}>
+      <td className="py-0" style={{ width: 200, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           <span className="text-[14px] font-semibold text-[var(--brand-ink)] truncate">
             {user.firstName} {user.lastName}
@@ -464,14 +464,14 @@ function StaffTableRow({
       </td>
 
       {/* Qualifikation — P20, P23 */}
-      <td className="px-0 py-0" style={{ width: 170 }}>
+      <td className="py-0" style={{ width: 170, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           {renderQualPills(user, qualMap)}
         </div>
       </td>
 
       {/* E-Mail — P20, P24 */}
-      <td className="px-0 py-0" style={{ width: "1fr", minWidth: 150 }}>
+      <td className="py-0" style={{ width: "1fr", minWidth: 150, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           <div className="flex items-center gap-2 text-[13px] text-gray-700">
             <Mail className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
@@ -481,7 +481,7 @@ function StaffTableRow({
       </td>
 
       {/* Mobil — P20, P24 */}
-      <td className="px-0 py-0" style={{ width: 150 }}>
+      <td className="py-0" style={{ width: 150, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           {user.mobilePhone ? (
             <div className="flex items-center gap-2 text-[13px] text-gray-700">
@@ -495,7 +495,7 @@ function StaffTableRow({
       </td>
 
       {/* Standort — P20, P24 */}
-      <td className="px-0 py-0" style={{ width: 140 }}>
+      <td className="py-0" style={{ width: 140, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           <div className="flex items-center gap-2 text-[13px] text-gray-700">
             <MapPin className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
@@ -505,7 +505,7 @@ function StaffTableRow({
       </td>
 
       {/* Aktion: IconButton chevron-right 36px — P25 */}
-      <td className="px-0 py-0" style={{ width: 36 }}>
+      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
         <div className="flex items-center justify-center" style={{ height: 56 }}>
           <button
             type="button"
