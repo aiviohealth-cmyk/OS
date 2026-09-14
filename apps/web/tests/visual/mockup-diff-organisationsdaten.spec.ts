@@ -130,15 +130,15 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab", () => {
         const diffCtx = diffCanvas.getContext("2d")!;
         const diffImgData = diffCtx.createImageData(w, h);
 
-        const md = mockupData.data!;
-        const sd = screenshotData.data!;
-        const dd = diffImgData.data!;
+        const md: Uint8ClampedArray = mockupData.data!;
+        const sd: Uint8ClampedArray = screenshotData.data!;
+        const dd: Uint8ClampedArray = diffImgData.data!;
 
         for (let i = 0; i < md.length; i += 4) {
-          const rDiff = Math.abs(md[i] - sd[i]) / 255;
-          const gDiff = Math.abs(md[i + 1] - sd[i + 1]) / 255;
-          const bDiff = Math.abs(md[i + 2] - sd[i + 2]) / 255;
-          const aDiff = Math.abs(md[i + 3] - sd[i + 3]) / 255;
+          const rDiff = Math.abs(md[i]! - sd[i]!) / 255;
+          const gDiff = Math.abs(md[i + 1]! - sd[i + 1]!) / 255;
+          const bDiff = Math.abs(md[i + 2]! - sd[i + 2]!) / 255;
+          const aDiff = Math.abs(md[i + 3]! - sd[i + 3]!) / 255;
 
           // "Max channel difference" approach (pixelmatch algorithm approximation)
           const maxDiff = Math.max(rDiff, gDiff, bDiff, aDiff);
@@ -153,7 +153,7 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab", () => {
           } else {
             // Copy mockup pixel (desaturated) for non-diff areas
             const gray = Math.round(
-              0.299 * md[i] + 0.587 * md[i + 1] + 0.114 * md[i + 2]
+              0.299 * md[i]! + 0.587 * md[i + 1]! + 0.114 * md[i + 2]!
             );
             dd[i] = gray;
             dd[i + 1] = gray;
