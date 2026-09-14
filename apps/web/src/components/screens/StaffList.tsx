@@ -15,7 +15,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
-import { Button } from "../atoms/Button";
 import { Input } from "../atoms/Input";
 import { EmptyState } from "../ui/EmptyState";
 
@@ -511,10 +510,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
     const loadData = async () => {
       setIsLoading(true);
       try {
-        const [usersData, staffData] = await Promise.all([
-          getUsers(),
-          getStaffList(),
-        ]);
+        const [usersData, staffData] = await Promise.all([getUsers(), getStaffList()]);
         setUsers(usersData);
         setStaffMembers(staffData as (StaffMember & { id: string })[]);
       } catch (err) {
@@ -677,11 +673,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                     {/* Mobile cards */}
                     <div className="md:hidden divide-y divide-gray-100">
                       {items.map((user) => (
-                        <MobileStaffCard
-                          key={user.id}
-                          user={user}
-                          onEdit={handleEdit}
-                        />
+                        <MobileStaffCard key={user.id} user={user} onEdit={handleEdit} />
                       ))}
                     </div>
                   </div>
