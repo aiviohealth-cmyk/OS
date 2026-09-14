@@ -340,17 +340,15 @@ function countDirtyFields(
   return count;
 }
 
-function OrgTab({
-  tenant,
-  onSaved,
-  onTenantUpdate,
-  onDirtyChange,
-}: {
-  tenant: TenantData | null;
-  onSaved: (msg: string) => void;
-  onTenantUpdate: (updatedTenant: TenantData) => void;
-  onDirtyChange: (dirty: boolean) => void;
-}) {
+const OrgTab = React.forwardRef<
+  { handleSave: () => void; handleReset: () => void },
+  {
+    tenant: TenantData | null;
+    onSaved: (msg: string) => void;
+    onTenantUpdate: (updatedTenant: TenantData) => void;
+    onDirtyChange: (dirty: boolean, count: number) => void;
+  }
+>(function OrgTab({ tenant, onSaved, onTenantUpdate, onDirtyChange }, ref) {
   const cfg = tenant?.config;
   const split = splitPlzOrt(cfg?.plzOrt);
   const [form, setForm] = useState({
@@ -375,6 +373,7 @@ function OrgTab({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ikError, setIkError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
@@ -422,8 +421,8 @@ function OrgTab({
   );
 
   useEffect(() => {
-    onDirtyChange(isDirty);
-  }, [isDirty, onDirtyChange]);
+    onDirtyChange(isDirty, dirtyFieldCount);
+  }, [isDirty, dirtyFieldCount, onDirtyChange]);
 
   useEffect(() => {
     if (tenant) {
@@ -505,16 +504,24 @@ function OrgTab({
     setLogoImgFailed(false);
   }
 
-  function handleUndoLogo() {
+  function handleReset() {
     if (!initialSnapshot) return;
-    setForm((f) => ({
-      ...f,
-      logoUrl: initialSnapshot.logoUrl,
-      logoFileName: initialSnapshot.logoFileName,
-      logoFileSizeKb: initialSnapshot.logoFileSizeKb,
-    }));
+    setForm({ ...initialSnapshot });
+    setIkError(null);
+    setEmailError(null);
+    setFieldErrors({});
+    setError(null);
     setLogoImgFailed(false);
   }
+
+  function handleExternalSave() {
+    document.getElementById("org-tab-form")?.requestSubmit();
+  }
+
+  React.useImperativeHandle(ref, () => ({
+    handleSave: handleExternalSave,
+    handleReset,
+  }));
 
   // Drag & drop handlers
   function handleDragEnter(e: React.DragEvent) {
@@ -561,9 +568,23 @@ function OrgTab({
     setIkError(err);
   }
 
+  function validateEmail(value: string): string | null {
+    if (!value) return null;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return "Bitte eine gültige E-Mail-Adresse eingeben.";
+    }
+    return null;
+  }
+
+  function handleEmailChange(value: string) {
+    setForm((f) => ({ ...f, email: value }));
+    const err = validateEmail(value);
+    setEmailError(err);
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (ikError) return;
+    if (ikError || emailError) return;
 
     const errors: Record<string, string | undefined> = {};
     if (!form.name) errors.name = "Dieses Feld ist erforderlich";
@@ -3153,15 +3174,6 @@ function MitarbeiterTab({
 }: { onSaved: (msg: string) => void; selectedTenantId: string | null }) {
   return (
     <div className="-mx-4 -mb-4">
-      <div className="mx-4 mb-4 p-4 bg-[var(--brand-mist)] dark:bg-gray-800 rounded-lg border border-[var(--brand-ink)]/20 dark:border-gray-700">
-        <p className="text-sm text-gray-700 dark:text-gray-300">
-          <strong>Qualifikationen und Dokumente</strong> verwalten Sie auf der{" "}
-          <a href="/mitarbeitende" className="text-[var(--brand-ink)] underline font-medium">
-            Mitarbeitende-Seite
-          </a>
-          .
-        </p>
-      </div>
       <StaffList />
     </div>
   );
@@ -4247,6 +4259,9 @@ function MeinPflegedienstContent({
     return tenants.find((t) => t.id === activeTenantId)?.name ?? "";
   });
   const [tenantDataVersion, setTenantDataVersion] = useState(0);
+  const [dirtyFieldCount, setDirtyFieldCount] = useState(0);
+  const [saveBarVisible, setSaveBarVisible] = useState(false);
+  const orgFormRef = useRef<{ handleSave: () => void; handleReset: () => void } | null>(null);
 
   useEffect(() => {
     if (activeTenantId && !selectedTenantId) {
@@ -4284,18 +4299,22 @@ function MeinPflegedienstContent({
   // Unsaved changes guard state
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
-  const [orgDirty, setOrgDirty] = useState(false);
+
+  const handleOrgDirtyChange = useCallback((dirty: boolean, count: number) => {
+    setSaveBarVisible(dirty);
+    setDirtyFieldCount(count);
+  }, []);
 
   const handleTabChange = useCallback(
     (newTab: Tab) => {
-      if (orgDirty && newTab !== activeTab) {
+      if (saveBarVisible && newTab !== activeTab) {
         setPendingTab(newTab);
         setShowUnsavedModal(true);
       } else {
         setActiveTab(newTab);
       }
     },
-    [orgDirty, activeTab]
+    [saveBarVisible, activeTab]
   );
 
   const handleConfirmLeave = useCallback(() => {
@@ -4311,70 +4330,104 @@ function MeinPflegedienstContent({
     setPendingTab(null);
   }, []);
 
+  const handleSaveBarSave = useCallback(() => {
+    orgFormRef.current?.handleSave();
+  }, []);
+
+  const handleSaveBarDiscard = useCallback(() => {
+    orgFormRef.current?.handleReset();
+    setSaveBarVisible(false);
+    setDirtyFieldCount(0);
+  }, []);
+
   const showSelector = tenants.length > 1;
 
   return (
-    <div
-      className="w-full max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-0"
-      style={{ backgroundColor: "var(--surface-page)" }}
-    >
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">Mein Pflegedienst</h1>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="w-full max-w-[1184px] mx-auto px-8 py-8 space-y-0">
+        <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50 mb-6">
+          Mein Pflegedienst
+        </h2>
 
-      {showSelector && (
-        <div className="mb-4">
-          <TenantSelector selectedTenantId={selectedTenantId} onSwitch={handleTenantSwitch} />
-        </div>
-      )}
+        {showSelector && (
+          <div className="mb-6">
+            <TenantSelector selectedTenantId={selectedTenantId} onSwitch={handleTenantSwitch} />
+          </div>
+        )}
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-        <TabBar active={activeTab} onChange={handleTabChange} />
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <TabBar active={activeTab} onChange={handleTabChange} />
 
-        <div className="p-4 md:p-6">
-          {activeTab === "organisation" &&
+          <div className="p-6">
+      {activeTab === "organisation" &&
             (loadingTenant ? (
               <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
             ) : (
               <OrgTab
+                ref={orgFormRef}
                 tenant={tenant}
                 onSaved={setToast}
                 onTenantUpdate={(updatedTenant) => {
                   setTenant(updatedTenant);
                 }}
-                onDirtyChange={setOrgDirty}
+                onDirtyChange={handleOrgDirtyChange}
               />
             ))}
-          {activeTab === "leistungen" && (
-            <LeistungenTab onSaved={setToast} selectedTenantId={selectedTenantId} />
-          )}
-          {activeTab === "fuhrpark" && (
-            <FuhrparkTab onSaved={setToast} selectedTenantId={selectedTenantId} />
-          )}
-          {activeTab === "mitarbeiter" && (
-            <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
-          )}
-          {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
-          {activeTab === "vollkostensaetze" && (
-            <QualifikationskatalogTab
-              onSaved={setToast}
-              selectedTenantId={selectedTenantId}
-              tenantBundesland={tenant?.bundesland}
-            />
-          )}
-          {activeTab === "tageszeit-blöcke" && (
-            <TagesblöckeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
-          )}
+            {activeTab === "leistungen" && (
+              <LeistungenTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+            )}
+            {activeTab === "fuhrpark" && (
+              <FuhrparkTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+            )}
+            {activeTab === "mitarbeiter" && (
+              <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+            )}
+            {activeTab === "ti-abrechnung" && <TiAbrechnungTab tenant={tenant} onSaved={setToast} />}
+            {activeTab === "vollkostensaetze" && (
+              <QualifikationskatalogTab
+                onSaved={setToast}
+                selectedTenantId={selectedTenantId}
+                tenantBundesland={tenant?.bundesland}
+              />
+            )}
+            {activeTab === "tageszeit-blöcke" && (
+              <TagesblöckeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+            )}
+          </div>
         </div>
-      </div>
 
       {toast && <Toast message={toast} onDone={clearToast} />}
+
+      {/* Save Bar */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-40 h-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 transition-all duration-200 ${
+          saveBarVisible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="w-full max-w-[1184px] mx-auto px-8 h-full flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
+            <span className="text-sm text-gray-600 dark:text-gray-400">
+              Ungespeicherte Änderungen in {dirtyFieldCount} {dirtyFieldCount === 1 ? "Feld" : "Feldern"}
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button type="button" variant="secondary" size="sm" onClick={handleSaveBarDiscard}>
+              Verwerfen
+            </Button>
+            <Button type="button" variant="primary" size="sm" onClick={handleSaveBarSave}>
+              Speichern
+            </Button>
+          </div>
+        </div>
+      </div>
 
       <UnsavedChangesModal
         isOpen={showUnsavedModal}
         onConfirm={handleConfirmLeave}
         onCancel={handleCancelLeave}
       />
+    </div>
     </div>
   );
 }
