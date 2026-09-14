@@ -829,12 +829,11 @@ const OrgTab = React.forwardRef<
                         value={form.email}
                         onChange={(e) => handleEmailChange(e.target.value)}
                         placeholder="kontakt@pflegedienst.de"
-                        className={`w-full pl-9 pr-3 h-9 rounded-md border bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm ${
-                          emailError ? "border-red-500" : "border-gray-300 dark:border-gray-600"
+                        className={`w-full pl-9 pr-3 h-9 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm ${
+                          emailError
+                            ? "border-2 border-red-500"
+                            : "border border-gray-300 dark:border-gray-600"
                         }`}
-                        style={
-                          emailError ? { boxShadow: "0 0 0 2px var(--color-danger)" } : undefined
-                        }
                       />
                       {emailError && <p className="text-xs text-red-600 mt-1">{emailError}</p>}
                     </div>
@@ -4352,6 +4351,8 @@ function MeinPflegedienstContent({
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [orgDirty, setOrgDirty] = useState(false);
+  const [orgDirtyCount, setOrgDirtyCount] = useState(0);
+  const orgTabRef = useRef<{ handleSave: () => void; handleReset: () => void }>(null);
 
   const handleTabChange = useCallback(
     (newTab: Tab) => {
@@ -4364,6 +4365,11 @@ function MeinPflegedienstContent({
     },
     [orgDirty, activeTab]
   );
+
+  const handleDirtyChange = useCallback((dirty: boolean, count: number) => {
+    setOrgDirty(dirty);
+    setOrgDirtyCount(count);
+  }, []);
 
   const handleConfirmLeave = useCallback(() => {
     setShowUnsavedModal(false);
@@ -4382,11 +4388,14 @@ function MeinPflegedienstContent({
 
   return (
     <div
-      className="w-full max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-0"
-      style={{ backgroundColor: "var(--surface-page)" }}
+      className="w-full max-w-[1184px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-0"
+      style={{ backgroundColor: "#F9FAFB" }}
     >
+      {/* Title on Gray-50 background */}
       <div className="mb-6">
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">Mein Pflegedienst</h1>
+        <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50">
+          Mein Pflegedienst
+        </h2>
       </div>
 
       {showSelector && (
@@ -4395,21 +4404,24 @@ function MeinPflegedienstContent({
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-        <TabBar active={activeTab} onChange={handleTabChange} />
+      {/* TabBar on Gray-50 background */}
+      <TabBar active={activeTab} onChange={handleTabChange} />
 
+      {/* White content card */}
+      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
         <div className="p-4 md:p-6">
           {activeTab === "organisation" &&
             (loadingTenant ? (
               <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
             ) : (
               <OrgTab
+                ref={orgTabRef}
                 tenant={tenant}
                 onSaved={setToast}
                 onTenantUpdate={(updatedTenant) => {
                   setTenant(updatedTenant);
                 }}
-                onDirtyChange={setOrgDirty}
+                onDirtyChange={handleDirtyChange}
               />
             ))}
           {activeTab === "leistungen" && (
@@ -4435,6 +4447,40 @@ function MeinPflegedienstContent({
         </div>
       </div>
 
+      {/* Save bar */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-30 h-16 bg-white border-t border-gray-200 dark:border-gray-700 transition-all duration-200 flex items-center justify-between px-4 md:px-6 lg:px-8 ${
+          orgDirty && activeTab === "organisation"
+            ? "translate-y-0 opacity-100"
+            : "translate-y-full opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />
+          <span className="text-sm text-gray-600 dark:text-gray-400">
+            Ungespeicherte Änderungen in {orgDirtyCount} {orgDirtyCount === 1 ? "Feld" : "Feldern"}
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => orgTabRef.current?.handleReset()}
+          >
+            Verwerfen
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => orgTabRef.current?.handleSave()}
+          >
+            Speichern
+          </Button>
+        </div>
+      </div>
+
       {toast && <Toast message={toast} onDone={clearToast} />}
 
       <UnsavedChangesModal
@@ -4442,6 +4488,9 @@ function MeinPflegedienstContent({
         onConfirm={handleConfirmLeave}
         onCancel={handleCancelLeave}
       />
+
+      {/* Spacer so content is not hidden behind fixed save bar */}
+      <div className="h-8" />
     </div>
   );
 }
