@@ -73,7 +73,9 @@
     },
     "/api/v1/auth/signup": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Register a new Pflegedienst (tenant) and admin user",
         "requestBody": {
           "required": true,
@@ -181,7 +183,9 @@
     },
     "/api/v1/auth/login": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Login with email or composite-ID (tenantNumber:employeeNumber)",
         "requestBody": {
           "required": true,
@@ -189,7 +193,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["password"],
+                "required": [
+                  "password"
+                ],
                 "properties": {
                   "email": {
                     "type": "string"
@@ -252,7 +258,9 @@
     },
     "/api/v1/auth/refresh": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Refresh access token using refresh token",
         "requestBody": {
           "required": true,
@@ -260,7 +268,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["refreshToken"],
+                "required": [
+                  "refreshToken"
+                ],
                 "properties": {
                   "refreshToken": {
                     "type": "string"
@@ -317,7 +327,9 @@
     },
     "/api/v1/auth/invite": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Invite a staff member by email (creates inactive account; email delivery pending DNS setup)",
         "requestBody": {
           "required": true,
@@ -325,7 +337,12 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email", "role", "firstName", "lastName"],
+                "required": [
+                  "email",
+                  "role",
+                  "firstName",
+                  "lastName"
+                ],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -333,7 +350,13 @@
                   },
                   "role": {
                     "type": "string",
-                    "enum": ["admin", "coordinator", "caregiver", "billing", "readonly"]
+                    "enum": [
+                      "admin",
+                      "coordinator",
+                      "caregiver",
+                      "billing",
+                      "readonly"
+                    ]
                   },
                   "firstName": {
                     "type": "string",
@@ -386,7 +409,9 @@
     },
     "/api/v1/auth/invite/accept": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Accept an invite: verify token, set new password, activate user",
         "requestBody": {
           "required": true,
@@ -394,7 +419,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email", "token", "newPassword"],
+                "required": [
+                  "email",
+                  "token",
+                  "newPassword"
+                ],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -439,7 +468,9 @@
     },
     "/api/v1/auth/logout": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Logout and invalidate refresh token",
         "requestBody": {
           "required": true,
@@ -447,7 +478,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["refreshToken"],
+                "required": [
+                  "refreshToken"
+                ],
                 "properties": {
                   "refreshToken": {
                     "type": "string"
@@ -473,7 +506,9 @@
     },
     "/api/v1/auth/send-otp": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Send OTP code via SMS",
         "requestBody": {
           "required": true,
@@ -481,7 +516,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["phoneNumber"],
+                "required": [
+                  "phoneNumber"
+                ],
                 "properties": {
                   "phoneNumber": {
                     "type": "string",
@@ -519,7 +556,9 @@
     },
     "/api/v1/auth/verify-otp": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Verify OTP code",
         "requestBody": {
           "required": true,
@@ -527,7 +566,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["phoneNumber", "code"],
+                "required": [
+                  "phoneNumber",
+                  "code"
+                ],
                 "properties": {
                   "phoneNumber": {
                     "type": "string",
@@ -567,7 +609,10 @@
     },
     "/api/v1/auth/webauthn/registration-options": {
       "post": {
-        "tags": ["Auth", "WebAuthn"],
+        "tags": [
+          "Auth",
+          "WebAuthn"
+        ],
         "description": "Generate WebAuthn registration options",
         "responses": {
           "200": {
@@ -599,7 +644,10 @@
     },
     "/api/v1/auth/webauthn/verify-registration": {
       "post": {
-        "tags": ["Auth", "WebAuthn"],
+        "tags": [
+          "Auth",
+          "WebAuthn"
+        ],
         "description": "Verify WebAuthn registration response",
         "requestBody": {
           "required": true,
@@ -607,7 +655,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["id", "rawId", "response"],
+                "required": [
+                  "id",
+                  "rawId",
+                  "response"
+                ],
                 "properties": {
                   "id": {
                     "type": "string"
@@ -667,7 +719,10 @@
     },
     "/api/v1/auth/webauthn/authentication-options": {
       "post": {
-        "tags": ["Auth", "WebAuthn"],
+        "tags": [
+          "Auth",
+          "WebAuthn"
+        ],
         "description": "Generate WebAuthn authentication options",
         "responses": {
           "200": {
@@ -696,7 +751,10 @@
     },
     "/api/v1/auth/webauthn/verify-authentication": {
       "post": {
-        "tags": ["Auth", "WebAuthn"],
+        "tags": [
+          "Auth",
+          "WebAuthn"
+        ],
         "description": "Verify WebAuthn authentication and return JWT tokens",
         "requestBody": {
           "required": true,
@@ -704,7 +762,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["id", "rawId", "response"],
+                "required": [
+                  "id",
+                  "rawId",
+                  "response"
+                ],
                 "properties": {
                   "id": {
                     "type": "string"
@@ -787,7 +849,9 @@
     },
     "/api/v1/auth/reset-code/generate": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Generate one-time password reset code (admin only)",
         "requestBody": {
           "required": true,
@@ -795,7 +859,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["userId"],
+                "required": [
+                  "userId"
+                ],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -831,7 +897,9 @@
     },
     "/api/v1/auth/reset-code/verify": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Verify reset code and get reset token",
         "requestBody": {
           "required": true,
@@ -839,7 +907,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["userId", "code"],
+                "required": [
+                  "userId",
+                  "code"
+                ],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -882,7 +953,9 @@
     },
     "/api/v1/auth/forgot-password": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Request password reset email",
         "requestBody": {
           "required": true,
@@ -890,7 +963,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email"],
+                "required": [
+                  "email"
+                ],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -922,7 +997,9 @@
     },
     "/api/v1/auth/reset-password": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "description": "Reset password with token",
         "requestBody": {
           "required": true,
@@ -930,7 +1007,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["token", "newPassword"],
+                "required": [
+                  "token",
+                  "newPassword"
+                ],
                 "properties": {
                   "token": {
                     "type": "string"
@@ -965,7 +1045,10 @@
     },
     "/api/v1/auth/oauth/{provider}/start": {
       "get": {
-        "tags": ["Auth", "OAuth"],
+        "tags": [
+          "Auth",
+          "OAuth"
+        ],
         "description": "Start OAuth flow with provider",
         "parameters": [
           {
@@ -995,7 +1078,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["google", "microsoft", "apple", "email"]
+              "enum": [
+                "google",
+                "microsoft",
+                "apple",
+                "email"
+              ]
             },
             "in": "path",
             "name": "provider",
@@ -1018,7 +1106,10 @@
     },
     "/api/v1/auth/oauth/{provider}/callback": {
       "get": {
-        "tags": ["Auth", "OAuth"],
+        "tags": [
+          "Auth",
+          "OAuth"
+        ],
         "description": "OAuth callback handler",
         "parameters": [
           {
@@ -1048,7 +1139,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["google", "microsoft", "apple", "email"]
+              "enum": [
+                "google",
+                "microsoft",
+                "apple",
+                "email"
+              ]
             },
             "in": "path",
             "name": "provider",
@@ -1062,13 +1158,21 @@
         }
       },
       "post": {
-        "tags": ["Auth", "OAuth"],
+        "tags": [
+          "Auth",
+          "OAuth"
+        ],
         "description": "OAuth callback handler (Apple form_post)",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["google", "microsoft", "apple", "email"]
+              "enum": [
+                "google",
+                "microsoft",
+                "apple",
+                "email"
+              ]
             },
             "in": "path",
             "name": "provider",
@@ -1084,7 +1188,10 @@
     },
     "/api/v1/auth/oauth/complete-registration": {
       "post": {
-        "tags": ["Auth", "OAuth"],
+        "tags": [
+          "Auth",
+          "OAuth"
+        ],
         "description": "Complete onboarding from a pending OAuth registration",
         "requestBody": {
           "required": true,
@@ -1092,7 +1199,13 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["pendingId", "tenantName", "tenantSlug", "bundesland", "consent"],
+                "required": [
+                  "pendingId",
+                  "tenantName",
+                  "tenantSlug",
+                  "bundesland",
+                  "consent"
+                ],
                 "properties": {
                   "pendingId": {
                     "type": "string",
@@ -1160,7 +1273,10 @@
     },
     "/api/v1/auth/oauth/consent-link": {
       "post": {
-        "tags": ["Auth", "OAuth"],
+        "tags": [
+          "Auth",
+          "OAuth"
+        ],
         "description": "Approve linking an OAuth identity to an existing account",
         "requestBody": {
           "required": true,
@@ -1168,7 +1284,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["pendingId", "password"],
+                "required": [
+                  "pendingId",
+                  "password"
+                ],
                 "properties": {
                   "pendingId": {
                     "type": "string",
@@ -1192,7 +1311,9 @@
     },
     "/api/v1/stammdaten/patients/{id}/hkp-status": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get current HKP status for a patient",
         "parameters": [
           {
@@ -1213,7 +1334,9 @@
     },
     "/api/v1/patients": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List patients",
         "parameters": [
           {
@@ -1291,7 +1414,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new patient",
         "requestBody": {
           "required": true,
@@ -1312,7 +1437,9 @@
     },
     "/api/v1/patients/{id}": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get patient details",
         "parameters": [
           {
@@ -1331,7 +1458,9 @@
         }
       },
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update patient",
         "requestBody": {
           "required": true,
@@ -1360,7 +1489,9 @@
         }
       },
       "delete": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Delete patient (soft delete)",
         "parameters": [
           {
@@ -1381,7 +1512,9 @@
     },
     "/api/v1/staff": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List staff members",
         "parameters": [
           {
@@ -1434,7 +1567,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new staff member",
         "requestBody": {
           "required": true,
@@ -1455,7 +1590,9 @@
     },
     "/api/v1/staff/{id}": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get staff member details",
         "parameters": [
           {
@@ -1474,7 +1611,9 @@
         }
       },
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update staff member",
         "requestBody": {
           "required": true,
@@ -1503,7 +1642,9 @@
         }
       },
       "delete": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Delete staff member (soft delete)",
         "parameters": [
           {
@@ -1524,7 +1665,9 @@
     },
     "/api/v1/staff/{id}/availability": {
       "put": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update staff availability schedule",
         "requestBody": {
           "required": true,
@@ -1555,7 +1698,9 @@
     },
     "/api/v1/doctors": {
       "get": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "List doctors",
         "parameters": [
           {
@@ -1592,7 +1737,9 @@
         }
       },
       "post": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Create a new doctor",
         "requestBody": {
           "required": true,
@@ -1613,7 +1760,9 @@
     },
     "/api/v1/doctors/{id}": {
       "get": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Get doctor details",
         "parameters": [
           {
@@ -1632,7 +1781,9 @@
         }
       },
       "patch": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Update doctor",
         "requestBody": {
           "required": true,
@@ -1661,7 +1812,9 @@
         }
       },
       "delete": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Delete doctor (only if not in use)",
         "parameters": [
           {
@@ -1682,7 +1835,9 @@
     },
     "/api/v1/patients/{patientId}/doctors": {
       "get": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Get all doctors assigned to a patient",
         "parameters": [
           {
@@ -1701,7 +1856,9 @@
         }
       },
       "post": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Assign a doctor to a patient",
         "requestBody": {
           "required": true,
@@ -1732,7 +1889,9 @@
     },
     "/api/v1/patients/{patientId}/doctors/{doctorId}": {
       "patch": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Update patient-doctor assignment (e.g., set as primary doctor)",
         "requestBody": {
           "required": true,
@@ -1769,7 +1928,9 @@
         }
       },
       "delete": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Remove doctor from patient",
         "parameters": [
           {
@@ -1798,7 +1959,9 @@
     },
     "/api/v1/doctors/sync-summary": {
       "get": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Get monthly sync summary for dashboard notification badge",
         "responses": {
           "200": {
@@ -1809,7 +1972,9 @@
     },
     "/api/v1/doctors/{id}/sync-diff": {
       "get": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Get detailed sync diff for a doctor",
         "parameters": [
           {
@@ -1830,7 +1995,9 @@
     },
     "/api/v1/doctors/sync/adopt-all": {
       "post": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Bulk sync all out-of-sync copied doctors from central directory",
         "responses": {
           "200": {
@@ -1841,7 +2008,9 @@
     },
     "/api/v1/doctors/sync/dismiss": {
       "post": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Dismiss the monthly doctor sync notification for this tenant",
         "responses": {
           "200": {
@@ -1852,7 +2021,9 @@
     },
     "/api/v1/doctors/{id}/sync": {
       "post": {
-        "tags": ["Ärzte"],
+        "tags": [
+          "Ärzte"
+        ],
         "description": "Sync doctor data from central directory",
         "parameters": [
           {
@@ -1873,7 +2044,10 @@
     },
     "/api/v1/doctors/directory/search": {
       "get": {
-        "tags": ["Stammdaten", "Ärzte"],
+        "tags": [
+          "Stammdaten",
+          "Ärzte"
+        ],
         "description": "Search doctors directory (GIN FTS + LANR/BSNR/Fachrichtung exact/hybrid search)",
         "parameters": [
           {
@@ -1942,7 +2116,9 @@
     },
     "/api/v1/contracts": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List contracts",
         "parameters": [
           {
@@ -1979,7 +2155,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new contract",
         "requestBody": {
           "required": true,
@@ -2000,7 +2178,9 @@
     },
     "/api/v1/contracts/{id}": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get contract details with Leistungen",
         "parameters": [
           {
@@ -2019,7 +2199,9 @@
         }
       },
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update contract",
         "requestBody": {
           "required": true,
@@ -2050,7 +2232,9 @@
     },
     "/api/v1/contracts/{id}/leistungen": {
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Add Leistungskomplex to contract",
         "requestBody": {
           "required": true,
@@ -2081,7 +2265,9 @@
     },
     "/api/v1/contracts/{id}/leistungen/{lkId}": {
       "delete": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Remove Leistungskomplex from contract",
         "parameters": [
           {
@@ -2110,7 +2296,9 @@
     },
     "/api/v1/contracts/{id}/annexes/{annex}/sign": {
       "post": {
-        "tags": ["DSGVO"],
+        "tags": [
+          "DSGVO"
+        ],
         "description": "Sign a DSGVO annex for a contract (A/B/C/D)",
         "requestBody": {
           "required": true,
@@ -2139,7 +2327,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["A", "B", "C", "D"]
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
             },
             "in": "path",
             "name": "annex",
@@ -2155,7 +2348,9 @@
     },
     "/api/v1/contracts/{id}/annexes/{annex}/revoke": {
       "post": {
-        "tags": ["DSGVO"],
+        "tags": [
+          "DSGVO"
+        ],
         "description": "Revoke a DSGVO annex for a contract (A/B/C/D)",
         "parameters": [
           {
@@ -2169,7 +2364,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["A", "B", "C", "D"]
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
             },
             "in": "path",
             "name": "annex",
@@ -2185,7 +2385,9 @@
     },
     "/api/v1/contracts/{id}/annexes/audit-log": {
       "get": {
-        "tags": ["DSGVO"],
+        "tags": [
+          "DSGVO"
+        ],
         "description": "Get DSGVO annex audit log for a contract",
         "parameters": [
           {
@@ -2206,7 +2408,9 @@
     },
     "/api/v1/patients/{patientId}/contracts": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get contracts for a patient",
         "parameters": [
           {
@@ -2245,7 +2449,9 @@
     },
     "/api/v1/kostentraeger": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List Kostenträger (insurance carriers)",
         "parameters": [
           {
@@ -2298,7 +2504,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new Kostenträger",
         "requestBody": {
           "required": true,
@@ -2319,7 +2527,9 @@
     },
     "/api/v1/kostentraeger/{id}": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get Kostenträger details",
         "parameters": [
           {
@@ -2338,7 +2548,9 @@
         }
       },
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update Kostenträger",
         "requestBody": {
           "required": true,
@@ -2369,7 +2581,9 @@
     },
     "/api/v1/kostentraeger/by-ik/{ikNummer}": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get Kostenträger by IK-Nummer",
         "parameters": [
           {
@@ -2390,7 +2604,9 @@
     },
     "/api/v1/kostentraeger/{id}/active": {
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Toggle Kostenträger active status",
         "requestBody": {
           "required": true,
@@ -2426,7 +2642,9 @@
     },
     "/api/v1/kostentraeger/from-gkv": {
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create or find Kostenträger from GKV directory (idempotent by IK-Nummer)",
         "requestBody": {
           "required": true,
@@ -2440,7 +2658,9 @@
                     "format": "uuid"
                   }
                 },
-                "required": ["gkvDirectoryId"]
+                "required": [
+                  "gkvDirectoryId"
+                ]
               }
             }
           }
@@ -2454,7 +2674,9 @@
     },
     "/api/v1/patients/{patientId}/kostentraeger": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List patient kostentraeger assignments",
         "parameters": [
           {
@@ -2491,7 +2713,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create patient kostentraeger assignment",
         "requestBody": {
           "required": true,
@@ -2522,7 +2746,9 @@
     },
     "/api/v1/patients/{patientId}/kostentraeger/all": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get all patient kostentraeger assignments",
         "parameters": [
           {
@@ -2543,7 +2769,9 @@
     },
     "/api/v1/patients/{patientId}/kostentraeger/{kostentraegerId}": {
       "delete": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Delete patient kostentraeger assignment",
         "parameters": [
           {
@@ -2572,7 +2800,9 @@
     },
     "/api/v1/leistungskomplexe": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List Leistungskomplexe (billing codes for a Bundesland)",
         "parameters": [
           {
@@ -2628,7 +2858,9 @@
     },
     "/api/v1/leistungskomplexe/{id}": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get Leistungskomplex details",
         "parameters": [
           {
@@ -2649,7 +2881,9 @@
     },
     "/api/v1/leistungskomplexe/bundesland/{bundesland}/catalog": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get full catalog for a Bundesland (for tour/contract setup)",
         "parameters": [
           {
@@ -2678,7 +2912,9 @@
     },
     "/api/v1/leistungskomplexe/supported-bundeslaender": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get list of supported Bundesländer with Leistungskomplexe",
         "responses": {
           "200": {
@@ -2689,7 +2925,9 @@
     },
     "/api/v1/leistungskomplexe/{lkNumber}/nrw": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get NRW Leistungskomplex by LK-Number",
         "parameters": [
           {
@@ -2710,7 +2948,10 @@
     },
     "/api/v1/stammdaten/patients/{patientId}/hkp-verordnungen": {
       "get": {
-        "tags": ["Stammdaten", "HKP-Verordnungen"],
+        "tags": [
+          "Stammdaten",
+          "HKP-Verordnungen"
+        ],
         "description": "List HKP-Verordnungen for a patient",
         "parameters": [
           {
@@ -2729,7 +2970,10 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten", "HKP-Verordnungen"],
+        "tags": [
+          "Stammdaten",
+          "HKP-Verordnungen"
+        ],
         "description": "Create HKP-Verordnung for a patient",
         "requestBody": {
           "required": true,
@@ -2761,7 +3005,11 @@
                   },
                   "genehmigungStatus": {
                     "type": "string",
-                    "enum": ["ausstehend", "genehmigt", "abgelehnt"]
+                    "enum": [
+                      "ausstehend",
+                      "genehmigt",
+                      "abgelehnt"
+                    ]
                   },
                   "genehmigungDatum": {
                     "type": "string"
@@ -2770,7 +3018,12 @@
                     "type": "string"
                   }
                 },
-                "required": ["verordnungsdatum", "laufzeitVon", "laufzeitBis", "leistungsart"]
+                "required": [
+                  "verordnungsdatum",
+                  "laufzeitVon",
+                  "laufzeitBis",
+                  "leistungsart"
+                ]
               }
             }
           }
@@ -2794,7 +3047,10 @@
     },
     "/api/v1/stammdaten/patients/{patientId}/hkp-verordnungen/{id}": {
       "get": {
-        "tags": ["Stammdaten", "HKP-Verordnungen"],
+        "tags": [
+          "Stammdaten",
+          "HKP-Verordnungen"
+        ],
         "description": "Get single HKP-Verordnung",
         "parameters": [
           {
@@ -2821,7 +3077,10 @@
         }
       },
       "patch": {
-        "tags": ["Stammdaten", "HKP-Verordnungen"],
+        "tags": [
+          "Stammdaten",
+          "HKP-Verordnungen"
+        ],
         "description": "Update HKP-Verordnung",
         "requestBody": {
           "required": true,
@@ -2853,7 +3112,11 @@
                   },
                   "genehmigungStatus": {
                     "type": "string",
-                    "enum": ["ausstehend", "genehmigt", "abgelehnt"]
+                    "enum": [
+                      "ausstehend",
+                      "genehmigt",
+                      "abgelehnt"
+                    ]
                   },
                   "genehmigungDatum": {
                     "type": "string"
@@ -2893,13 +3156,22 @@
     },
     "/api/v1/patients/{patientId}/documents": {
       "get": {
-        "tags": ["Stammdaten", "Documents"],
+        "tags": [
+          "Stammdaten",
+          "Documents"
+        ],
         "description": "List documents for a patient",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["kv", "arztbrief", "bescheid", "pflegeplanung", "sonstiges"]
+              "enum": [
+                "kv",
+                "arztbrief",
+                "bescheid",
+                "pflegeplanung",
+                "sonstiges"
+              ]
             },
             "in": "query",
             "name": "docType",
@@ -2921,7 +3193,10 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten", "Documents"],
+        "tags": [
+          "Stammdaten",
+          "Documents"
+        ],
         "description": "Upload a document for a patient",
         "requestBody": {
           "required": true,
@@ -2932,7 +3207,13 @@
                 "properties": {
                   "documentType": {
                     "type": "string",
-                    "enum": ["kv", "arztbrief", "bescheid", "pflegeplanung", "sonstiges"]
+                    "enum": [
+                      "kv",
+                      "arztbrief",
+                      "bescheid",
+                      "pflegeplanung",
+                      "sonstiges"
+                    ]
                   },
                   "fileName": {
                     "type": "string"
@@ -2967,7 +3248,10 @@
     },
     "/api/v1/patient-documents/{id}/download": {
       "get": {
-        "tags": ["Stammdaten", "Documents"],
+        "tags": [
+          "Stammdaten",
+          "Documents"
+        ],
         "description": "Get presigned download URL for a patient document",
         "parameters": [
           {
@@ -3390,7 +3674,9 @@
     },
     "/api/v1/patients/{patientId}/contacts": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List patient contacts",
         "parameters": [
           {
@@ -3427,7 +3713,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new patient contact",
         "requestBody": {
           "required": true,
@@ -3458,7 +3746,9 @@
     },
     "/api/v1/patients/{patientId}/contacts/{id}": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get patient contact details",
         "parameters": [
           {
@@ -3485,7 +3775,9 @@
         }
       },
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update patient contact",
         "requestBody": {
           "required": true,
@@ -3522,7 +3814,9 @@
         }
       },
       "delete": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Delete patient contact",
         "parameters": [
           {
@@ -3551,7 +3845,9 @@
     },
     "/api/v1/patients/{id}/care-periods": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List care periods for a patient",
         "parameters": [
           {
@@ -3570,7 +3866,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new care period for a patient",
         "requestBody": {
           "required": true,
@@ -3578,18 +3876,26 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["startDate"],
+                "required": [
+                  "startDate"
+                ],
                 "properties": {
                   "startDate": {
                     "type": "string",
                     "format": "date"
                   },
                   "endDate": {
-                    "type": ["string", "null"],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "format": "date"
                   },
                   "reasonForInterruption": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 }
               }
@@ -3615,7 +3921,9 @@
     },
     "/api/v1/patients/{id}/care-periods/{periodId}": {
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update a care period",
         "requestBody": {
           "required": true,
@@ -3629,11 +3937,17 @@
                     "format": "date"
                   },
                   "endDate": {
-                    "type": ["string", "null"],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "format": "date"
                   },
                   "reasonForInterruption": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 }
               }
@@ -3667,7 +3981,9 @@
     },
     "/api/v1/patients/{id}/pflegegrad-verlauf": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List Pflegegrad history for a patient",
         "parameters": [
           {
@@ -3686,7 +4002,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new Pflegegrad history entry",
         "requestBody": {
           "required": true,
@@ -3694,7 +4012,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["pflegeGrad", "gueltigAb"],
+                "required": [
+                  "pflegeGrad",
+                  "gueltigAb"
+                ],
                 "properties": {
                   "pflegeGrad": {
                     "type": "string"
@@ -3704,7 +4025,10 @@
                     "format": "date"
                   },
                   "gueltigBis": {
-                    "type": ["string", "null"],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "format": "date"
                   }
                 }
@@ -3731,7 +4055,9 @@
     },
     "/api/v1/patients/{id}/pflegegrad-verlauf/{verlaufId}": {
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update a Pflegegrad history entry",
         "requestBody": {
           "required": true,
@@ -3748,7 +4074,10 @@
                     "format": "date"
                   },
                   "gueltigBis": {
-                    "type": ["string", "null"],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "format": "date"
                   }
                 }
@@ -3899,7 +4228,9 @@
     },
     "/api/v1/clients/{id}/consent-status": {
       "get": {
-        "tags": ["DSGVO"],
+        "tags": [
+          "DSGVO"
+        ],
         "description": "Get DSGVO annex consent status for a client (patient)",
         "parameters": [
           {
@@ -3920,7 +4251,9 @@
     },
     "/api/v1/clients/{id}/can-start-voice": {
       "get": {
-        "tags": ["DSGVO"],
+        "tags": [
+          "DSGVO"
+        ],
         "description": "Check whether a client has consented to voice recordings (Annex A + C required)",
         "parameters": [
           {
@@ -3941,7 +4274,9 @@
     },
     "/api/v1/clients/{id}/can-upload-photo": {
       "get": {
-        "tags": ["DSGVO"],
+        "tags": [
+          "DSGVO"
+        ],
         "description": "Check whether a client has consented to photo uploads (Annex B required)",
         "parameters": [
           {
@@ -3962,7 +4297,9 @@
     },
     "/api/v1/address/autocomplete": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Address autocomplete using Photon (Komoot)",
         "parameters": [
           {
@@ -4019,22 +4356,37 @@
                       "type": "string"
                     },
                     "lebensgeschichte": {
-                      "type": ["null", "string"]
+                      "type": [
+                        "null",
+                        "string"
+                      ]
                     },
                     "vorlieben": {
-                      "type": ["null", "array"],
+                      "type": [
+                        "null",
+                        "array"
+                      ],
                       "items": {
                         "type": "string"
                       }
                     },
                     "ressourcen": {
-                      "type": ["null", "string"]
+                      "type": [
+                        "null",
+                        "string"
+                      ]
                     },
                     "kommunikation": {
-                      "type": ["null", "string"]
+                      "type": [
+                        "null",
+                        "string"
+                      ]
                     },
                     "sozialesNetz": {
-                      "type": ["null", "string"]
+                      "type": [
+                        "null",
+                        "string"
+                      ]
                     },
                     "entries": {
                       "type": "array",
@@ -4110,7 +4462,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["inhalt"]
+                "required": [
+                  "inhalt"
+                ]
               }
             }
           }
@@ -4211,7 +4565,10 @@
                     "type": "string"
                   }
                 },
-                "required": ["email", "consentDate"]
+                "required": [
+                  "email",
+                  "consentDate"
+                ]
               }
             }
           }
@@ -4293,7 +4650,9 @@
                     "nullable": true
                   }
                 },
-                "required": ["biografieText"]
+                "required": [
+                  "biografieText"
+                ]
               }
             }
           }
@@ -4533,7 +4892,9 @@
     },
     "/api/v1/patients/{id}/care-history": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get care history for a patient",
         "parameters": [
           {
@@ -4560,7 +4921,10 @@
                           "type": "string"
                         },
                         "endDate": {
-                          "type": ["null", "string"]
+                          "type": [
+                            "null",
+                            "string"
+                          ]
                         },
                         "status": {
                           "type": "string"
@@ -4568,7 +4932,10 @@
                       }
                     },
                     "activeInterruption": {
-                      "type": ["null", "object"],
+                      "type": [
+                        "null",
+                        "object"
+                      ],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -4580,10 +4947,16 @@
                           "type": "string"
                         },
                         "endDate": {
-                          "type": ["null", "string"]
+                          "type": [
+                            "null",
+                            "string"
+                          ]
                         },
                         "notes": {
-                          "type": ["null", "string"]
+                          "type": [
+                            "null",
+                            "string"
+                          ]
                         }
                       }
                     },
@@ -4603,7 +4976,9 @@
     },
     "/api/v1/patients/{id}/care-interruptions": {
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new care interruption",
         "requestBody": {
           "required": true,
@@ -4611,7 +4986,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["type", "startDate"],
+                "required": [
+                  "type",
+                  "startDate"
+                ],
                 "properties": {
                   "type": {
                     "type": "string",
@@ -4628,14 +5006,23 @@
                     "format": "date"
                   },
                   "endDate": {
-                    "type": ["string", "null"],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "format": "date"
                   },
                   "notes": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "carePeriodId": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 }
               }
@@ -4661,7 +5048,9 @@
     },
     "/api/v1/patients/{id}/care-interruptions/{intId}": {
       "patch": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Update a care interruption",
         "requestBody": {
           "required": true,
@@ -4675,11 +5064,17 @@
                     "format": "date"
                   },
                   "endDate": {
-                    "type": ["string", "null"],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "format": "date"
                   },
                   "notes": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "type": {
                     "type": "string",
@@ -4721,7 +5116,9 @@
         }
       },
       "delete": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Delete a care interruption",
         "parameters": [
           {
@@ -4778,25 +5175,42 @@
                     "type": "string"
                   },
                   "cognitiveScore": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "assessmentDate": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "assessedBy": {
                     "type": "string"
                   },
                   "biographyData": {
-                    "type": ["object", "null"]
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   },
                   "interventions": {
-                    "type": ["object", "null"]
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   },
                   "nextAssessmentDate": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
-                "required": ["assessedBy"]
+                "required": [
+                  "assessedBy"
+                ]
               }
             }
           }
@@ -4851,7 +5265,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["aktivierteLkIds"],
+                "required": [
+                  "aktivierteLkIds"
+                ],
                 "properties": {
                   "aktivierteLkIds": {
                     "type": "array",
@@ -4879,7 +5295,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["customTimeMinutes"],
+                "required": [
+                  "customTimeMinutes"
+                ],
                 "properties": {
                   "customTimeMinutes": {
                     "type": "integer",
@@ -4931,14 +5349,22 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["bundesland", "sgbTyp", "punktwertCentX10000", "gueltigAb"],
+                "required": [
+                  "bundesland",
+                  "sgbTyp",
+                  "punktwertCentX10000",
+                  "gueltigAb"
+                ],
                 "properties": {
                   "bundesland": {
                     "type": "string"
                   },
                   "sgbTyp": {
                     "type": "string",
-                    "enum": ["XI", "V"]
+                    "enum": [
+                      "XI",
+                      "V"
+                    ]
                   },
                   "punktwertCentX10000": {
                     "type": "integer",
@@ -4981,7 +5407,9 @@
     },
     "/api/v1/leistungskatalog/{sgbTyp}/impact-preview": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Calculate price impact of a new punktwert on all services",
         "parameters": [
           {
@@ -5006,7 +5434,10 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["XI", "V"]
+              "enum": [
+                "XI",
+                "V"
+              ]
             },
             "in": "path",
             "name": "sgbTyp",
@@ -5035,7 +5466,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name", "basePriceCents"],
+                "required": [
+                  "name",
+                  "basePriceCents"
+                ],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -5046,7 +5480,11 @@
                   },
                   "unitType": {
                     "type": "string",
-                    "enum": ["einsatz", "stunde", "km"],
+                    "enum": [
+                      "einsatz",
+                      "stunde",
+                      "km"
+                    ],
                     "default": "einsatz"
                   },
                   "basePriceCents": {
@@ -5081,7 +5519,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name", "basePriceCents"],
+                "required": [
+                  "name",
+                  "basePriceCents"
+                ],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -5092,7 +5533,11 @@
                   },
                   "unitType": {
                     "type": "string",
-                    "enum": ["einsatz", "stunde", "km"],
+                    "enum": [
+                      "einsatz",
+                      "stunde",
+                      "km"
+                    ],
                     "default": "einsatz"
                   },
                   "basePriceCents": {
@@ -5154,13 +5599,19 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["leistungsgrundlagen"],
+                "required": [
+                  "leistungsgrundlagen"
+                ],
                 "properties": {
                   "leistungsgrundlagen": {
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": ["sgb_xi", "sgb_v", "privat"]
+                      "enum": [
+                        "sgb_xi",
+                        "sgb_v",
+                        "privat"
+                      ]
                     },
                     "minItems": 1
                   }
@@ -5178,7 +5629,9 @@
     },
     "/api/v1/gkv-directory/search": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Search central GKV directory",
         "parameters": [
           {
@@ -5210,7 +5663,9 @@
     },
     "/api/v1/gkv-directory/sync-log": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get GKV sync history",
         "parameters": [
           {
@@ -5234,7 +5689,9 @@
     },
     "/api/v1/gkv-directory/sync": {
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Manually trigger GKV sync",
         "requestBody": {
           "required": true,
@@ -5261,7 +5718,9 @@
     },
     "/api/v1/stammdaten/patients/{patientId}/assessments": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List patient assessments with due status",
         "parameters": [
           {
@@ -5280,7 +5739,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new patient assessment",
         "requestBody": {
           "required": true,
@@ -5328,13 +5789,22 @@
     },
     "/api/v1/stammdaten/patients/{patientId}/assessments/history": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List patient assessments history by type",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["barthel", "nrs", "braden", "sturzrisiko", "bmi", "mini_cog"]
+              "enum": [
+                "barthel",
+                "nrs",
+                "braden",
+                "sturzrisiko",
+                "bmi",
+                "mini_cog"
+              ]
             },
             "in": "query",
             "name": "type",
@@ -5358,7 +5828,9 @@
     },
     "/api/v1/stammdaten/patients/{patientId}/skin-assessments": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List skin assessments for a patient",
         "parameters": [
           {
@@ -5377,7 +5849,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Create a new skin assessment",
         "requestBody": {
           "required": true,
@@ -5425,7 +5899,9 @@
     },
     "/api/v1/stammdaten/patients/{patientId}/skin-assessments-history": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Get skin assessment history with photos",
         "parameters": [
           {
@@ -5446,7 +5922,9 @@
     },
     "/api/v1/stammdaten/patients/{patientId}/skin-assessments/photos": {
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Upload skin photo with DSGVO consent gate",
         "requestBody": {
           "required": true,
@@ -5497,7 +5975,9 @@
     },
     "/api/v1/stammdaten/patients/{patientId}/skin-assessments/caregiver-education": {
       "get": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "List caregiver education records for a patient",
         "parameters": [
           {
@@ -5534,7 +6014,9 @@
         }
       },
       "post": {
-        "tags": ["Stammdaten"],
+        "tags": [
+          "Stammdaten"
+        ],
         "description": "Record caregiver education session",
         "requestBody": {
           "required": true,
@@ -5542,7 +6024,12 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["educationDate", "topic", "attendee", "comprehensionConfirmed"],
+                "required": [
+                  "educationDate",
+                  "topic",
+                  "attendee",
+                  "comprehensionConfirmed"
+                ],
                 "properties": {
                   "educationDate": {
                     "type": "string"
@@ -5583,7 +6070,10 @@
     },
     "/api/v1/clients/{clientId}/btm-prescriptions": {
       "post": {
-        "tags": ["Stammdaten", "BTM"],
+        "tags": [
+          "Stammdaten",
+          "BTM"
+        ],
         "description": "Create BtM prescription for a client (from HKP)",
         "requestBody": {
           "required": true,
@@ -5603,7 +6093,10 @@
                     "type": "string"
                   },
                   "menge": {
-                    "type": ["number", "string"]
+                    "type": [
+                      "number",
+                      "string"
+                    ]
                   },
                   "einheit": {
                     "type": "string"
@@ -5652,7 +6145,10 @@
         }
       },
       "get": {
-        "tags": ["Stammdaten", "BTM"],
+        "tags": [
+          "Stammdaten",
+          "BTM"
+        ],
         "description": "List BtM prescriptions for a client",
         "parameters": [
           {
@@ -5673,7 +6169,10 @@
     },
     "/api/v1/clients/{clientId}/btm-administrations": {
       "post": {
-        "tags": ["Stammdaten", "BTM"],
+        "tags": [
+          "Stammdaten",
+          "BTM"
+        ],
         "description": "Document BtM administration for a client",
         "requestBody": {
           "required": true,
@@ -5693,7 +6192,10 @@
                     "type": "string"
                   },
                   "menge": {
-                    "type": ["number", "string"]
+                    "type": [
+                      "number",
+                      "string"
+                    ]
                   },
                   "einheit": {
                     "type": "string"
@@ -5734,7 +6236,10 @@
         }
       },
       "get": {
-        "tags": ["Stammdaten", "BTM"],
+        "tags": [
+          "Stammdaten",
+          "BTM"
+        ],
         "description": "List BtM administrations for a client",
         "parameters": [
           {
@@ -5763,7 +6268,10 @@
     },
     "/api/v1/clients/{clientId}/btm-tagesnachweis.pdf": {
       "get": {
-        "tags": ["Stammdaten", "BTM"],
+        "tags": [
+          "Stammdaten",
+          "BTM"
+        ],
         "description": "Get BtM daily report PDF",
         "parameters": [
           {
@@ -5792,7 +6300,10 @@
     },
     "/api/v1/admin/gkv-directory": {
       "get": {
-        "tags": ["Admin", "GKV"],
+        "tags": [
+          "Admin",
+          "GKV"
+        ],
         "description": "List all GKV directory entries",
         "parameters": [
           {
@@ -5831,7 +6342,10 @@
         }
       },
       "post": {
-        "tags": ["Admin", "GKV"],
+        "tags": [
+          "Admin",
+          "GKV"
+        ],
         "description": "Create new GKV entry",
         "requestBody": {
           "required": true,
@@ -5839,7 +6353,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name"],
+                "required": [
+                  "name"
+                ],
                 "properties": {
                   "name": {
                     "type": "string"
@@ -5880,7 +6396,10 @@
     },
     "/api/v1/admin/gkv-directory/{id}": {
       "get": {
-        "tags": ["Admin", "GKV"],
+        "tags": [
+          "Admin",
+          "GKV"
+        ],
         "description": "Get single GKV entry",
         "parameters": [
           {
@@ -5899,7 +6418,10 @@
         }
       },
       "patch": {
-        "tags": ["Admin", "GKV"],
+        "tags": [
+          "Admin",
+          "GKV"
+        ],
         "description": "Update GKV entry",
         "requestBody": {
           "required": true,
@@ -5954,7 +6476,10 @@
         }
       },
       "delete": {
-        "tags": ["Admin", "GKV"],
+        "tags": [
+          "Admin",
+          "GKV"
+        ],
         "description": "Delete GKV entry",
         "parameters": [
           {
@@ -5975,7 +6500,10 @@
     },
     "/api/v1/admin/doctors-directory": {
       "get": {
-        "tags": ["Admin", "Doctors"],
+        "tags": [
+          "Admin",
+          "Doctors"
+        ],
         "description": "List all doctors directory entries",
         "parameters": [
           {
@@ -6014,7 +6542,10 @@
         }
       },
       "post": {
-        "tags": ["Admin", "Doctors"],
+        "tags": [
+          "Admin",
+          "Doctors"
+        ],
         "description": "Create new doctor entry",
         "requestBody": {
           "required": true,
@@ -6022,7 +6553,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["nachname", "vorname"],
+                "required": [
+                  "nachname",
+                  "vorname"
+                ],
                 "properties": {
                   "lanr": {
                     "type": "string"
@@ -6071,7 +6605,10 @@
     },
     "/api/v1/admin/icd10-codes": {
       "get": {
-        "tags": ["Admin", "ICD-10"],
+        "tags": [
+          "Admin",
+          "ICD-10"
+        ],
         "description": "List ICD-10 codes",
         "parameters": [
           {
@@ -6110,7 +6647,10 @@
         }
       },
       "post": {
-        "tags": ["Admin", "ICD-10"],
+        "tags": [
+          "Admin",
+          "ICD-10"
+        ],
         "description": "Create new ICD-10 code",
         "requestBody": {
           "required": true,
@@ -6118,7 +6658,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["code", "description"],
+                "required": [
+                  "code",
+                  "description"
+                ],
                 "properties": {
                   "code": {
                     "type": "string"
@@ -6149,7 +6692,10 @@
     },
     "/api/v1/admin/audit-log": {
       "get": {
-        "tags": ["Admin", "Audit"],
+        "tags": [
+          "Admin",
+          "Audit"
+        ],
         "description": "Get admin audit log entries",
         "parameters": [
           {
@@ -6198,7 +6744,9 @@
     },
     "/v1/billing/service-records": {
       "post": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Create a new service record (Leistungsnachweis)",
         "requestBody": {
           "required": true,
@@ -6232,7 +6780,12 @@
                     "default": 1
                   }
                 },
-                "required": ["patientId", "staffId", "lkId", "performedAt"]
+                "required": [
+                  "patientId",
+                  "staffId",
+                  "lkId",
+                  "performedAt"
+                ]
               }
             }
           }
@@ -6244,7 +6797,9 @@
         }
       },
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "List service records with filters",
         "parameters": [
           {
@@ -6266,7 +6821,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["draft", "confirmed", "billed", "cancelled"]
+              "enum": [
+                "draft",
+                "confirmed",
+                "billed",
+                "cancelled"
+              ]
             },
             "in": "query",
             "name": "status",
@@ -6300,7 +6860,9 @@
     },
     "/v1/billing/service-records/{id}": {
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Get a specific service record",
         "parameters": [
           {
@@ -6320,7 +6882,9 @@
         }
       },
       "delete": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Cancel a service record",
         "parameters": [
           {
@@ -6342,7 +6906,9 @@
     },
     "/v1/billing/service-records/{id}/confirm": {
       "patch": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Confirm a service record (mark as confirmed by staff)",
         "requestBody": {
           "required": true,
@@ -6356,7 +6922,9 @@
                     "format": "uuid"
                   }
                 },
-                "required": ["confirmedByStaffId"]
+                "required": [
+                  "confirmedByStaffId"
+                ]
               }
             }
           }
@@ -6381,13 +6949,22 @@
     },
     "/v1/billing/claims": {
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "List billing claims with filters",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["draft", "validated", "submitted", "accepted", "rejected", "corrected"]
+              "enum": [
+                "draft",
+                "validated",
+                "submitted",
+                "accepted",
+                "rejected",
+                "corrected"
+              ]
             },
             "in": "query",
             "name": "status",
@@ -6439,7 +7016,9 @@
     },
     "/v1/billing/claims/{id}": {
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Get a specific billing claim with positions",
         "parameters": [
           {
@@ -6461,7 +7040,9 @@
     },
     "/v1/billing/claims/{id}/validate": {
       "post": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Validate claim and run plausibility checks",
         "parameters": [
           {
@@ -6483,7 +7064,9 @@
     },
     "/v1/billing/claims/{id}/plausibility": {
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Get plausibility check results for a claim",
         "parameters": [
           {
@@ -6505,7 +7088,9 @@
     },
     "/v1/billing/claims/{id}/plausibility/{resultId}/resolve": {
       "post": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Resolve a plausibility error with override reason",
         "requestBody": {
           "required": true,
@@ -6519,7 +7104,9 @@
                     "minLength": 1
                   }
                 },
-                "required": ["overrideReason"]
+                "required": [
+                  "overrideReason"
+                ]
               }
             }
           }
@@ -6553,13 +7140,21 @@
     },
     "/v1/billing/periods": {
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "List billing periods",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["open", "closed", "submitted", "accepted", "rejected"]
+              "enum": [
+                "open",
+                "closed",
+                "submitted",
+                "accepted",
+                "rejected"
+              ]
             },
             "in": "query",
             "name": "status",
@@ -6593,7 +7188,9 @@
     },
     "/v1/billing/periods/{id}": {
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Get a specific billing period",
         "parameters": [
           {
@@ -6615,7 +7212,9 @@
     },
     "/v1/billing/periods/{year}/{month}/close": {
       "post": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Close a billing period and generate claims from confirmed service records",
         "parameters": [
           {
@@ -6646,7 +7245,9 @@
     },
     "/v1/billing/dashboard": {
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Get billing dashboard KPIs",
         "parameters": [
           {
@@ -6675,7 +7276,9 @@
     },
     "/v1/billing/claims/{id}/export-dta": {
       "post": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Generate and export DTA §302 file for a validated billing claim",
         "parameters": [
           {
@@ -6697,7 +7300,10 @@
     },
     "/v1/billing/periods/{id}/submit-elnw": {
       "post": {
-        "tags": ["Billing", "eLNW"],
+        "tags": [
+          "Billing",
+          "eLNW"
+        ],
         "description": "Submit eLNW for all validated claims in a billing period via nCara",
         "parameters": [
           {
@@ -6740,7 +7346,10 @@
     },
     "/v1/billing/elnw-submissions": {
       "get": {
-        "tags": ["Billing", "eLNW"],
+        "tags": [
+          "Billing",
+          "eLNW"
+        ],
         "description": "List eLNW submissions",
         "parameters": [
           {
@@ -6755,7 +7364,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["pending", "accepted", "rejected", "timeout"]
+              "enum": [
+                "pending",
+                "accepted",
+                "rejected",
+                "timeout"
+              ]
             },
             "in": "query",
             "name": "status",
@@ -6789,7 +7403,10 @@
     },
     "/v1/billing/elnw-submissions/{id}": {
       "get": {
-        "tags": ["Billing", "eLNW"],
+        "tags": [
+          "Billing",
+          "eLNW"
+        ],
         "description": "Get eLNW submission details including XML payload and status",
         "parameters": [
           {
@@ -6811,7 +7428,11 @@
     },
     "/v1/billing/bundles/generate": {
       "post": {
-        "tags": ["Billing", "eLNW", "Bundle"],
+        "tags": [
+          "Billing",
+          "eLNW",
+          "Bundle"
+        ],
         "description": "Generate TA1_6.4.0 Container-XML bundle with EDIFACT + Base64 eLNW documents",
         "requestBody": {
           "required": true,
@@ -6829,7 +7450,9 @@
                     "minItems": 1
                   }
                 },
-                "required": ["claimIds"]
+                "required": [
+                  "claimIds"
+                ]
               }
             }
           }
@@ -6870,7 +7493,11 @@
     },
     "/v1/billing/bundles": {
       "get": {
-        "tags": ["Billing", "eLNW", "Bundle"],
+        "tags": [
+          "Billing",
+          "eLNW",
+          "Bundle"
+        ],
         "description": "List Container-XML bundles",
         "parameters": [
           {
@@ -6910,7 +7537,11 @@
     },
     "/v1/billing/bundles/{id}": {
       "get": {
-        "tags": ["Billing", "eLNW", "Bundle"],
+        "tags": [
+          "Billing",
+          "eLNW",
+          "Bundle"
+        ],
         "description": "Get Container-XML bundle details",
         "parameters": [
           {
@@ -6932,7 +7563,10 @@
     },
     "/v1/billing/holding-invoices": {
       "post": {
-        "tags": ["Billing", "GroupInvoices"],
+        "tags": [
+          "Billing",
+          "GroupInvoices"
+        ],
         "description": "Generate a holding invoice (Sammelrechnung) for all tenants in the holding",
         "requestBody": {
           "required": true,
@@ -6940,7 +7574,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["holdingId", "period"],
+                "required": [
+                  "holdingId",
+                  "period"
+                ],
                 "properties": {
                   "holdingId": {
                     "type": "string"
@@ -6967,7 +7604,10 @@
         }
       },
       "get": {
-        "tags": ["Billing", "GroupInvoices"],
+        "tags": [
+          "Billing",
+          "GroupInvoices"
+        ],
         "description": "List holding invoices for a holding",
         "parameters": [
           {
@@ -6997,7 +7637,10 @@
     },
     "/v1/billing/holding-invoices/{id}": {
       "get": {
-        "tags": ["Billing", "HoldingInvoices"],
+        "tags": [
+          "Billing",
+          "HoldingInvoices"
+        ],
         "description": "Get a specific holding invoice",
         "parameters": [
           {
@@ -7026,7 +7669,10 @@
     },
     "/v1/billing/holding-invoices/{id}/pdf": {
       "get": {
-        "tags": ["Billing", "HoldingInvoices"],
+        "tags": [
+          "Billing",
+          "HoldingInvoices"
+        ],
         "description": "Download PDF for a holding invoice",
         "parameters": [
           {
@@ -7055,7 +7701,10 @@
     },
     "/v1/billing/factoring/terms": {
       "get": {
-        "tags": ["Billing", "Factoring"],
+        "tags": [
+          "Billing",
+          "Factoring"
+        ],
         "description": "Get available payment term types and factoring day options for this tenant, including the stored default pre-selection.",
         "responses": {
           "200": {
@@ -7066,7 +7715,10 @@
     },
     "/v1/billing/factoring/assignments": {
       "post": {
-        "tags": ["Billing", "Factoring"],
+        "tags": [
+          "Billing",
+          "Factoring"
+        ],
         "description": "Assign an invoice receivable to the factoring provider. Uses NullConnector when no provider API is configured (Phase 1).",
         "requestBody": {
           "required": true,
@@ -7074,7 +7726,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["invoiceId", "paymentTermDays"],
+                "required": [
+                  "invoiceId",
+                  "paymentTermDays"
+                ],
                 "properties": {
                   "invoiceId": {
                     "type": "string",
@@ -7082,7 +7737,13 @@
                   },
                   "paymentTermDays": {
                     "type": "integer",
-                    "enum": [2, 7, 14, 21, 30],
+                    "enum": [
+                      2,
+                      7,
+                      14,
+                      21,
+                      30
+                    ],
                     "description": "Factoring payment term in days: 2, 7, 14, 21, or 30"
                   }
                 }
@@ -7097,13 +7758,20 @@
         }
       },
       "get": {
-        "tags": ["Billing", "Factoring"],
+        "tags": [
+          "Billing",
+          "Factoring"
+        ],
         "description": "List all factoring assignments for this tenant, most recent first.",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["assigned", "paid_out", "returned"]
+              "enum": [
+                "assigned",
+                "paid_out",
+                "returned"
+              ]
             },
             "in": "query",
             "name": "status",
@@ -7138,7 +7806,10 @@
     },
     "/v1/billing/bank-accounts/connect": {
       "post": {
-        "tags": ["Billing", "Open Banking"],
+        "tags": [
+          "Billing",
+          "Open Banking"
+        ],
         "description": "Initiate Open Banking OAuth connection flow",
         "responses": {
           "200": {
@@ -7164,7 +7835,10 @@
     },
     "/v1/billing/bank-accounts/callback": {
       "get": {
-        "tags": ["Billing", "Open Banking"],
+        "tags": [
+          "Billing",
+          "Open Banking"
+        ],
         "description": "Handle OAuth callback after bank authorization",
         "parameters": [
           {
@@ -7193,7 +7867,10 @@
     },
     "/v1/billing/bank-accounts": {
       "get": {
-        "tags": ["Billing", "Open Banking"],
+        "tags": [
+          "Billing",
+          "Open Banking"
+        ],
         "description": "List connected bank accounts for the tenant",
         "responses": {
           "200": {
@@ -7241,7 +7918,10 @@
     },
     "/v1/billing/bank-accounts/{id}/sync": {
       "post": {
-        "tags": ["Billing", "Open Banking"],
+        "tags": [
+          "Billing",
+          "Open Banking"
+        ],
         "description": "Manually trigger transaction sync for a bank account",
         "parameters": [
           {
@@ -7274,7 +7954,10 @@
     },
     "/v1/billing/bank-accounts/webhook": {
       "post": {
-        "tags": ["Billing", "Open Banking"],
+        "tags": [
+          "Billing",
+          "Open Banking"
+        ],
         "description": "Receive real-time transaction webhook from Open Banking provider",
         "responses": {
           "200": {
@@ -7285,7 +7968,10 @@
     },
     "/v1/billing/open-items": {
       "get": {
-        "tags": ["Billing", "Open Items"],
+        "tags": [
+          "Billing",
+          "Open Items"
+        ],
         "description": "Get open receivables grouped by aging buckets (1-30, 31-60, 61-90, >90 days)",
         "responses": {
           "200": {
@@ -7363,7 +8049,9 @@
     },
     "/v1/billing/ln-status": {
       "get": {
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "description": "Leistungsnachweis-Status: confirmed vs. expected LKs per patient for a billing month",
         "parameters": [
           {
@@ -7437,7 +8125,11 @@
                           },
                           "status": {
                             "type": "string",
-                            "enum": ["ready", "inProgress", "incomplete"]
+                            "enum": [
+                              "ready",
+                              "inProgress",
+                              "incomplete"
+                            ]
                           },
                           "hasPlausibilityErrors": {
                             "type": "boolean"
@@ -7498,7 +8190,9 @@
     },
     "/api/v1/dashboards/cmo/executive": {
       "get": {
-        "tags": ["dashboards"],
+        "tags": [
+          "dashboards"
+        ],
         "description": "CMO Executive Dashboard with key PLG metrics",
         "parameters": [
           {
@@ -7545,7 +8239,9 @@
     },
     "/api/v1/dashboards/analyst/funnel": {
       "get": {
-        "tags": ["dashboards"],
+        "tags": [
+          "dashboards"
+        ],
         "description": "MarketingAnalyst Funnel & Cohort Dashboard",
         "parameters": [
           {
@@ -7582,7 +8278,9 @@
     },
     "/api/v1/dashboards/product/insights": {
       "get": {
-        "tags": ["dashboards"],
+        "tags": [
+          "dashboards"
+        ],
         "description": "Product/CTO Insights Dashboard (errors, device, API adoption)",
         "parameters": [
           {
@@ -7619,7 +8317,9 @@
     },
     "/api/v1/dashboards/metrics/timeseries/{metric}": {
       "get": {
-        "tags": ["dashboards"],
+        "tags": [
+          "dashboards"
+        ],
         "description": "Flexible timeseries endpoint for any PLG metric",
         "parameters": [
           {
@@ -7641,7 +8341,11 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["day", "week", "month"]
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ]
             },
             "in": "query",
             "name": "period",
@@ -7650,7 +8354,11 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["activation_rate", "ttf_median", "self_serve_share"]
+              "enum": [
+                "activation_rate",
+                "ttf_median",
+                "self_serve_share"
+              ]
             },
             "in": "path",
             "name": "metric",
@@ -8424,7 +9132,9 @@
     },
     "/v1/tours/live": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "SSE stream for real-time tour/visit events within a tenant",
         "responses": {
           "200": {
@@ -8435,7 +9145,9 @@
     },
     "/v1/tours/auto-assign/preview": {
       "post": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Run KI-Vollautomatisierung: compute optimal assignment of all unassigned visits to tours for the given date. Returns a draft with proposals and expected Deckungsbeitrag. The draft expires in 30 minutes. Accept with POST /v1/tours/auto-assign/{draftId}/accept or discard with DELETE /v1/tours/auto-assign/{draftId}.",
         "requestBody": {
           "required": true,
@@ -8443,7 +9155,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["date"],
+                "required": [
+                  "date"
+                ],
                 "properties": {
                   "date": {
                     "type": "string",
@@ -8463,7 +9177,9 @@
     },
     "/v1/tours/auto-assign/{draftId}": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Get an existing auto-assign draft by ID.",
         "parameters": [
           {
@@ -8482,7 +9198,9 @@
         }
       },
       "delete": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Discard an auto-assign draft without applying it.",
         "parameters": [
           {
@@ -8503,7 +9221,9 @@
     },
     "/v1/tours/auto-assign/{draftId}/accept": {
       "post": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Accept an auto-assign draft: writes all proposed visit-tour assignments to the database. Broadcasts visit:assigned events for each change.",
         "parameters": [
           {
@@ -8524,7 +9244,9 @@
     },
     "/v1/planning/copy-from-date": {
       "post": {
-        "tags": ["Planning"],
+        "tags": [
+          "Planning"
+        ],
         "description": "Copy tours from a source date to a target date (draft mode)",
         "requestBody": {
           "required": true,
@@ -8532,7 +9254,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["targetDate", "sourceDate"],
+                "required": [
+                  "targetDate",
+                  "sourceDate"
+                ],
                 "properties": {
                   "targetDate": {
                     "type": "string"
@@ -8612,7 +9337,9 @@
     },
     "/v1/tours": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "List tours with optional filters",
         "parameters": [
           {
@@ -8635,7 +9362,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["draft", "scheduled", "in_progress", "completed"]
+              "enum": [
+                "draft",
+                "scheduled",
+                "in_progress",
+                "completed"
+              ]
             },
             "in": "query",
             "name": "status",
@@ -8670,7 +9402,9 @@
         }
       },
       "post": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Create a new tour",
         "requestBody": {
           "required": true,
@@ -8678,7 +9412,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["staffId", "date"],
+                "required": [
+                  "staffId",
+                  "date"
+                ],
                 "properties": {
                   "staffId": {
                     "type": "string"
@@ -8689,7 +9426,12 @@
                   },
                   "status": {
                     "type": "string",
-                    "enum": ["draft", "scheduled", "in_progress", "completed"]
+                    "enum": [
+                      "draft",
+                      "scheduled",
+                      "in_progress",
+                      "completed"
+                    ]
                   },
                   "notes": {
                     "type": "string"
@@ -8712,7 +9454,9 @@
     },
     "/v1/tours/today": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Get today's tour for the authenticated staff member",
         "responses": {
           "200": {
@@ -8723,7 +9467,9 @@
     },
     "/v1/tours/{id}": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Get tour detail with visits",
         "parameters": [
           {
@@ -8742,7 +9488,9 @@
         }
       },
       "patch": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Update a tour",
         "requestBody": {
           "required": true,
@@ -8759,7 +9507,12 @@
                   },
                   "status": {
                     "type": "string",
-                    "enum": ["draft", "scheduled", "in_progress", "completed"]
+                    "enum": [
+                      "draft",
+                      "scheduled",
+                      "in_progress",
+                      "completed"
+                    ]
                   },
                   "notes": {
                     "type": "string"
@@ -8789,7 +9542,9 @@
         }
       },
       "delete": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Soft-delete a tour",
         "parameters": [
           {
@@ -8810,7 +9565,9 @@
     },
     "/v1/tours/{id}/visits": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "List all visits for a tour, ordered by sort_order then scheduled_at",
         "parameters": [
           {
@@ -8831,7 +9588,9 @@
     },
     "/v1/tours/{id}/visits/reorder": {
       "put": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Reorder visits in a tour. visitIds is the desired ordered array of visit IDs.",
         "requestBody": {
           "required": true,
@@ -8839,7 +9598,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["visitIds"],
+                "required": [
+                  "visitIds"
+                ],
                 "properties": {
                   "visitIds": {
                     "type": "array",
@@ -8872,7 +9633,9 @@
     },
     "/v1/tours/previous-vehicle/{staffId}/{date}": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Get vehicle from previous day's tour for a staff member",
         "parameters": [
           {
@@ -8902,7 +9665,9 @@
     },
     "/v1/tours/{id}/versions": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "List the last 10 saved versions of a tour (Entwurfshistorie). Does not include full visits_snapshot.",
         "parameters": [
           {
@@ -8932,7 +9697,9 @@
         }
       },
       "post": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Save the current tour state as a new draft version (Entwurf speichern). Optional comment.",
         "requestBody": {
           "required": true,
@@ -8969,7 +9736,9 @@
     },
     "/v1/tours/{id}/versions/{versionId}": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Get a specific tour version including its full visits snapshot.",
         "parameters": [
           {
@@ -8998,7 +9767,9 @@
     },
     "/v1/tours/{id}/release": {
       "post": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Release a tour: publishes current state to nurses (status → scheduled), creates a released version record, and auto-creates a new draft version. Returns { version, nextDraftVersion }.",
         "requestBody": {
           "required": true,
@@ -9035,7 +9806,9 @@
     },
     "/v1/visits": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "List visits. Use status=unassigned to get the pinboard left panel (tourId IS NULL).",
         "parameters": [
           {
@@ -9050,7 +9823,14 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["unassigned", "scheduled", "in_progress", "completed", "cancelled", "missed"]
+              "enum": [
+                "unassigned",
+                "scheduled",
+                "in_progress",
+                "completed",
+                "cancelled",
+                "missed"
+              ]
             },
             "in": "query",
             "name": "status",
@@ -9074,7 +9854,9 @@
     },
     "/v1/visits/{id}": {
       "patch": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Assign or unassign a visit from a tour. Returns visit + qualificationStatus.",
         "requestBody": {
           "required": true,
@@ -9082,10 +9864,15 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["tourId"],
+                "required": [
+                  "tourId"
+                ],
                 "properties": {
                   "tourId": {
-                    "type": ["string", "null"],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "description": "UUID of tour to assign, or null to unassign"
                   }
                 }
@@ -9112,7 +9899,9 @@
     },
     "/v1/visits/{id}/checkin": {
       "post": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Check in at a visit (records GPS + timestamp, updates visit status)",
         "requestBody": {
           "required": true,
@@ -9158,7 +9947,9 @@
     },
     "/v1/visits/{id}/checkout": {
       "post": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Check out from a visit (records GPS + timestamp, marks visit completed)",
         "requestBody": {
           "required": true,
@@ -9204,7 +9995,9 @@
     },
     "/v1/visits/{id}/recommendation": {
       "get": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "KI-Einsatz-Empfehlung: returns top-3 tour slot recommendations for an unassigned visit, ranked by Deckungsbeitrag (revenue minus travel costs). Use after unassigning a visit (PATCH /v1/visits/:id with tourId=null).",
         "parameters": [
           {
@@ -9257,11 +10050,22 @@
                       },
                       "type": {
                         "type": "string",
-                        "enum": ["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"]
+                        "enum": [
+                          "pkw",
+                          "e_pkw",
+                          "transporter",
+                          "kleinbus",
+                          "roller",
+                          "other"
+                        ]
                       },
                       "status": {
                         "type": "string",
-                        "enum": ["active", "inactive", "in_maintenance"]
+                        "enum": [
+                          "active",
+                          "inactive",
+                          "in_maintenance"
+                        ]
                       },
                       "capacityPersons": {
                         "type": "number"
@@ -9281,7 +10085,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name", "type"],
+                "required": [
+                  "name",
+                  "type"
+                ],
                 "properties": {
                   "name": {
                     "type": "string"
@@ -9292,7 +10099,14 @@
                   },
                   "type": {
                     "type": "string",
-                    "enum": ["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"]
+                    "enum": [
+                      "pkw",
+                      "e_pkw",
+                      "transporter",
+                      "kleinbus",
+                      "roller",
+                      "other"
+                    ]
                   },
                   "capacityPersons": {
                     "type": "number",
@@ -9332,11 +10146,22 @@
                   },
                   "type": {
                     "type": "string",
-                    "enum": ["pkw", "e_pkw", "transporter", "kleinbus", "roller", "other"]
+                    "enum": [
+                      "pkw",
+                      "e_pkw",
+                      "transporter",
+                      "kleinbus",
+                      "roller",
+                      "other"
+                    ]
                   },
                   "status": {
                     "type": "string",
-                    "enum": ["active", "inactive", "in_maintenance"]
+                    "enum": [
+                      "active",
+                      "inactive",
+                      "in_maintenance"
+                    ]
                   },
                   "capacityPersons": {
                     "type": "number"
@@ -9400,11 +10225,20 @@
                       },
                       "reason": {
                         "type": "string",
-                        "enum": ["tour", "maintenance", "private_use", "other"]
+                        "enum": [
+                          "tour",
+                          "maintenance",
+                          "private_use",
+                          "other"
+                        ]
                       },
                       "status": {
                         "type": "string",
-                        "enum": ["active", "completed", "cancelled"]
+                        "enum": [
+                          "active",
+                          "completed",
+                          "cancelled"
+                        ]
                       },
                       "startedAt": {
                         "type": "string"
@@ -9440,14 +10274,23 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["userId", "reason", "startedAt"],
+                "required": [
+                  "userId",
+                  "reason",
+                  "startedAt"
+                ],
                 "properties": {
                   "userId": {
                     "type": "string"
                   },
                   "reason": {
                     "type": "string",
-                    "enum": ["tour", "maintenance", "private_use", "other"]
+                    "enum": [
+                      "tour",
+                      "maintenance",
+                      "private_use",
+                      "other"
+                    ]
                   },
                   "startedAt": {
                     "type": "string"
@@ -9493,7 +10336,11 @@
                   },
                   "status": {
                     "type": "string",
-                    "enum": ["active", "completed", "cancelled"]
+                    "enum": [
+                      "active",
+                      "completed",
+                      "cancelled"
+                    ]
                   },
                   "endedAt": {
                     "type": "string"
@@ -9587,7 +10434,10 @@
                       },
                       "status": {
                         "type": "string",
-                        "enum": ["active", "inactive"]
+                        "enum": [
+                          "active",
+                          "inactive"
+                        ]
                       },
                       "validFrom": {
                         "type": "string"
@@ -9615,7 +10465,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["userId", "validFrom"],
+                "required": [
+                  "userId",
+                  "validFrom"
+                ],
                 "properties": {
                   "userId": {
                     "type": "string"
@@ -9664,7 +10517,10 @@
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["active", "inactive"]
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ]
                   },
                   "validTo": {
                     "type": "string"
@@ -9730,7 +10586,9 @@
     },
     "/api/v1/vehicles/{id}/tour-history": {
       "get": {
-        "tags": ["Vehicles"],
+        "tags": [
+          "Vehicles"
+        ],
         "description": "Get tour history for a specific vehicle",
         "parameters": [
           {
@@ -9790,7 +10648,9 @@
     },
     "/v1/trips": {
       "get": {
-        "tags": ["Trips"],
+        "tags": [
+          "Trips"
+        ],
         "description": "List trips with optional filters",
         "parameters": [
           {
@@ -9856,7 +10716,9 @@
         }
       },
       "post": {
-        "tags": ["Trips"],
+        "tags": [
+          "Trips"
+        ],
         "description": "Create a new trip",
         "requestBody": {
           "required": true,
@@ -9916,7 +10778,9 @@
     },
     "/v1/trips/export": {
       "get": {
-        "tags": ["Trips"],
+        "tags": [
+          "Trips"
+        ],
         "description": "Export trips as CSV",
         "parameters": [
           {
@@ -9963,7 +10827,9 @@
     },
     "/v1/trips/{id}": {
       "get": {
-        "tags": ["Trips"],
+        "tags": [
+          "Trips"
+        ],
         "description": "Get trip detail",
         "parameters": [
           {
@@ -9982,7 +10848,9 @@
         }
       },
       "patch": {
-        "tags": ["Trips"],
+        "tags": [
+          "Trips"
+        ],
         "description": "Update a trip",
         "requestBody": {
           "required": true,
@@ -10040,7 +10908,9 @@
         }
       },
       "delete": {
-        "tags": ["Trips"],
+        "tags": [
+          "Trips"
+        ],
         "description": "Delete a trip",
         "parameters": [
           {
@@ -10116,7 +10986,12 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["vehicleId", "userId", "reason", "startedAt"],
+                "required": [
+                  "vehicleId",
+                  "userId",
+                  "reason",
+                  "startedAt"
+                ],
                 "properties": {
                   "vehicleId": {
                     "type": "string"
@@ -10130,7 +11005,12 @@
                   },
                   "reason": {
                     "type": "string",
-                    "enum": ["tour", "maintenance", "private_use", "other"]
+                    "enum": [
+                      "tour",
+                      "maintenance",
+                      "private_use",
+                      "other"
+                    ]
                   },
                   "startedAt": {
                     "type": "string"
@@ -10165,7 +11045,11 @@
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["active", "completed", "cancelled"]
+                    "enum": [
+                      "active",
+                      "completed",
+                      "cancelled"
+                    ]
                   },
                   "endedAt": {
                     "type": "string"
@@ -10218,7 +11102,9 @@
     },
     "/api/v1/tour-assignments/{id}/care-continuity": {
       "patch": {
-        "tags": ["Tours"],
+        "tags": [
+          "Tours"
+        ],
         "description": "Update care continuity for a tour assignment",
         "requestBody": {
           "required": true,
@@ -11893,7 +12779,9 @@
     "/api/billing/subscription": {
       "get": {
         "summary": "Get tenant subscription",
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -11965,7 +12853,9 @@
     "/api/billing/plans": {
       "get": {
         "summary": "Get available subscription plans",
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -12006,14 +12896,18 @@
     "/api/billing/payment-intent": {
       "post": {
         "summary": "Create Stripe payment intent for subscription",
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["priceId"],
+                "required": [
+                  "priceId"
+                ],
                 "properties": {
                   "priceId": {
                     "type": "string"
@@ -12048,7 +12942,9 @@
     "/api/billing/info": {
       "get": {
         "summary": "Get tenant billing info",
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -12087,14 +12983,18 @@
     "/api/billing/portal": {
       "post": {
         "summary": "Create Stripe Customer Portal session",
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["returnUrl"],
+                "required": [
+                  "returnUrl"
+                ],
                 "properties": {
                   "returnUrl": {
                     "type": "string",
@@ -12127,7 +13027,9 @@
     "/api/billing/invoices": {
       "get": {
         "summary": "List tenant invoices",
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -12192,7 +13094,9 @@
     "/api/billing/invoices/{invoiceId}/pdf": {
       "get": {
         "summary": "Proxy Stripe invoice PDF",
-        "tags": ["Billing"],
+        "tags": [
+          "Billing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -12213,7 +13117,9 @@
     "/api/webhooks/stripe": {
       "post": {
         "summary": "Stripe webhook receiver",
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -13768,7 +14674,9 @@
     },
     "/api/webhooks/onboarding/stripe": {
       "post": {
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "description": "Stripe webhook receiver. Handles setup_intent.succeeded / setup_intent.setup_failed.",
         "responses": {
           "200": {
@@ -13836,7 +14744,9 @@
         }
       },
       "post": {
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "description": "Create a new user",
         "requestBody": {
           "required": true,
@@ -13844,7 +14754,12 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email", "firstName", "lastName", "role"],
+                "required": [
+                  "email",
+                  "firstName",
+                  "lastName",
+                  "role"
+                ],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -13869,7 +14784,11 @@
                   },
                   "scopeLevel": {
                     "type": "string",
-                    "enum": ["group", "tenant", "sub_tenant"]
+                    "enum": [
+                      "group",
+                      "tenant",
+                      "sub_tenant"
+                    ]
                   },
                   "subTenantIds": {
                     "type": "array",
@@ -13910,7 +14829,9 @@
     },
     "/api/v1/users/{id}/roles": {
       "patch": {
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "description": "Update user roles (admin only)",
         "requestBody": {
           "required": true,
@@ -13918,7 +14839,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["roles"],
+                "required": [
+                  "roles"
+                ],
                 "properties": {
                   "roles": {
                     "type": "array",
@@ -13972,7 +14895,9 @@
     },
     "/api/v1/users/{id}/staff": {
       "patch": {
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "description": "Update user staff details (requires admin)",
         "requestBody": {
           "required": true,
@@ -14133,7 +15058,9 @@
     },
     "/api/v1/users/me/accessible-dashboards": {
       "get": {
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "description": "Get dashboards accessible to current user based on roles",
         "responses": {
           "200": {
@@ -14264,7 +15191,9 @@
     },
     "/api/v1/import/patients/upload": {
       "post": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Upload a CSV or XLS file to start a patient import session",
         "responses": {
           "200": {
@@ -14299,7 +15228,9 @@
     },
     "/api/v1/import/patients/{importId}": {
       "get": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Get a patient import session",
         "parameters": [
           {
@@ -14320,7 +15251,9 @@
     },
     "/api/v1/import/patients/{importId}/rows": {
       "get": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Get rows for a patient import session",
         "parameters": [
           {
@@ -14359,7 +15292,9 @@
     },
     "/api/v1/import/patients/{importId}/mapping": {
       "patch": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Update column mapping for a patient import session",
         "requestBody": {
           "required": true,
@@ -14390,7 +15325,9 @@
     },
     "/api/v1/import/patients/{importId}/confirm": {
       "post": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Confirm and execute a patient import session",
         "requestBody": {
           "required": true,
@@ -14398,7 +15335,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["kostentraegerId"],
+                "required": [
+                  "kostentraegerId"
+                ],
                 "properties": {
                   "kostentraegerId": {
                     "type": "string"
@@ -14427,7 +15366,9 @@
     },
     "/api/v1/import/patients/{importId}/cancel": {
       "post": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Cancel a patient import session",
         "parameters": [
           {
@@ -14448,7 +15389,9 @@
     },
     "/api/v1/import/staff/upload": {
       "post": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Upload a CSV or XLS file to start a staff import session",
         "responses": {
           "200": {
@@ -14483,7 +15426,9 @@
     },
     "/api/v1/import/staff/{importId}": {
       "get": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Get a staff import session",
         "parameters": [
           {
@@ -14504,7 +15449,9 @@
     },
     "/api/v1/import/staff/{importId}/rows": {
       "get": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Get rows for a staff import session",
         "parameters": [
           {
@@ -14543,7 +15490,9 @@
     },
     "/api/v1/import/staff/{importId}/mapping": {
       "patch": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Update column mapping for a staff import session",
         "requestBody": {
           "required": true,
@@ -14574,7 +15523,9 @@
     },
     "/api/v1/import/staff/{importId}/confirm": {
       "post": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Confirm and execute a staff import session",
         "parameters": [
           {
@@ -14595,7 +15546,9 @@
     },
     "/api/v1/import/staff/{importId}/cancel": {
       "post": {
-        "tags": ["Import"],
+        "tags": [
+          "Import"
+        ],
         "description": "Cancel a staff import session",
         "parameters": [
           {
@@ -14616,7 +15569,9 @@
     },
     "/api/v1/holdings": {
       "get": {
-        "tags": ["Holdings"],
+        "tags": [
+          "Holdings"
+        ],
         "description": "List holdings for the authenticated user",
         "responses": {
           "200": {
@@ -14663,7 +15618,9 @@
         }
       },
       "post": {
-        "tags": ["Holdings"],
+        "tags": [
+          "Holdings"
+        ],
         "description": "Create a new holding",
         "requestBody": {
           "required": true,
@@ -14671,7 +15628,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name"],
+                "required": [
+                  "name"
+                ],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -14699,7 +15658,9 @@
     },
     "/api/v1/holdings/{id}": {
       "patch": {
-        "tags": ["Holdings"],
+        "tags": [
+          "Holdings"
+        ],
         "description": "Update holding name and holding address",
         "requestBody": {
           "required": true,
@@ -14744,7 +15705,9 @@
     },
     "/api/v1/holdings/{id}/tenants": {
       "post": {
-        "tags": ["Holdings"],
+        "tags": [
+          "Holdings"
+        ],
         "description": "Add a tenant to a holding",
         "requestBody": {
           "required": true,
@@ -14752,7 +15715,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["tenantId"],
+                "required": [
+                  "tenantId"
+                ],
                 "properties": {
                   "tenantId": {
                     "type": "string"
@@ -14779,7 +15744,9 @@
         }
       },
       "get": {
-        "tags": ["Holdings"],
+        "tags": [
+          "Holdings"
+        ],
         "description": "List tenants in a holding",
         "parameters": [
           {
@@ -14800,7 +15767,9 @@
     },
     "/api/v1/holdings/{id}/tenants/{tenantId}": {
       "delete": {
-        "tags": ["Holdings"],
+        "tags": [
+          "Holdings"
+        ],
         "description": "Remove a tenant from a holding",
         "parameters": [
           {
@@ -14829,7 +15798,10 @@
     },
     "/api/v1/ik-nummern/check": {
       "get": {
-        "tags": ["IK-Nummern", "Holdings"],
+        "tags": [
+          "IK-Nummern",
+          "Holdings"
+        ],
         "description": "Check if an IK-Nummer is available (not already assigned to a tenant)",
         "parameters": [
           {
@@ -14880,7 +15852,9 @@
     },
     "/api/v1/holdings/{holdingId}/mandanten": {
       "post": {
-        "tags": ["Holdings"],
+        "tags": [
+          "Holdings"
+        ],
         "description": "Create a new mandant (tenant) within a holding",
         "requestBody": {
           "required": true,
@@ -14888,7 +15862,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name", "ikNummer", "bundesland"],
+                "required": [
+                  "name",
+                  "ikNummer",
+                  "bundesland"
+                ],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -15026,7 +16004,9 @@
                     "format": "uuid"
                   }
                 },
-                "required": ["successorId"]
+                "required": [
+                  "successorId"
+                ]
               }
             }
           }
@@ -15058,7 +16038,9 @@
     },
     "/v1/reports/revenue-forecast": {
       "get": {
-        "tags": ["Reports"],
+        "tags": [
+          "Reports"
+        ],
         "description": "Consolidated revenue forecast for a tenant group",
         "parameters": [
           {
@@ -15088,7 +16070,9 @@
     },
     "/v1/reports/kpis": {
       "get": {
-        "tags": ["Reports"],
+        "tags": [
+          "Reports"
+        ],
         "description": "KPI summary for a tenant group",
         "parameters": [
           {
@@ -15109,13 +16093,18 @@
     },
     "/v1/reporting/revenue": {
       "get": {
-        "tags": ["Reporting"],
+        "tags": [
+          "Reporting"
+        ],
         "description": "Revenue KPIs — Plan vs. IST for month and year views",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["month", "year"],
+              "enum": [
+                "month",
+                "year"
+              ],
               "default": "month"
             },
             "in": "query",
@@ -15141,7 +16130,9 @@
     },
     "/v1/reporting/mdk": {
       "get": {
-        "tags": ["Reporting"],
+        "tags": [
+          "Reporting"
+        ],
         "description": "MDK preparation score and checklist",
         "responses": {
           "200": {
@@ -15152,7 +16143,9 @@
     },
     "/v1/reporting/qpr": {
       "get": {
-        "tags": ["Reporting"],
+        "tags": [
+          "Reporting"
+        ],
         "description": "Quartalsbericht (QPR) list with export capability",
         "responses": {
           "200": {
@@ -15163,7 +16156,9 @@
     },
     "/v1/reporting/qpr/export": {
       "get": {
-        "tags": ["Reporting"],
+        "tags": [
+          "Reporting"
+        ],
         "description": "Export QPR as PDF or CSV",
         "parameters": [
           {
@@ -15177,7 +16172,10 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["pdf", "csv"],
+              "enum": [
+                "pdf",
+                "csv"
+              ],
               "default": "pdf"
             },
             "in": "query",
@@ -15194,7 +16192,9 @@
     },
     "/api/v1/annual-targets/{year}/{kpi}": {
       "get": {
-        "tags": ["reporting"],
+        "tags": [
+          "reporting"
+        ],
         "description": "Get annual target for a specific year and KPI",
         "parameters": [
           {
@@ -15238,7 +16238,11 @@
                       "type": "number"
                     }
                   },
-                  "required": ["year", "targetKpi", "targetValue"]
+                  "required": [
+                    "year",
+                    "targetKpi",
+                    "targetValue"
+                  ]
                 }
               }
             }
@@ -15261,7 +16265,9 @@
         }
       },
       "patch": {
-        "tags": ["reporting"],
+        "tags": [
+          "reporting"
+        ],
         "description": "Update current value for an annual target",
         "requestBody": {
           "required": true,
@@ -15274,7 +16280,9 @@
                     "type": "number"
                   }
                 },
-                "required": ["currentValue"]
+                "required": [
+                  "currentValue"
+                ]
               }
             }
           }
@@ -15321,7 +16329,11 @@
                       "type": "number"
                     }
                   },
-                  "required": ["year", "targetKpi", "targetValue"]
+                  "required": [
+                    "year",
+                    "targetKpi",
+                    "targetValue"
+                  ]
                 }
               }
             }
@@ -15346,7 +16358,9 @@
     },
     "/api/v1/multi-year-kpi/{kpi}": {
       "get": {
-        "tags": ["reporting"],
+        "tags": [
+          "reporting"
+        ],
         "description": "Get multi-year KPI data for trend analysis",
         "parameters": [
           {
@@ -15397,11 +16411,17 @@
                             "type": "number"
                           }
                         },
-                        "required": ["year", "value"]
+                        "required": [
+                          "year",
+                          "value"
+                        ]
                       }
                     }
                   },
-                  "required": ["kpi", "years"]
+                  "required": [
+                    "kpi",
+                    "years"
+                  ]
                 }
               }
             }
@@ -15426,13 +16446,20 @@
     },
     "/api/v1/tasks": {
       "get": {
-        "tags": ["Tasks"],
+        "tags": [
+          "Tasks"
+        ],
         "description": "List tasks for current tenant",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["pending", "in_progress", "completed", "cancelled"]
+              "enum": [
+                "pending",
+                "in_progress",
+                "completed",
+                "cancelled"
+              ]
             },
             "in": "query",
             "name": "status",
@@ -15446,7 +16473,9 @@
         }
       },
       "post": {
-        "tags": ["Tasks"],
+        "tags": [
+          "Tasks"
+        ],
         "description": "Create a new task",
         "requestBody": {
           "required": true,
@@ -15454,7 +16483,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["title"],
+                "required": [
+                  "title"
+                ],
                 "properties": {
                   "title": {
                     "type": "string",
@@ -15473,11 +16504,20 @@
                   },
                   "type": {
                     "type": "string",
-                    "enum": ["reassessment_48h", "hkp_alert", "general"]
+                    "enum": [
+                      "reassessment_48h",
+                      "hkp_alert",
+                      "general"
+                    ]
                   },
                   "priority": {
                     "type": "string",
-                    "enum": ["low", "medium", "high", "urgent"]
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "urgent"
+                    ]
                   }
                 }
               }
@@ -15493,7 +16533,9 @@
     },
     "/api/v1/tasks/{id}": {
       "patch": {
-        "tags": ["Tasks"],
+        "tags": [
+          "Tasks"
+        ],
         "description": "Update a task",
         "parameters": [
           {
@@ -15512,7 +16554,9 @@
         }
       },
       "delete": {
-        "tags": ["Tasks"],
+        "tags": [
+          "Tasks"
+        ],
         "description": "Delete a task",
         "parameters": [
           {
@@ -15533,7 +16577,9 @@
     },
     "/api/v1/tasks/assignable-staff": {
       "get": {
-        "tags": ["Tasks"],
+        "tags": [
+          "Tasks"
+        ],
         "description": "List staff in tenant for task assignment",
         "responses": {
           "200": {
@@ -15699,7 +16745,9 @@
     },
     "/api/gkv/outdated-customer-entries": {
       "get": {
-        "tags": ["GKV"],
+        "tags": [
+          "GKV"
+        ],
         "description": "Get list of outdated customer entries based on GKV sync changes",
         "parameters": [
           {
@@ -15720,7 +16768,9 @@
     },
     "/api/gkv/accept-changes": {
       "post": {
-        "tags": ["GKV"],
+        "tags": [
+          "GKV"
+        ],
         "description": "Accept GKV sync changes and update customer data",
         "requestBody": {
           "required": true,
