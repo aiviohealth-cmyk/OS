@@ -70,30 +70,107 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
  *
  * Unknown shortcodes (e.g. "SON") are silently omitted per Board spec.
  */
-const PILL_BY_SHORTCODE: Record<
-  string,
-  { tintVar: string; textVar: string; displayCode?: string }
-> = {
-  PPFK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", displayCode: "PFK" },
-  PFK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  PHK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  LG1: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  "PH LG1": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", displayCode: "LG1" },
-  LG2: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  "PH LG2": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", displayCode: "LG2" },
-  FA: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  HI: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  BE: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  BK: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  HW: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  HWK: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text", displayCode: "HW" },
-  VW: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  AUS: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  "FSJ-BJD": { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text", displayCode: "AUS" },
-  PK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  PA: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  "PFA LG3": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  "MFA LG3": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+interface PillConfig {
+  tintVar: string;
+  textVar: string;
+  displayCode?: string;
+  fullName?: string;
+}
+
+const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
+  PPFK: {
+    tintVar: "--q-fachkraft-tint",
+    textVar: "--q-fachkraft-text",
+    displayCode: "PFK",
+    fullName: "Examinierte Pflegefachkraft",
+  },
+  PFK: {
+    tintVar: "--q-fachkraft-tint",
+    textVar: "--q-fachkraft-text",
+    fullName: "Pflegefachkraft",
+  },
+  PHK: {
+    tintVar: "--q-fachkraft-tint",
+    textVar: "--q-fachkraft-text",
+    fullName: "Pflegehilfskraft",
+  },
+  LG1: {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Pflegehilfskraft LG 1",
+  },
+  "PH LG1": {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    displayCode: "LG1",
+    fullName: "Pflegehilfskraft LG 1",
+  },
+  LG2: {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Pflegehilfskraft LG 2",
+  },
+  "PH LG2": {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    displayCode: "LG2",
+    fullName: "Pflegehilfskraft LG 2",
+  },
+  FA: {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Fachfremde Assistenz",
+  },
+  HI: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", fullName: "Hilfskraft" },
+  BE: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Betreuungskraft",
+  },
+  BK: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Betreuungskraft",
+  },
+  HW: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Hauswirtschaft",
+  },
+  HWK: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    displayCode: "HW",
+    fullName: "Hauswirtschaft",
+  },
+  VW: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Verwaltungskraft",
+  },
+  AUS: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Auszubildende:r",
+  },
+  "FSJ-BJD": {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    displayCode: "AUS",
+    fullName: "Auszubildende:r (FSJ/BFD)",
+  },
+  PK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", fullName: "Pflegekraft" },
+  PA: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", fullName: "Pflegeassistenz" },
+  "PFA LG3": {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Pflegefachassistenz LG 3",
+  },
+  "MFA LG3": {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Medizinische Fachangestellte LG 3",
+  },
 };
 
 /**
@@ -125,7 +202,7 @@ function renderQualPills(user: User): React.ReactNode {
               backgroundColor: `var(${pillCfg.tintVar})`,
               color: `var(${pillCfg.textVar})`,
             }}
-            title={displayCode}
+            title={pillCfg.fullName ?? displayCode}
           >
             {displayCode}
           </li>
