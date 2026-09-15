@@ -53,8 +53,10 @@ async function setupPage(browser: any): Promise<{ page: Page; context: any }> {
   await login(page);
   await page.goto("/settings/mein-pflegedienst");
   await page.waitForLoadState("load");
-  // Wait for TopBar to be fully painted
-  await page.waitForSelector("header", { timeout: PAGE_TIMEOUT });
+  // Must target the desktop header specifically: a bare "header" selector resolves
+  // to the mobile header (md:hidden) first, which never becomes visible at this
+  // desktop viewport and times out every attempt.
+  await page.waitForSelector("header.fixed", { timeout: PAGE_TIMEOUT });
   await page.waitForTimeout(2_000);
 
   return { page, context };
@@ -110,23 +112,29 @@ async function checkColorTokens(page: Page): Promise<{
         violations.push(`TopBar container missing ${expected.containerBg}: "${target.className}"`);
       }
 
-      // Check icon/text button colors
+      // Check icon/text button colors. The gray token usually lives on a
+      // descendant (e.g. the lucide <svg>), not the button element itself,
+      // so check the button's subtree, not just its own className.
+      const hasToken = (el: Element, token: string): boolean =>
+        (typeof el.className === "string" && el.className.includes(token)) ||
+        el.querySelector(`[class*="${token}"]`) !== null;
+
       const iconButtons = target.querySelectorAll<HTMLElement>('button, [role="button"], a');
       for (const btn of iconButtons) {
-        const cls = btn.className;
-        // Only check element-level classes (not children)
-        if (typeof cls === "string") {
-          const hasGray700 = cls.includes("text-gray-700");
-          const hasGray500 = cls.includes("text-gray-500");
-          const hasGray600 = cls.includes("text-gray-600");
-          // Gray-600 is also valid for some icon buttons (TopBar uses it)
-          if (!hasGray700 && !hasGray500 && !hasGray600) {
-            // Skip if it's a link/logo element
-            if (btn.tagName === "A" && btn.querySelector("img")) continue;
-            // Skip UserMenu (it has its own structure)
-            if (btn.closest('[class*="UserMenu"]')) continue;
-            violations.push(`Icon button lacks expected gray token: "${cls}"`);
-          }
+        // Skip if it's a link/logo element
+        if (btn.tagName === "A" && btn.querySelector("img")) continue;
+        // Skip UserMenu (it has its own structure)
+        if (btn.closest('[class*="UserMenu"]')) continue;
+        // KI-Assistent trigger is a decorative animated brand element with no
+        // gray icon token by design
+        if (btn.getAttribute("aria-label") === "KI-Assistent öffnen") continue;
+
+        const hasGray700 = hasToken(btn, "text-gray-700");
+        const hasGray500 = hasToken(btn, "text-gray-500");
+        const hasGray600 = hasToken(btn, "text-gray-600");
+        // Gray-600 is also valid for some icon buttons (TopBar uses it)
+        if (!hasGray700 && !hasGray500 && !hasGray600) {
+          violations.push(`Icon button lacks expected gray token: "${btn.className}"`);
         }
       }
 
