@@ -3,6 +3,13 @@ import { defineConfig, devices } from "@playwright/test";
 // Allow overriding base URL for nightly runs against staging
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
+// GRAAAAAA-14732: global-setup.ts already sends X-E2E-Secret on its own
+// programmatic login fetch, but e2e/auth-smoke.spec.ts does a second, real
+// UI login (fill + click) that overrides storageState and never carried the
+// header — same gap as GRAAAAAA-14670 for the visual-diff specs.
+// extraHTTPHeaders covers every browser-originated request, UI logins included.
+const e2eSecret = process.env["E2E_RATE_LIMIT_SECRET"];
+
 export default defineConfig({
   testDir: ".",
   testMatch: ["src/e2e/**/*.{spec,e2e}.ts", "e2e/**/*.{spec,e2e}.ts", "tests/**/*.{spec,e2e}.ts"],
@@ -18,6 +25,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
     // Capture console errors so smoke tests can assert on them
     video: "off",
+    extraHTTPHeaders: e2eSecret ? { "X-E2E-Secret": e2eSecret } : undefined,
   },
   projects: [
     {
