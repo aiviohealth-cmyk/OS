@@ -598,11 +598,11 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
 
       {/* Header — P17: SearchField · count · Einladen */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-5">
-        <div className="w-full sm:flex-1 sm:min-w-0">
+        <div className="w-[320px]">
           <Input
             id="staff-search"
             type="text"
-            placeholder="Nach Name oder E-Mail suchen …"
+            placeholder="Nach Name oder Qualifikation suchen …"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
