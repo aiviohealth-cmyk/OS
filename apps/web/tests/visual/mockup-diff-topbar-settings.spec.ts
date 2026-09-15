@@ -82,10 +82,6 @@ async function checkColorTokens(page: Page): Promise<{
     }: { expected: typeof EXPECTED_BRAND_TOKENS }): { violations: string[]; clean: boolean } => {
       const violations: string[] = [];
 
-      // Desktop TopBar header (md:block, hidden on mobile)
-      const headers = document.querySelectorAll<HTMLElement>(
-        "header.hidden.md\\:flex, header.hidden.md\\:flex"
-      );
       // Fallback: select all headers, find the desktop one
       const allHeaders = document.querySelectorAll<HTMLElement>("header");
       let desktopHeader: HTMLElement | null = null;
@@ -129,6 +125,7 @@ async function checkColorTokens(page: Page): Promise<{
             if (btn.tagName === "A" && btn.querySelector("img")) continue;
             // Skip UserMenu (it has its own structure)
             if (btn.closest('[class*="UserMenu"]')) continue;
+            violations.push(`Icon button lacks expected gray token: "${cls}"`);
           }
         }
       }
