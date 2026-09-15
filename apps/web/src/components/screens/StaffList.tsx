@@ -52,38 +52,19 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
 // ─── Qualifikations-Pills ─────────────────────────────────────────────────────
 
 /**
- * Mapping primaryQualification-Enum → Katalog-Shortcode + Farbe.
- * Bezug: packages/db/migrations/0143_qualifications_nrw_shortcode_mapping.sql
- * (NRW-Katalog als Referenz für die Test-Mandanten).
- *
- * Wichtig: Die Enum-Werte sind freie Texte des `User.primaryQualification`-Felds,
- * KEINE Katalog-Shortcodes. Nach 0143:
- *   - PFK → Pflegefachassistenz (KEIN Synonym für pflegefachkraft)
- *   - PPFK → Examinierte Pflegefachkraft
- *   - PA → Praxisanleiter Pflege (KEIN Synonym für pflegeassistent)
- *
- * Daher wird der freie Text "pflegefachkraft" auf PPFK gemappt (Examinierte Pflegefachkraft
- * ist der nächstgelegte Katalog-Eintrag). "pflegeassistent" bleibt leer — kein passender
- * Katalog-Eintrag für diesen freien Text.
+ * Maps shortcode (from API's resolvePrimaryQualShortcode) to pill color tokens.
+ * Shortcodes come from the server-computed primaryQualificationShortcode field.
  */
-const QUAL_PILL_CFG: Record<string, { code: string; tintVar: string; textVar: string } | null> = {
-  pflegefachkraft: { code: "PPFK", tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  pflegeassistent: null,
-  auszubildende: { code: "AUS", tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  pflegehilfskraft: null,
-  honorarkraft: null,
-  sonstige: null,
+const SHORTCODE_PILL_CFG: Record<string, { tintVar: string; textVar: string }> = {
+  PPFK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
+  PH: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  AUS: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
 };
 
-/**
- * Renders qualification pills with per-qualification color tokens from
- * tokens.css (--q-fachkraft-*, --q-hilfskraft-*, --q-verwaltung-*).
- * Background/text contrast ratio >= 4.5:1 per WCAG 2.2 AA.
- */
 function renderQualPills(user: User): React.ReactNode {
-  const qual = user.primaryQualification?.toLowerCase();
-  if (!qual) return null;
-  const cfg = QUAL_PILL_CFG[qual];
+  const shortcode = user.primaryQualificationShortcode;
+  if (!shortcode) return null;
+  const cfg = SHORTCODE_PILL_CFG[shortcode];
   if (!cfg) return null;
   return (
     <div className="flex flex-wrap gap-1">
@@ -94,9 +75,9 @@ function renderQualPills(user: User): React.ReactNode {
           backgroundColor: `var(${cfg.tintVar})`,
           color: `var(${cfg.textVar})`,
         }}
-        title={user.primaryQualification ?? cfg.code}
+        title={user.primaryQualification ?? shortcode}
       >
-        {cfg.code}
+        {shortcode}
       </span>
     </div>
   );
@@ -546,6 +527,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
       city: sm.city ?? null,
       status: sm.status ?? null,
       primaryQualification: sm.primaryQualification ?? null,
+      primaryQualificationShortcode: sm.primaryQualificationShortcode ?? null,
       driverLicenseClass: sm.driverLicenseClass ?? null,
     }));
   }, [users, staffMembers]);

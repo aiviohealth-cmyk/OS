@@ -10,6 +10,7 @@ export interface User {
   subTenantIds: string[];
   // Qualifications & routing
   primaryQualification?: string | null;
+  primaryQualificationShortcode?: string | null;
   driverLicenseClass?: string | null;
   languages?: string[] | null;
   homeLatitude?: number | null;

@@ -23,6 +23,7 @@ export interface StaffMember {
   exitDate?: string | null;
   status?: string | null;
   primaryQualification?: string | null;
+  primaryQualificationShortcode?: string | null;
   driverLicenseClass?: string | null;
   taxId?: string | null;
   socialSecurityNumber?: string | null;
