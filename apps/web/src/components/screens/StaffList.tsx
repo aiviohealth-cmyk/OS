@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../ui/EmptyState";
+import { EditUserModal } from "../nutzerverwaltung/EditUserModal";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -736,6 +737,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
     setEditingUserId(userId);
   }
 
+  function handleUserUpdated(user: User) {
+    setUsers((prev) => prev.map((u) => (u.id === user.id ? user : u)));
+  }
+
   const activeGroupCount = useMemo(
     () => ROLE_GROUPS.filter((g) => groupedUsers[g.key].length > 0).length,
     [groupedUsers]
@@ -863,6 +868,16 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           />
         )}
       </div>
+
+      {editingUserId && (
+        <EditUserModal
+          isOpen
+          onClose={() => setEditingUserId(null)}
+          user={displayUsers.find((u) => u.id === editingUserId) ?? null}
+          onUpdated={handleUserUpdated}
+          isAdmin
+        />
+      )}
     </div>
   );
 };
