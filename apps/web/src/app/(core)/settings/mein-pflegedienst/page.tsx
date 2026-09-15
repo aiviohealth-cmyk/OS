@@ -852,7 +852,17 @@ const OrgTab = React.forwardRef<
             </p>
           </div>
           <div style={{ maxWidth: "560px" }}>
-            <div className="flex items-start gap-4">
+            <div
+              className={`flex items-start gap-4 p-4 rounded-lg border-2 transition-colors ${
+                logoDragging
+                  ? "border-[var(--brand-ink)] bg-[var(--brand-ink)]/5 border-dashed"
+                  : "border-transparent"
+              }`}
+              onDragEnter={handleDragEnter}
+              onDragLeave={handleDragLeave}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+            >
               {hasLogo && !logoImgFailed ? (
                 <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden shrink-0">
                   <img
