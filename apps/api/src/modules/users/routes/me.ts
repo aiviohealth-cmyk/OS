@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { and, createTenantDb, eq, staff as staffTable } from "@orai/db";
 import { UserSettingsService } from "../services/user-settings.js";
+import { resolvePrimaryQualShortcode } from "../../../lib/qualification-shortcode.js";
 
 const ChangePasswordSchema = z.object({
   oldPassword: z.string().min(1),
@@ -161,6 +162,10 @@ export async function registerUserMeRoutes(fastify: any) {
 
       const isAdmin = user.role === "admin";
 
+      const primaryQualificationShortcode = resolvePrimaryQualShortcode(
+        staffRecord.primaryQualification
+      );
+
       const result: Record<string, unknown> = {
         id: staffRecord.id,
         firstName: staffRecord.firstName,
@@ -187,6 +192,7 @@ export async function registerUserMeRoutes(fastify: any) {
         endDate: staffRecord.endDate ?? null,
         status: staffRecord.status,
         primaryQualification: staffRecord.primaryQualification,
+        primaryQualificationShortcode,
         availability: staffRecord.availability ?? null,
         taxId: isAdmin ? (staffRecord.taxId ?? null) : maskPayroll(staffRecord.taxId),
         socialSecurityNumber: isAdmin
