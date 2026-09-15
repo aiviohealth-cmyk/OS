@@ -5,7 +5,6 @@ import { expect, test, type Page } from "@playwright/test";
 // ---------------------------------------------------------------------------
 // Source: Multi-Detection nach dem validierten Muster aus GRAAAAAA-14572/PR #1905.
 //
-// Fixture committed here to avoid runtime dependency on Paperclip API.
 // Kein Figma-Export verfügbar — daher kein Pixel-Diff (Detection A/B).
 // Nur DOM-basierte Detektoren (C + D).
 //
@@ -23,12 +22,6 @@ import { expect, test, type Page } from "@playwright/test";
 //   - Pattern (b/d): falscher Color-Token
 //   - Pattern (a): Layouthöhe
 // ---------------------------------------------------------------------------
-
-const MOCKUP_PATH = require("node:path").resolve(
-  __dirname,
-  "fixtures",
-  "mockup-topbar-settings.png"
-);
 
 const TEST_USER = {
   email: (process.env.VRT_TEST_EMAIL ?? "gf@aivio.test") as string,
@@ -84,7 +77,9 @@ async function checkColorTokens(page: Page): Promise<{
   clean: boolean;
 }> {
   return page.evaluate(
-    ({ expected }: { expected: typeof EXPECTED_BRAND_TOKENS }) => {
+    ({
+      expected,
+    }: { expected: typeof EXPECTED_BRAND_TOKENS }): { violations: string[]; clean: boolean } => {
       const violations: string[] = [];
 
       // Desktop TopBar header (md:block, hidden on mobile)
@@ -115,18 +110,8 @@ async function checkColorTokens(page: Page): Promise<{
       }
 
       // Check container bg-white
-      if (
-        !target.classList.contains(
-          expected.containerBg.replace("bg-", "").split("-")[0] === "bg"
-            ? expected.containerBg
-            : "bg-white"
-        )
-      ) {
-        // Check specific: bg-white
-        const hasBgWhite = target.classList.contains("bg-white");
-        if (!hasBgWhite) {
-          violations.push(`TopBar container missing bg-white: "${target.className}"`);
-        }
+      if (!target.classList.contains(expected.containerBg)) {
+        violations.push(`TopBar container missing ${expected.containerBg}: "${target.className}"`);
       }
 
       // Check icon/text button colors
@@ -148,11 +133,9 @@ async function checkColorTokens(page: Page): Promise<{
         }
       }
 
-      // Check search bar container
-      const searchBar = target.querySelector('[class*="flex-1"]');
-      if (searchBar) {
-        const searchInput = searchBar.querySelector("input");
-        // SearchBar is a separate component — only check its wrapper
+      // Check search bar container — just verify it exists, its styling is covered by the parent
+      if (!target.querySelector('[class*="flex-1"]')) {
+        violations.push('TopBar missing search bar container ([class*="flex-1"])');
       }
 
       return { violations, clean: violations.length === 0 };
@@ -168,9 +151,9 @@ async function checkColorTokens(page: Page): Promise<{
 const TOPBAR_BASELINE_HEIGHT = 56;
 
 async function getTopBarHeight(page: Page): Promise<number> {
-  return page.evaluate(() => {
+  return page.evaluate((): number => {
     const fixedHeaders = document.querySelectorAll<HTMLElement>("header.fixed");
-    if (fixedHeaders.length > 0) {
+    if (fixedHeaders.length > 0 && fixedHeaders[0]) {
       return fixedHeaders[0].getBoundingClientRect().height;
     }
     // Fallback: find desktop header (md:flex)
@@ -241,9 +224,10 @@ test.describe("Mockup-Diff — Settings-Shell TopBar (GRAAAAAA-14613)", () => {
     console.log(`[PATTERN-f] tokens=${tokenResult.clean ? "OK" : "VIOLATIONS"}`);
     // Container bg-white should still be present
     expect(
-      page.evaluate(() => {
+      page.evaluate((): boolean => {
         const fixedHeaders = document.querySelectorAll<HTMLElement>("header.fixed");
-        if (fixedHeaders.length > 0) return fixedHeaders[0].classList.contains("bg-white");
+        if (fixedHeaders.length > 0 && fixedHeaders[0])
+          return fixedHeaders[0].classList.contains("bg-white");
         return false;
       })
     ).resolves.toBe(true);
@@ -274,9 +258,10 @@ test.describe("Mockup-Diff — Settings-Shell TopBar (GRAAAAAA-14613)", () => {
 
     // Token check should detect the violation (container bg changed)
     // The check inspects for bg-white — it should find it missing
-    const hasBgWhite = await page.evaluate(() => {
+    const hasBgWhite = await page.evaluate((): boolean => {
       const fixedHeaders = document.querySelectorAll<HTMLElement>("header.fixed");
-      if (fixedHeaders.length > 0) return fixedHeaders[0].classList.contains("bg-white");
+      if (fixedHeaders.length > 0 && fixedHeaders[0])
+        return fixedHeaders[0].classList.contains("bg-white");
       return false;
     });
     expect(hasBgWhite).toBe(false);
