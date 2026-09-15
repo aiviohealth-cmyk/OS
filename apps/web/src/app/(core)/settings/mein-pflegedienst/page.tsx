@@ -3185,7 +3185,7 @@ function MitarbeiterTab({
   selectedTenantId,
 }: { onSaved: (msg: string) => void; selectedTenantId: string | null }) {
   return (
-    <div className="-mx-4 -mb-4">
+    <div id="staff-tab" className="-mx-4 -mb-4">
       <StaffList />
     </div>
   );

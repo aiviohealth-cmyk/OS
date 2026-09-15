@@ -23,6 +23,7 @@ build/
 coverage/
 .nyc_output/
 .playwright/
+apps/web/tests/visual/.auth/
 
 # Editor
 .vscode/
