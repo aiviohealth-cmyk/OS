@@ -56,11 +56,11 @@ import path from "node:path";
 //   -----------|-----------------|----------|-----------|--------
 //   (a) Grid   | D (height)      | 557px    | +99%      | YES
 //   (b/d) Farb | C (DOM tokens)  | 0 viol.  | >0 viol.  | YES
-//   (f) Missing| A (full05)      | ~38%     | +29pp     | YES
-//   (g) Input  | A (full05)      | ~38%     | +0.8pp    | YES
+//   (f) Missing| A (full05)      | ~29%     | +~29pp    | YES
+//   (g) Input  | A (full05)      | ~29%     | +~0.8pp   | YES
 //   (a)+(b/d)  | D + C           | both     | both      | YES
 //   ------------------------------------------------------------------
-//   Clean baseline: all detectors pass.
+//   Clean baseline: all detectors pass (2026-09-15 staging: full05 ~28-30%).
 //   False-positive check: 5 consecutive clean runs all green.
 // ---------------------------------------------------------------------------
 
