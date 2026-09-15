@@ -4,7 +4,7 @@
     "enabled": false
   },
   "files": {
-    "ignore": ["**/openapi.ts", "scripts/generate-icd10.js", "apps/web/src/lib/api/generated.ts"]
+    "ignore": ["**/openapi.ts", "scripts/generate-icd10.js", "**/generated.ts"]
   },
   "formatter": {
     "indentStyle": "space",
