@@ -4,10 +4,19 @@ import {
   employeeSubTenants,
   eq,
   inArray,
+  qualifications,
   staff as staffTable,
+  tenants,
   users,
 } from "@orai/db";
+import { sql } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
+
+const PRIMARY_QUAL_TO_CATALOG_NAME: Record<string, string> = {
+  pflegefachkraft: "Examinierte Pflegefachkraft",
+  pflegehilfskraft: "Pflegehilfskraft",
+  auszubildende: "Auszubildende Pflege",
+};
 
 const STAFF_FIELDS = {
   handzeichen: (staffTable as any).handzeichen,
@@ -57,6 +66,38 @@ const PAYROLL_KEYS = [
   "costCenter",
 ] as const;
 
+function normalizeBundeslandCode(raw: string): string {
+  const MAP: Record<string, string> = {
+    NRW: "NW",
+    HES: "HE",
+    BAY: "BY",
+    SAC: "SN",
+    ANH: "ST",
+    BAD: "BW",
+    NDS: "NI",
+    THU: "TH",
+    BRG: "BB",
+    MEP: "MV",
+    RPF: "RP",
+    SAAR: "SL",
+    SH: "SH",
+    HH: "HH",
+    HB: "HB",
+    BE: "BE",
+  };
+  return MAP[raw.toUpperCase()] || raw;
+}
+
+function resolvePrimaryQualShortcode(
+  primaryQual: string | undefined | null,
+  qualShortcodeMap: Map<string, string | null>
+): string | null {
+  if (!primaryQual) return null;
+  const catalogName = PRIMARY_QUAL_TO_CATALOG_NAME[primaryQual];
+  if (!catalogName) return null;
+  return qualShortcodeMap.get(catalogName) ?? null;
+}
+
 export async function registerListUsersRoute(fastify: any) {
   fastify.get(
     "/api/v1/users",
@@ -74,6 +115,30 @@ export async function registerListUsersRoute(fastify: any) {
         const conditions: any[] = [eq(users.tenantId, tenantId)];
         if (subTenantId) {
           conditions.push(eq(users.subTenantId, subTenantId));
+        }
+
+        const [tenant] = await db
+          .select({ bundesland: tenants.bundesland })
+          .from(tenants)
+          .where(eq(tenants.id, tenantId))
+          .limit(1);
+        const bundeslandCode = tenant?.bundesland
+          ? normalizeBundeslandCode(tenant.bundesland)
+          : null;
+        const qualShortcodeMap = new Map<string, string | null>();
+        if (bundeslandCode) {
+          const qualRows = await db
+            .select({ name: qualifications.name, shortcode: qualifications.shortcode })
+            .from(qualifications)
+            .where(
+              and(
+                eq(qualifications.bundesland, bundeslandCode as any),
+                sql`${qualifications.shortcode} IS NOT NULL`
+              )
+            );
+          for (const row of qualRows) {
+            qualShortcodeMap.set(row.name, row.shortcode);
+          }
         }
 
         const allUsers = await db
@@ -140,6 +205,10 @@ export async function registerListUsersRoute(fastify: any) {
             subTenantId: u.subTenantId,
             subTenantIds: subTenantMap[u.id] ?? [],
             ...(staffMap[u.id] ?? {}),
+            primaryQualificationShortcode: resolvePrimaryQualShortcode(
+              (staffMap[u.id] as any)?.primaryQualification,
+              qualShortcodeMap
+            ),
           };
           if (!isAdmin) {
             for (const key of PAYROLL_KEYS) {
