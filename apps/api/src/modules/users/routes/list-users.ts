@@ -8,7 +8,7 @@ import {
   users,
 } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { PRIMARY_QUAL_TO_SHORTCODE, type PrimaryQualification } from "../../../lib/bundesland.js";
+import { resolvePrimaryQualShortcode } from "../../../lib/qualification-shortcode.js";
 
 const STAFF_FIELDS = {
   handzeichen: (staffTable as any).handzeichen,
@@ -57,11 +57,6 @@ const PAYROLL_KEYS = [
   "hourlyRate",
   "costCenter",
 ] as const;
-
-function resolvePrimaryQualShortcode(primaryQual: string | undefined | null): string | null {
-  if (!primaryQual) return null;
-  return PRIMARY_QUAL_TO_SHORTCODE[primaryQual as PrimaryQualification] ?? null;
-}
 
 export async function registerListUsersRoute(fastify: any) {
   fastify.get(
@@ -147,7 +142,7 @@ export async function registerListUsersRoute(fastify: any) {
             subTenantIds: subTenantMap[u.id] ?? [],
             ...(staffMap[u.id] ?? {}),
             primaryQualificationShortcode: resolvePrimaryQualShortcode(
-              (staffMap[u.id] as any)?.primaryQualification
+              staffMap[u.id]?.primaryQualification as string | undefined
             ),
           };
           if (!isAdmin) {

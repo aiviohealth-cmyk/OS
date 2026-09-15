@@ -2,12 +2,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { and, createTenantDb, eq, staff as staffTable } from "@orai/db";
 import { UserSettingsService } from "../services/user-settings.js";
-import { PRIMARY_QUAL_TO_SHORTCODE, type PrimaryQualification } from "../../../lib/bundesland.js";
-
-function resolvePrimaryQualShortcode(primaryQual: string | undefined | null): string | null {
-  if (!primaryQual) return null;
-  return PRIMARY_QUAL_TO_SHORTCODE[primaryQual as PrimaryQualification] ?? null;
-}
+import { resolvePrimaryQualShortcode } from "../../../lib/qualification-shortcode.js";
 
 const ChangePasswordSchema = z.object({
   oldPassword: z.string().min(1),
