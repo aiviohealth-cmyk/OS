@@ -12,6 +12,14 @@ on:
         required: false
         default: ''
 
+# GRAAAAAA-14631: prevents overlapping CI runs on the same branch/PR from
+# racing the "Visual Regression Tests" job against staging with the same
+# shared test account (gf@aivio.test), which caused login-timeout cascades
+# when rapid successive pushes left prior runs still in flight.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   NODE_VERSION: "24"
   PNPM_VERSION: "9.15.0"
