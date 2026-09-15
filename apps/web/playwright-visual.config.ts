@@ -4,6 +4,15 @@ import { defineConfig, devices } from "@playwright/test";
 // For staging VRT runs: PLAYWRIGHT_BASE_URL=https://staging.orai.care
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
+// GRAAAAAA-14732: the login()/setupPage() helpers in tests/visual/*.spec.ts do a
+// real browser UI login (fill + click), so the X-E2E-Secret bypass added for
+// GRAAAAAA-14670 never reached those requests — it was only wired into the
+// Node-side fetch in src/e2e/global-setup.ts, which this config doesn't use.
+// extraHTTPHeaders attaches it to every request the browser makes (login POST
+// included), so the whole suite is exempt from the shared staging rate
+// limiter, same as intended by the original exemption.
+const e2eSecret = process.env["E2E_RATE_LIMIT_SECRET"];
+
 // Visual Regression config — intentionally separate from playwright.config.ts.
 // Key differences: no globalSetup (login page is public), single Desktop Chrome
 // project (consistent viewport for pixel-level diffs), workers=1 for determinism.
@@ -21,6 +30,7 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
+    extraHTTPHeaders: e2eSecret ? { "X-E2E-Secret": e2eSecret } : undefined,
   },
   projects: [
     {
