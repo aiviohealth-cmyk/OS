@@ -3185,7 +3185,7 @@ function MitarbeiterTab({
   selectedTenantId,
 }: { onSaved: (msg: string) => void; selectedTenantId: string | null }) {
   return (
-    <div id="staff-tab" className="-mx-4 -mb-4">
+    <div id="staff-tab">
       <StaffList />
     </div>
   );
@@ -4375,47 +4375,51 @@ function MeinPflegedienstContent({
 
         <TabBar active={activeTab} onChange={handleTabChange} />
 
-        <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-4">
-          <div className="p-6">
-            {activeTab === "organisation" &&
-              (loadingTenant ? (
-                <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
-              ) : (
-                <OrgTab
-                  ref={orgFormRef}
-                  tenant={tenant}
-                  onSaved={setToast}
-                  onTenantUpdate={(updatedTenant) => {
-                    setTenant(updatedTenant);
-                  }}
-                  onDirtyChange={handleOrgDirtyChange}
-                  onErrorChange={handleOrgErrorChange}
-                />
-              ))}
-            {activeTab === "leistungen" && (
-              <LeistungenTab onSaved={setToast} selectedTenantId={selectedTenantId} />
-            )}
-            {activeTab === "fuhrpark" && (
-              <FuhrparkTab onSaved={setToast} selectedTenantId={selectedTenantId} />
-            )}
-            {activeTab === "mitarbeiter" && (
-              <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
-            )}
-            {activeTab === "ti-abrechnung" && (
-              <TiAbrechnungTab tenant={tenant} onSaved={setToast} />
-            )}
-            {activeTab === "vollkostensaetze" && (
-              <QualifikationskatalogTab
-                onSaved={setToast}
-                selectedTenantId={selectedTenantId}
-                tenantBundesland={tenant?.bundesland}
-              />
-            )}
-            {activeTab === "tageszeit-blöcke" && (
-              <TagesblöckeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
-            )}
+        {/* Mitarbeiter tab has no outer card — header+groups sit directly on gray-50 bg */}
+        {activeTab === "mitarbeiter" ? (
+          <div className="mt-4">
+            <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
           </div>
-        </div>
+        ) : (
+          <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-4">
+            <div className="p-6">
+              {activeTab === "organisation" &&
+                (loadingTenant ? (
+                  <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
+                ) : (
+                  <OrgTab
+                    ref={orgFormRef}
+                    tenant={tenant}
+                    onSaved={setToast}
+                    onTenantUpdate={(updatedTenant) => {
+                      setTenant(updatedTenant);
+                    }}
+                    onDirtyChange={handleOrgDirtyChange}
+                    onErrorChange={handleOrgErrorChange}
+                  />
+                ))}
+              {activeTab === "leistungen" && (
+                <LeistungenTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+              )}
+              {activeTab === "fuhrpark" && (
+                <FuhrparkTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+              )}
+              {activeTab === "ti-abrechnung" && (
+                <TiAbrechnungTab tenant={tenant} onSaved={setToast} />
+              )}
+              {activeTab === "vollkostensaetze" && (
+                <QualifikationskatalogTab
+                  onSaved={setToast}
+                  selectedTenantId={selectedTenantId}
+                  tenantBundesland={tenant?.bundesland}
+                />
+              )}
+              {activeTab === "tageszeit-blöcke" && (
+                <TagesblöckeTab onSaved={setToast} selectedTenantId={selectedTenantId} />
+              )}
+            </div>
+          </div>
+        )}
 
         {toast && <Toast message={toast} onDone={clearToast} />}
 
