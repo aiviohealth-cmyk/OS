@@ -70,9 +70,11 @@ export async function build(opts: BuildOptions = {}) {
       .map((s) => s.trim()),
     credentials: true,
   });
+  const e2eSecret = process.env["E2E_RATE_LIMIT_SECRET"];
   await app.register(rateLimit, {
     max: 100,
     timeWindow: "1 minute",
+    allowList: e2eSecret ? (request) => request.headers["x-e2e-secret"] === e2eSecret : undefined,
   });
   await app.register(jwt, { secret: jwtSecret });
   await app.register(multipart, {

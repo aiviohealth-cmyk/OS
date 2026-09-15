@@ -37,9 +37,13 @@ export default async function globalSetup() {
 
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const e2eSecret = process.env["E2E_RATE_LIMIT_SECRET"];
+      if (e2eSecret) headers["X-E2E-Secret"] = e2eSecret;
+
       const res = await fetch(`${apiBase}/api/v1/auth/login`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ email, password }),
       });
 

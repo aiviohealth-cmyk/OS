@@ -154,6 +154,12 @@ spec:
                   name: aivio-secrets
                   key: apple-private-key
                   optional: true
+            - name: E2E_RATE_LIMIT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aivio-secrets
+                  key: e2e-rate-limit-secret
+                  optional: true
           readinessProbe:
             httpGet:
               path: /readyz
