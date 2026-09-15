@@ -617,7 +617,7 @@ const OrgTab = React.forwardRef<
               gebunden.
             </p>
           </div>
-          <div className="space-y-4 w-full md:max-w-[560px]">
+          <div className="space-y-4 w-full md:w-auto md:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-name"
@@ -710,7 +710,7 @@ const OrgTab = React.forwardRef<
               Erscheint auf Rechnungen, Verordnungen und im Klient:innen-Portal.
             </p>
           </div>
-          <div className="space-y-4 w-full md:max-w-[560px]">
+          <div className="space-y-4 w-full md:w-auto md:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-strasse-hausnummer"
@@ -851,7 +851,7 @@ const OrgTab = React.forwardRef<
               PNG, JPG, SVG — max. 5 MB. Quadratisch oder Querformat.
             </p>
           </div>
-          <div className="w-full md:max-w-[560px]">
+          <div className="w-full md:w-auto md:max-w-[560px]">
             <div
               className={`flex items-start gap-4 p-4 rounded-lg border-2 transition-colors ${
                 logoDragging
@@ -941,7 +941,7 @@ const OrgTab = React.forwardRef<
               Datenschutzbeauftragte:r nach Art. 37 DSGVO.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full md:max-w-[560px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full md:w-auto md:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-dsb-name"
