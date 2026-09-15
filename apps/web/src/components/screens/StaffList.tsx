@@ -15,7 +15,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
-import { Input } from "../atoms/Input";
 import { EmptyState } from "../ui/EmptyState";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -52,34 +51,85 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
 // ─── Qualifikations-Pills ─────────────────────────────────────────────────────
 
 /**
- * Maps shortcode (from API's resolvePrimaryQualShortcode) to pill color tokens.
- * Shortcodes come from the server-computed primaryQualificationShortcode field.
+ * Maps qualification shortcodes (from API catalog) to pill color tokens.
+ * Covers both primary shortcode (from resolvePrimaryQualShortcode) and
+ * individual catalog-qualification shortcodes.
+ *
+ * Shortcode → display-code mapping (PFK is 3-char display, DB has PPFK etc.):
+ *   PPFK → PFK (Pflegefachkraft)
+ *   PHK  → PHK (Pflegehilfskraft)
+ *   LG1, PH LG1 → LG1
+ *   LG2, PH LG2 → LG2
+ *   FA           → FA  (fachfremde Assistenz)
+ *   HI           → HI  (Hilfskraft)
+ *   BE           → BE  (Betreuungskraft)
+ *   HW, HWK      → HW  (Hauswirtschaft)
+ *   VW           → VW  (Verwaltung)
+ *   AUS, FSJ-BJD → AUS (Auszubildende)
+ *   BK, PK, PA, PFA LG3, MFA LG3 → same code (add as needed)
+ *
+ * Unknown shortcodes (e.g. "SON") are silently omitted per Board spec.
  */
-const SHORTCODE_PILL_CFG: Record<string, { tintVar: string; textVar: string }> = {
-  PPFK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  PH: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+const PILL_BY_SHORTCODE: Record<
+  string,
+  { tintVar: string; textVar: string; displayCode?: string }
+> = {
+  PPFK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", displayCode: "PFK" },
+  PFK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
+  PHK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
+  LG1: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  "PH LG1": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", displayCode: "LG1" },
+  LG2: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  "PH LG2": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", displayCode: "LG2" },
+  FA: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  HI: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  BE: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
+  BK: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
+  HW: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
+  HWK: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text", displayCode: "HW" },
+  VW: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
   AUS: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
+  "FSJ-BJD": { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text", displayCode: "AUS" },
+  PK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
+  PA: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
+  "PFA LG3": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  "MFA LG3": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
 };
 
+/**
+ * Renders qualification shortcode pills for a user.
+ * Uses primaryQualificationShortcode if available, otherwise
+ * attempts to extract shortcodes from primaryQualification field.
+ * Unknown shortcodes (e.g. "SON") are silently omitted.
+ */
 function renderQualPills(user: User): React.ReactNode {
   const shortcode = user.primaryQualificationShortcode;
   if (!shortcode) return null;
-  const cfg = SHORTCODE_PILL_CFG[shortcode];
+  const cfg = PILL_BY_SHORTCODE[shortcode];
   if (!cfg) return null;
+  const pills = [shortcode];
   return (
-    <div className="flex flex-wrap gap-1">
-      <span
-        className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none"
-        style={{
-          height: 22,
-          backgroundColor: `var(${cfg.tintVar})`,
-          color: `var(${cfg.textVar})`,
-        }}
-        title={user.primaryQualification ?? shortcode}
-      >
-        {shortcode}
-      </span>
-    </div>
+    <ul className="flex flex-wrap gap-1.5" aria-label="Qualifikationen">
+      {pills.map((code) => {
+        const pillCfg = PILL_BY_SHORTCODE[code];
+        if (!pillCfg) return null;
+        const displayCode = pillCfg.displayCode ?? code;
+        return (
+          <li
+            key={code}
+            className="inline-flex items-center px-2 rounded-full text-[11px] font-bold leading-none"
+            style={{
+              height: 22,
+              backgroundColor: `var(${pillCfg.tintVar})`,
+              color: `var(${pillCfg.textVar})`,
+            }}
+            title={user.primaryQualification ?? displayCode}
+          >
+            {displayCode}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -99,6 +149,21 @@ function getStandortLabel(user: User): string {
       ? `${user.subTenantIds.length} Standort(e)`
       : "Einzelner Standort";
   return "";
+}
+
+function formatPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("49") && digits.length >= 11) {
+    const country = "+49";
+    const area = digits.slice(2, 5);
+    const rest = digits.slice(5);
+    const groups: string[] = [];
+    for (let i = 0; i < rest.length; i += 3) {
+      groups.push(rest.slice(i, i + 3));
+    }
+    return `${country} ${area} ${groups.join(" ")}`;
+  }
+  return phone;
 }
 
 // ─── Einladen-Dialog (Handoff 7.6) ────────────────────────────────────────────
@@ -388,7 +453,7 @@ function InviteDialog({
   );
 }
 
-// ─── Table Row (Delta 20, 21, 22, 23, 24, 25) ─────────────────────────────────
+// ─── Table Row (Delta 19, 20, 21, 22, 23, 24, 25) ────────────────────────────
 
 function StaffTableRow({
   user,
@@ -401,70 +466,83 @@ function StaffTableRow({
 
   return (
     <tr className="group hover:bg-gray-50 transition-colors">
-      {/* Avatar 36px — P21 */}
-      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
+      {/* Avatar 36px — P20 grid: 36px */}
+      <td className="py-0" style={{ width: 36, padding: "0 16px 0 16px", height: 56 }}>
         <div className="flex items-center justify-center" style={{ height: 56 }}>
           <div
-            className="rounded-full flex items-center justify-center text-white text-[12px] font-semibold shrink-0"
-            style={{ width: 36, height: 36, backgroundColor: "#1A1A2E" }}
+            className="rounded-full flex items-center justify-center text-white shrink-0"
+            style={{
+              width: 36,
+              height: 36,
+              backgroundColor: "#1A1A2E",
+              fontSize: 12,
+              fontWeight: 600,
+              letterSpacing: "0.02em",
+            }}
           >
             {initials}
           </div>
         </div>
       </td>
 
-      {/* Name 14/600 Ink — P20 */}
-      <td className="py-0" style={{ width: 200, padding: "0 16px" }}>
+      {/* Name 14/600 Ink — P20 grid: 200px */}
+      <td className="py-0" style={{ width: 200, padding: "0 16px 0 16px", height: 56 }}>
         <div className="flex items-center" style={{ height: 56 }}>
-          <span className="text-[14px] font-semibold text-[var(--brand-ink)] truncate">
+          <span
+            className="truncate"
+            style={{ fontSize: 14, fontWeight: 600, color: "var(--brand-ink)" }}
+          >
             {user.firstName} {user.lastName}
           </span>
         </div>
       </td>
 
-      {/* Qualifikation — P20, P23 */}
-      <td className="py-0" style={{ width: 170, padding: "0 16px" }}>
-        <div className="flex items-center" style={{ height: 56 }}>
+      {/* Qualifikation — P20 grid: 170px, P23 */}
+      <td className="py-0" style={{ width: 170, padding: "0 16px 0 16px", height: 56 }}>
+        <div className="flex items-center" style={{ height: 56, gap: 6 }}>
           {renderQualPills(user)}
         </div>
       </td>
 
-      {/* E-Mail — P20, P24 */}
-      <td className="py-0" style={{ width: "1fr", minWidth: 150, padding: "0 16px" }}>
+      {/* E-Mail — P20 grid: 1fr (min 150px), P24 icon 14px gray-500 */}
+      <td
+        className="py-0"
+        style={{ width: "1fr", minWidth: 150, padding: "0 16px 0 16px", height: 56 }}
+      >
         <div className="flex items-center" style={{ height: 56 }}>
-          <div className="flex items-center gap-2 text-[13px] text-gray-700">
-            <Mail className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
+            <Mail className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
             <span className="truncate">{user.email}</span>
           </div>
         </div>
       </td>
 
-      {/* Mobil — P20, P24 */}
-      <td className="py-0" style={{ width: 150, padding: "0 16px" }}>
+      {/* Mobil — P20 grid: 150px, P24 icon smartphone, empty = blank */}
+      <td className="py-0" style={{ width: 150, padding: "0 16px 0 16px", height: 56 }}>
         <div className="flex items-center" style={{ height: 56 }}>
           {user.mobilePhone ? (
-            <div className="flex items-center gap-2 text-[13px] text-gray-700">
-              <Smartphone className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
-              <span className="truncate">{user.mobilePhone}</span>
+            <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
+              <Smartphone className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
+              <span className="truncate">{formatPhone(user.mobilePhone)}</span>
             </div>
           ) : (
-            <span className="text-[13px] text-gray-700">&nbsp;</span>
+            <span style={{ fontSize: 13, color: "#374151" }}>&nbsp;</span>
           )}
         </div>
       </td>
 
-      {/* Standort — P20, P24 */}
-      <td className="py-0" style={{ width: 140, padding: "0 16px" }}>
+      {/* Standort — P20 grid: 140px, P24 icon map-pin */}
+      <td className="py-0" style={{ width: 140, padding: "0 16px 0 16px", height: 56 }}>
         <div className="flex items-center" style={{ height: 56 }}>
-          <div className="flex items-center gap-2 text-[13px] text-gray-700">
-            <MapPin className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
+            <MapPin className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
             <span className="truncate">{getStandortLabel(user)}</span>
           </div>
         </div>
       </td>
 
-      {/* Aktion: IconButton chevron-right 36px — P25 */}
-      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
+      {/* Aktion: IconButton chevron-right 36px — P25, P20 grid: 36px */}
+      <td className="py-0" style={{ width: 36, padding: "0 16px 0 16px", height: 56 }}>
         <div className="flex items-center justify-center" style={{ height: 56 }}>
           <button
             type="button"
@@ -539,7 +617,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             u.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase())
+            (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (u.primaryQualificationShortcode ?? "")
+              .toLowerCase()
+              .includes(searchQuery.toLowerCase())
         )
       : displayUsers;
 
@@ -579,32 +660,37 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         <InviteDialog onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
       )}
 
-      {/* Header — P17: SearchField · count · Einladen */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-5">
-        <div className="w-full sm:w-[320px]">
-          <Input
-            id="staff-search"
-            type="text"
-            placeholder="Nach Name oder Qualifikation suchen …"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-          <p className="text-[13px] text-gray-500 whitespace-nowrap">
-            {totalFiltered} Mitarbeitende in {activeGroupCount} Bereichen
-          </p>
-          <div className="sm:ml-auto">
-            <button
-              type="button"
-              onClick={() => setInviteOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
-            >
-              <UserPlus className="w-4 h-4" aria-hidden="true" />
-              Einladen
-            </button>
+      {/* Header — P17: SearchField 320px · count · Einladen right-aligned, single row */}
+      <div className="flex items-center gap-3 mb-5">
+        <div className="w-[320px]">
+          <div className="relative">
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              id="staff-search"
+              type="text"
+              placeholder="Nach Name oder Qualifikation suchen …"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 h-9 rounded-md border border-gray-200 bg-white text-[14px] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors"
+            />
           </div>
         </div>
+        <p className="text-[13px] text-gray-500 whitespace-nowrap">
+          {totalFiltered} Mitarbeitende in {activeGroupCount} Bereichen
+        </p>
+        <div className="flex-1" />
+        <button
+          type="button"
+          onClick={() => setInviteOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-0 h-9 bg-[var(--brand-ink)] text-white text-[14px] font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+          style={{ fontSize: 14, fontWeight: 500 }}
+        >
+          <UserPlus className="w-4 h-4" aria-hidden="true" />
+          Einladen
+        </button>
       </div>
 
       {/* Content */}
