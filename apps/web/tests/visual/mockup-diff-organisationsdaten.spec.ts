@@ -25,13 +25,16 @@ import path from "node:path";
 //   DOM-height check for structural layout changes. These complement each
 //   other where proportional-scale+center-crop adapts to height changes.
 //
-//   Detection A — Full-image pixel-diff (per-channel 0.05, <39%):
-//     Catches pattern (f) "fehlende Sektion": missing section creates large
-//     diff region. Clean baseline: 38.56%. +13-23pp delta.
+//   Detection A — Full-image pixel-diff (per-channel 0.05, dynamic threshold):
+//     Catches pattern (f) "fehlende Sektion" and (g) "Input/Border-Stil".
+//     Uses delta-based assertion (GRAAAAAA-14722): clean baseline is captured
+//     at runtime in the first test, then synthetic tests assert on the delta
+//     from baseline (+≥5pp for f, +≥0.5pp for g). This eliminates the
+//     fixed-threshold drift problem when staging content shifts.
 //
 //   Detection B — Bottom-25% pixel-diff (per-channel 0.05, <50%):
 //     Catches bottom-region visual changes (complement for patterns not
-//     affecting top half). Clean baseline: 44.54%.
+//     affecting top half). Clean baseline: ~44%.
 //
 //   Detection C — DOM color-token check:
 //     Catches pattern (b/d) "Farb-Token": directly inspects Tailwind CSS
@@ -53,11 +56,11 @@ import path from "node:path";
 //   -----------|-----------------|----------|-----------|--------
 //   (a) Grid   | D (height)      | 557px    | +99%      | YES
 //   (b/d) Farb | C (DOM tokens)  | 0 viol.  | >0 viol.  | YES
-//   (f) Missing| A (full05)      | 38.56%   | 67.94%    | YES
-//   (g) Input  | A (full05)      | 38.56%   | 39.36%    | YES
+//   (f) Missing| A (full05)      | ~38%     | +29pp     | YES
+//   (g) Input  | A (full05)      | ~38%     | +0.8pp    | YES
 //   (a)+(b/d)  | D + C           | both     | both      | YES
 //   ------------------------------------------------------------------
-//   Clean baseline: all detectors pass (deterministic, 0.0pp range).
+//   Clean baseline: all detectors pass.
 //   False-positive check: 5 consecutive clean runs all green.
 // ---------------------------------------------------------------------------
 
@@ -219,6 +222,11 @@ async function setupPage(browser: any): Promise<{ page: Page; context: any }> {
 
 const mockupBuffer = fs.readFileSync(MOCKUP_PATH);
 
+// GRAAAAAA-14722: Dynamic baseline for Detection A (fullPct05) — captured during
+// the clean test and reused by synthetic tests. This eliminates fixed-threshold
+// drift when staging content shifts. Tests within a describe block run serially.
+let cleanBaselineFull05 = 0;
+
 const EXPECTED_BRAND_TOKENS = {
   divider: "bg-gray-100",
   labelPrimary: "text-gray-700",
@@ -273,6 +281,9 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
     const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
     const tokenResult = await checkColorTokens(page);
 
+    // Capture dynamic baseline for Detection A (GRAAAAAA-14722)
+    cleanBaselineFull05 = result.fullPct05;
+
     console.log(
       `[CLEAN] full05=${result.fullPct05.toFixed(4)}% ` +
         `bot25_05=${result.bot25Pct05.toFixed(4)}% ` +
@@ -280,7 +291,8 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
         `tokens=${tokenResult.clean ? "OK" : "VIOLATIONS"}`
     );
 
-    expect(result.fullPct05).toBeLessThan(39);
+    // Absolute sanity check: baseline should be well below extreme values
+    expect(result.fullPct05).toBeLessThan(50);
     expect(result.bot25Pct05).toBeLessThan(50);
     expect(tokenResult.clean).toBe(true);
 
@@ -309,9 +321,13 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
     const screenshotBuffer = await screenshotOrgTab(page);
     const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
 
-    console.log(`[PATTERN-f] full05=${result.fullPct05.toFixed(4)}%`);
+    console.log(
+      `[PATTERN-f] full05=${result.fullPct05.toFixed(4)}% ` +
+        `(baseline=${cleanBaselineFull05.toFixed(4)}%, delta=${(result.fullPct05 - cleanBaselineFull05).toFixed(4)}pp)`
+    );
 
-    expect(result.fullPct05).toBeGreaterThanOrEqual(39);
+    // Delta-based: removing "Kontaktdaten" section produces +~29pp delta
+    expect(result.fullPct05 - cleanBaselineFull05).toBeGreaterThanOrEqual(5);
 
     await context.close();
   });
@@ -399,9 +415,13 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
     const screenshotBuffer = await screenshotOrgTab(page);
     const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
 
-    console.log(`[PATTERN-g] full05=${result.fullPct05.toFixed(4)}%`);
+    console.log(
+      `[PATTERN-g] full05=${result.fullPct05.toFixed(4)}% ` +
+        `(baseline=${cleanBaselineFull05.toFixed(4)}%, delta=${(result.fullPct05 - cleanBaselineFull05).toFixed(4)}pp)`
+    );
 
-    expect(result.fullPct05).toBeGreaterThanOrEqual(39);
+    // Delta-based: input border/style changes produce +~1pp delta
+    expect(result.fullPct05 - cleanBaselineFull05).toBeGreaterThanOrEqual(0.5);
 
     await context.close();
   });
