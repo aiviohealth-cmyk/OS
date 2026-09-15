@@ -1,39 +1,12 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { and, createTenantDb, eq, qualifications, staff as staffTable, tenants } from "@orai/db";
-import { sql } from "@orai/db";
+import { and, createTenantDb, eq, staff as staffTable } from "@orai/db";
 import { UserSettingsService } from "../services/user-settings.js";
-import { normalizeBundeslandCode, PRIMARY_QUAL_TO_CATALOG_NAME } from "../../../lib/bundesland.js";
+import { PRIMARY_QUAL_TO_SHORTCODE, type PrimaryQualification } from "../../../lib/bundesland.js";
 
-async function resolvePrimaryQualShortcode(
-  db: any,
-  tenantId: string,
-  primaryQual: string
-): Promise<string | null> {
-  const catalogName = PRIMARY_QUAL_TO_CATALOG_NAME[primaryQual];
-  if (!catalogName) return null;
-
-  const [tenant] = await db
-    .select({ bundesland: tenants.bundesland })
-    .from(tenants)
-    .where(eq(tenants.id, tenantId))
-    .limit(1);
-  const bundeslandCode = tenant?.bundesland ? normalizeBundeslandCode(tenant.bundesland) : null;
-  if (!bundeslandCode) return null;
-
-  const [qual] = await db
-    .select({ shortcode: qualifications.shortcode })
-    .from(qualifications)
-    .where(
-      and(
-        eq(qualifications.bundesland, bundeslandCode as any),
-        eq(qualifications.name, catalogName),
-        sql`${qualifications.shortcode} IS NOT NULL`
-      )
-    )
-    .limit(1);
-
-  return qual?.shortcode ?? null;
+function resolvePrimaryQualShortcode(primaryQual: string | undefined | null): string | null {
+  if (!primaryQual) return null;
+  return PRIMARY_QUAL_TO_SHORTCODE[primaryQual as PrimaryQualification] ?? null;
 }
 
 const ChangePasswordSchema = z.object({
@@ -194,9 +167,7 @@ export async function registerUserMeRoutes(fastify: any) {
 
       const isAdmin = user.role === "admin";
 
-      const primaryQualificationShortcode = await resolvePrimaryQualShortcode(
-        db,
-        user.tenantId,
+      const primaryQualificationShortcode = resolvePrimaryQualShortcode(
         staffRecord.primaryQualification
       );
 
