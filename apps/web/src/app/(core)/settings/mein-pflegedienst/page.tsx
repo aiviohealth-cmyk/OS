@@ -292,8 +292,9 @@ const OrgTab = React.forwardRef<
     onSaved: (msg: string) => void;
     onTenantUpdate: (updatedTenant: TenantData) => void;
     onDirtyChange: (dirty: boolean, count: number) => void;
+    onErrorChange: (errorCount: number) => void;
   }
->(function OrgTab({ tenant, onSaved, onTenantUpdate, onDirtyChange }, ref) {
+>(function OrgTab({ tenant, onSaved, onTenantUpdate, onDirtyChange, onErrorChange }, ref) {
   const cfg = tenant?.config;
   const split = splitPlzOrt(cfg?.plzOrt);
   const [form, setForm] = useState({
@@ -368,6 +369,11 @@ const OrgTab = React.forwardRef<
   useEffect(() => {
     onDirtyChange(isDirty, dirtyFieldCount);
   }, [isDirty, dirtyFieldCount, onDirtyChange]);
+
+  const errorCount = (ikError ? 1 : 0) + (emailError ? 1 : 0);
+  useEffect(() => {
+    onErrorChange(errorCount);
+  }, [errorCount, onErrorChange]);
 
   useEffect(() => {
     if (tenant) {
@@ -503,14 +509,17 @@ const OrgTab = React.forwardRef<
   function validateIkNummer(value: string): string | null {
     if (!value) return null;
     if (!/^\d{9}$/.test(value)) {
-      return "IK-Nummer muss genau 9 Ziffern enthalten";
+      return "Bitte 9 Ziffern eingeben.";
     }
     return null;
   }
 
   function setWithIkValidation(value: string) {
     setForm((f) => ({ ...f, ikNummer: value }));
-    const err = validateIkNummer(value);
+  }
+
+  function handleIkBlur() {
+    const err = validateIkNummer(form.ikNummer);
     setIkError(err);
   }
 
@@ -524,13 +533,21 @@ const OrgTab = React.forwardRef<
 
   function handleEmailChange(value: string) {
     setForm((f) => ({ ...f, email: value }));
-    const err = validateEmail(value);
+  }
+
+  function handleEmailBlur() {
+    const err = validateEmail(form.email);
     setEmailError(err);
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (ikError || emailError) return;
+
+    const ikErr = validateIkNummer(form.ikNummer);
+    const emailErr = validateEmail(form.email);
+    setIkError(ikErr);
+    setEmailError(emailErr);
+    if (ikErr || emailErr) return;
 
     const errors: Record<string, string | undefined> = {};
     if (!form.name) errors.name = "Dieses Feld ist erforderlich";
@@ -592,9 +609,9 @@ const OrgTab = React.forwardRef<
       <div>
         <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Pflegedienst
-            </h2>
+            </h3>
             <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
               Rechtlicher Name und Institutionskennzeichen. Das Bundesland ist an die Abrechnung
               gebunden.
@@ -632,16 +649,25 @@ const OrgTab = React.forwardRef<
                   id="form-ik-nummer"
                   value={form.ikNummer}
                   onChange={(e) => {
-                    setWithIkValidation(e.target.value);
+                    setForm((f) => ({ ...f, ikNummer: e.target.value }));
                     if (fieldErrors.ikNummer)
                       setFieldErrors({ ...fieldErrors, ikNummer: undefined });
                   }}
+                  onBlur={handleIkBlur}
                   placeholder="123456789"
                   maxLength={9}
-                  className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                  className={`w-full px-3 h-9 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm ${
+                    ikError
+                      ? "border-2 border-[#DC2626]"
+                      : "border border-gray-300 dark:border-gray-600"
+                  }`}
                 />
-                <p className="text-xs text-gray-400 mt-1">9-stelliges Institutionskennzeichen</p>
-                {ikError && <p className="text-xs text-red-600 mt-1">{ikError}</p>}
+                {!ikError && (
+                  <p className="text-xs text-gray-500 mt-1 helper">
+                    9-stelliges Institutionskennzeichen
+                  </p>
+                )}
+                {ikError && <p className="text-xs text-[#B91C1C] mt-1">{ikError}</p>}
                 {fieldErrors.ikNummer && !ikError && (
                   <p className="text-xs text-red-600 mt-1">{fieldErrors.ikNummer}</p>
                 )}
@@ -663,23 +689,23 @@ const OrgTab = React.forwardRef<
                     aria-hidden="true"
                   />
                 </div>
-                <p className="text-xs text-gray-400 mt-1">Änderung über Support</p>
+                <p className="text-xs text-gray-500 mt-1 helper">Änderung über Support</p>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Divider */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
+      {/* Divider — full card width */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6 my-6" />
 
       {/* ─── Sektion: Kontaktdaten ─── */}
       <div>
         <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Kontaktdaten
-            </h2>
+            </h3>
             <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
               Erscheint auf Rechnungen, Verordnungen und im Klient:innen-Portal.
             </p>
@@ -797,14 +823,15 @@ const OrgTab = React.forwardRef<
                     type="email"
                     value={form.email}
                     onChange={(e) => handleEmailChange(e.target.value)}
+                    onBlur={handleEmailBlur}
                     placeholder="kontakt@pflegedienst.de"
                     className={`w-full pl-9 pr-3 h-9 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm ${
                       emailError
-                        ? "border-2 border-red-500"
+                        ? "border-2 border-[#DC2626]"
                         : "border border-gray-300 dark:border-gray-600"
                     }`}
                   />
-                  {emailError && <p className="text-xs text-red-600 mt-1">{emailError}</p>}
+                  {emailError && <p className="text-xs text-[#B91C1C] mt-1">{emailError}</p>}
                 </div>
               </div>
             </div>
@@ -812,107 +839,95 @@ const OrgTab = React.forwardRef<
         </div>
       </div>
 
-      {/* Divider */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
+      {/* Divider — full card width */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6 my-6" />
 
       {/* ─── Sektion: Logo ─── */}
       <div>
         <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">Logo</h2>
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">Logo</h3>
             <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
               PNG, JPG, SVG — max. 5 MB. Quadratisch oder Querformat.
             </p>
           </div>
           <div style={{ maxWidth: "560px" }}>
-            <div
-              className={`rounded-lg border-2 border-dashed p-4 transition-colors ${
-                logoDragging
-                  ? "border-[var(--brand-ink)] bg-[var(--brand-mist)]"
-                  : "border-gray-300 dark:border-gray-600"
-              }`}
-              onDragEnter={handleDragEnter}
-              onDragLeave={handleDragLeave}
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-            >
-              <div className="flex items-start gap-4">
-                {hasLogo && !logoImgFailed ? (
-                  <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden shrink-0">
-                    <img
-                      src={form.logoUrl}
-                      alt="Logo-Vorschau"
-                      className="max-w-full max-h-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center shrink-0">
-                    <ImageIcon className="w-6 h-6 text-gray-400" aria-hidden="true" />
-                  </div>
-                )}
-
-                <div className="flex-1">
-                  {!hasLogo && (
-                    <p className="text-sm text-gray-500 mb-3">Noch kein Logo hinterlegt</p>
-                  )}
-
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={logoUploading}
-                    >
-                      <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                      Logo hochladen
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleRemoveLogo}
-                      disabled={!hasLogo}
-                    >
-                      Entfernen
-                    </Button>
-                  </div>
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/svg+xml"
-                    onChange={handleLogoFileChange}
-                    disabled={logoUploading}
-                    className="hidden"
+            <div className="flex items-start gap-4">
+              {hasLogo && !logoImgFailed ? (
+                <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden shrink-0">
+                  <img
+                    src={form.logoUrl}
+                    alt="Logo-Vorschau"
+                    className="max-w-full max-h-full object-contain"
                   />
                 </div>
-              </div>
-
-              {logoUploading && <p className="text-sm text-gray-500 mt-3">Wird hochgeladen…</p>}
-              {logoUploadError && (
-                <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30 mt-3">
-                  <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
-                  <p className="text-sm text-red-700 dark:text-red-300">{logoUploadError}</p>
+              ) : (
+                <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center shrink-0">
+                  <ImageIcon className="w-6 h-6 text-gray-400" aria-hidden="true" />
                 </div>
               )}
+
+              <div className="flex-1">
+                {!hasLogo && (
+                  <p className="text-[13px] text-gray-500 mb-3">Noch kein Logo hinterlegt</p>
+                )}
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={logoUploading}
+                  >
+                    <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                    Logo hochladen
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRemoveLogo}
+                    disabled={!hasLogo}
+                  >
+                    Entfernen
+                  </Button>
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml"
+                  onChange={handleLogoFileChange}
+                  disabled={logoUploading}
+                  className="hidden"
+                />
+
+                {logoUploading && <p className="text-sm text-gray-500 mt-3">Wird hochgeladen…</p>}
+                {logoUploadError && (
+                  <div className="flex items-center gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30 mt-3">
+                    <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
+                    <p className="text-sm text-red-700 dark:text-red-300">{logoUploadError}</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Divider */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 my-6" />
+      {/* Divider — full card width */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6 my-6" />
 
       {/* ─── Sektion: Datenschutz ─── */}
       <div>
         <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Datenschutz
-            </h2>
+            </h3>
             <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
-              Angaben zur datenschutzrechtlichen Verantwortung Ihres Pflegedienstes.
+              Datenschutzbeauftragte:r nach Art. 37 DSGVO.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4" style={{ maxWidth: "560px" }}>
@@ -944,7 +959,7 @@ const OrgTab = React.forwardRef<
                 value={form.datenschutzbeauftragterEmail}
                 onChange={(e) => set("datenschutzbeauftragterEmail", e.target.value)}
                 placeholder="dsb@pflegedienst.de"
-                className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm"
+                className="w-full px-3 h-9 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm overflow-hidden text-ellipsis whitespace-nowrap"
               />
             </div>
           </div>
@@ -4245,6 +4260,7 @@ function MeinPflegedienstContent({
   const [tenantDataVersion, setTenantDataVersion] = useState(0);
   const [dirtyFieldCount, setDirtyFieldCount] = useState(0);
   const [saveBarVisible, setSaveBarVisible] = useState(false);
+  const [errorFieldCount, setErrorFieldCount] = useState(0);
   const orgFormRef = useRef<{ handleSave: () => void; handleReset: () => void } | null>(null);
 
   useEffect(() => {
@@ -4289,6 +4305,10 @@ function MeinPflegedienstContent({
     setDirtyFieldCount(count);
   }, []);
 
+  const handleOrgErrorChange = useCallback((errorCount: number) => {
+    setErrorFieldCount(errorCount);
+  }, []);
+
   const handleTabChange = useCallback(
     (newTab: Tab) => {
       if (saveBarVisible && newTab !== activeTab) {
@@ -4322,13 +4342,14 @@ function MeinPflegedienstContent({
     orgFormRef.current?.handleReset();
     setSaveBarVisible(false);
     setDirtyFieldCount(0);
+    setErrorFieldCount(0);
   }, []);
 
   const showSelector = tenants.length > 1;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <div className="w-full max-w-[1184px] mx-auto px-8 pt-[80px] pb-6 space-y-0">
+      <div className="w-full max-w-[1184px] ml-auto mr-0 px-8 pt-[80px] pb-[88px] space-y-0">
         <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50 mb-6">
           Mein Pflegedienst
         </h2>
@@ -4355,6 +4376,7 @@ function MeinPflegedienstContent({
                     setTenant(updatedTenant);
                   }}
                   onDirtyChange={handleOrgDirtyChange}
+                  onErrorChange={handleOrgErrorChange}
                 />
               ))}
             {activeTab === "leistungen" && (
@@ -4385,31 +4407,53 @@ function MeinPflegedienstContent({
         {toast && <Toast message={toast} onDone={clearToast} />}
 
         {/* Save Bar */}
-        <div
-          className={`fixed bottom-0 left-0 right-0 z-40 h-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 transition-all duration-200 ${
-            saveBarVisible
-              ? "translate-y-0 opacity-100"
-              : "translate-y-full opacity-0 pointer-events-none"
-          }`}
-        >
-          <div className="w-full max-w-[1184px] mx-auto px-8 h-full flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
-              <span className="text-sm text-gray-600 dark:text-gray-400">
-                Ungespeicherte Änderungen in {dirtyFieldCount}{" "}
-                {dirtyFieldCount === 1 ? "Feld" : "Feldern"}
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button type="button" variant="secondary" size="sm" onClick={handleSaveBarDiscard}>
-                Verwerfen
-              </Button>
-              <Button type="button" variant="primary" size="sm" onClick={handleSaveBarSave}>
-                Speichern
-              </Button>
+        {saveBarVisible && (
+          <div className="fixed bottom-0 left-0 right-0 z-40 h-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 transition-all duration-[240ms]">
+            <div
+              className="w-full h-full flex items-center justify-between px-8"
+              style={{
+                marginLeft: "max(0px, calc((100vw - 1184px) / 2))",
+                marginRight: "auto",
+                maxWidth: "1184px",
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    errorFieldCount > 0 ? "bg-[#DC2626]" : "bg-amber-500"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="text-[13px] text-gray-700 dark:text-gray-300">
+                  {errorFieldCount > 0
+                    ? `${errorFieldCount} ${errorFieldCount === 1 ? "Feld mit Fehlern" : "Felder mit Fehlern"}`
+                    : `Ungespeicherte Änderungen in ${dirtyFieldCount} ${dirtyFieldCount === 1 ? "Feld" : "Feldern"}`}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleSaveBarDiscard}
+                  className="h-9"
+                >
+                  Verwerfen
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={handleSaveBarSave}
+                  className="h-9"
+                  disabled={errorFieldCount > 0}
+                >
+                  Speichern
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         <UnsavedChangesModal
           isOpen={showUnsavedModal}
