@@ -53,21 +53,33 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
 
 /**
  * Mapping primaryQualification-Enum → Katalog-Shortcode + Farbe.
- * Abgestimmt mit packages/db/migrations/0143_qualifications_nrw_shortcode_mapping.sql
+ * Bezug: packages/db/migrations/0143_qualifications_nrw_shortcode_mapping.sql
  * (NRW-Katalog als Referenz für die Test-Mandanten).
  *
- * Nur Enum-Werte, die einen Eintrag im Katalog haben, werden als Pill dargestellt.
- * Enum-Werte ohne Katalog-Eintrag → leere Zelle.
+ * Wichtig: Die Enum-Werte sind freie Texte des `User.primaryQualification`-Felds,
+ * KEINE Katalog-Shortcodes. Nach 0143:
+ *   - PFK → Pflegefachassistenz (KEIN Synonym für pflegefachkraft)
+ *   - PPFK → Examinierte Pflegefachkraft
+ *   - PA → Praxisanleiter Pflege (KEIN Synonym für pflegeassistent)
+ *
+ * Daher wird der freie Text "pflegefachkraft" auf PPFK gemappt (Examinierte Pflegefachkraft
+ * ist der nächstgelegte Katalog-Eintrag). "pflegeassistent" bleibt leer — kein passender
+ * Katalog-Eintrag für diesen freien Text.
  */
 const QUAL_PILL_CFG: Record<string, { code: string; tintVar: string; textVar: string } | null> = {
-  pflegefachkraft: { code: "PFK", tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  pflegeassistent: { code: "PA", tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  pflegefachkraft: { code: "PPFK", tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
+  pflegeassistent: null,
   auszubildende: { code: "AUS", tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
   pflegehilfskraft: null,
   honorarkraft: null,
   sonstige: null,
 };
 
+/**
+ * Renders qualification pills with per-qualification color tokens from
+ * tokens.css (--q-fachkraft-*, --q-hilfskraft-*, --q-verwaltung-*).
+ * Background/text contrast ratio >= 4.5:1 per WCAG 2.2 AA.
+ */
 function renderQualPills(user: User): React.ReactNode {
   const qual = user.primaryQualification?.toLowerCase();
   if (!qual) return null;
