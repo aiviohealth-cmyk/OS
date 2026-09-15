@@ -8,7 +8,7 @@ export type PrimaryQualification =
 
 export const PRIMARY_QUAL_TO_SHORTCODE: Record<PrimaryQualification, string | null> = {
   pflegefachkraft: "PPFK",
-  pflegehilfskraft: "PH",
+  pflegehilfskraft: null,
   pflegeassistent: null,
   auszubildende: "AUS",
   honorarkraft: null,
