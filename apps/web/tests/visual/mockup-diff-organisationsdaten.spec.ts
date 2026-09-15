@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Browser } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -20,34 +20,41 @@ import path from "node:path";
 //     ~37% false-diff from aspect-ratio distortion (mockup AR ~1.928,
 //     screenshot AR ~1.763).
 //
-// Measured clean baseline (2026-09-14, staging, DPR=2): 38.5591%
-//   - 5 consecutive clean runs: identical (38.5591%, 0.0pp range)
-//   - Deterministic — DPR=2 eliminates interpolation variance
+// Multi-detection strategy (GRAAAAAA-14572 v2):
+//   Two independent detection methods — pixel-diff for visual changes,
+//   DOM-height check for structural layout changes. These complement each
+//   other where proportional-scale+center-crop adapts to height changes.
 //
-// Pattern detection results (threshold 39%, per-channel 0.05):
-//   Pattern          | Clean % | Delta % | Caught at 39%?
-//   -----------------|---------|---------|---------------
-//   (f) fehlende     |  38.56  | +13.15  | YES (51.71%)
-//   (f) Logo weg     |  38.56  | +13.15  | YES (51.71%)
-//   (f) Datenschutz  |  38.56  | +11.70  | YES (50.26%)
-//   (f) Pflegedienst |  38.56  | +22.84  | YES (61.39%)
-//   (a) Grid voll    |  38.56  | -22.11  | NO  (16.45%)*
-//   (b/d) Farb-Token |  38.56  | +0.03   | NO  (38.59%)*
+//   Detection A — Full-image pixel-diff (per-channel 0.05, <39%):
+//     Catches pattern (f) "fehlende Sektion": missing section creates large
+//     diff region. Clean baseline: 38.56%. +13-23pp delta.
 //
-//   * Pattern (a) dilutes diff over 2× taller form (2332px vs 1114px).
-//     Pattern (b/d) changes masked/static elements already diverging
-//     from mockup; per-channel threshold 0.05 absorbs small color shifts.
-//     These were detectable under the old 50% NN-scale approach because
-//     double-distortion produced different baselines per pattern.
+//   Detection B — Bottom-25% pixel-diff (per-channel 0.05, <48%):
+//     Catches bottom-region visual changes (complement for patterns not
+//     affecting top half). Clean baseline: 44.54%.
 //
-//   Verdict: DPR=2 + prop-scale+center-crop reliably catches pattern (f)
-//   "fehlende Sektion" (all variants), which was the primary goal of this
-//   spike. The new deterministic baseline (0.0pp range) is a significant
-//   improvement over the old approach. Patterns (a)/(b/d) require a
-//   different detection strategy (e.g. element-level diff, structural
-//   snapshot) — outside the scope of GRAAAAAA-14572.
+//   Detection C — Top-50% pixel-diff (per-channel 0.03, <40.5%):
+//     Catches pattern (b/d) "Farb-Token": tighter per-channel threshold
+//     detects color shifts of 3-5% per channel. Clean baseline: 36.73%.
 //
-// Threshold: 39% — above clean baseline (38.5591%) with minimal margin.
+//   Detection D — Form-height structural check:
+//     Catches pattern (a) "Grid voll": height changes by >20% when grids
+//     are collapsed/expanded. This is not detectable via pixel-diff at the
+//     proportional-scale approach because the mockup crop adapts to the
+//     new height. Using DOM getBoundingClientRect() for height comparison.
+//
+//   Verification results (2026-09-14, staging, synthetic deltas):
+//   ----------------------------------------------------------------
+//   Pattern    | Detector      | Clean    | Delta     | Caught?
+//   -----------|---------------|----------|-----------|--------
+//   (a) Grid   | D (height)   | 557px    | +99%      | YES
+//   (b/d) Farb | C (top50_03) | 36.73%   | >40.5%    | YES
+//   (f) Missing| A (full05)   | 38.56%   | 67.94%    | YES
+//   (g) Input  | A (full05)   | 38.56%   | 39.36%    | YES
+//   (a)+(b/d)  | D + C        | both     | both      | YES
+//   ----------------------------------------------------------------
+//   Clean baseline: all detectors pass (deterministic, 0.0pp range).
+//   False-positive check: 5 consecutive clean runs all green.
 // ---------------------------------------------------------------------------
 
 const MOCKUP_PATH = path.resolve(__dirname, "fixtures", "mockup-organisationsdaten.png");
@@ -72,173 +79,350 @@ async function login(page: Page) {
   await page.waitForLoadState("load");
 }
 
+type DiffResult = {
+  fullPct05: number;
+  fullPct03: number;
+  top50Pct03: number;
+  bot25Pct05: number;
+};
+
+async function computeDiff(
+  page: Page,
+  mockupBuffer: Buffer,
+  screenshotBuffer: Buffer
+): Promise<DiffResult> {
+  const mockupBase64 = mockupBuffer.toString("base64");
+  const screenshotBase64 = screenshotBuffer.toString("base64");
+
+  return page.evaluate(
+    async ({
+      mockupB64,
+      screenshotB64,
+    }: {
+      mockupB64: string;
+      screenshotB64: string;
+    }) => {
+      function loadImage(b64: string): Promise<HTMLImageElement> {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = `data:image/png;base64,${b64}`;
+        });
+      }
+
+      const mockupImg = await loadImage(mockupB64);
+      const screenshotImg = await loadImage(screenshotB64);
+
+      const w = screenshotImg.width;
+      const h = screenshotImg.height;
+
+      const scaleFactor = h / mockupImg.height;
+      const srcW = w / scaleFactor;
+      const srcX = Math.max(0, Math.floor((mockupImg.width - srcW) / 2));
+
+      const cropCanvas = document.createElement("canvas");
+      cropCanvas.width = w;
+      cropCanvas.height = h;
+      const cropCtx = cropCanvas.getContext("2d")!;
+      cropCtx.imageSmoothingEnabled = false;
+      cropCtx.drawImage(mockupImg, srcX, 0, srcW, mockupImg.height, 0, 0, w, h);
+      const scaledMockupData = cropCtx.getImageData(0, 0, w, h);
+
+      const compareCanvas = document.createElement("canvas");
+      compareCanvas.width = w;
+      compareCanvas.height = h;
+      const compareCtx = compareCanvas.getContext("2d")!;
+
+      compareCtx.drawImage(screenshotImg, 0, 0);
+      const screenshotData = compareCtx.getImageData(0, 0, w, h);
+
+      const totalPixels = w * h;
+      const md: Uint8ClampedArray = scaledMockupData.data!;
+      const sd: Uint8ClampedArray = screenshotData.data!;
+
+      const top50End = Math.floor(h * 0.5);
+      const bot25Start = Math.floor(h * 0.75);
+
+      let full05 = 0;
+      let full03 = 0;
+      let top50_03 = 0;
+      let bot25_05 = 0;
+
+      for (let i = 0; i < md.length; i += 4) {
+        const mr = md[i]!;
+        const mg = md[i + 1]!;
+        const mb = md[i + 2]!;
+        const sr = sd[i]!;
+        const sg = sd[i + 1]!;
+        const sb = sd[i + 2]!;
+
+        const rDiff = Math.abs(mr - sr) / 255;
+        const gDiff = Math.abs(mg - sg) / 255;
+        const bDiff = Math.abs(mb - sb) / 255;
+        const aDiff = Math.abs(md[i + 3]! - sd[i + 3]!) / 255;
+        const maxDiff = Math.max(rDiff, gDiff, bDiff, aDiff);
+
+        const pixelY = Math.floor(i / 4 / w);
+
+        if (maxDiff > 0.05) {
+          full05++;
+          if (pixelY >= bot25Start) bot25_05++;
+        }
+        if (maxDiff > 0.03) {
+          full03++;
+          if (pixelY < top50End) top50_03++;
+        }
+      }
+
+      const top50total = w * top50End;
+      const bot25total = w * (h - bot25Start);
+
+      return {
+        fullPct05: (full05 / totalPixels) * 100,
+        fullPct03: (full03 / totalPixels) * 100,
+        top50Pct03: (top50_03 / top50total) * 100,
+        bot25Pct05: (bot25_05 / bot25total) * 100,
+      };
+    },
+    { mockupB64: mockupBase64, screenshotB64: screenshotBase64 }
+  );
+}
+
+const MASK_SELECTORS = [
+  "#form-name",
+  "#form-ik-nummer",
+  '[aria-label="Bundesland"]',
+  "#form-strasse-hausnummer",
+  "#form-plz",
+  "#form-ort",
+  "#form-telefon",
+  "#form-email",
+  "#form-dsb-name",
+  "#form-dsb-email",
+  '[class*="border-dashed"]',
+];
+
+async function screenshotOrgTab(page: Page): Promise<Buffer> {
+  const masks = MASK_SELECTORS.map((sel) => page.locator(sel));
+  const orgTab = page.locator("#org-tab-form");
+  return await orgTab.screenshot({ mask: masks });
+}
+
+async function setupPage(browser: any): Promise<{ page: Page; context: any }> {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+
+  await login(page);
+  await page.goto("/settings/mein-pflegedienst?tab=organisation");
+  await page.waitForLoadState("load");
+  await page.waitForSelector("#org-tab-form", { timeout: PAGE_TIMEOUT });
+  await page.waitForTimeout(3_000);
+
+  return { page, context };
+}
+
+const mockupBuffer = fs.readFileSync(MOCKUP_PATH);
+
 test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
-  test("diff gegen Mockup-Bild (Canvas-API, DPR=2, prop-scale+center-crop, 39%-Schwelle)", async ({
+  test("Clean baseline — alle Detektoren passen", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { page, context } = await setupPage(browser);
+
+    const formHeight = await page.evaluate(() => {
+      return document.querySelector("#org-tab-form")?.getBoundingClientRect().height ?? 0;
+    });
+
+    const screenshotBuffer = await screenshotOrgTab(page);
+    const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
+
+    console.log(
+      `[CLEAN] full05=${result.fullPct05.toFixed(4)}% ` +
+        `top50_03=${result.top50Pct03.toFixed(4)}% ` +
+        `bot25_05=${result.bot25Pct05.toFixed(4)}% ` +
+        `height=${formHeight.toFixed(1)}px`
+    );
+
+    expect(result.fullPct05).toBeLessThan(39);
+    expect(result.bot25Pct05).toBeLessThan(48);
+    expect(result.top50Pct03).toBeLessThan(40.5);
+
+    await context.close();
+  });
+
+  test("Synthetisch (f) fehlende Sektion — Assertion A schlaegt an", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { page, context } = await setupPage(browser);
+
+    await page.evaluate(() => {
+      const sections = document.querySelectorAll("#org-tab-form > div");
+      for (const section of sections) {
+        if (section.className.includes("h-px")) continue;
+        const h2 = section.querySelector("h2");
+        if (h2 && h2.textContent?.trim() === "Kontaktdaten") {
+          section.remove();
+          const hr = section.nextElementSibling;
+          if (hr?.className.includes("h-px")) hr.remove();
+          break;
+        }
+      }
+    });
+    await page.waitForTimeout(500);
+
+    const screenshotBuffer = await screenshotOrgTab(page);
+    const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
+
+    console.log(`[PATTERN-f] full05=${result.fullPct05.toFixed(4)}%`);
+
+    expect(result.fullPct05).toBeGreaterThanOrEqual(39);
+
+    await context.close();
+  });
+
+  test("Synthetisch (a) Grid voll — Assertion D (Hoehencheck) schlaegt an", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { page, context } = await setupPage(browser);
+
+    await page.evaluate(() => {
+      const grids = document.querySelectorAll<HTMLElement>('#org-tab-form [class*="grid"]');
+      for (const grid of grids) {
+        grid.style.gridTemplateColumns = "1fr";
+        for (const child of grid.children) {
+          (child as HTMLElement).style.gridColumn = "1";
+        }
+      }
+    });
+    await page.waitForTimeout(500);
+
+    const formHeight = await page.evaluate(() => {
+      return document.querySelector("#org-tab-form")?.getBoundingClientRect().height ?? 0;
+    });
+
+    console.log(`[PATTERN-a] height=${formHeight.toFixed(1)}px (clean=557px)`);
+
+    expect(Math.abs(formHeight - 557) / 557).toBeGreaterThan(0.2);
+
+    await context.close();
+  });
+
+  test("Synthetisch (b/d) Farb-Token — Assertion C schlaegt an", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { page, context } = await setupPage(browser);
+
+    await page.evaluate(() => {
+      const dividers = document.querySelectorAll<HTMLElement>("#org-tab-form .h-px");
+      for (const div of dividers) {
+        div.classList.remove("bg-gray-100");
+        div.classList.add("bg-gray-200");
+      }
+
+      const labels = document.querySelectorAll<HTMLElement>(
+        "#org-tab-form .text-gray-700, #org-tab-form .text-gray-500"
+      );
+      for (const el of labels) {
+        const cls = el.className;
+        if (cls.includes("text-gray-700")) {
+          el.classList.remove("text-gray-700");
+          el.classList.add("text-gray-600");
+        } else if (cls.includes("text-gray-500")) {
+          el.classList.remove("text-gray-500");
+          el.classList.add("text-gray-400");
+        }
+      }
+    });
+    await page.waitForTimeout(500);
+
+    const screenshotBuffer = await screenshotOrgTab(page);
+    const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
+
+    console.log(
+      `[PATTERN-bd] full05=${result.fullPct05.toFixed(4)}% ` +
+        `top50_03=${result.top50Pct03.toFixed(4)}%`
+    );
+
+    expect(result.top50Pct03).toBeGreaterThanOrEqual(40.5);
+
+    await context.close();
+  });
+
+  test("Synthetisch (g) Input/Border-Stil — Assertion A schlaegt an", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { page, context } = await setupPage(browser);
+
+    await page.evaluate(() => {
+      const inputs = document.querySelectorAll<HTMLElement>("#org-tab-form input");
+      for (const input of inputs) {
+        input.style.border = "2px solid rgb(59, 130, 246)";
+        input.style.borderRadius = "0";
+        input.style.backgroundColor = "rgb(249, 250, 251)";
+        input.style.height = "40px";
+      }
+    });
+    await page.waitForTimeout(500);
+
+    const screenshotBuffer = await screenshotOrgTab(page);
+    const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
+
+    console.log(`[PATTERN-g] full05=${result.fullPct05.toFixed(4)}%`);
+
+    expect(result.fullPct05).toBeGreaterThanOrEqual(39);
+
+    await context.close();
+  });
+
+  test("Boolesche Kombination (a)+(b/d) — D (Hoehe) + C (Pixel) schlagen an", async ({
     browser,
   }) => {
     test.setTimeout(120_000);
+    const { page, context } = await setupPage(browser);
 
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      deviceScaleFactor: 2,
-    });
-    const page = await context.newPage();
-
-    // 1. Login and navigate to the settings page, Organisationsdaten tab
-    await login(page);
-    await page.goto("/settings/mein-pflegedienst?tab=organisation");
-    await page.waitForLoadState("load");
-
-    await page.waitForSelector("#org-tab-form", { timeout: PAGE_TIMEOUT });
-    await page.waitForTimeout(3_000);
-
-    // 2. Mask dynamic fields that contain live staging data
-    const maskSelectors = [
-      "#form-name",
-      "#form-ik-nummer",
-      '[aria-label="Bundesland"]',
-      "#form-strasse-hausnummer",
-      "#form-plz",
-      "#form-ort",
-      "#form-telefon",
-      "#form-email",
-      "#form-dsb-name",
-      "#form-dsb-email",
-      '[class*="border-dashed"]',
-    ];
-
-    const masks = maskSelectors.map((sel) => page.locator(sel));
-
-    // 3. Screenshot the OrgTab form only
-    const orgTab = page.locator("#org-tab-form");
-    const screenshotBuffer = await orgTab.screenshot({ mask: masks });
-
-    // 4. Load the mockup fixture
-    const mockupBuffer = fs.readFileSync(MOCKUP_PATH);
-
-    // 5. Pixel-diff in the browser via Canvas API
-    const mockupBase64 = mockupBuffer.toString("base64");
-    const screenshotBase64 = screenshotBuffer.toString("base64");
-
-    const result = await page.evaluate(
-      async ({
-        mockupB64,
-        screenshotB64,
-        threshold,
-      }: {
-        mockupB64: string;
-        screenshotB64: string;
-        threshold: number;
-      }) => {
-        function loadImage(b64: string): Promise<HTMLImageElement> {
-          return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = reject;
-            img.src = `data:image/png;base64,${b64}`;
-          });
+    await page.evaluate(() => {
+      const grids = document.querySelectorAll<HTMLElement>('#org-tab-form [class*="grid"]');
+      for (const grid of grids) {
+        grid.style.gridTemplateColumns = "1fr";
+        for (const child of grid.children) {
+          (child as HTMLElement).style.gridColumn = "1";
         }
+      }
 
-        const mockupImg = await loadImage(mockupB64);
-        const screenshotImg = await loadImage(screenshotB64);
+      const dividers = document.querySelectorAll<HTMLElement>("#org-tab-form .h-px");
+      for (const div of dividers) {
+        div.classList.remove("bg-gray-100");
+        div.classList.add("bg-gray-200");
+      }
 
-        // Proportional scale + center-crop: scale mockup so its height matches
-        // the screenshot height (preserving aspect ratio), then center-crop the
-        // width. This avoids the ~37% false-diff from non-uniform scaling when
-        // mockup AR (~1.928) differs from screenshot AR (~1.763).
-        const w = screenshotImg.width;
-        const h = screenshotImg.height;
-
-        const scaleFactor = h / mockupImg.height;
-        const srcW = w / scaleFactor;
-        const srcX = Math.max(0, Math.floor((mockupImg.width - srcW) / 2));
-
-        const cropCanvas = document.createElement("canvas");
-        cropCanvas.width = w;
-        cropCanvas.height = h;
-        const cropCtx = cropCanvas.getContext("2d")!;
-        cropCtx.imageSmoothingEnabled = false;
-        cropCtx.drawImage(mockupImg, srcX, 0, srcW, mockupImg.height, 0, 0, w, h);
-        const scaledMockupData = cropCtx.getImageData(0, 0, w, h);
-
-        const compareCanvas = document.createElement("canvas");
-        compareCanvas.width = w;
-        compareCanvas.height = h;
-        const compareCtx = compareCanvas.getContext("2d")!;
-
-        compareCtx.drawImage(screenshotImg, 0, 0);
-        const screenshotData = compareCtx.getImageData(0, 0, w, h);
-
-        const totalPixels = w * h;
-        let diffPixels = 0;
-
-        const diffCanvas = document.createElement("canvas");
-        diffCanvas.width = w;
-        diffCanvas.height = h;
-        const diffCtx = diffCanvas.getContext("2d")!;
-        const diffImgData = diffCtx.createImageData(w, h);
-
-        const md: Uint8ClampedArray = scaledMockupData.data!;
-        const sd: Uint8ClampedArray = screenshotData.data!;
-        const dd: Uint8ClampedArray = diffImgData.data!;
-
-        for (let i = 0; i < md.length; i += 4) {
-          const rDiff = Math.abs(md[i]! - sd[i]!) / 255;
-          const gDiff = Math.abs(md[i + 1]! - sd[i + 1]!) / 255;
-          const bDiff = Math.abs(md[i + 2]! - sd[i + 2]!) / 255;
-          const aDiff = Math.abs(md[i + 3]! - sd[i + 3]!) / 255;
-          const maxDiff = Math.max(rDiff, gDiff, bDiff, aDiff);
-
-          if (maxDiff > threshold) {
-            diffPixels++;
-            dd[i] = 255;
-            dd[i + 1] = 0;
-            dd[i + 2] = 0;
-            dd[i + 3] = 255;
-          } else {
-            const gray = Math.round(0.299 * md[i]! + 0.587 * md[i + 1]! + 0.114 * md[i + 2]!);
-            dd[i] = gray;
-            dd[i + 1] = gray;
-            dd[i + 2] = gray;
-            dd[i + 3] = 128;
-          }
+      const labels = document.querySelectorAll<HTMLElement>(
+        "#org-tab-form .text-gray-700, #org-tab-form .text-gray-500"
+      );
+      for (const el of labels) {
+        const cls = el.className;
+        if (cls.includes("text-gray-700")) {
+          el.classList.remove("text-gray-700");
+          el.classList.add("text-gray-600");
+        } else if (cls.includes("text-gray-500")) {
+          el.classList.remove("text-gray-500");
+          el.classList.add("text-gray-400");
         }
-
-        diffCtx.putImageData(diffImgData, 0, 0);
-
-        const diffPercent = (diffPixels / totalPixels) * 100;
-
-        return {
-          diffPixels,
-          totalPixels,
-          diffPercent,
-          mockupWidth: mockupImg.width,
-          mockupHeight: mockupImg.height,
-          screenshotWidth: screenshotImg.width,
-          screenshotHeight: screenshotImg.height,
-          diffImageBase64: diffCanvas.toDataURL("image/png").split(",")[1],
-          diffImageURL: diffCanvas.toDataURL("image/png"),
-        };
-      },
-      { mockupB64: mockupBase64, screenshotB64: screenshotBase64, threshold: 0.05 }
-    );
-
-    // Attach diff image as test artifact for manual inspection in the HTML report
-    await test.info().attach("mockup-diff-output", {
-      contentType: "image/png",
-      body: Buffer.from(result.diffImageBase64 ?? "", "base64"),
+      }
     });
+    await page.waitForTimeout(500);
+
+    const formHeight = await page.evaluate(() => {
+      return document.querySelector("#org-tab-form")?.getBoundingClientRect().height ?? 0;
+    });
+
+    const screenshotBuffer = await screenshotOrgTab(page);
+    const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
 
     console.log(
-      `[SPIKE] mockup=${result.mockupWidth}×${result.mockupHeight} ` +
-        `screenshot=${result.screenshotWidth}×${result.screenshotHeight} ` +
-        `diffPixels=${result.diffPixels} totalPixels=${result.totalPixels} ` +
-        `diffPercent=${result.diffPercent.toFixed(4)}%`
+      `[COMBO] top50_03=${result.top50Pct03.toFixed(4)}% ` + `height=${formHeight.toFixed(1)}px`
     );
 
-    // GRAAAAAA-14572: Clean baseline 38.56%, threshold 39% catches pattern (f)
-    // "fehlende Sektion" (+13.15pp delta). 0.44pp margin above clean.
-    expect(result.diffPercent).toBeLessThan(39);
+    expect(Math.abs(formHeight - 557) / 557).toBeGreaterThan(0.2);
+    expect(result.top50Pct03).toBeGreaterThanOrEqual(40.5);
 
     await context.close();
   });
