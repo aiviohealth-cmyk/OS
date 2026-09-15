@@ -236,7 +236,9 @@ jobs:
   visual-regression:
     name: Visual Regression Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # workers=1 is intentional (determinism vs shared staging); Vollrollout suite growth
+    # now needs ~50min at ~70s/test, so bumped from 30 (GRAAAAAA-14691).
+    timeout-minutes: 60
     needs: [build]
     # Uses official Playwright Docker image — browsers pre-installed,
     # avoids the 40-min hang on GitHub runners caused by chromium extraction.
