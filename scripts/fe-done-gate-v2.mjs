@@ -445,6 +445,19 @@ async function rollback(issue, prNumber, sha, failures) {
           '_Automatisch eskaliert von FE-Done-Gate v2 | [GRAAAAAA-5799](/GRAAAAAA/issues/GRAAAAAA-5799)_',
         ].join('\n'),
       );
+    } else if (e.message.includes('409')) {
+      // 409: issue already has active, unresolved blockers (e.g. a CI-tracking issue set up
+      // separately, such as GRAAAAAA-14715) — the platform correctly refuses to move it away
+      // from `blocked`. The done-claim is still invalid, but the issue is in no danger of being
+      // falsely marked done, so this is not a fatal condition. Post the failure reasons as a
+      // plain comment instead (unaffected by the blocker guard) and let the existing blocker
+      // resolve normally — no CTO escalation needed (see GRAAAAAA-14716).
+      console.warn(`⚠️ Rollback 409 — Issue hat bereits aktive Blocker, Status-PATCH übersprungen: ${ISSUE_IDENTIFIER}`);
+      try {
+        await pcFetch('POST', `/api/issues/${issue.id}/comments`, { body });
+      } catch (commentErr) {
+        console.warn(`⚠️ Fail-Kommentar konnte auch nicht gepostet werden: ${commentErr.message.slice(0, 200)}`);
+      }
     } else {
       throw e;
     }
