@@ -86,9 +86,25 @@ jobs:
             BRANCH="${{ inputs.branch }}"
             SOURCE="${{ inputs.source }}"
           else
-            # PR merge trigger: extract from event context
+            # PR merge trigger: extract from event context.
+            # Prefer the PR title's issue reference over the branch prefix: rollout/epic
+            # branches are namespaced under the parent epic ID (e.g. GRAAAAAA-14613/foo
+            # for a PR that actually closes child issue GRAAAAAA-14617), so a bare branch-
+            # prefix match resolves to the wrong issue and the gate fires a false rollback
+            # against the epic (see GRAAAAAA-14769). The PR title is the author's explicit
+            # statement of which issue the PR closes, so it takes priority when present.
             BRANCH="${{ github.head_ref }}"
-            ISSUE_ID=$(echo "$BRANCH" | grep -oE '^GRAAAAAA-[0-9]+')
+            TITLE="${{ github.event.pull_request.title }}"
+            BRANCH_ISSUE_ID=$(echo "$BRANCH" | grep -oE '^GRAAAAAA-[0-9]+')
+            TITLE_ISSUE_ID=$(echo "$TITLE" | grep -oE '^GRAAAAAA-[0-9]+')
+            if [ -n "$TITLE_ISSUE_ID" ]; then
+              ISSUE_ID="$TITLE_ISSUE_ID"
+              if [ "$TITLE_ISSUE_ID" != "$BRANCH_ISSUE_ID" ]; then
+                echo "ℹ️ PR title references $TITLE_ISSUE_ID, branch prefix is $BRANCH_ISSUE_ID (epic/rollout branch namespace) — using title as source of truth."
+              fi
+            else
+              ISSUE_ID="$BRANCH_ISSUE_ID"
+            fi
             PR_NUM="${{ github.event.pull_request.number }}"
             MERGE_SHA="${{ github.event.pull_request.merge_commit_sha }}"
             SOURCE="ci"
