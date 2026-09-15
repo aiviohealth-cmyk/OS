@@ -60,8 +60,8 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
  * Enum-Werte ohne Katalog-Eintrag → leere Zelle.
  */
 const QUAL_PILL_CFG: Record<string, { code: string; tintVar: string; textVar: string } | null> = {
-  pflegefachkraft: { code: "PPFK", tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  pflegeassistent: { code: "PFK", tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  pflegefachkraft: { code: "PFK", tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
+  pflegeassistent: { code: "PA", tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
   auszubildende: { code: "AUS", tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
   pflegehilfskraft: null,
   honorarkraft: null,
