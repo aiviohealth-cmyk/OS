@@ -114,7 +114,7 @@ function renderQualPills(user: User): React.ReactNode {
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Qualifikationen">
       {pills.map((code) => {
-        const pillCfg = PILL_BY_SHORTCODE[code];
+        const pillCfg = PILL_BY_SHORTCODE[code]!;
         const displayCode = pillCfg.displayCode ?? code;
         return (
           <li
@@ -610,6 +610,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
       postalCode: sm.postalCode ?? null,
       city: sm.city ?? null,
       status: sm.status ?? null,
+      qualifications: null as string[] | null,
       primaryQualification: sm.primaryQualification ?? null,
       primaryQualificationShortcode: sm.primaryQualificationShortcode ?? null,
       driverLicenseClass: sm.driverLicenseClass ?? null,
@@ -627,7 +628,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             (u.primaryQualificationShortcode ?? "")
               .toLowerCase()
               .includes(searchQuery.toLowerCase()) ||
-            (u.qualifications ?? []).some((q) =>
+            (u.qualifications ?? []).some((q: string) =>
               q.toLowerCase().includes(searchQuery.toLowerCase())
             )
         )
