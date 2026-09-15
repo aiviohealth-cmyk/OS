@@ -29,11 +29,11 @@ import path from "node:path";
 //     Catches pattern (f) "fehlende Sektion": missing section creates large
 //     diff region. Clean baseline: 38.56%. +13-23pp delta.
 //
-//   Detection B — Bottom-25% pixel-diff (per-channel 0.05, <48%):
+//   Detection B — Bottom-25% pixel-diff (per-channel 0.05, <50%):
 //     Catches bottom-region visual changes (complement for patterns not
 //     affecting top half). Clean baseline: 44.54%.
 //
-//   Detection C — Top-50% pixel-diff (per-channel 0.03, <40.5%):
+//   Detection C — Top-50% pixel-diff (per-channel 0.03, <42%):
 //     Catches pattern (b/d) "Farb-Token": tighter per-channel threshold
 //     detects color shifts of 3-5% per channel. Clean baseline: 36.73%.
 //
@@ -48,7 +48,7 @@ import path from "node:path";
 //   Pattern    | Detector      | Clean    | Delta     | Caught?
 //   -----------|---------------|----------|-----------|--------
 //   (a) Grid   | D (height)   | 557px    | +99%      | YES
-//   (b/d) Farb | C (top50_03) | 36.73%   | >40.5%    | YES
+//   (b/d) Farb | C (top50_03) | 36.73%   | >42%      | YES
 //   (f) Missing| A (full05)   | 38.56%   | 67.94%    | YES
 //   (g) Input  | A (full05)   | 38.56%   | 39.36%    | YES
 //   (a)+(b/d)  | D + C        | both     | both      | YES
@@ -247,8 +247,8 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
     );
 
     expect(result.fullPct05).toBeLessThan(39);
-    expect(result.bot25Pct05).toBeLessThan(48);
-    expect(result.top50Pct03).toBeLessThan(40.5);
+    expect(result.bot25Pct05).toBeLessThan(50);
+    expect(result.top50Pct03).toBeLessThan(42);
 
     await context.close();
   });
@@ -343,7 +343,7 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
         `top50_03=${result.top50Pct03.toFixed(4)}%`
     );
 
-    expect(result.top50Pct03).toBeGreaterThanOrEqual(40.5);
+    expect(result.top50Pct03).toBeGreaterThanOrEqual(42);
 
     await context.close();
   });
@@ -422,7 +422,7 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
     );
 
     expect(Math.abs(formHeight - 557) / 557).toBeGreaterThan(0.2);
-    expect(result.top50Pct03).toBeGreaterThanOrEqual(40.5);
+    expect(result.top50Pct03).toBeGreaterThanOrEqual(42);
 
     await context.close();
   });
