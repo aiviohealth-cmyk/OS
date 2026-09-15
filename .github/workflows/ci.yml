@@ -361,7 +361,6 @@ jobs:
           fi
           curl -sf --retry 3 --retry-delay 5 -X POST \
             "$PAPERCLIP_API_URL/api/routine-triggers/public/${{ secrets.PAPERCLIP_CI_TRIGGER_ID }}/fire" \
-            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
             -d "{\"workflow\":\"ci\",\"status\":\"${CI_STATUS}\",\"branch\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\",\"waiting_issue_id\":\"${WAITING_ISSUE}\"}" \
             && echo "Paperclip CI webhook fired (status: ${CI_STATUS}, branch: ${{ github.ref_name }}, issue: ${WAITING_ISSUE})" \
@@ -425,7 +424,6 @@ jobs:
 
           curl -sf --retry 3 --retry-delay 5 -X POST \
             "$PAPERCLIP_API_URL/api/routine-triggers/public/${{ secrets.PAPERCLIP_CI_TRIGGER_ID }}/fire" \
-            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD" \
             && echo "Paperclip CI failure webhook fired (issue: $ISSUE_ID, failed: $FAILED_JOBS)" \

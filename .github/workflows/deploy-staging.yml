@@ -621,7 +621,6 @@ jobs:
             --arg issue_id "${WAITING_ISSUE:-}" \
             '{event:$event,workflow:$workflow,status:$status,sha:$sha,branch:$branch,waiting_issue_id:$issue_id}')
           curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/${{ secrets.PAPERCLIP_CI_TRIGGER_ID }}/fire" \
-            -H "Authorization: Bearer $PAPERCLIP_CI_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD" \
             && echo "Paperclip notified" \
@@ -643,7 +642,6 @@ jobs:
             --arg branch "${{ github.ref_name }}" \
             '{event:$event,sha:$sha,branch:$branch}')
           curl -sf -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/6d37fb8766cf7284e38b9f83/fire" \
-            -H "Authorization: Bearer $PAPERCLIP_STAGING_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD" \
             && echo "Paperclip board notification sent" \

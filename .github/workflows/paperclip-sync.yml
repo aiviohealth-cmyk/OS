@@ -37,7 +37,6 @@ jobs:
 
           HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -X POST \
             "https://paperclip-sqfb.srv1601158.hstgr.cloud/api/routine-triggers/public/c261edb553751430a034fbed/fire" \
-            -H "Authorization: Bearer $PAPERCLIP_PRSYNC_WEBHOOK_SECRET" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD") || HTTP_STATUS="000"
 
