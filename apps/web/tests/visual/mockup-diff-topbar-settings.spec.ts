@@ -220,14 +220,13 @@ test.describe("Mockup-Diff — Settings-Shell TopBar (GRAAAAAA-14613)", () => {
     const tokenResult = await checkColorTokens(page);
     console.log(`[PATTERN-f] tokens=${tokenResult.clean ? "OK" : "VIOLATIONS"}`);
     // Container bg-white should still be present
-    expect(
-      page.evaluate((): boolean => {
-        const fixedHeaders = document.querySelectorAll<HTMLElement>("header.fixed");
-        if (fixedHeaders.length > 0 && fixedHeaders[0])
-          return fixedHeaders[0].classList.contains("bg-white");
-        return false;
-      })
-    ).resolves.toBe(true);
+    const hdr = await page.evaluate((): boolean => {
+      const fixedHeaders = document.querySelectorAll<HTMLElement>("header.fixed");
+      return fixedHeaders.length > 0
+        ? (fixedHeaders[0]?.classList.contains("bg-white") ?? false)
+        : false;
+    });
+    expect(hdr).toBe(true);
 
     await context.close();
   });
