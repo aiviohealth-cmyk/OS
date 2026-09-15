@@ -222,7 +222,7 @@ const TABS: { key: Tab; label: string }[] = [
 
 function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   return (
-    <div className="flex border-b border-gray-200 dark:border-gray-700">
+    <div className="flex overflow-x-auto flex-nowrap border-b border-gray-200 dark:border-gray-700 scrollbar-hide">
       {TABS.map((tab) => (
         <button
           key={tab.key}
@@ -607,7 +607,7 @@ const OrgTab = React.forwardRef<
     <form id="org-tab-form" onSubmit={handleSave} className="space-y-0">
       {/* ─── Sektion: Pflegedienst ─── */}
       <div>
-        <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Pflegedienst
@@ -617,7 +617,7 @@ const OrgTab = React.forwardRef<
               gebunden.
             </p>
           </div>
-          <div className="space-y-4" style={{ maxWidth: "560px" }}>
+          <div className="space-y-4 w-full md:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-name"
@@ -637,7 +637,7 @@ const OrgTab = React.forwardRef<
               />
               {fieldErrors.name && <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>}
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="form-ik-nummer"
@@ -701,7 +701,7 @@ const OrgTab = React.forwardRef<
 
       {/* ─── Sektion: Kontaktdaten ─── */}
       <div>
-        <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Kontaktdaten
@@ -710,7 +710,7 @@ const OrgTab = React.forwardRef<
               Erscheint auf Rechnungen, Verordnungen und im Klient:innen-Portal.
             </p>
           </div>
-          <div className="space-y-4" style={{ maxWidth: "560px" }}>
+          <div className="space-y-4 w-full md:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-strasse-hausnummer"
@@ -742,7 +742,7 @@ const OrgTab = React.forwardRef<
                 <p className="text-xs text-red-600 mt-1">{fieldErrors.strasseHausnummer}</p>
               )}
             </div>
-            <div className="grid grid-cols-[140px_1fr] gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-4">
               <div>
                 <label
                   htmlFor="form-plz"
@@ -783,7 +783,7 @@ const OrgTab = React.forwardRef<
                 {fieldErrors.ort && <p className="text-xs text-red-600 mt-1">{fieldErrors.ort}</p>}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="form-telefon"
@@ -844,14 +844,14 @@ const OrgTab = React.forwardRef<
 
       {/* ─── Sektion: Logo ─── */}
       <div>
-        <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">Logo</h3>
             <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
               PNG, JPG, SVG — max. 5 MB. Quadratisch oder Querformat.
             </p>
           </div>
-          <div style={{ maxWidth: "560px" }}>
+          <div className="w-full md:max-w-[560px]">
             <div
               className={`flex items-start gap-4 p-4 rounded-lg border-2 transition-colors ${
                 logoDragging
@@ -868,6 +868,7 @@ const OrgTab = React.forwardRef<
                   <img
                     src={form.logoUrl}
                     alt="Logo-Vorschau"
+                    onError={() => setLogoImgFailed(true)}
                     className="max-w-full max-h-full object-contain"
                   />
                 </div>
@@ -878,7 +879,7 @@ const OrgTab = React.forwardRef<
               )}
 
               <div className="flex-1">
-                {!hasLogo && (
+                {(!hasLogo || logoImgFailed) && (
                   <p className="text-[13px] text-gray-500 mb-3">Noch kein Logo hinterlegt</p>
                 )}
 
@@ -898,7 +899,7 @@ const OrgTab = React.forwardRef<
                     variant="ghost"
                     size="sm"
                     onClick={handleRemoveLogo}
-                    disabled={!hasLogo}
+                    disabled={!hasLogo || logoImgFailed}
                   >
                     Entfernen
                   </Button>
@@ -931,7 +932,7 @@ const OrgTab = React.forwardRef<
 
       {/* ─── Sektion: Datenschutz ─── */}
       <div>
-        <div className="grid grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Datenschutz
@@ -940,7 +941,7 @@ const OrgTab = React.forwardRef<
               Datenschutzbeauftragte:r nach Art. 37 DSGVO.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-4" style={{ maxWidth: "560px" }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full md:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-dsb-name"
