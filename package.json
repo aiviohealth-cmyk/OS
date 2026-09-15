@@ -14,8 +14,10 @@
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "clean": "turbo run clean && rm -rf node_modules",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
-    "openapi:generate": "OPENAPI_OUTPUT_DIR=. pnpm --filter @orai/api run openapi:generate",
-    "openapi:check": "pnpm --filter @orai/api run openapi:check"
+    "openapi:generate": "pnpm --filter @orai/api run openapi:generate && cp apps/api/openapi.json openapi.json",
+    "openapi:check": "pnpm --filter @orai/api run openapi:check",
+    "openapi:generate:types": "pnpm --filter @orai/web exec -- openapi-typescript ../../openapi.json --output src/lib/api/generated.ts",
+    "openapi:check:types": "pnpm --filter @orai/web exec -- openapi-typescript ../../openapi.json --check --output src/lib/api/generated.ts"
   },
   "lint-staged": {
     "**/*.{ts,tsx,js,jsx}": ["biome check --write"],

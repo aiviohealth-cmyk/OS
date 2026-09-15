@@ -1,0 +1,60 @@
+name: OpenAPI Contract Gate
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: oapi-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: "9.15.0"
+
+jobs:
+  openapi-contract:
+    name: OpenAPI — Spec Regeneration & FE Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build --filter=@orai/db
+
+      - name: Regenerate OpenAPI spec from API source
+        run: pnpm openapi:generate
+        env:
+          NODE_ENV: development
+
+      - name: Check committed OpenAPI spec is up-to-date
+        run: |
+          if ! diff <(git show HEAD:openapi.json 2>/dev/null || echo "") openapi.json > /dev/null 2>&1; then
+            echo "ERROR: Committed openapi.json differs from generated spec."
+            echo "Run 'pnpm openapi:generate' locally and commit the updated openapi.json."
+            diff <(git show HEAD:openapi.json) openapi.json || true
+            exit 1
+          fi
+          echo "OpenAPI spec is up-to-date ✓"
+
+      - name: Generate FE types from spec
+        run: pnpm openapi:generate:types
+
+      - name: Type-check FE against generated types
+        run: pnpm --filter @orai/web run type-check

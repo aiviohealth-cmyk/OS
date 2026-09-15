@@ -19,7 +19,7 @@
     "db:studio": "drizzle-kit studio",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
     "openapi:generate": "tsx src/scripts/generate-openapi.ts",
-    "openapi:check": "OPENAPI_OUTPUT_DIR=/tmp tsx src/scripts/generate-openapi.ts > /dev/null && echo 'OpenAPI spec generated successfully'"
+    "openapi:check": "OPENAPI_OUTPUT_DIR=/tmp tsx src/scripts/generate-openapi.ts > /dev/null && echo 'OK: OpenAPI spec generated successfully'"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.36.0",

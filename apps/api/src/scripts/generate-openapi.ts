@@ -1,4 +1,5 @@
 process.env["OPENAPI_UI"] = "false";
+process.env["NODE_ENV"] = "production";
 process.env["DATABASE_URL"] = process.env["DATABASE_URL"] ?? "postgresql://localhost:5432/dummy";
 process.env["JWT_SECRET"] = "openapi-generate-secret";
 
@@ -19,7 +20,9 @@ async function main() {
 
   console.log(`OpenAPI spec written to ${openapiPath}`);
 
-  await app.close();
+  // Exit immediately — do not call app.close() because background pollers
+  // (e.g. eLNW tenants) will crash without a DB connection.
+  process.exit(0);
 }
 
 main().catch((err) => {
