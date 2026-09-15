@@ -98,21 +98,23 @@ const PILL_BY_SHORTCODE: Record<
 
 /**
  * Renders qualification shortcode pills for a user.
- * Uses primaryQualificationShortcode if available, otherwise
- * attempts to extract shortcodes from primaryQualification field.
+ * Uses `qualifications` array (from BE catalog) when available.
+ * Falls back to primaryQualificationShortcode.
  * Unknown shortcodes (e.g. "SON") are silently omitted.
  */
 function renderQualPills(user: User): React.ReactNode {
-  const shortcode = user.primaryQualificationShortcode;
-  if (!shortcode) return null;
-  const cfg = PILL_BY_SHORTCODE[shortcode];
-  if (!cfg) return null;
-  const pills = [shortcode];
+  const codes: string[] = [];
+  if (user.qualifications && user.qualifications.length > 0) {
+    codes.push(...user.qualifications);
+  } else if (user.primaryQualificationShortcode) {
+    codes.push(user.primaryQualificationShortcode);
+  }
+  const pills = codes.filter((c) => PILL_BY_SHORTCODE[c]);
+  if (pills.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Qualifikationen">
       {pills.map((code) => {
         const pillCfg = PILL_BY_SHORTCODE[code];
-        if (!pillCfg) return null;
         const displayCode = pillCfg.displayCode ?? code;
         return (
           <li
@@ -123,7 +125,7 @@ function renderQualPills(user: User): React.ReactNode {
               backgroundColor: `var(${pillCfg.tintVar})`,
               color: `var(${pillCfg.textVar})`,
             }}
-            title={user.primaryQualification ?? displayCode}
+            title={displayCode}
           >
             {displayCode}
           </li>
@@ -153,10 +155,14 @@ function getStandortLabel(user: User): string {
 
 function formatPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("49") && digits.length >= 11) {
+  let normalized = digits;
+  if (normalized.startsWith("0")) {
+    normalized = `49${normalized.slice(1)}`;
+  }
+  if (normalized.startsWith("49") && normalized.length >= 11) {
     const country = "+49";
-    const area = digits.slice(2, 5);
-    const rest = digits.slice(5);
+    const area = normalized.slice(2, 5);
+    const rest = normalized.slice(5);
     const groups: string[] = [];
     for (let i = 0; i < rest.length; i += 3) {
       groups.push(rest.slice(i, i + 3));
@@ -620,7 +626,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
             (u.primaryQualificationShortcode ?? "")
               .toLowerCase()
-              .includes(searchQuery.toLowerCase())
+              .includes(searchQuery.toLowerCase()) ||
+            (u.qualifications ?? []).some((q) =>
+              q.toLowerCase().includes(searchQuery.toLowerCase())
+            )
         )
       : displayUsers;
 
