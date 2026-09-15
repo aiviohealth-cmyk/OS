@@ -434,11 +434,21 @@ test.describe("Mockup-Diff — Mitarbeiter:innen-Tab (GRAAAAAA-14616)", () => {
         }
       }
 
-      // Corrupt divider colors
+      // Corrupt divider colors (best-effort — the row-collapse above removes the
+      // idx>0 divider rows entirely when a group is left with a single row)
       const dividers = document.querySelectorAll<HTMLElement>("#staff-tab .h-px");
       for (const div of dividers) {
         div.classList.remove("bg-gray-100");
         div.classList.add("bg-gray-200");
+      }
+
+      // Corrupt group-label color too — h3 labels sit outside the collapsed
+      // tbody/list, so this stays detectable even when every divider was
+      // structurally removed by the row-collapse above.
+      const groupLabels = document.querySelectorAll<HTMLElement>("#staff-tab h3");
+      for (const label of groupLabels) {
+        label.classList.remove("text-gray-500");
+        label.classList.add("text-gray-400");
       }
     });
     await page.waitForTimeout(500);

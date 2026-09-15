@@ -307,8 +307,8 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
       const sections = document.querySelectorAll("#org-tab-form > div");
       for (const section of sections) {
         if (section.className.includes("h-px")) continue;
-        const h2 = section.querySelector("h2");
-        if (h2 && h2.textContent?.trim() === "Kontaktdaten") {
+        const heading = section.querySelector("h3");
+        if (heading && heading.textContent?.trim() === "Kontaktdaten") {
           section.remove();
           const hr = section.nextElementSibling;
           if (hr?.className.includes("h-px")) hr.remove();
