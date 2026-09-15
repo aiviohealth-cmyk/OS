@@ -556,7 +556,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           (u) =>
             u.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            u.email.toLowerCase().includes(searchQuery.toLowerCase())
+            u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase())
         )
       : displayUsers;
 
@@ -598,7 +599,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
 
       {/* Header — P17: SearchField · count · Einladen */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-5">
-        <div className="w-[320px]">
+        <div className="w-full sm:w-[320px]">
           <Input
             id="staff-search"
             type="text"
