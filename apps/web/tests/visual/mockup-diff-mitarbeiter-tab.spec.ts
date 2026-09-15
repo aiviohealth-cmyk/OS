@@ -171,14 +171,37 @@ async function screenshotStaffTab(page: Page): Promise<Buffer> {
   return await staffTab.screenshot({ mask: masks });
 }
 
+// One interactive login per worker, reused via storageState — 6 fresh logins
+// per run against the shared staging test account got the account rejected
+// with a generic "invalid credentials" page partway through (PR #1909 CI run).
+const STORAGE_STATE_PATH = path.resolve(__dirname, ".auth", "mitarbeiter-tab-state.json");
+
+let storageStateReady: Promise<void> | null = null;
+
+async function ensureStorageState(browser: any): Promise<void> {
+  if (!storageStateReady) {
+    storageStateReady = (async () => {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await context.newPage();
+      await login(page);
+      fs.mkdirSync(path.dirname(STORAGE_STATE_PATH), { recursive: true });
+      await context.storageState({ path: STORAGE_STATE_PATH });
+      await context.close();
+    })();
+  }
+  return storageStateReady;
+}
+
 async function setupPage(browser: any): Promise<{ page: Page; context: any }> {
+  await ensureStorageState(browser);
+
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
+    storageState: STORAGE_STATE_PATH,
   });
   const page = await context.newPage();
 
-  await login(page);
   await page.goto("/settings/mein-pflegedienst?tab=mitarbeiter");
   await page.waitForLoadState("load");
   await page.waitForSelector("#staff-tab", { timeout: PAGE_TIMEOUT });
