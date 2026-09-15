@@ -3,34 +3,7 @@ import { z } from "zod";
 import { and, createTenantDb, eq, qualifications, staff as staffTable, tenants } from "@orai/db";
 import { sql } from "@orai/db";
 import { UserSettingsService } from "../services/user-settings.js";
-
-const PRIMARY_QUAL_TO_CATALOG_NAME: Record<string, string> = {
-  pflegefachkraft: "Examinierte Pflegefachkraft",
-  pflegehilfskraft: "Pflegehilfskraft",
-  auszubildende: "Auszubildende Pflege",
-};
-
-function normalizeBundeslandCode(raw: string): string {
-  const MAP: Record<string, string> = {
-    NRW: "NW",
-    HES: "HE",
-    BAY: "BY",
-    SAC: "SN",
-    ANH: "ST",
-    BAD: "BW",
-    NDS: "NI",
-    THU: "TH",
-    BRG: "BB",
-    MEP: "MV",
-    RPF: "RP",
-    SAAR: "SL",
-    SH: "SH",
-    HH: "HH",
-    HB: "HB",
-    BE: "BE",
-  };
-  return MAP[raw.toUpperCase()] || raw;
-}
+import { normalizeBundeslandCode, PRIMARY_QUAL_TO_CATALOG_NAME } from "../../../lib/bundesland.js";
 
 async function resolvePrimaryQualShortcode(
   db: any,

@@ -11,12 +11,7 @@ import {
 } from "@orai/db";
 import { sql } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
-
-const PRIMARY_QUAL_TO_CATALOG_NAME: Record<string, string> = {
-  pflegefachkraft: "Examinierte Pflegefachkraft",
-  pflegehilfskraft: "Pflegehilfskraft",
-  auszubildende: "Auszubildende Pflege",
-};
+import { normalizeBundeslandCode, PRIMARY_QUAL_TO_CATALOG_NAME } from "../../../lib/bundesland.js";
 
 const STAFF_FIELDS = {
   handzeichen: (staffTable as any).handzeichen,
@@ -65,28 +60,6 @@ const PAYROLL_KEYS = [
   "hourlyRate",
   "costCenter",
 ] as const;
-
-function normalizeBundeslandCode(raw: string): string {
-  const MAP: Record<string, string> = {
-    NRW: "NW",
-    HES: "HE",
-    BAY: "BY",
-    SAC: "SN",
-    ANH: "ST",
-    BAD: "BW",
-    NDS: "NI",
-    THU: "TH",
-    BRG: "BB",
-    MEP: "MV",
-    RPF: "RP",
-    SAAR: "SL",
-    SH: "SH",
-    HH: "HH",
-    HB: "HB",
-    BE: "BE",
-  };
-  return MAP[raw.toUpperCase()] || raw;
-}
 
 function resolvePrimaryQualShortcode(
   primaryQual: string | undefined | null,
