@@ -6,6 +6,8 @@ import helmet from "@fastify/helmet";
 import jwt from "@fastify/jwt";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
+import swagger from "@fastify/swagger";
+import swaggerUi from "@fastify/swagger-ui";
 import * as fs from "node:fs/promises";
 import * as nodePath from "node:path";
 import { registerAuthModule } from "./modules/auth/index.js";
@@ -81,6 +83,39 @@ export async function build(opts: BuildOptions = {}) {
     limits: { fileSize: 10 * 1024 * 1024 },
   });
   await app.register(orgContextPlugin);
+
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: "Orai Health API",
+        description: "RESTful API for Orai Health – ambulante Pflege SaaS",
+        version: process.env["npm_package_version"] ?? "0.0.1",
+      },
+      externalDocs: {
+        url: "https://orai.care/docs",
+        description: "Orai Health documentation",
+      },
+      components: {
+        securitySchemes: {
+          bearerAuth: {
+            type: "http",
+            scheme: "bearer",
+            bearerFormat: "JWT",
+          },
+        },
+      },
+    },
+  });
+
+  if (process.env["OPENAPI_UI"] !== "false") {
+    await app.register(swaggerUi, {
+      routePrefix: "/docs",
+      uiConfig: {
+        docExpansion: "list",
+        deepLinking: true,
+      },
+    });
+  }
 
   app.decorate("db", db);
 
