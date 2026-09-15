@@ -527,7 +527,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
       city: sm.city ?? null,
       status: sm.status ?? null,
       primaryQualification: sm.primaryQualification ?? null,
-      primaryQualificationShortcode: null,
+      primaryQualificationShortcode: sm.primaryQualificationShortcode ?? null,
       driverLicenseClass: sm.driverLicenseClass ?? null,
     }));
   }, [users, staffMembers]);
