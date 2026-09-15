@@ -556,7 +556,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
           (u) =>
             u.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            u.email.toLowerCase().includes(searchQuery.toLowerCase())
+            u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase())
         )
       : displayUsers;
 
