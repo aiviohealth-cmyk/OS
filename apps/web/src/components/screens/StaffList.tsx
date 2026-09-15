@@ -52,46 +52,39 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
 // ─── Qualifikations-Pills ─────────────────────────────────────────────────────
 
 /**
- * Feste Enum-Zuordnung primaryQualification → Pill-Code.
- * Der Katalog (getCatalogQualifications) wird nur für Tooltip-Labels geladen,
- * nicht für das Code-Matching — weil die echten Katalog-Einträge (z.B.
- * "Examinierte Pflegefachkraft") nicht mit den primaryQualification-Werten
- * (z.B. "pflegefachkraft") übereinstimmen.
+ * Mapping primaryQualification-Enum → Katalog-Shortcode + Farbe.
+ * Abgestimmt mit packages/db/migrations/0143_qualifications_nrw_shortcode_mapping.sql
+ * (NRW-Katalog als Referenz für die Test-Mandanten).
  *
- * Board-Entscheidung 3.4 (GRAAAAAA-14342): Katalog soll zentral gepflegt werden.
- * Bis dahin ist dies die korrekte FE-seitige Abbildung.
+ * Nur Enum-Werte, die einen Eintrag im Katalog haben, werden als Pill dargestellt.
+ * Enum-Werte ohne Katalog-Eintrag → leere Zelle.
  */
-const PRIMARY_QUAL_TO_CODE: Record<string, { code: string }> = {
-  pflegefachkraft: { code: "PFK" },
-  pflegehilfskraft: { code: "PHK" },
+const QUAL_PILL_CFG: Record<string, { code: string; tintVar: string; textVar: string } | null> = {
+  pflegefachkraft: { code: "PFK", tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
+  pflegeassistent: { code: "PA", tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+  auszubildende: { code: "AUS", tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
+  pflegehilfskraft: null,
+  honorarkraft: null,
+  sonstige: null,
 };
 
-function getQualCode(user: User): string | null {
-  if (!user.primaryQualification) return null;
-  const mapping = PRIMARY_QUAL_TO_CODE[user.primaryQualification.toLowerCase()];
-  return mapping?.code ?? null;
-}
-
-function getQualLabel(primaryQualification: string | null | undefined): string | null {
-  if (!primaryQualification) return null;
-  const mapping = PRIMARY_QUAL_TO_CODE[primaryQualification.toLowerCase()];
-  if (!mapping) return null;
-  return primaryQualification; // use original casing from user data
-}
-
 function renderQualPills(user: User): React.ReactNode {
-  const code = getQualCode(user);
-  if (!code) {
-    return <span className="text-[13px] text-gray-400">&mdash;</span>;
-  }
+  const qual = user.primaryQualification?.toLowerCase();
+  if (!qual) return null;
+  const cfg = QUAL_PILL_CFG[qual];
+  if (!cfg) return null;
   return (
     <div className="flex flex-wrap gap-1">
       <span
         className="inline-flex items-center px-1.5 rounded-full text-[11px] font-bold leading-none"
-        style={{ height: 22, backgroundColor: "var(--q-pill-bg)", color: "var(--q-pill-fg)" }}
-        title={getQualLabel(user.primaryQualification) ?? code}
+        style={{
+          height: 22,
+          backgroundColor: `var(${cfg.tintVar})`,
+          color: `var(${cfg.textVar})`,
+        }}
+        title={user.primaryQualification ?? cfg.code}
       >
-        {code}
+        {cfg.code}
       </span>
     </div>
   );
