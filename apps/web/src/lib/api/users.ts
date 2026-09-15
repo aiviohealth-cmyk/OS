@@ -9,6 +9,7 @@ export interface User {
   scopeLevel: "group" | "tenant" | "sub_tenant";
   subTenantIds: string[];
   // Qualifications & routing
+  qualifications?: string[] | null;
   primaryQualification?: string | null;
   primaryQualificationShortcode?: string | null;
   driverLicenseClass?: string | null;

@@ -70,49 +70,128 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
  *
  * Unknown shortcodes (e.g. "SON") are silently omitted per Board spec.
  */
-const PILL_BY_SHORTCODE: Record<
-  string,
-  { tintVar: string; textVar: string; displayCode?: string }
-> = {
-  PPFK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", displayCode: "PFK" },
-  PFK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  PHK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  LG1: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  "PH LG1": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", displayCode: "LG1" },
-  LG2: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  "PH LG2": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", displayCode: "LG2" },
-  FA: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  HI: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  BE: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  BK: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  HW: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  HWK: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text", displayCode: "HW" },
-  VW: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  AUS: { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text" },
-  "FSJ-BJD": { tintVar: "--q-verwaltung-tint", textVar: "--q-verwaltung-text", displayCode: "AUS" },
-  PK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  PA: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text" },
-  "PFA LG3": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
-  "MFA LG3": { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text" },
+interface PillConfig {
+  tintVar: string;
+  textVar: string;
+  displayCode?: string;
+  fullName?: string;
+}
+
+const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
+  PPFK: {
+    tintVar: "--q-fachkraft-tint",
+    textVar: "--q-fachkraft-text",
+    displayCode: "PFK",
+    fullName: "Examinierte Pflegefachkraft",
+  },
+  PFK: {
+    tintVar: "--q-fachkraft-tint",
+    textVar: "--q-fachkraft-text",
+    fullName: "Pflegefachkraft",
+  },
+  PHK: {
+    tintVar: "--q-fachkraft-tint",
+    textVar: "--q-fachkraft-text",
+    fullName: "Pflegehilfskraft",
+  },
+  LG1: {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Pflegehilfskraft LG 1",
+  },
+  "PH LG1": {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    displayCode: "LG1",
+    fullName: "Pflegehilfskraft LG 1",
+  },
+  LG2: {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Pflegehilfskraft LG 2",
+  },
+  "PH LG2": {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    displayCode: "LG2",
+    fullName: "Pflegehilfskraft LG 2",
+  },
+  FA: {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Fachfremde Assistenz",
+  },
+  HI: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", fullName: "Hilfskraft" },
+  BE: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Betreuungskraft",
+  },
+  BK: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Betreuungskraft",
+  },
+  HW: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Hauswirtschaft",
+  },
+  HWK: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    displayCode: "HW",
+    fullName: "Hauswirtschaft",
+  },
+  VW: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Verwaltungskraft",
+  },
+  AUS: {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    fullName: "Auszubildende:r",
+  },
+  "FSJ-BJD": {
+    tintVar: "--q-verwaltung-tint",
+    textVar: "--q-verwaltung-text",
+    displayCode: "AUS",
+    fullName: "Auszubildende:r (FSJ/BFD)",
+  },
+  PK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", fullName: "Pflegekraft" },
+  PA: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", fullName: "Pflegeassistenz" },
+  "PFA LG3": {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Pflegefachassistenz LG 3",
+  },
+  "MFA LG3": {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Medizinische Fachangestellte LG 3",
+  },
 };
 
 /**
  * Renders qualification shortcode pills for a user.
- * Uses primaryQualificationShortcode if available, otherwise
- * attempts to extract shortcodes from primaryQualification field.
+ * Uses `qualifications` array (from BE catalog) when available.
+ * Falls back to primaryQualificationShortcode.
  * Unknown shortcodes (e.g. "SON") are silently omitted.
  */
 function renderQualPills(user: User): React.ReactNode {
-  const shortcode = user.primaryQualificationShortcode;
-  if (!shortcode) return null;
-  const cfg = PILL_BY_SHORTCODE[shortcode];
-  if (!cfg) return null;
-  const pills = [shortcode];
+  const codes: string[] = [];
+  if (user.qualifications && user.qualifications.length > 0) {
+    codes.push(...user.qualifications);
+  } else if (user.primaryQualificationShortcode) {
+    codes.push(user.primaryQualificationShortcode);
+  }
+  const pills = codes.filter((c) => PILL_BY_SHORTCODE[c]);
+  if (pills.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Qualifikationen">
       {pills.map((code) => {
-        const pillCfg = PILL_BY_SHORTCODE[code];
-        if (!pillCfg) return null;
+        const pillCfg = PILL_BY_SHORTCODE[code]!;
         const displayCode = pillCfg.displayCode ?? code;
         return (
           <li
@@ -123,7 +202,7 @@ function renderQualPills(user: User): React.ReactNode {
               backgroundColor: `var(${pillCfg.tintVar})`,
               color: `var(${pillCfg.textVar})`,
             }}
-            title={user.primaryQualification ?? displayCode}
+            title={pillCfg.fullName ?? displayCode}
           >
             {displayCode}
           </li>
@@ -153,10 +232,14 @@ function getStandortLabel(user: User): string {
 
 function formatPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("49") && digits.length >= 11) {
+  let normalized = digits;
+  if (normalized.startsWith("0")) {
+    normalized = `49${normalized.slice(1)}`;
+  }
+  if (normalized.startsWith("49") && normalized.length >= 11) {
     const country = "+49";
-    const area = digits.slice(2, 5);
-    const rest = digits.slice(5);
+    const area = normalized.slice(2, 5);
+    const rest = normalized.slice(5);
     const groups: string[] = [];
     for (let i = 0; i < rest.length; i += 3) {
       groups.push(rest.slice(i, i + 3));
@@ -604,6 +687,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
       postalCode: sm.postalCode ?? null,
       city: sm.city ?? null,
       status: sm.status ?? null,
+      qualifications: null as string[] | null,
       primaryQualification: sm.primaryQualification ?? null,
       primaryQualificationShortcode: sm.primaryQualificationShortcode ?? null,
       driverLicenseClass: sm.driverLicenseClass ?? null,
@@ -620,7 +704,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
             (u.primaryQualificationShortcode ?? "")
               .toLowerCase()
-              .includes(searchQuery.toLowerCase())
+              .includes(searchQuery.toLowerCase()) ||
+            (u.qualifications ?? []).some((q: string) =>
+              q.toLowerCase().includes(searchQuery.toLowerCase())
+            )
         )
       : displayUsers;
 
