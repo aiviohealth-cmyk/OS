@@ -591,29 +591,31 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         <InviteDialog onClose={() => setInviteOpen(false)} onInvited={handleInvited} />
       )}
 
-      {/* Header — P17: Single row: SearchField 320px · count 13px Gray-500 · Einladen */}
-      <div className="flex items-center gap-4 mb-5">
-        <div style={{ width: 320, flexShrink: 0 }}>
+      {/* Header — P17: SearchField · count · Einladen */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-5">
+        <div className="w-full sm:flex-1 sm:min-w-0">
           <Input
             id="staff-search"
             type="text"
-            placeholder="Nach Name oder Qualifikation suchen …"
+            placeholder="Nach Name oder E-Mail suchen …"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <p className="text-[13px] text-gray-500 whitespace-nowrap">
-          {totalFiltered} Mitarbeitende in {activeGroupCount} Bereichen
-        </p>
-        <div className="ml-auto">
-          <button
-            type="button"
-            onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
-          >
-            <UserPlus className="w-4 h-4" aria-hidden="true" />
-            Einladen
-          </button>
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+          <p className="text-[13px] text-gray-500 whitespace-nowrap">
+            {totalFiltered} Mitarbeitende in {activeGroupCount} Bereichen
+          </p>
+          <div className="sm:ml-auto">
+            <button
+              type="button"
+              onClick={() => setInviteOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] bg-[var(--brand-ink)] text-white text-sm font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+            >
+              <UserPlus className="w-4 h-4" aria-hidden="true" />
+              Einladen
+            </button>
+          </div>
         </div>
       </div>
 
@@ -733,7 +735,7 @@ function MobileStaffCard({
           <button
             type="button"
             onClick={() => onEdit(user.id)}
-            className="flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
             style={{ width: 36, height: 36 }}
             aria-label="Profil öffnen"
           >
@@ -746,10 +748,12 @@ function MobileStaffCard({
             <Mail className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
             <span className="truncate">{user.email}</span>
           </div>
-          <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
-            <Smartphone className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
-            <span>{user.mobilePhone ?? ""}</span>
-          </div>
+          {user.mobilePhone && (
+            <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
+              <Smartphone className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
+              <span className="truncate">{user.mobilePhone}</span>
+            </div>
+          )}
           <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
             <MapPin className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
             <span className="truncate">{getStandortLabel(user)}</span>
