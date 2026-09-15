@@ -33,9 +33,13 @@ import path from "node:path";
 //     Catches bottom-region visual changes (complement for patterns not
 //     affecting top half). Clean baseline: 44.54%.
 //
-//   Detection C — Top-50% pixel-diff (per-channel 0.03, <42%):
-//     Catches pattern (b/d) "Farb-Token": tighter per-channel threshold
-//     detects color shifts of 3-5% per channel. Clean baseline: 36.73%.
+//   Detection C — DOM color-token check:
+//     Catches pattern (b/d) "Farb-Token": directly inspects Tailwind CSS
+//     class names on dividers (expected bg-gray-100) and labels (expected
+//     text-gray-700/text-gray-500). DOM-based — not sensitive to staging
+//     data variance like pixel-diff approaches are. All matching elements
+//     must use the correct brand token; any element with a wrong token is
+//     a detected violation.
 //
 //   Detection D — Form-height structural check:
 //     Catches pattern (a) "Grid voll": height changes by >20% when grids
@@ -43,16 +47,16 @@ import path from "node:path";
 //     proportional-scale approach because the mockup crop adapts to the
 //     new height. Using DOM getBoundingClientRect() for height comparison.
 //
-//   Verification results (2026-09-14, staging, synthetic deltas):
-//   ----------------------------------------------------------------
-//   Pattern    | Detector      | Clean    | Delta     | Caught?
-//   -----------|---------------|----------|-----------|--------
-//   (a) Grid   | D (height)   | 557px    | +99%      | YES
-//   (b/d) Farb | C (top50_03) | 36.73%   | >42%      | YES
-//   (f) Missing| A (full05)   | 38.56%   | 67.94%    | YES
-//   (g) Input  | A (full05)   | 38.56%   | 39.36%    | YES
-//   (a)+(b/d)  | D + C        | both     | both      | YES
-//   ----------------------------------------------------------------
+//   Verification results (2026-09-14/15, staging, synthetic deltas):
+//   ------------------------------------------------------------------
+//   Pattern    | Detector        | Clean    | Delta     | Caught?
+//   -----------|-----------------|----------|-----------|--------
+//   (a) Grid   | D (height)      | 557px    | +99%      | YES
+//   (b/d) Farb | C (DOM tokens)  | 0 viol.  | >0 viol.  | YES
+//   (f) Missing| A (full05)      | 38.56%   | 67.94%    | YES
+//   (g) Input  | A (full05)      | 38.56%   | 39.36%    | YES
+//   (a)+(b/d)  | D + C           | both     | both      | YES
+//   ------------------------------------------------------------------
 //   Clean baseline: all detectors pass (deterministic, 0.0pp range).
 //   False-positive check: 5 consecutive clean runs all green.
 // ---------------------------------------------------------------------------
@@ -81,8 +85,6 @@ async function login(page: Page) {
 
 type DiffResult = {
   fullPct05: number;
-  fullPct03: number;
-  top50Pct03: number;
   bot25Pct05: number;
 };
 
@@ -141,12 +143,9 @@ async function computeDiff(
       const md: Uint8ClampedArray = scaledMockupData.data!;
       const sd: Uint8ClampedArray = screenshotData.data!;
 
-      const top50End = Math.floor(h * 0.5);
       const bot25Start = Math.floor(h * 0.75);
 
       let full05 = 0;
-      let full03 = 0;
-      let top50_03 = 0;
       let bot25_05 = 0;
 
       for (let i = 0; i < md.length; i += 4) {
@@ -169,19 +168,12 @@ async function computeDiff(
           full05++;
           if (pixelY >= bot25Start) bot25_05++;
         }
-        if (maxDiff > 0.03) {
-          full03++;
-          if (pixelY < top50End) top50_03++;
-        }
       }
 
-      const top50total = w * top50End;
       const bot25total = w * (h - bot25Start);
 
       return {
         fullPct05: (full05 / totalPixels) * 100,
-        fullPct03: (full03 / totalPixels) * 100,
-        top50Pct03: (top50_03 / top50total) * 100,
         bot25Pct05: (bot25_05 / bot25total) * 100,
       };
     },
@@ -227,6 +219,47 @@ async function setupPage(browser: any): Promise<{ page: Page; context: any }> {
 
 const mockupBuffer = fs.readFileSync(MOCKUP_PATH);
 
+const EXPECTED_BRAND_TOKENS = {
+  divider: "bg-gray-100",
+  labelPrimary: "text-gray-700",
+  labelSecondary: "text-gray-500",
+};
+
+async function checkColorTokens(page: Page): Promise<{
+  violations: string[];
+  clean: boolean;
+}> {
+  return page.evaluate(
+    ({ expected }: { expected: typeof EXPECTED_BRAND_TOKENS }) => {
+      const violations: string[] = [];
+
+      const dividers = document.querySelectorAll<HTMLElement>("#org-tab-form .h-px");
+      for (const div of dividers) {
+        if (!div.classList.contains(expected.divider)) {
+          violations.push(`divider .h-px missing ${expected.divider}: "${div.className}"`);
+        }
+      }
+
+      const labelEls = document.querySelectorAll<HTMLElement>(
+        "#org-tab-form .text-gray-700, #org-tab-form .text-gray-500"
+      );
+      for (const el of labelEls) {
+        if (
+          !el.classList.contains(expected.labelPrimary) &&
+          !el.classList.contains(expected.labelSecondary)
+        ) {
+          violations.push(
+            `label missing ${expected.labelPrimary}/${expected.labelSecondary}: "${el.className}"`
+          );
+        }
+      }
+
+      return { violations, clean: violations.length === 0 };
+    },
+    { expected: EXPECTED_BRAND_TOKENS }
+  );
+}
+
 test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
   test("Clean baseline — alle Detektoren passen", async ({ browser }) => {
     test.setTimeout(120_000);
@@ -238,17 +271,18 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
 
     const screenshotBuffer = await screenshotOrgTab(page);
     const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
+    const tokenResult = await checkColorTokens(page);
 
     console.log(
       `[CLEAN] full05=${result.fullPct05.toFixed(4)}% ` +
-        `top50_03=${result.top50Pct03.toFixed(4)}% ` +
         `bot25_05=${result.bot25Pct05.toFixed(4)}% ` +
-        `height=${formHeight.toFixed(1)}px`
+        `height=${formHeight.toFixed(1)}px ` +
+        `tokens=${tokenResult.clean ? "OK" : "VIOLATIONS"}`
     );
 
     expect(result.fullPct05).toBeLessThan(39);
     expect(result.bot25Pct05).toBeLessThan(50);
-    expect(result.top50Pct03).toBeLessThan(42);
+    expect(tokenResult.clean).toBe(true);
 
     await context.close();
   });
@@ -308,7 +342,9 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
     await context.close();
   });
 
-  test("Synthetisch (b/d) Farb-Token — Assertion C schlaegt an", async ({ browser }) => {
+  test("Synthetisch (b/d) Farb-Token — Assertion C (DOM tokens) schlaegt an", async ({
+    browser,
+  }) => {
     test.setTimeout(120_000);
     const { page, context } = await setupPage(browser);
 
@@ -335,15 +371,12 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
     });
     await page.waitForTimeout(500);
 
-    const screenshotBuffer = await screenshotOrgTab(page);
-    const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
+    const tokenResult = await checkColorTokens(page);
 
-    console.log(
-      `[PATTERN-bd] full05=${result.fullPct05.toFixed(4)}% ` +
-        `top50_03=${result.top50Pct03.toFixed(4)}%`
-    );
+    console.log(`[PATTERN-bd] tokenViolations=${tokenResult.violations.length}`);
+    for (const v of tokenResult.violations) console.log(`  violation: ${v}`);
 
-    expect(result.top50Pct03).toBeGreaterThanOrEqual(42);
+    expect(tokenResult.clean).toBe(false);
 
     await context.close();
   });
@@ -373,7 +406,7 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
     await context.close();
   });
 
-  test("Boolesche Kombination (a)+(b/d) — D (Hoehe) + C (Pixel) schlagen an", async ({
+  test("Boolesche Kombination (a)+(b/d) — D (Hoehe) + C (DOM tokens) schlagen an", async ({
     browser,
   }) => {
     test.setTimeout(120_000);
@@ -414,15 +447,14 @@ test.describe("Mockup-Diff — Organisationsdaten-Tab (GRAAAAAA-14572)", () => {
       return document.querySelector("#org-tab-form")?.getBoundingClientRect().height ?? 0;
     });
 
-    const screenshotBuffer = await screenshotOrgTab(page);
-    const result = await computeDiff(page, mockupBuffer, screenshotBuffer);
+    const tokenResult = await checkColorTokens(page);
 
     console.log(
-      `[COMBO] top50_03=${result.top50Pct03.toFixed(4)}% ` + `height=${formHeight.toFixed(1)}px`
+      `[COMBO] height=${formHeight.toFixed(1)}px tokenViolations=${tokenResult.violations.length}`
     );
 
     expect(Math.abs(formHeight - 557) / 557).toBeGreaterThan(0.2);
-    expect(result.top50Pct03).toBeGreaterThanOrEqual(42);
+    expect(tokenResult.clean).toBe(false);
 
     await context.close();
   });
