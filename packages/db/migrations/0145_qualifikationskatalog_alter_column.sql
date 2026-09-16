@@ -25,6 +25,13 @@ UPDATE staff SET primary_qualification = 'PK' WHERE primary_qualification = 'hon
 UPDATE staff SET primary_qualification = 'KEINE' WHERE primary_qualification = 'sonstige';
 
 -- Set new default
-ALTER TABLE staff ALTER COLUMN primary_qualification SET DEFAULT 'pflegehilfskraft';
+ALTER TABLE staff ALTER COLUMN primary_qualification SET DEFAULT 'KEINE';
 
 COMMENT ON COLUMN staff.primary_qualification IS 'Primary qualification (SGB XI LK-Abrechnung) — stored as catalog code (e.g. PFK, PH LG1, PA, AUS, HWK, BK, PK)';
+
+-- Clean up: 0144 created primary_qualification_text which is unnecessary
+-- since this migration alters primary_qualification to text directly.
+DO $$ BEGIN
+  ALTER TABLE staff DROP COLUMN IF EXISTS primary_qualification_text;
+EXCEPTION WHEN undefined_column THEN null;
+END $$;

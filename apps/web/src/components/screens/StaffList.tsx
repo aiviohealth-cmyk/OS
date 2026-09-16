@@ -719,7 +719,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             u.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
             (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (u.primaryQualificationShortcode ?? "")
+            (u.primaryQualificationShortcode?.code ?? "")
               .toLowerCase()
               .includes(searchQuery.toLowerCase()) ||
             (u.qualifications ?? []).some((q: string) =>

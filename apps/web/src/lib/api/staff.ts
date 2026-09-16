@@ -23,7 +23,14 @@ export interface StaffMember {
   exitDate?: string | null;
   status?: string | null;
   primaryQualification?: string | null;
-  primaryQualificationShortcode?: string | null;
+  primaryQualificationShortcode?: {
+    code: string;
+    langform: string;
+    pillColorFamily: string;
+    pillTextColor?: string | null;
+    pillBgColor?: string | null;
+    pillBgTint?: string | null;
+  } | null;
   driverLicenseClass?: string | null;
   taxId?: string | null;
   socialSecurityNumber?: string | null;

@@ -44,6 +44,9 @@ VALUES
   ('NW', 'HWK',       'Hauswirtschaftskraft',                 'yellow',  '#B87A1A', '#7A4F0E', 'rgba(184,122,26,.13)', '09'),
   ('NW', 'BK',        'Betreuungskraft',                      'purple',  '#A0357A', '#6E2554', 'rgba(160,53,122,.13)', '10'),
   ('NW', 'AUS',       'in Ausbildung',                       'gray',    '#6B7280', '#374151', 'rgba(107,114,128,.13)', '11'),
+  -- NOTE: Handoff says 'FSJ/BJD' (with slash), but we use 'FSJ-BJD' (hyphen)
+  -- because slashes in codes cause routing/URL issues. The langform field
+  -- displays the human-readable form "FSJ / BFD".
   ('NW', 'FSJ-BJD',   'FSJ / BFD',                           'gray',    '#6B7280', '#374151', 'rgba(107,114,128,.13)', '12'),
   ('NW', 'KEINE',     'Keine Angabe',                        'neutral', null,      null,      null,                     '99')
 ON CONFLICT (bundesland, code) DO NOTHING;

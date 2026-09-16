@@ -81,7 +81,7 @@ export const staff = pgTable("staff", {
   }>(),
   status: staffStatusEnum("status").notNull().default("active"),
   // Primary qualification (SGB XI LK-Abrechnung) — stored as catalog code (e.g. PFK, PH LG1, PA, AUS, HWK, BK, PK)
-  primaryQualification: text("primary_qualification").notNull().default("pflegehilfskraft"),
+  primaryQualification: text("primary_qualification").notNull().default("KEINE"),
   // Driver license class (Touren-Optimierung)
   driverLicenseClass: driverLicenseClassEnum("driver_license_class").notNull().default("none"),
   // Home coordinates for routing (nullable)
