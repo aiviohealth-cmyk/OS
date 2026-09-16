@@ -5,21 +5,22 @@ import path from "node:path";
 // ---------------------------------------------------------------------------
 // Mockup-Diff-Spec: Mitarbeiter:innen-Tab (GRAAAAAA-14616)
 // ---------------------------------------------------------------------------
-// Source: DOM-only detection (kein Figma-Export, kein Staging-Screenshot).
-// Keine Baseline-Fixture — Pixel-Diff (Detection A/B) wird nur aktiviert,
-// wenn eine echte Mockup-Datei bereitgestellt wird.
+// Source: Original Figma-Export, kopiert aus dem UI-Remake-Handoff
+// (GRAAAAAA-14342-Attachment `0bb924e8`, via GRAAAAAA-14521 nachgeliefert)
+// als `fixtures/mockup-mitarbeiter-tab.png` (GRAAAAAA-14912 — Coverage-Gap-Fix,
+// vorher fehlte diese Datei komplett und Detection A/B liefen nie).
 //
 // Pixel comparison uses the Canvas API in the browser via page.evaluate().
 // No new vendor, no npm install needed.
 //
 // Multi-detection strategy:
 //   Detection A — Full-image pixel-diff (per-channel 0.05):
-//     Catches pattern (f) "fehlende Sektion". Conditional — nur aktiv wenn
-//     mockup-mitarbeiter-tab.png existiert.
+//     Catches pattern (f) "fehlende Sektion". Conditional (guarded by
+//     `mockupBuffer`) as defense-in-depth if the fixture is ever removed —
+//     with the real fixture in place it is now active on every CI run.
 //
 //   Detection B — Bottom-25% pixel-diff (per-channel 0.05):
-//     Catches bottom-region visual changes. Conditional — nur aktiv wenn
-//     Mockup existiert.
+//     Catches bottom-region visual changes. Same conditional guard as A.
 //
 //   Detection C — DOM color-token check (ALWAYS ON):
 //     Catches pattern (b/d) "Farb-Token": directly inspects Tailwind CSS
@@ -253,8 +254,10 @@ async function checkColorTokens(page: Page): Promise<{
 }
 
 // ---------------------------------------------------------------------------
-// Thresholds (Pixel-Diff): Platzhalter bis CI-Staging-Lauf zur Baseline-
-// Kalibrierung. Pixel-Diff ist conditional (nur wenn Mockup existiert).
+// Thresholds (Pixel-Diff): bewusst großzügig (80%/85%) — GRAAAAAA-14912 aktiviert
+// Detection A/B erstmals gegen die echte Fixture, dieser PR liefert den ersten
+// echten CI-Kalibrierungswert. Threshold-Verschärfung ist ein separater
+// Follow-up, sobald mehrere Runs Streuung zeigen (Staging-Font-Rendering/DPR).
 // Detection C (DOM tokens) und D (Höhe) sind immer aktiv und brauchen keine
 // Baseline-Kalibrierung — sie arbeiten mit relativen Deltas.
 // ---------------------------------------------------------------------------
