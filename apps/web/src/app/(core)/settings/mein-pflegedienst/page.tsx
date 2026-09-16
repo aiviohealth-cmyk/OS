@@ -884,7 +884,7 @@ const OrgTab = React.forwardRef<
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={logoUploading}
-                    className="inline-flex items-center justify-center gap-1.5 h-7 px-3 rounded-md text-[13px] font-medium bg-white text-gray-900 border border-[1.5px] border-[--gray-300] hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 h-7 px-3 rounded-md text-[13px] font-medium bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
                   >
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     Logo hochladen
