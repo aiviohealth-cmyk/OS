@@ -562,7 +562,7 @@ function InviteDialog({
   );
 }
 
-// ─── Table Row (Delta 19, 20, 21, 22, 23, 24, 25) ────────────────────────────
+// ─── Grid Row (CSS Grid statt HTML-Table — CTO Root-Cause 2026-09-16) ─────
 
 function StaffTableRow({
   user,
@@ -574,94 +574,88 @@ function StaffTableRow({
   const initials = getInitials(user.firstName, user.lastName);
 
   return (
-    <tr className="group hover:bg-gray-50 transition-colors" style={{ height: 56 }}>
-      {/* Avatar 36px — P20 grid: 36px */}
-      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
-        <div className="flex items-center justify-center" style={{ height: 56 }}>
-          <div
-            className="rounded-full flex items-center justify-center text-white shrink-0"
-            style={{
-              width: 36,
-              height: 36,
-              backgroundColor: "#1A1A2E",
-              fontSize: 12,
-              fontWeight: 600,
-              letterSpacing: "0.02em",
-            }}
-          >
-            {initials}
-          </div>
+    <div
+      className="grid items-center hover:bg-gray-50 transition-colors"
+      style={{
+        gridTemplateColumns: "36px 200px 170px 1fr 150px 140px 36px",
+        gap: 16,
+        padding: "0 16px",
+        height: 56,
+      }}
+    >
+      {/* Avatar 36px */}
+      <div className="flex items-center justify-center">
+        <div
+          className="rounded-full flex items-center justify-center text-white shrink-0"
+          style={{
+            width: 36,
+            height: 36,
+            backgroundColor: "#1A1A2E",
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: "0.02em",
+          }}
+        >
+          {initials}
         </div>
-      </td>
+      </div>
 
-      {/* Name 14/600 Ink — P20 grid: 200px */}
-      <td className="py-0" style={{ width: 200, padding: "0 16px" }}>
-        <div className="flex items-center" style={{ height: 56 }}>
-          <span
-            className="truncate"
-            style={{ fontSize: 14, fontWeight: 600, color: "var(--brand-ink)" }}
-          >
-            {user.firstName} {user.lastName}
-          </span>
+      {/* Name 14/600 Ink */}
+      <div className="flex items-center">
+        <span
+          className="truncate"
+          style={{ fontSize: 14, fontWeight: 600, color: "var(--brand-ink)" }}
+        >
+          {user.firstName} {user.lastName}
+        </span>
+      </div>
+
+      {/* Qualifikation — P23 */}
+      <div className="flex items-center" style={{ gap: 6 }}>
+        {renderQualPills(user)}
+      </div>
+
+      {/* E-Mail — P24 icon 14px gray-500 */}
+      <div className="flex items-center">
+        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
+          <Mail className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
+          <span className="truncate">{user.email}</span>
         </div>
-      </td>
+      </div>
 
-      {/* Qualifikation — P20 grid: 170px, P23 */}
-      <td className="py-0" style={{ width: 170, padding: "0 16px" }}>
-        <div className="flex items-center" style={{ height: 56, gap: 6 }}>
-          {renderQualPills(user)}
-        </div>
-      </td>
-
-      {/* E-Mail — P20 grid: 1fr (min 150px), P24 icon 14px gray-500 */}
-      <td className="py-0" style={{ minWidth: 150, padding: "0 16px" }}>
-        <div className="flex items-center" style={{ height: 56 }}>
+      {/* Mobil — empty = blank space, no dash */}
+      <div className="flex items-center">
+        {user.mobilePhone ? (
           <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
-            <Mail className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
-            <span className="truncate">{user.email}</span>
+            <Smartphone className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
+            <span className="truncate">{formatPhone(user.mobilePhone)}</span>
           </div>
-        </div>
-      </td>
+        ) : (
+          <span style={{ fontSize: 13, color: "#374151" }}>&nbsp;</span>
+        )}
+      </div>
 
-      {/* Mobil — P20 grid: 150px, P24 icon smartphone, empty = blank */}
-      <td className="py-0" style={{ width: 150, padding: "0 16px" }}>
-        <div className="flex items-center" style={{ height: 56 }}>
-          {user.mobilePhone ? (
-            <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
-              <Smartphone className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
-              <span className="truncate">{formatPhone(user.mobilePhone)}</span>
-            </div>
-          ) : (
-            <span style={{ fontSize: 13, color: "#374151" }}>&nbsp;</span>
-          )}
+      {/* Standort — P24 icon map-pin */}
+      <div className="flex items-center">
+        <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
+          <MapPin className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
+          <span className="truncate">{getStandortLabel(user)}</span>
         </div>
-      </td>
+      </div>
 
-      {/* Standort — P20 grid: 140px, P24 icon map-pin */}
-      <td className="py-0" style={{ width: 140, padding: "0 16px" }}>
-        <div className="flex items-center" style={{ height: 56 }}>
-          <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
-            <MapPin className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
-            <span className="truncate">{getStandortLabel(user)}</span>
-          </div>
-        </div>
-      </td>
-
-      {/* Aktion: IconButton chevron-right 36px — P25, P20 grid: 36px */}
-      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
-        <div className="flex items-center justify-center" style={{ height: 56 }}>
-          <button
-            type="button"
-            onClick={() => onEdit(user.id)}
-            className="flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
-            style={{ width: 36, height: 36, background: "transparent" }}
-            aria-label="Profil öffnen"
-          >
-            <ChevronRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
-          </button>
-        </div>
-      </td>
-    </tr>
+      {/* Aktion: IconButton chevron-right 36px — P25, ghost */}
+      <div className="flex items-center justify-center">
+        <button
+          type="button"
+          onClick={() => onEdit(user.id)}
+          className="flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+          style={{ width: 36, height: 36, background: "transparent" }}
+          aria-label="Profil öffnen"
+        >
+          <ChevronRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -839,28 +833,12 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   </h3>
 
                   {/* Card — P20: no header row inside */}
-                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                    {/* Desktop table — P19: no thead, P20: grid rows */}
+                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
+                    {/* Desktop grid rows — P19: no thead, P20: CSS Grid rows */}
                     <div className="hidden md:block">
-                      <table
-                        className="w-full"
-                        style={{ borderCollapse: "collapse", tableLayout: "auto" }}
-                      >
-                        <tbody>
-                          {items.map((user, idx) => (
-                            <React.Fragment key={user.id}>
-                              {idx > 0 && (
-                                <tr>
-                                  <td colSpan={7} className="px-0 py-0">
-                                    <div className="h-px bg-gray-100 mx-0" />
-                                  </td>
-                                </tr>
-                              )}
-                              <StaffTableRow user={user} onEdit={handleEdit} />
-                            </React.Fragment>
-                          ))}
-                        </tbody>
-                      </table>
+                      {items.map((user) => (
+                        <StaffTableRow key={user.id} user={user} onEdit={handleEdit} />
+                      ))}
                     </div>
 
                     {/* Mobile cards */}
