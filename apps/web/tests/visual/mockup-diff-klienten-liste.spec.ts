@@ -10,6 +10,17 @@ import path from "node:path";
 // Detection A uses a generous threshold (50%) and the primary value is in
 // the DOM-level detections (C and D).
 //
+// GRAAAAAA-14912 (Coverage-Gap-Fix): the fixture committed here had been
+// byte-identical to the dead TopBar placeholder (70 bytes) since this spec's
+// introduction — Detection A ran but its 7.7% output was meaningless. Fixed
+// by capturing a real PII-masked staging screenshot. While re-capturing, a
+// second bug surfaced: every selector below was plain `"aside"`, which in
+// this app's DOM also matches the global Sidebar (organisms/navigation/
+// Sidebar.tsx renders its own top-level `<aside>` ahead of this page's list
+// panel in document order) — `.first()` always grabbed the Sidebar, not the
+// Klienten-Liste. All selectors now scope to `aside[data-density]`, the
+// attribute unique to this page's list panel (see klienten/page.tsx).
+//
 // Multi-detection strategy (adapted from GRAAAAAA-14572):
 //
 //   Detection A — Full-image pixel-diff (per-channel 0.05, <50%):
@@ -210,7 +221,7 @@ async function maskPII(page: Page) {
 }
 
 async function screenshotKlientenList(page: Page): Promise<Buffer> {
-  const listContainer = page.locator("aside").first();
+  const listContainer = page.locator("aside[data-density]").first();
   await maskPII(page);
   return await listContainer.screenshot();
 }
@@ -220,11 +231,11 @@ async function screenshotKlientenList(page: Page): Promise<Buffer> {
  * This is the element that actually changes height with list items.
  */
 async function getListHeight(page: Page): Promise<number> {
-  const hasList = await page.locator("aside ul").count();
+  const hasList = await page.locator("aside[data-density] ul").count();
   if (hasList === 0) return 0;
 
   return page.evaluate(() => {
-    const list = document.querySelector("aside ul");
+    const list = document.querySelector("aside[data-density] ul");
     if (!list) return 0;
     return list.getBoundingClientRect().height;
   });
@@ -240,7 +251,7 @@ async function setupPage(browser: any): Promise<{ page: Page; context: any }> {
   await login(page);
   await page.goto("/klienten");
   await page.waitForLoadState("load");
-  await page.waitForSelector("aside", { timeout: PAGE_TIMEOUT });
+  await page.waitForSelector("aside[data-density]", { timeout: PAGE_TIMEOUT });
   await page.waitForTimeout(3_000);
 
   return { page, context };
@@ -259,14 +270,14 @@ async function checkColorTokens(page: Page): Promise<{
   violations: string[];
   clean: boolean;
 }> {
-  const listContainer = page.locator("aside").first();
+  const listContainer = page.locator("aside[data-density]").first();
   const handle = await listContainer.elementHandle();
   if (!handle) return { violations: ["aside container not found"], clean: false };
 
   return page.evaluate(
     ({ expected }: { expected: typeof EXPECTED_BRAND_TOKENS }) => {
       const violations: string[] = [];
-      const container = document.querySelector("aside");
+      const container = document.querySelector("aside[data-density]");
 
       if (!container) {
         violations.push("aside container not found in DOM");
@@ -364,7 +375,7 @@ test.describe("Mockup-Diff — Klienten-Liste (GRAAAAAA-14613)", () => {
     const cleanHeight = await getListHeight(page);
 
     await page.evaluate(() => {
-      const listUl = document.querySelector("aside ul");
+      const listUl = document.querySelector("aside[data-density] ul");
       if (!listUl) return;
       listUl.innerHTML = "";
     });
@@ -398,7 +409,7 @@ test.describe("Mockup-Diff — Klienten-Liste (GRAAAAAA-14613)", () => {
 
     // Add 10 dummy rows by cloning the first list item
     await page.evaluate(() => {
-      const list = document.querySelector("aside ul");
+      const list = document.querySelector("aside[data-density] ul");
       if (!list) return;
 
       const firstLi = list.querySelector("li");
@@ -436,7 +447,7 @@ test.describe("Mockup-Diff — Klienten-Liste (GRAAAAAA-14613)", () => {
     const { page, context } = await setupPage(browser);
 
     await page.evaluate(() => {
-      const aside = document.querySelector("aside");
+      const aside = document.querySelector("aside[data-density]");
       if (!aside) return;
 
       // Corrupt avatar backgrounds
@@ -466,7 +477,7 @@ test.describe("Mockup-Diff — Klienten-Liste (GRAAAAAA-14613)", () => {
     test.setTimeout(120_000);
     const { page, context } = await setupPage(browser);
 
-    const buttonCount = await page.locator("aside button").count();
+    const buttonCount = await page.locator("aside[data-density] button").count();
     if (buttonCount === 0) {
       console.log("[PATTERN-g] SKIP — no buttons found in aside");
       await context.close();
@@ -474,7 +485,7 @@ test.describe("Mockup-Diff — Klienten-Liste (GRAAAAAA-14613)", () => {
     }
 
     await page.evaluate(() => {
-      const buttons = document.querySelectorAll<HTMLElement>("aside button");
+      const buttons = document.querySelectorAll<HTMLElement>("aside[data-density] button");
       for (const btn of buttons) {
         btn.style.borderRadius = "0";
         btn.style.border = "2px solid red";
@@ -517,7 +528,7 @@ test.describe("Mockup-Diff — Klienten-Liste (GRAAAAAA-14613)", () => {
     const cleanHeight = await getListHeight(page);
 
     await page.evaluate(() => {
-      const aside = document.querySelector("aside");
+      const aside = document.querySelector("aside[data-density]");
       if (!aside) return;
 
       const list = aside.querySelector("ul");
