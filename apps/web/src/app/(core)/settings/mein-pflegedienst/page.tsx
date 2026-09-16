@@ -855,10 +855,8 @@ const OrgTab = React.forwardRef<
           </div>
           <div className="w-full md:max-w-[560px]">
             <div
-              className={`flex items-start gap-4 p-4 rounded-lg border-2 transition-colors ${
-                logoDragging
-                  ? "border-[var(--brand-ink)] bg-[var(--brand-ink)]/5 border-dashed"
-                  : "border-dashed border-gray-200 dark:border-gray-700"
+              className={`flex items-start gap-4 transition-colors ${
+                logoDragging ? "bg-[var(--brand-ink)]/5" : ""
               }`}
               onDragEnter={handleDragEnter}
               onDragLeave={handleDragLeave}
@@ -886,7 +884,7 @@ const OrgTab = React.forwardRef<
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="h-7 text-xs"
+                    className="text-[13px]"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={logoUploading}
                   >
@@ -897,7 +895,7 @@ const OrgTab = React.forwardRef<
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-7 text-xs"
+                    className="text-[13px]"
                     onClick={handleRemoveLogo}
                     disabled={!hasLogo || logoImgFailed}
                   >
