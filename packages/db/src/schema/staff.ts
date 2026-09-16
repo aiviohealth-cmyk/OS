@@ -80,7 +80,7 @@ export const staff = pgTable("staff", {
     sun?: Array<{ start: string; end: string }>;
   }>(),
   status: staffStatusEnum("status").notNull().default("active"),
-  // Primary qualification (SGB XI LK-Abrechnung) — stored as catalog code (e.g. PFK, PH LG1, PA, AUS, HWK, BK, PK) or legacy enum value
+  // Primary qualification (SGB XI LK-Abrechnung) — stored as catalog code (e.g. PFK, PH LG1, PA, AUS, HWK, BK, PK)
   primaryQualification: text("primary_qualification").notNull().default("pflegehilfskraft"),
   // Driver license class (Touren-Optimierung)
   driverLicenseClass: driverLicenseClassEnum("driver_license_class").notNull().default("none"),

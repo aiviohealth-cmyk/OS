@@ -4,7 +4,7 @@
 > Bevor ein Agent eine neue Entität, einen neuen Endpunkt oder ein neues Datenbankschema implementiert,
 > MUSS er dieses Dokument konsultieren. Siehe [Agent-Discovery-Protokoll](#agent-discovery-protokoll).
 >
-> **Letzte Aktualisierung:** 2026-05-12
+> **Letzte Aktualisierung:** 2026-09-16
 > **Owner:** CTO
 
 ---

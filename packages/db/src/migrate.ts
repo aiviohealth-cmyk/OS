@@ -646,16 +646,17 @@ END $$`,
    ('NW','FSJ-BJD','FSJ / BFD','gray','#6B7280','#374151','rgba(107,114,128,.13)','12'),
    ('NW','KEINE','Keine Angabe','neutral',NULL,NULL,NULL,'99')
    ON CONFLICT (bundesland, code) DO NOTHING`,
-  // GRAAAAAA-14991: staff.primary_qualification text column (replaces enum)
-  "ALTER TABLE staff ADD COLUMN IF NOT EXISTS primary_qualification_text text",
-  "UPDATE staff SET primary_qualification_text = primary_qualification::text WHERE primary_qualification_text IS NULL AND primary_qualification IS NOT NULL",
-  // Migrate existing enum values to corresponding catalog codes
-  "UPDATE staff SET primary_qualification = 'PFK'::text WHERE primary_qualification = 'pflegefachkraft'::text",
-  "UPDATE staff SET primary_qualification = 'PH LG1'::text WHERE primary_qualification = 'pflegehilfskraft'::text",
-  "UPDATE staff SET primary_qualification = 'PA'::text WHERE primary_qualification = 'pflegeassistent'::text",
-  "UPDATE staff SET primary_qualification = 'AUS'::text WHERE primary_qualification = 'auszubildende'::text",
-  "UPDATE staff SET primary_qualification = 'PK'::text WHERE primary_qualification = 'honorarkraft'::text",
-  "UPDATE staff SET primary_qualification = 'KEINE'::text WHERE primary_qualification = 'sonstige'::text",
+  // GRAAAAAA-14991: staff.primary_qualification column type — enum → text (for catalog codes)
+  "DO $$ BEGIN ALTER TABLE staff ALTER COLUMN primary_qualification TYPE text; EXCEPTION WHEN others THEN END $$",
+  "ALTER TABLE staff ALTER COLUMN primary_qualification DROP DEFAULT",
+  // Migrate existing enum values to corresponding catalog codes (safe after TYPE text)
+  "UPDATE staff SET primary_qualification = 'PFK' WHERE primary_qualification = 'pflegefachkraft'",
+  "UPDATE staff SET primary_qualification = 'PH LG1' WHERE primary_qualification = 'pflegehilfskraft'",
+  "UPDATE staff SET primary_qualification = 'PA' WHERE primary_qualification = 'pflegeassistent'",
+  "UPDATE staff SET primary_qualification = 'AUS' WHERE primary_qualification = 'auszubildende'",
+  "UPDATE staff SET primary_qualification = 'PK' WHERE primary_qualification = 'honorarkraft'",
+  "UPDATE staff SET primary_qualification = 'KEINE' WHERE primary_qualification = 'sonstige'",
+  "ALTER TABLE staff ALTER COLUMN primary_qualification SET DEFAULT 'pflegehilfskraft'",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {
