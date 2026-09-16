@@ -127,3 +127,4 @@ export * from "./org_units.js";
 export * from "./auth_identities.js";
 export * from "./pending_registrations.js";
 export * from "./tenant_modules.js";
+export * from "./qualifikationskatalog.js";

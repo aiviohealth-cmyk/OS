@@ -5,11 +5,13 @@ import {
   eq,
   inArray,
   staff as staffTable,
+  qualifikationskatalog,
+  tenants,
   users,
 } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { resolvePrimaryQualShortcode } from "../../../lib/qualification-shortcode.js";
 import { resolveRoleShortcode, resolveRoleLabel } from "../../../lib/role-shortcode.js";
+import { normalizeBundeslandCode } from "../../../lib/bundesland.js";
 
 const STAFF_FIELDS = {
   handzeichen: (staffTable as any).handzeichen,
@@ -130,7 +132,75 @@ export async function registerListUsersRoute(fastify: any) {
           }
         }
 
+        // Resolve tenant bundesland for qualifikationskatalog lookup
+        let tenantBundesland: string | undefined;
+        try {
+          const [tenantRow] = await db
+            .select({ bundesland: tenants.bundesland })
+            .from(tenants)
+            .where(eq(tenants.id, tenantId))
+            .limit(1);
+          if (tenantRow?.bundesland) {
+            tenantBundesland = normalizeBundeslandCode(tenantRow.bundesland);
+          }
+        } catch {
+          // tenant bundesland resolution is best-effort
+        }
+
+        // Load qualifikationskatalog entries for tenant's bundesland
+        const katalogEntries: { code: string; langform: string; pillColorFamily: string | null; pillTextColor: string | null; pillBgColor: string | null; pillBgTint: string | null }[] = [];
+        if (tenantBundesland) {
+          try {
+            katalogEntries.push(
+              ...(await db
+                .select({
+                  code: qualifikationskatalog.code,
+                  langform: qualifikationskatalog.langform,
+                  pillColorFamily: qualifikationskatalog.pillColorFamily,
+                  pillTextColor: qualifikationskatalog.pillTextColor,
+                  pillBgColor: qualifikationskatalog.pillBgColor,
+                  pillBgTint: qualifikationskatalog.pillBgTint,
+                })
+                .from(qualifikationskatalog)
+                .where(eq(qualifikationskatalog.bundesland, tenantBundesland as any)))
+            );
+          } catch {
+            // katalog may not exist yet
+          }
+        }
+        const katalogByCode = new Map(katalogEntries.map((e) => [e.code, e]));
+
+        const LEGACY_TO_CODE: Record<string, string | null> = {
+          pflegefachkraft: "PFK",
+          pflegehilfskraft: "PH",
+          pflegeassistent: "PA",
+          auszubildende: "AUS",
+          honorarkraft: "PK",
+          sonstige: null,
+        };
+
         const result = allUsers.map((u) => {
+          const staffData = staffMap[u.id] ?? {};
+          const pq = (staffData?.primaryQualification as string | undefined) ?? "";
+          // Resolve the display code: legacy enum or already a catalog code
+          let displayCode: string | null = null;
+          if (LEGACY_TO_CODE[pq] !== undefined) {
+            displayCode = LEGACY_TO_CODE[pq];
+            if (displayCode === "PH") {
+              // PH LG1 preferred, fallback to PH LG2
+              displayCode = katalogByCode.has("PH LG1") ? "PH LG1" : (katalogByCode.has("PH LG2") ? "PH LG2" : null);
+            }
+          } else if (pq) {
+            // Already a catalog code or text
+            displayCode = pq;
+          }
+
+          let primaryQualificationShortcode: Record<string, unknown> | null = null;
+          if (displayCode) {
+            const entry = katalogByCode.get(displayCode);
+            if (entry) primaryQualificationShortcode = { ...entry };
+          }
+
           const responseUser: Record<string, unknown> = {
             id: u.id,
             firstName: u.firstName,
@@ -143,10 +213,8 @@ export async function registerListUsersRoute(fastify: any) {
             scopeLevel: subTenantId ? ("subTenant" as const) : ("tenant" as const),
             subTenantId: u.subTenantId,
             subTenantIds: subTenantMap[u.id] ?? [],
-            ...(staffMap[u.id] ?? {}),
-            primaryQualificationShortcode: resolvePrimaryQualShortcode(
-              staffMap[u.id]?.primaryQualification as string | undefined
-            ),
+            ...staffData,
+            primaryQualificationShortcode,
           };
           if (!isAdmin) {
             for (const key of PAYROLL_KEYS) {

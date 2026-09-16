@@ -1,9 +1,9 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { and, createTenantDb, eq, staff as staffTable } from "@orai/db";
+import { and, createTenantDb, eq, qualifikationskatalog, staff as staffTable, tenants } from "@orai/db";
 import { UserSettingsService } from "../services/user-settings.js";
-import { resolvePrimaryQualShortcode } from "../../../lib/qualification-shortcode.js";
 import { resolveRoleShortcode, resolveRoleLabel } from "../../../lib/role-shortcode.js";
+import { normalizeBundeslandCode } from "../../../lib/bundesland.js";
 
 const ChangePasswordSchema = z.object({
   oldPassword: z.string().min(1),
@@ -169,9 +169,67 @@ export async function registerUserMeRoutes(fastify: any) {
 
       const isAdmin = user.role === "admin";
 
-      const primaryQualificationShortcode = resolvePrimaryQualShortcode(
-        staffRecord.primaryQualification
-      );
+      // Resolve primaryQualificationShortcode from qualifikationskatalog
+      let primaryQualificationShortcode: Record<string, unknown> | null = null;
+      try {
+        const pq = staffRecord.primaryQualification as string | undefined;
+        if (pq) {
+          const [tenantRow] = await db
+            .select({ bundesland: tenants.bundesland })
+            .from(tenants)
+            .where(eq(tenants.id, user.tenantId))
+            .limit(1);
+          const bundesland = tenantRow?.bundesland ? normalizeBundeslandCode(tenantRow.bundesland) : undefined;
+          const LEGACY_TO_CODE: Record<string, string | null> = {
+            pflegefachkraft: "PFK",
+            pflegehilfskraft: "PH",
+            pflegeassistent: "PA",
+            auszubildende: "AUS",
+            honorarkraft: "PK",
+            sonstige: null,
+          };
+          let displayCode: string | null = null;
+          if (LEGACY_TO_CODE[pq] !== undefined) {
+            displayCode = LEGACY_TO_CODE[pq];
+            if (displayCode === "PH" && bundesland) {
+              const codes = await db
+                .select({ code: qualifikationskatalog.code })
+                .from(qualifikationskatalog)
+                .where(
+                  and(
+                    eq(qualifikationskatalog.bundesland, bundesland as any),
+                    eq(qualifikationskatalog.code, "PH LG1" as any)
+                  )
+                );
+              displayCode = codes.length > 0 ? "PH LG1" : "PH LG2";
+            }
+          } else {
+            displayCode = pq;
+          }
+          if (displayCode && bundesland) {
+            const [entry] = await db
+              .select({
+                code: qualifikationskatalog.code,
+                langform: qualifikationskatalog.langform,
+                pillColorFamily: qualifikationskatalog.pillColorFamily,
+                pillTextColor: qualifikationskatalog.pillTextColor,
+                pillBgColor: qualifikationskatalog.pillBgColor,
+                pillBgTint: qualifikationskatalog.pillBgTint,
+              })
+              .from(qualifikationskatalog)
+              .where(
+                and(
+                  eq(qualifikationskatalog.bundesland, bundesland as any),
+                  eq(qualifikationskatalog.code, displayCode as any)
+                )
+              )
+              .limit(1);
+            if (entry) primaryQualificationShortcode = { ...entry };
+          }
+        }
+      } catch {
+        // best-effort: fall back to null
+      }
 
       const result: Record<string, unknown> = {
         id: staffRecord.id,
