@@ -462,7 +462,6 @@ jobs:
                 "$POD_NAME" "$RESTART_COUNT" "$DEPLOY_SHA" "$DEPLOY_REF" \
                 "$(echo "$POD_LOGS" | tail -20 | sed 's/"/\\"/g; s/$/\\n/g' | tr -d '\n')")
               curl -sfL -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/8465f90e2f633c08f6af379b/fire" \
-                -H "Authorization: Bearer ${PAPERCLIP_CRASHLOOP_SECRET}" \
                 -H "Content-Type: application/json" \
                 -d "$ALERT_PAYLOAD" && echo "CrashLoop alert sent to Paperclip" \
                 || echo "CrashLoop Paperclip alert failed (non-blocking)"
