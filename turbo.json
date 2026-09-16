@@ -29,6 +29,12 @@
     },
     "clean": {
       "cache": false
+    },
+    "openapi:generate": {
+      "cache": false
+    },
+    "openapi:check": {
+      "cache": false
     }
   }
 }

@@ -48,4 +48,4 @@ docker/data/
 .vercel/
 
 # Generated artifacts — never commit
-openapi.json
+apps/api/openapi.json
