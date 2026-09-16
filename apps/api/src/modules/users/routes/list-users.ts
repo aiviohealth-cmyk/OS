@@ -9,6 +9,7 @@ import {
 } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { resolvePrimaryQualShortcode } from "../../../lib/qualification-shortcode.js";
+import { resolveRoleShortcode, resolveRoleLabel } from "../../../lib/role-shortcode.js";
 
 const STAFF_FIELDS = {
   handzeichen: (staffTable as any).handzeichen,
@@ -136,6 +137,8 @@ export async function registerListUsersRoute(fastify: any) {
             lastName: u.lastName,
             email: u.email ?? "",
             role: u.role,
+            roleShortcode: resolveRoleShortcode(u.role),
+            roleLabel: resolveRoleLabel(u.role),
             roles: u.roles,
             scopeLevel: subTenantId ? ("subTenant" as const) : ("tenant" as const),
             subTenantId: u.subTenantId,
