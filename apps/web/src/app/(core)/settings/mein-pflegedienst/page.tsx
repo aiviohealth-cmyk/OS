@@ -880,29 +880,23 @@ const OrgTab = React.forwardRef<
 
               <div className="flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Button
+                  <button
                     type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="text-[13px]"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={logoUploading}
+                    className="inline-flex items-center justify-center gap-1.5 h-7 px-3 rounded-md text-[13px] font-medium bg-white text-gray-900 border border-[1.5px] border-[--gray-300] hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
                   >
-                    <Upload className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     Logo hochladen
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-[13px]"
                     onClick={handleRemoveLogo}
                     disabled={!hasLogo || logoImgFailed}
+                    className="inline-flex items-center justify-center h-7 px-3 rounded-md text-[13px] font-medium bg-transparent text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
                   >
-                    <span className={!hasLogo || logoImgFailed ? "text-gray-400" : ""}>
-                      Entfernen
-                    </span>
-                  </Button>
+                    Entfernen
+                  </button>
                 </div>
 
                 {(!hasLogo || logoImgFailed) && (
@@ -4383,8 +4377,8 @@ function MeinPflegedienstContent({
             <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
           </div>
         ) : (
-          <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-6">
-            <div className="px-6">
+          <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-6 mb-6">
+            <div className="px-6 py-0">
               {activeTab === "organisation" &&
                 (loadingTenant ? (
                   <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
