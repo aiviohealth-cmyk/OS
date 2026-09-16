@@ -16,7 +16,11 @@ import {
   Users,
 } from "@/components/icons/lucide-compat";
 import { HierarchyDropdown } from "@/components/molecules/HierarchyDropdown";
-import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
+import {
+  RechteprofilBadge,
+  resolveRoleShortcode,
+  resolveRoleLabel,
+} from "@/components/ui/RechteprofilBadge";
 import { useAuth } from "@/hooks/useAuth";
 import { clearAuth } from "@/lib/auth";
 import { ROLES } from "@/lib/auth";
@@ -183,7 +187,7 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const roleMarker = user?.roleShortcode ?? null;
+  const roleMarker = user?.roleShortcode ?? (user?.role ? resolveRoleShortcode(user.role) : null);
   const initials = user
     ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
     : "?";
@@ -318,7 +322,9 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
                       {user.firstName} {user.lastName}
                     </p>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500">{user.role}</span>
+                      <span className="text-xs text-gray-500">
+                        {user.roleLabel ?? resolveRoleLabel(user.role)}
+                      </span>
                       {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
                     </div>
                   </div>

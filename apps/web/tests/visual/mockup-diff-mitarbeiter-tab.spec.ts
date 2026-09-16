@@ -156,14 +156,14 @@ async function computeDiff(
 }
 
 const MASK_SELECTORS = [
-  // Desktop table: name span (first td after avatar)
-  "#staff-tab table tr td:first-child + td span",
-  // Desktop table: email span in flex div
-  "#staff-tab table tr td div.flex:has(svg) span.truncate",
+  // Desktop grid: name span (second column)
+  "#staff-tab .hidden.md\\:block .grid .truncate",
+  // Desktop grid: email span
+  "#staff-tab .hidden.md\\:block .grid span.truncate",
   // Mobile card: name text
   "#staff-tab p.font-semibold",
   // Mobile card: email/phone text
-  "#staff-tab span.truncate",
+  "#staff-tab .md\\:hidden span.truncate",
 ];
 
 async function screenshotStaffTab(page: Page): Promise<Buffer> {
@@ -215,7 +215,7 @@ async function setupPage(browser: any): Promise<{ page: Page; context: any }> {
 const mockupBuffer = fs.existsSync(MOCKUP_PATH) ? fs.readFileSync(MOCKUP_PATH) : null;
 
 const EXPECTED_BRAND_TOKENS = {
-  divider: "bg-gray-100",
+  divider: "divide-gray-100",
   labelPrimary: "text-gray-700",
   labelSecondary: "text-gray-500",
 };
@@ -228,11 +228,11 @@ async function checkColorTokens(page: Page): Promise<{
     ({ expected }: { expected: typeof EXPECTED_BRAND_TOKENS }) => {
       const violations: string[] = [];
 
-      // Check dividers between table rows
-      const dividers = document.querySelectorAll<HTMLElement>("#staff-tab .h-px");
-      for (const div of dividers) {
-        if (!div.classList.contains(expected.divider)) {
-          violations.push(`divider missing ${expected.divider}: "${div.className}"`);
+      // Check dividers between table rows (divide-y on card containers)
+      const cards = document.querySelectorAll<HTMLElement>("#staff-tab .divide-y");
+      for (const card of cards) {
+        if (!card.classList.contains(expected.divider)) {
+          violations.push(`card container missing ${expected.divider}: "${card.className}"`);
         }
       }
 
@@ -332,14 +332,19 @@ test.describe("Mockup-Diff — Mitarbeiter:innen-Tab (GRAAAAAA-14616)", () => {
     });
 
     await page.evaluate(() => {
-      const tbodies = document.querySelectorAll<HTMLElement>("#staff-tab table tbody");
-      for (const tbody of tbodies) {
-        while (tbody.children.length > 1) {
-          tbody.removeChild(tbody.lastChild!);
+      const gridContainers = document.querySelectorAll<HTMLElement>(
+        "#staff-tab .hidden.md\\:block.divide-y"
+      );
+      for (const container of gridContainers) {
+        const rows = Array.from(container.children);
+        while (rows.length > 1) {
+          container.removeChild(rows.pop()!);
         }
       }
 
-      const mobileContainers = document.querySelectorAll<HTMLElement>("#staff-tab .divide-y");
+      const mobileContainers = document.querySelectorAll<HTMLElement>(
+        "#staff-tab .md\\:hidden.divide-y"
+      );
       for (const container of mobileContainers) {
         const children = Array.from(container.children);
         while (children.length > 1) {
@@ -368,10 +373,10 @@ test.describe("Mockup-Diff — Mitarbeiter:innen-Tab (GRAAAAAA-14616)", () => {
     const { page, context } = await setupPage(browser);
 
     await page.evaluate(() => {
-      const dividers = document.querySelectorAll<HTMLElement>("#staff-tab .h-px");
-      for (const div of dividers) {
-        div.classList.remove("bg-gray-100");
-        div.classList.add("bg-gray-200");
+      const cards = document.querySelectorAll<HTMLElement>("#staff-tab .divide-y");
+      for (const card of cards) {
+        card.classList.remove("divide-gray-100");
+        card.classList.add("divide-gray-200");
       }
     });
     await page.waitForTimeout(500);
@@ -421,15 +426,20 @@ test.describe("Mockup-Diff — Mitarbeiter:innen-Tab (GRAAAAAA-14616)", () => {
     });
 
     await page.evaluate(() => {
-      // Collapse table rows
-      const tbodies = document.querySelectorAll<HTMLElement>("#staff-tab table tbody");
-      for (const tbody of tbodies) {
-        while (tbody.children.length > 1) {
-          tbody.removeChild(tbody.lastChild!);
+      // Collapse CSS Grid row containers inside each card
+      const gridContainers = document.querySelectorAll<HTMLElement>(
+        "#staff-tab .hidden.md\\:block.divide-y"
+      );
+      for (const container of gridContainers) {
+        const rows = Array.from(container.children);
+        while (rows.length > 1) {
+          container.removeChild(rows.pop()!);
         }
       }
 
-      const mobileContainers = document.querySelectorAll<HTMLElement>("#staff-tab .divide-y");
+      const mobileContainers = document.querySelectorAll<HTMLElement>(
+        "#staff-tab .md\\:hidden.divide-y"
+      );
       for (const container of mobileContainers) {
         const children = Array.from(container.children);
         while (children.length > 1) {
@@ -437,16 +447,15 @@ test.describe("Mockup-Diff — Mitarbeiter:innen-Tab (GRAAAAAA-14616)", () => {
         }
       }
 
-      // Corrupt divider colors (best-effort — the row-collapse above removes the
-      // idx>0 divider rows entirely when a group is left with a single row)
-      const dividers = document.querySelectorAll<HTMLElement>("#staff-tab .h-px");
-      for (const div of dividers) {
-        div.classList.remove("bg-gray-100");
-        div.classList.add("bg-gray-200");
+      // Corrupt divider colors on card containers
+      const cards = document.querySelectorAll<HTMLElement>("#staff-tab .divide-y");
+      for (const card of cards) {
+        card.classList.remove("divide-gray-100");
+        card.classList.add("divide-gray-200");
       }
 
       // Corrupt group-label color too — h3 labels sit outside the collapsed
-      // tbody/list, so this stays detectable even when every divider was
+      // card/list, so this stays detectable even when every divider was
       // structurally removed by the row-collapse above.
       const groupLabels = document.querySelectorAll<HTMLElement>("#staff-tab h3");
       for (const label of groupLabels) {

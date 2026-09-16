@@ -833,9 +833,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   </h3>
 
                   {/* Card — P20: no header row inside */}
-                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
-                    {/* Desktop grid rows — P19: no thead, P20: CSS Grid rows */}
-                    <div className="hidden md:block">
+                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                    {/* Desktop grid rows — P19: no thead, P20: CSS Grid rows, Trenner divide-gray-100 */}
+                    <div className="hidden md:block divide-y divide-gray-100">
                       {items.map((user) => (
                         <StaffTableRow key={user.id} user={user} onEdit={handleEdit} />
                       ))}
