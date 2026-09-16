@@ -130,6 +130,8 @@ async function tryPostComment(issueId, body) {
       console.log(`  ⚠ Skipped (403 — permission denied for this issue)`);
     } else if (e.message.includes("409")) {
       console.log(`  ⚠ Skipped (409 — issue checked out by another run, will retry next sync)`);
+    } else if (e.message.includes("422")) {
+      console.log(`  ⚠ Skipped (422 — constraint violation on comment post, will retry next sync)`);
     } else {
       throw e;
     }
@@ -144,10 +146,35 @@ async function tryUpdateIssue(issueId, fields) {
       console.log(`  ⚠ Skipped (403 — permission denied for this issue)`);
     } else if (e.message.includes("409")) {
       console.log(`  ⚠ Skipped (409 — issue checked out by another run, will retry next sync)`);
+    } else if (e.message.includes("422")) {
+      // 422: Unprocessable — interaction/fallback constraint.
+      // Never retry a 422 for status/assignee transitions — server-side
+      // fallback may corrupt the issue (set done + reassign to board user).
+      // See GRAAAAAA-15001.
+      console.log(`  ⚠ Skipped (422 — constraint violation on this issue). Status/assignee not modified.`);
     } else {
       throw e;
     }
   }
+}
+
+/**
+ * Safety check: detect issues where a status PATCH would trigger server-side
+ * false-done + board-user reassignment (GRAAAAAA-15001).
+ *
+ * Symptom: `responsibleUserId` is set to the board user ID on an agent-owned
+ * issue. When the platform sees this field populated on PATCH, it may
+ * auto-transition the issue to done and assign to the board user.
+ *
+ * Returns true if the issue is safe to PATCH with a new status.
+ */
+function isStatusPatchSafe(issue) {
+  const BOARD_USER_ID = "ncVBPsmHqB098j0656eAWkh9zTX8vAc7";
+  if (issue.responsibleUserId === BOARD_USER_ID) {
+    console.log(`  ⚠ UNSAFE: Issue has responsibleUserId=${BOARD_USER_ID} (board user). Status PATCH would trigger false-done (GRAAAAAA-15001). Skipping.`);
+    return false;
+  }
+  return true;
 }
 
 async function syncPR(pr, issue, comments) {
@@ -174,6 +201,14 @@ async function syncPR(pr, issue, comments) {
 
     if (target === "main" && !hasMarker(comments, mergedMainMarker)) {
       console.log(`  → Merged to main: mark done`);
+      // Safety check: don't PATCH issues with responsibleUserId set (GRAAAAAA-15001)
+      if (!isStatusPatchSafe(issue)) {
+        await tryPostComment(
+          issue.id,
+          `${mergedMainMarker}\nPR [#${pr.number}](${pr.html_url}) wurde in \`main\` gemergt, aber Issue hat \`responsibleUserId\` auf Board-User gesetzt — Status-PATCH wegen GRAAAAAA-15001-Fallback-Risiko ausgesetzt. Bitte CTO prüfen.`
+        );
+        return;
+      }
       const notTerminal = !["done", "cancelled"].includes(issue.status);
       if (notTerminal) {
         await tryUpdateIssue(issue.id, {
