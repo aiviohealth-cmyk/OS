@@ -15,6 +15,8 @@ export interface AuthUser {
   firstName: string;
   lastName: string;
   role: string;
+  roleShortcode?: string;
+  roleLabel?: string;
   roles: string[];
   tenantId: string;
   isDemoTenant?: boolean;

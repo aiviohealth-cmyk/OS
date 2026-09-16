@@ -1,11 +1,11 @@
-import { auditEvents, createTenantDb, eq, users } from "@orai/db";
+import { auditEvents, createTenantDb, eq, userRoleEnum, users } from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
+const ROLES_ENUM_VALUES = userRoleEnum.enumValues as [string, ...string[]];
+
 const UpdateRolesSchema = z.object({
-  roles: z
-    .array(z.enum(["admin", "coordinator", "caregiver", "billing", "readonly", "pflegehilfe"]))
-    .min(1),
+  roles: z.array(z.enum(ROLES_ENUM_VALUES)).min(1),
 });
 
 export async function registerUpdateUserRolesRoute(fastify: any) {
@@ -81,12 +81,12 @@ export async function registerUpdateUserRolesRoute(fastify: any) {
           return reply.code(404).send({ error: { code: "NOT_FOUND", message: "User not found" } });
         }
 
-        const oldRoles = currentUser.roles;
+        const oldRoles = currentUser.roles as string[];
 
         // Update roles
         const [updated] = await db
           .update(users)
-          .set({ roles, updatedAt: new Date() })
+          .set({ roles: roles as any, updatedAt: new Date() })
           .where(eq(users.id, userId))
           .returning({ updatedAt: users.updatedAt });
 
