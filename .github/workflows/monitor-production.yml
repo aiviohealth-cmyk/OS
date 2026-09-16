@@ -47,7 +47,6 @@ jobs:
               --arg logs "External health monitor: https://api.orai.care/health returned HTTP ${HTTP_STATUS} (2 consecutive failures). Production API may be down." \
               '{event:$event,pod_name:$pod_name,restart_count:$restart_count,sha:$sha,branch:$branch,logs:$logs}')
             curl -sfL -X POST "${PAPERCLIP_API_URL}/api/routine-triggers/public/8465f90e2f633c08f6af379b/fire" \
-              -H "Authorization: Bearer ${PAPERCLIP_CRASHLOOP_SECRET}" \
               -H "Content-Type: application/json" \
               -d "$PAYLOAD" \
               && echo "Paperclip alert sent" \
