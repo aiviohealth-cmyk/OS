@@ -944,7 +944,7 @@ function MobileStaffCard({
           {user.mobilePhone && (
             <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
               <Smartphone className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden="true" />
-              <span className="truncate">{user.mobilePhone}</span>
+              <span className="truncate">{formatPhone(user.mobilePhone)}</span>
             </div>
           )}
           <div className="flex items-center gap-1.5 text-[13px] text-gray-700">
