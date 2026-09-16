@@ -656,7 +656,7 @@ END $$`,
   "UPDATE staff SET primary_qualification = 'AUS' WHERE primary_qualification = 'auszubildende'",
   "UPDATE staff SET primary_qualification = 'PK' WHERE primary_qualification = 'honorarkraft'",
   "UPDATE staff SET primary_qualification = 'KEINE' WHERE primary_qualification = 'sonstige'",
-  "ALTER TABLE staff ALTER COLUMN primary_qualification SET DEFAULT 'pflegehilfskraft'",
+  "ALTER TABLE staff ALTER COLUMN primary_qualification SET DEFAULT 'KEINE'",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

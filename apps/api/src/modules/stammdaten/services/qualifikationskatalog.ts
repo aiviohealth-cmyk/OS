@@ -1,4 +1,3 @@
-import { type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { type TenantId, createTenantDb, eq, qualifikationskatalog, tenants } from "@orai/db";
 import { normalizeBundeslandCode } from "../../../lib/bundesland.js";
 
@@ -61,7 +60,10 @@ export class QualifikationskatalogService {
     }));
   }
 
-  async resolveShortcode(primaryQualificationCode: string, bundesland?: string): Promise<QualifikationskatalogItem | null> {
+  async resolveShortcode(
+    primaryQualificationCode: string,
+    bundesland?: string
+  ): Promise<QualifikationskatalogItem | null> {
     const db = await createTenantDb(this.tenantId);
 
     let targetBundesland = bundesland;
@@ -83,9 +85,7 @@ export class QualifikationskatalogService {
     const [row] = await db
       .select()
       .from(qualifikationskatalog)
-      .where(
-        eq(qualifikationskatalog.code, primaryQualificationCode) as any
-      )
+      .where(eq(qualifikationskatalog.code, primaryQualificationCode) as any)
       .limit(1);
 
     if (!row) return null;
