@@ -858,7 +858,7 @@ const OrgTab = React.forwardRef<
               className={`flex items-start gap-4 p-4 rounded-lg border-2 transition-colors ${
                 logoDragging
                   ? "border-[var(--brand-ink)] bg-[var(--brand-ink)]/5 border-dashed"
-                  : "border-transparent"
+                  : "border-dashed border-gray-200 dark:border-gray-700"
               }`}
               onDragEnter={handleDragEnter}
               onDragLeave={handleDragLeave}
