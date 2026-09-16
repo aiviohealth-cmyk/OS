@@ -33,17 +33,6 @@ import { QualifikationenSection } from "./components/QualifikationenSection";
 import { DokumenteSection } from "./components/DokumenteSection";
 import { AccordionSection } from "./components/AccordionSection";
 
-function mapRoleToMarker(role: string): "GF" | "PDL" | "PFK" | "PHK" | "VW" {
-  const roleMap: Record<string, "GF" | "PDL" | "PFK" | "PHK" | "VW"> = {
-    admin: "GF",
-    coordinator: "PDL",
-    caregiver: "PFK",
-    pflegehilfe: "PHK",
-    billing: "VW",
-  };
-  return roleMap[role] || "VW";
-}
-
 type AccordionId = "personal" | "kontakt" | "angaben" | "arbeit";
 
 export default function ProfilPage() {
@@ -133,7 +122,7 @@ export default function ProfilPage() {
 
   if (!user) return null;
 
-  const roleMarker = mapRoleToMarker(user.role);
+  const roleMarker = user.roleShortcode ?? null;
 
   async function handleSavePersonal(e: React.FormEvent) {
     e.preventDefault();
@@ -187,15 +176,7 @@ export default function ProfilPage() {
     }
   }
 
-  const genderLabel = roleMarker
-    ? {
-        GF: "Geschäftsführung",
-        PDL: "Pflegedienstleitung",
-        PFK: "Pflegefachkraft",
-        PHK: "Pflegehilfskraft",
-        VW: "Verwaltung",
-      }[roleMarker]
-    : null;
+  const genderLabel = user.roleLabel ?? null;
 
   function handleAccordionToggle(id: string) {
     setExpandedAccordion((prev) => (prev === id ? null : (id as AccordionId)));
@@ -359,22 +340,10 @@ export default function ProfilPage() {
               </div>
               <div className="flex-1">
                 <p className="text-sm font-semibold text-[var(--brand-ink)] capitalize">
-                  {user.role === "super_admin"
-                    ? "Administrator"
-                    : user.role === "admin"
-                      ? "Geschäftsführung"
-                      : user.role === "coordinator"
-                        ? "Pflegedienstleitung"
-                        : user.role === "caregiver"
-                          ? "Pflegefachkraft"
-                          : user.role === "pflegehilfe"
-                            ? "Pflegehilfskraft"
-                            : user.role === "billing"
-                              ? "Verwaltung"
-                              : user.role}
+                  {user.roleLabel ?? user.role}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
-                  <RechteprofilBadge role={roleMarker} size="sm" />
+                  {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
                   <span className="text-xs text-gray-500">Nur durch Administrator änderbar</span>
                 </div>
               </div>
@@ -592,22 +561,10 @@ export default function ProfilPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-[var(--brand-ink)] truncate">
-                    {user.role === "super_admin"
-                      ? "Administrator"
-                      : user.role === "admin"
-                        ? "Geschäftsführung"
-                        : user.role === "coordinator"
-                          ? "Pflegedienstleitung"
-                          : user.role === "caregiver"
-                            ? "Pflegefachkraft"
-                            : user.role === "pflegehilfe"
-                              ? "Pflegehilfskraft"
-                              : user.role === "billing"
-                                ? "Verwaltung"
-                                : user.role}
+                    {user.roleLabel ?? user.role}
                   </p>
                   <div className="flex items-center gap-1.5 mt-1">
-                    <RechteprofilBadge role={roleMarker} size="sm" />
+                    {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
                     <span className="text-xs text-gray-400">Nur durch Administrator änderbar</span>
                   </div>
                 </div>

@@ -242,6 +242,16 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 
 **Schema:** `packages/db/src/schema/staff.ts`
 
+### Users API / Role-Shortcode-Lib (GRAAAAAA-14995)
+
+| API-Route / File | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /api/v1/users` | `apps/api/src/modules/users/routes/list-users.ts` | Authenticated |
+| `GET /api/v1/users/me` | `apps/api/src/modules/users/routes/me.ts` | Authenticated |
+| `GET /api/v1/users/me/staff` | `apps/api/src/modules/users/routes/me.ts` | Authenticated |
+| `PATCH /api/v1/users/:id/roles` | `apps/api/src/modules/users/routes/update-user-roles.ts` | `admin` |
+| Role-Shortcode-Lib | `apps/api/src/lib/role-shortcode.ts` | Shared |
+
 ### Leistungsplanung API (GRAAAAAA-12249 / GRAAAAAA-12251 / GRAAAAAA-12841)
 
 | API-Route | Owned Module / Files | RBAC |

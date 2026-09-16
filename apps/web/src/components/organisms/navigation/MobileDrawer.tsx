@@ -169,17 +169,6 @@ const EXTENDED_NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-function mapRoleToMarker(role: string): "GF" | "PDL" | "PFK" | "PHK" | "VW" {
-  const roleMap: Record<string, "GF" | "PDL" | "PFK" | "PHK" | "VW"> = {
-    admin: "GF",
-    coordinator: "PDL",
-    caregiver: "PFK",
-    pflegehilfe: "PHK",
-    billing: "VW",
-  };
-  return roleMap[role] || "VW";
-}
-
 interface MobileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -194,7 +183,7 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
   const isExtended = user && (user.role === ROLES.GF || user.role === ROLES.PDL);
   const groups = isExtended ? EXTENDED_NAV_GROUPS : NAV_GROUPS;
 
-  const roleMarker = user ? mapRoleToMarker(user.role) : null;
+  const roleMarker = user?.roleShortcode ?? null;
   const initials = user
     ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
     : "?";

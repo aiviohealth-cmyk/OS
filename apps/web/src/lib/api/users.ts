@@ -6,6 +6,8 @@ export interface User {
   lastName: string;
   email: string;
   role: string;
+  roleShortcode?: string;
+  roleLabel?: string;
   scopeLevel: "group" | "tenant" | "sub_tenant";
   subTenantIds: string[];
   // Qualifications & routing

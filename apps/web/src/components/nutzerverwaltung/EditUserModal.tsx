@@ -17,6 +17,15 @@ import {
 } from "@/lib/api/users";
 import { useEffect, useState } from "react";
 
+const ROLE_OPTIONS: { value: string; label: string }[] = [
+  { value: "admin", label: "Geschäftsführung" },
+  { value: "coordinator", label: "Pflegedienstleitung" },
+  { value: "caregiver", label: "Versorgung" },
+  { value: "pflegehilfe", label: "Versorgung" },
+  { value: "billing", label: "Geschäftsführung" },
+  { value: "readonly", label: "Verwaltung" },
+];
+
 export const LANGUAGES = [
   { value: "de", label: "Deutsch" },
   { value: "tr", label: "Türkisch" },
@@ -492,12 +501,11 @@ export function EditUserModal({
                 className={SELECT_CLASS}
               >
                 <option value="">Bitte wählen</option>
-                <option value="admin">GF (Admin)</option>
-                <option value="coordinator">PDL (Koordinator)</option>
-                <option value="caregiver">Pflegefachkraft</option>
-                <option value="pflegehilfe">Pflegehilfskraft</option>
-                <option value="billing">Verwaltung</option>
-                <option value="readonly">Nur lesen</option>
+                {ROLE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="grid grid-cols-2 gap-4">

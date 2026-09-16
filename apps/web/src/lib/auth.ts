@@ -1,9 +1,8 @@
 export const ROLES = {
   GF: "admin",
   PDL: "coordinator",
-  PFLEGEKRAFT: "caregiver",
-  PFLEGEHILFE: "pflegehilfe",
-  VERWALTUNG: "billing",
+  VERSORGUNG: "caregiver",
+  VW: "readonly",
   SUPER_ADMIN: "super_admin",
 } as const;
 
@@ -15,6 +14,8 @@ export interface AuthUser {
   firstName: string;
   lastName: string;
   role: string;
+  roleShortcode?: string;
+  roleLabel?: string;
   roles: string[];
   tenantId: string;
   isDemoTenant?: boolean;

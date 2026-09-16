@@ -3,6 +3,7 @@ import { z } from "zod";
 import { and, createTenantDb, eq, staff as staffTable } from "@orai/db";
 import { UserSettingsService } from "../services/user-settings.js";
 import { resolvePrimaryQualShortcode } from "../../../lib/qualification-shortcode.js";
+import { resolveRoleShortcode, resolveRoleLabel } from "../../../lib/role-shortcode.js";
 
 const ChangePasswordSchema = z.object({
   oldPassword: z.string().min(1),
@@ -42,7 +43,13 @@ export async function registerUserMeRoutes(fastify: any) {
       if (!profile) {
         return reply.code(404).send({ error: { code: "NOT_FOUND", message: "User not found" } });
       }
-      return reply.code(200).send({ data: profile });
+      return reply.code(200).send({
+        data: {
+          ...profile,
+          roleShortcode: resolveRoleShortcode(profile.role),
+          roleLabel: resolveRoleLabel(profile.role),
+        },
+      });
     }
   );
 
@@ -170,6 +177,9 @@ export async function registerUserMeRoutes(fastify: any) {
         id: staffRecord.id,
         firstName: staffRecord.firstName,
         lastName: staffRecord.lastName,
+        role: user.role,
+        roleShortcode: resolveRoleShortcode(user.role),
+        roleLabel: resolveRoleLabel(user.role),
         handzeichen: staffRecord.handzeichen ?? null,
         qualifications: staffRecord.qualifications ?? [],
         salutation: staffRecord.salutation ?? null,
