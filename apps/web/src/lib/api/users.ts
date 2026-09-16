@@ -13,7 +13,14 @@ export interface User {
   // Qualifications & routing
   qualifications?: string[] | null;
   primaryQualification?: string | null;
-  primaryQualificationShortcode?: string | null;
+  primaryQualificationShortcode?: {
+    code: string;
+    langform: string;
+    pillColorFamily?: string | null;
+    pillTextColor?: string | null;
+    pillBgColor?: string | null;
+    pillBgTint?: string | null;
+  } | null;
   driverLicenseClass?: string | null;
   languages?: string[] | null;
   homeLatitude?: number | null;

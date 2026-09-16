@@ -92,7 +92,7 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   PFK: {
     tintVar: "--q-fachkraft-tint",
     textVar: "--q-fachkraft-text",
-    fullName: "Pflegefachassistenz",
+    fullName: "Pflegefachkraft",
   },
   PHK: {
     tintVar: "--q-fachkraft-tint",
@@ -167,12 +167,12 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   PK: {
     tintVar: "--q-fachkraft-tint",
     textVar: "--q-fachkraft-text",
-    fullName: "Palliative-Care-Fachkraft",
+    fullName: "Pflegekraft",
   },
   PA: {
     tintVar: "--q-fachkraft-tint",
     textVar: "--q-fachkraft-text",
-    fullName: "Praxisanleiter Pflege",
+    fullName: "Pflegeassistenz",
   },
   "PFA LG3": {
     tintVar: "--q-hilfskraft-tint",
@@ -209,8 +209,8 @@ function renderQualPills(user: User): React.ReactNode {
   const codes: string[] = [];
   if (user.qualifications && user.qualifications.length > 0) {
     codes.push(...user.qualifications);
-  } else if (user.primaryQualificationShortcode) {
-    codes.push(user.primaryQualificationShortcode);
+  } else if (user.primaryQualificationShortcode?.code) {
+    codes.push(user.primaryQualificationShortcode.code);
   }
   const resolvedCodes = codes.map(resolvePillKey).filter((k): k is string => !!k);
   if (resolvedCodes.length === 0) return null;

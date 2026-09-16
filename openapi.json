@@ -6298,6 +6298,15 @@
         }
       }
     },
+    "/api/v1/qualifikationskatalog": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/admin/gkv-directory": {
       "get": {
         "tags": [

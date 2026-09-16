@@ -31,6 +31,6 @@ const LEGACY_TO_CODE: Record<string, string | null> = {
 export function resolvePrimaryQualShortcode(primaryQual: string | undefined | null): string | null {
   if (!primaryQual) return null;
   // If it's already a catalog code, return as-is
-  if (!LEGACY_TO_CODE.hasOwnProperty(primaryQual)) return primaryQual;
+  if (!Object.hasOwn(LEGACY_TO_CODE, primaryQual)) return primaryQual;
   return LEGACY_TO_CODE[primaryQual] ?? null;
 }
