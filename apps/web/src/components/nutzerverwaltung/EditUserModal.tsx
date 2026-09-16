@@ -18,11 +18,11 @@ import {
 import { useEffect, useState } from "react";
 
 const ROLE_OPTIONS: { value: string; label: string }[] = [
-  { value: "admin", label: "Geschäftsführung" },
+  { value: "admin", label: "Geschäftsführung (Admin)" },
+  { value: "billing", label: "Geschäftsführung (Abrechnung)" },
   { value: "coordinator", label: "Pflegedienstleitung" },
-  { value: "caregiver", label: "Versorgung" },
-  { value: "pflegehilfe", label: "Versorgung" },
-  { value: "billing", label: "Geschäftsführung" },
+  { value: "caregiver", label: "Versorgung (Fachkraft)" },
+  { value: "pflegehilfe", label: "Versorgung (Hilfskraft)" },
   { value: "readonly", label: "Verwaltung" },
 ];
 

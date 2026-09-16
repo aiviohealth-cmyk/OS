@@ -4,7 +4,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect, useCallback } from "react";
 import { apiClient } from "@/lib/api/client";
 import { useToast } from "@/components/ui/Toaster";
-import { RechteprofilBadge } from "@/components/ui/RechteprofilBadge";
+import {
+  RechteprofilBadge,
+  resolveRoleShortcode,
+  resolveRoleLabel,
+} from "@/components/ui/RechteprofilBadge";
 import {
   Lock,
   User,
@@ -122,7 +126,7 @@ export default function ProfilPage() {
 
   if (!user) return null;
 
-  const roleMarker = user.roleShortcode ?? null;
+  const roleMarker = user.roleShortcode ?? resolveRoleShortcode(user.role);
 
   async function handleSavePersonal(e: React.FormEvent) {
     e.preventDefault();
@@ -176,7 +180,7 @@ export default function ProfilPage() {
     }
   }
 
-  const genderLabel = user.roleLabel ?? null;
+  const genderLabel = null;
 
   function handleAccordionToggle(id: string) {
     setExpandedAccordion((prev) => (prev === id ? null : (id as AccordionId)));
@@ -340,7 +344,7 @@ export default function ProfilPage() {
               </div>
               <div className="flex-1">
                 <p className="text-sm font-semibold text-[var(--brand-ink)] capitalize">
-                  {user.roleLabel ?? user.role}
+                  {user.roleLabel ?? resolveRoleLabel(user.role)}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
                   {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
@@ -561,7 +565,7 @@ export default function ProfilPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-[var(--brand-ink)] truncate">
-                    {user.roleLabel ?? user.role}
+                    {user.roleLabel ?? resolveRoleLabel(user.role)}
                   </p>
                   <div className="flex items-center gap-1.5 mt-1">
                     {roleMarker && <RechteprofilBadge role={roleMarker} size="sm" />}
