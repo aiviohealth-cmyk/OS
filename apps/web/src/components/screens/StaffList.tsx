@@ -92,7 +92,7 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   PFK: {
     tintVar: "--q-fachkraft-tint",
     textVar: "--q-fachkraft-text",
-    fullName: "Pflegefachkraft",
+    fullName: "Pflegefachassistenz",
   },
   PHK: {
     tintVar: "--q-fachkraft-tint",
@@ -164,8 +164,16 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
     displayCode: "AUS",
     fullName: "Auszubildende:r (FSJ/BFD)",
   },
-  PK: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", fullName: "Pflegekraft" },
-  PA: { tintVar: "--q-fachkraft-tint", textVar: "--q-fachkraft-text", fullName: "Pflegeassistenz" },
+  PK: {
+    tintVar: "--q-fachkraft-tint",
+    textVar: "--q-fachkraft-text",
+    fullName: "Palliative-Care-Fachkraft",
+  },
+  PA: {
+    tintVar: "--q-fachkraft-tint",
+    textVar: "--q-fachkraft-text",
+    fullName: "Praxisanleiter Pflege",
+  },
   "PFA LG3": {
     tintVar: "--q-hilfskraft-tint",
     textVar: "--q-hilfskraft-text",
