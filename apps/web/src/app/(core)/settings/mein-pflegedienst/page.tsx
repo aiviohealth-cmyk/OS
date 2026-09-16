@@ -608,7 +608,7 @@ const OrgTab = React.forwardRef<
   return (
     <form id="org-tab-form" onSubmit={handleSave} className="space-y-0">
       {/* ─── Sektion: Pflegedienst ─── */}
-      <div>
+      <div className="py-6">
         <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
@@ -625,7 +625,7 @@ const OrgTab = React.forwardRef<
                 htmlFor="form-name"
                 className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
               >
-                Name <span className="text-red-600">*</span>
+                Name<span className="text-red-600">*</span>
               </label>
               <input
                 id="form-name"
@@ -645,7 +645,7 @@ const OrgTab = React.forwardRef<
                   htmlFor="form-ik-nummer"
                   className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                 >
-                  IK-Nummer <span className="text-red-600">*</span>
+                  IK-Nummer<span className="text-red-600">*</span>
                 </label>
                 <input
                   id="form-ik-nummer"
@@ -699,10 +699,10 @@ const OrgTab = React.forwardRef<
       </div>
 
       {/* Divider — full card width */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6 my-6" />
+      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
 
       {/* ─── Sektion: Kontaktdaten ─── */}
-      <div>
+      <div className="py-6">
         <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
@@ -718,7 +718,7 @@ const OrgTab = React.forwardRef<
                 htmlFor="form-strasse-hausnummer"
                 className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
               >
-                Straße & Hausnummer <span className="text-red-600">*</span>
+                Straße & Hausnummer<span className="text-red-600">*</span>
               </label>
               <AddressAutocomplete
                 inputId="form-strasse-hausnummer"
@@ -750,7 +750,7 @@ const OrgTab = React.forwardRef<
                   htmlFor="form-plz"
                   className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                 >
-                  PLZ <span className="text-red-600">*</span>
+                  PLZ<span className="text-red-600">*</span>
                 </label>
                 <input
                   id="form-plz"
@@ -770,7 +770,7 @@ const OrgTab = React.forwardRef<
                   htmlFor="form-ort"
                   className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                 >
-                  Ort <span className="text-red-600">*</span>
+                  Ort<span className="text-red-600">*</span>
                 </label>
                 <input
                   id="form-ort"
@@ -827,7 +827,7 @@ const OrgTab = React.forwardRef<
                     onChange={(e) => handleEmailChange(e.target.value)}
                     onBlur={handleEmailBlur}
                     placeholder="kontakt@pflegedienst.de"
-                    className={`w-full pl-9 pr-3 h-9 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm ${
+                    className={`w-full pl-9 pr-3 h-9 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-ink)] focus:border-transparent transition-colors text-sm overflow-hidden text-ellipsis whitespace-nowrap ${
                       emailError
                         ? "border-2 border-[#DC2626]"
                         : "border border-gray-300 dark:border-gray-600"
@@ -842,10 +842,10 @@ const OrgTab = React.forwardRef<
       </div>
 
       {/* Divider — full card width */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6 my-6" />
+      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
 
       {/* ─── Sektion: Logo ─── */}
-      <div>
+      <div className="py-6">
         <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">Logo</h3>
@@ -858,7 +858,7 @@ const OrgTab = React.forwardRef<
               className={`flex items-start gap-4 p-4 rounded-lg border-2 transition-colors ${
                 logoDragging
                   ? "border-[var(--brand-ink)] bg-[var(--brand-ink)]/5 border-dashed"
-                  : "border-transparent"
+                  : "border-dashed border-gray-200 dark:border-gray-700"
               }`}
               onDragEnter={handleDragEnter}
               onDragLeave={handleDragLeave}
@@ -881,31 +881,35 @@ const OrgTab = React.forwardRef<
               )}
 
               <div className="flex-1">
-                {(!hasLogo || logoImgFailed) && (
-                  <p className="text-[13px] text-gray-500 mb-3">Noch kein Logo hinterlegt</p>
-                )}
-
                 <div className="flex items-center gap-2 flex-wrap">
                   <Button
                     type="button"
                     variant="secondary"
                     size="sm"
+                    className="h-7 text-xs"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={logoUploading}
                   >
-                    <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                    <Upload className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
                     Logo hochladen
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
+                    className="h-7 text-xs"
                     onClick={handleRemoveLogo}
                     disabled={!hasLogo || logoImgFailed}
                   >
-                    Entfernen
+                    <span className={!hasLogo || logoImgFailed ? "text-gray-400" : ""}>
+                      Entfernen
+                    </span>
                   </Button>
                 </div>
+
+                {(!hasLogo || logoImgFailed) && (
+                  <p className="text-[13px] text-gray-500 mt-2">Noch kein Logo hinterlegt</p>
+                )}
 
                 <input
                   ref={fileInputRef}
@@ -930,10 +934,10 @@ const OrgTab = React.forwardRef<
       </div>
 
       {/* Divider — full card width */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6 my-6" />
+      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
 
       {/* ─── Sektion: Datenschutz ─── */}
-      <div>
+      <div className="py-6">
         <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
@@ -4377,12 +4381,12 @@ function MeinPflegedienstContent({
 
         {/* Mitarbeiter tab has no outer card — header+groups sit directly on gray-50 bg */}
         {activeTab === "mitarbeiter" ? (
-          <div className="mt-4">
+          <div className="mt-6">
             <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
           </div>
         ) : (
-          <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-4">
-            <div className="p-6">
+          <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-6">
+            <div className="px-6">
               {activeTab === "organisation" &&
                 (loadingTenant ? (
                   <div className="py-12 text-center text-gray-400 text-sm">Lädt…</div>
