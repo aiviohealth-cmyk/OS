@@ -70,6 +70,10 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
  *   BK, PK, PA, PFA LG3, MFA LG3 → same code (add as needed)
  *
  * Unknown shortcodes (e.g. "SON") are silently omitted per Board spec.
+ *
+ * Defensive: if the API sends a full qualification name (e.g. "Pflegefachkraft")
+ * as primaryQualificationShortcode instead of a shortcode, the resolveShortcode
+ * function does a reverse-lookup on fullName to find the matching pill config.
  */
 interface PillConfig {
   tintVar: string;
@@ -175,10 +179,23 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
 };
 
 /**
+ * Resolves a shortcode or full qualification name to a valid pill config key.
+ * 1. Direct lookup in PILL_BY_SHORTCODE
+ * 2. Reverse lookup by fullName (defensive: BE might send full text)
+ * Returns the matched key or undefined.
+ */
+function resolvePillKey(value: string): string | undefined {
+  if (PILL_BY_SHORTCODE[value]) return value;
+  const byFullName = Object.entries(PILL_BY_SHORTCODE).find(([_, cfg]) => cfg.fullName === value);
+  return byFullName?.[0];
+}
+
+/**
  * Renders qualification shortcode pills for a user.
  * Uses `qualifications` array (from BE catalog) when available.
  * Falls back to primaryQualificationShortcode.
  * Unknown shortcodes (e.g. "SON") are silently omitted.
+ * Defensive: full-name reverse lookup if BE sends Volltext.
  */
 function renderQualPills(user: User): React.ReactNode {
   const codes: string[] = [];
@@ -187,11 +204,11 @@ function renderQualPills(user: User): React.ReactNode {
   } else if (user.primaryQualificationShortcode) {
     codes.push(user.primaryQualificationShortcode);
   }
-  const pills = codes.filter((c) => PILL_BY_SHORTCODE[c]);
-  if (pills.length === 0) return null;
+  const resolvedCodes = codes.map(resolvePillKey).filter((k): k is string => !!k);
+  if (resolvedCodes.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Qualifikationen">
-      {pills.map((code) => {
+      {resolvedCodes.map((code) => {
         const pillCfg = PILL_BY_SHORTCODE[code]!;
         const displayCode = pillCfg.displayCode ?? code;
         return (
@@ -549,9 +566,9 @@ function StaffTableRow({
   const initials = getInitials(user.firstName, user.lastName);
 
   return (
-    <tr className="group hover:bg-gray-50 transition-colors">
+    <tr className="group hover:bg-gray-50 transition-colors" style={{ height: 56 }}>
       {/* Avatar 36px — P20 grid: 36px */}
-      <td className="py-0" style={{ width: 36, padding: "0 16px 0 16px", height: 56 }}>
+      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
         <div className="flex items-center justify-center" style={{ height: 56 }}>
           <div
             className="rounded-full flex items-center justify-center text-white shrink-0"
@@ -570,7 +587,7 @@ function StaffTableRow({
       </td>
 
       {/* Name 14/600 Ink — P20 grid: 200px */}
-      <td className="py-0" style={{ width: 200, padding: "0 16px 0 16px", height: 56 }}>
+      <td className="py-0" style={{ width: 200, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           <span
             className="truncate"
@@ -582,17 +599,14 @@ function StaffTableRow({
       </td>
 
       {/* Qualifikation — P20 grid: 170px, P23 */}
-      <td className="py-0" style={{ width: 170, padding: "0 16px 0 16px", height: 56 }}>
+      <td className="py-0" style={{ width: 170, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56, gap: 6 }}>
           {renderQualPills(user)}
         </div>
       </td>
 
       {/* E-Mail — P20 grid: 1fr (min 150px), P24 icon 14px gray-500 */}
-      <td
-        className="py-0"
-        style={{ width: "1fr", minWidth: 150, padding: "0 16px 0 16px", height: 56 }}
-      >
+      <td className="py-0" style={{ minWidth: 150, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
             <Mail className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
@@ -602,7 +616,7 @@ function StaffTableRow({
       </td>
 
       {/* Mobil — P20 grid: 150px, P24 icon smartphone, empty = blank */}
-      <td className="py-0" style={{ width: 150, padding: "0 16px 0 16px", height: 56 }}>
+      <td className="py-0" style={{ width: 150, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           {user.mobilePhone ? (
             <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
@@ -616,7 +630,7 @@ function StaffTableRow({
       </td>
 
       {/* Standort — P20 grid: 140px, P24 icon map-pin */}
-      <td className="py-0" style={{ width: 140, padding: "0 16px 0 16px", height: 56 }}>
+      <td className="py-0" style={{ width: 140, padding: "0 16px" }}>
         <div className="flex items-center" style={{ height: 56 }}>
           <div className="flex items-center gap-2" style={{ fontSize: 13, color: "#374151" }}>
             <MapPin className="w-[14px] h-[14px] text-gray-500 shrink-0" aria-hidden="true" />
@@ -626,13 +640,13 @@ function StaffTableRow({
       </td>
 
       {/* Aktion: IconButton chevron-right 36px — P25, P20 grid: 36px */}
-      <td className="py-0" style={{ width: 36, padding: "0 16px 0 16px", height: 56 }}>
+      <td className="py-0" style={{ width: 36, padding: "0 16px" }}>
         <div className="flex items-center justify-center" style={{ height: 56 }}>
           <button
             type="button"
             onClick={() => onEdit(user.id)}
             className="flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
-            style={{ width: 36, height: 36 }}
+            style={{ width: 36, height: 36, background: "transparent" }}
             aria-label="Profil öffnen"
           >
             <ChevronRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
@@ -777,8 +791,8 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         <button
           type="button"
           onClick={() => setInviteOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-0 h-9 bg-[var(--brand-ink)] text-white text-[14px] font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
-          style={{ fontSize: 14, fontWeight: 500 }}
+          className="inline-flex items-center gap-1.5 px-3 bg-[var(--brand-ink)] text-white text-[14px] font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
+          style={{ fontSize: 14, fontWeight: 500, height: 36 }}
         >
           <UserPlus className="w-4 h-4" aria-hidden="true" />
           Einladen
@@ -820,7 +834,10 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
                     {/* Desktop table — P19: no thead, P20: grid rows */}
                     <div className="hidden md:block">
-                      <table className="w-full" style={{ borderCollapse: "collapse" }}>
+                      <table
+                        className="w-full"
+                        style={{ borderCollapse: "collapse", tableLayout: "auto" }}
+                      >
                         <tbody>
                           {items.map((user, idx) => (
                             <React.Fragment key={user.id}>
