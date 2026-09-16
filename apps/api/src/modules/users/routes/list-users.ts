@@ -148,7 +148,14 @@ export async function registerListUsersRoute(fastify: any) {
         }
 
         // Load qualifikationskatalog entries for tenant's bundesland
-        const katalogEntries: { code: string; langform: string; pillColorFamily: string | null; pillTextColor: string | null; pillBgColor: string | null; pillBgTint: string | null }[] = [];
+        const katalogEntries: {
+          code: string;
+          langform: string;
+          pillColorFamily: string | null;
+          pillTextColor: string | null;
+          pillBgColor: string | null;
+          pillBgTint: string | null;
+        }[] = [];
         if (tenantBundesland) {
           try {
             katalogEntries.push(
@@ -188,7 +195,11 @@ export async function registerListUsersRoute(fastify: any) {
             displayCode = LEGACY_TO_CODE[pq];
             if (displayCode === "PH") {
               // PH LG1 preferred, fallback to PH LG2
-              displayCode = katalogByCode.has("PH LG1") ? "PH LG1" : (katalogByCode.has("PH LG2") ? "PH LG2" : null);
+              displayCode = katalogByCode.has("PH LG1")
+                ? "PH LG1"
+                : katalogByCode.has("PH LG2")
+                  ? "PH LG2"
+                  : null;
             }
           } else if (pq) {
             // Already a catalog code or text

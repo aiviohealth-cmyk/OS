@@ -1,6 +1,13 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { and, createTenantDb, eq, qualifikationskatalog, staff as staffTable, tenants } from "@orai/db";
+import {
+  and,
+  createTenantDb,
+  eq,
+  qualifikationskatalog,
+  staff as staffTable,
+  tenants,
+} from "@orai/db";
 import { UserSettingsService } from "../services/user-settings.js";
 import { resolveRoleShortcode, resolveRoleLabel } from "../../../lib/role-shortcode.js";
 import { normalizeBundeslandCode } from "../../../lib/bundesland.js";
@@ -179,7 +186,9 @@ export async function registerUserMeRoutes(fastify: any) {
             .from(tenants)
             .where(eq(tenants.id, user.tenantId))
             .limit(1);
-          const bundesland = tenantRow?.bundesland ? normalizeBundeslandCode(tenantRow.bundesland) : undefined;
+          const bundesland = tenantRow?.bundesland
+            ? normalizeBundeslandCode(tenantRow.bundesland)
+            : undefined;
           const LEGACY_TO_CODE: Record<string, string | null> = {
             pflegefachkraft: "PFK",
             pflegehilfskraft: "PH",
