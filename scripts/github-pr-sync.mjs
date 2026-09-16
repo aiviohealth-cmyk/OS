@@ -158,25 +158,6 @@ async function tryUpdateIssue(issueId, fields) {
   }
 }
 
-/**
- * Safety check: detect issues where a status PATCH would trigger server-side
- * false-done + board-user reassignment (GRAAAAAA-15001).
- *
- * Symptom: `responsibleUserId` is set to the board user ID on an agent-owned
- * issue. When the platform sees this field populated on PATCH, it may
- * auto-transition the issue to done and assign to the board user.
- *
- * Returns true if the issue is safe to PATCH with a new status.
- */
-function isStatusPatchSafe(issue) {
-  const BOARD_USER_ID = "ncVBPsmHqB098j0656eAWkh9zTX8vAc7";
-  if (issue.responsibleUserId === BOARD_USER_ID) {
-    console.log(`  ⚠ UNSAFE: Issue has responsibleUserId=${BOARD_USER_ID} (board user). Status PATCH would trigger false-done (GRAAAAAA-15001). Skipping.`);
-    return false;
-  }
-  return true;
-}
-
 async function syncPR(pr, issue, comments) {
   const openMarker = `<!-- gh-pr-sync:open:${pr.number} -->`;
   const mergedMainMarker = `<!-- gh-pr-sync:merged-main:${pr.number} -->`;
@@ -201,14 +182,6 @@ async function syncPR(pr, issue, comments) {
 
     if (target === "main" && !hasMarker(comments, mergedMainMarker)) {
       console.log(`  → Merged to main: mark done`);
-      // Safety check: don't PATCH issues with responsibleUserId set (GRAAAAAA-15001)
-      if (!isStatusPatchSafe(issue)) {
-        await tryPostComment(
-          issue.id,
-          `${mergedMainMarker}\nPR [#${pr.number}](${pr.html_url}) wurde in \`main\` gemergt, aber Issue hat \`responsibleUserId\` auf Board-User gesetzt — Status-PATCH wegen GRAAAAAA-15001-Fallback-Risiko ausgesetzt. Bitte CTO prüfen.`
-        );
-        return;
-      }
       const notTerminal = !["done", "cancelled"].includes(issue.status);
       if (notTerminal) {
         await tryUpdateIssue(issue.id, {
