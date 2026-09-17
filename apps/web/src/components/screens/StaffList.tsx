@@ -203,23 +203,17 @@ function resolvePillKey(value: string): string | undefined {
 /**
  * Renders qualification shortcode pills for a user.
  * Uses `qualifications` array (from BE catalog) when available.
- * Falls back to primaryQualificationShortcode.
- * Unknown shortcodes (e.g. "SON") are silently omitted.
+ * Falls back to primaryQualificationShortcode.code.
+ * Unknown shortcodes are silently omitted.
  * Defensive: full-name reverse lookup if BE sends Volltext.
  */
 function renderQualPills(user: User): React.ReactNode {
   const codes: string[] = [];
   if (user.qualifications && user.qualifications.length > 0) {
     codes.push(...user.qualifications);
+  } else if (user.primaryQualificationShortcode?.code) {
+    codes.push(user.primaryQualificationShortcode.code);
   }
-  const primaryShort =
-    typeof user.primaryQualificationShortcode === "object" &&
-    user.primaryQualificationShortcode !== null
-      ? (user.primaryQualificationShortcode as { code?: string }).code
-      : typeof user.primaryQualificationShortcode === "string"
-        ? user.primaryQualificationShortcode
-        : user.primaryQualification;
-  if (primaryShort) codes.push(primaryShort);
   const resolvedCodes = codes.map(resolvePillKey).filter((k): k is string => !!k);
   if (resolvedCodes.length === 0) return null;
   return (
