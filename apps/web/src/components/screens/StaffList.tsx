@@ -59,8 +59,8 @@ const PILL_COLORS = HANDOFF_PILL_COLORS;
  * Mockup requires 2-3 letter codes on pills with full text in tooltip.
  */
 const SHORT_DISPLAY: Record<string, string> = {
-  "PH LG1": "LG1",
-  "PH LG2": "LG2",
+  "PH LG1": "PH LG1/2",
+  "PH LG2": "PH LG1/2",
   "PFA LG3": "LG3",
   "MFA LG3": "LG3",
 };
@@ -103,9 +103,8 @@ function renderQualPills(user: User): React.ReactNode {
 
 function getInitials(firstName?: string, lastName?: string): string {
   const f = firstName?.[0] ?? "";
-  const l = lastName?.[0] ?? "";
-  const m = firstName?.[1] ?? "";
-  return `${f}${m}${l}`.toUpperCase().slice(0, 3);
+  const l = lastName?.slice(0, 2) ?? "";
+  return `${f}${l}`.toUpperCase();
 }
 
 function getStandortLabel(user: User): string {
@@ -522,7 +521,7 @@ function StaffTableRow({
           style={{ width: 36, height: 36, background: "transparent" }}
           aria-label="Profil öffnen"
         >
-          <ChevronRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
+          <ChevronRight className="w-[18px] h-[18px] text-gray-700 shrink-0" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -665,8 +664,15 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
         <button
           type="button"
           onClick={() => setInviteOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 bg-[var(--brand-ink)] text-white text-[14px] font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)]"
-          style={{ fontSize: 14, fontWeight: 500, height: 36 }}
+          className="inline-flex items-center gap-1.5 px-3 bg-[var(--brand-ink)] text-white text-[14px] font-medium rounded-lg hover:bg-[var(--brand-slate)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] h-9 min-h-[36px] max-h-[36px] leading-none py-0"
+          style={{
+            fontSize: 14,
+            fontWeight: 500,
+            height: 36,
+            minHeight: 36,
+            maxHeight: 36,
+            boxSizing: "border-box",
+          }}
         >
           <UserPlus className="w-4 h-4" aria-hidden="true" />
           Einladen
@@ -790,7 +796,7 @@ function MobileStaffCard({
             style={{ width: 36, height: 36 }}
             aria-label="Profil öffnen"
           >
-            <ChevronRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
+            <ChevronRight className="w-[18px] h-[18px] text-gray-700 shrink-0" aria-hidden="true" />
           </button>
         </div>
         <div className="mt-1.5">{renderQualPills(user)}</div>
