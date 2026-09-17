@@ -627,6 +627,36 @@ END $$`,
   // GRAAAAAA-14421: migration 0142 — staff handzeichen + qualifications shortcode
   "ALTER TABLE staff ADD COLUMN IF NOT EXISTS handzeichen varchar(3)",
   "ALTER TABLE qualifications ADD COLUMN IF NOT EXISTS shortcode varchar(10)",
+  // GRAAAAAA-14991: qualifikationskatalog table (Qualifikations-Pill-Katalog, bundeslandabhängig)
+  "DO $$ BEGIN CREATE TYPE pill_color_family AS ENUM ('red','blue','teal','gray_dark','gray','yellow','purple','neutral'); EXCEPTION WHEN duplicate_object THEN null; END $$",
+  "CREATE TABLE IF NOT EXISTS qualifikationskatalog (id text PRIMARY KEY DEFAULT gen_random_uuid(), bundesland bundesland_type NOT NULL, code varchar(20) NOT NULL, langform varchar(255) NOT NULL, pill_color_family pill_color_family, pill_text_color varchar(7), pill_bg_color varchar(7), pill_bg_tint varchar(7), sort_order text, created_at timestamptz NOT NULL DEFAULT now(), CONSTRAINT qualifikationskatalog_bundesland_code_unique UNIQUE (bundesland, code))",
+  // Seed NRW qualifikationskatalog entries idempotently
+  `INSERT INTO qualifikationskatalog (bundesland, code, langform, pill_color_family, pill_text_color, pill_bg_color, pill_bg_tint, sort_order) VALUES
+   ('NW','PPFK','Palliativ Pflegefachkraft','red','#B83A3A','#7C2727','rgba(184,58,58,.13)','01'),
+   ('NW','PFK','Pflegefachkraft','blue','#3D4FAE','#2A3878','rgba(61,79,174,.13)','02'),
+   ('NW','PFA LG3','Pflegefachassistenz','teal','#2A8C8C','#1E6363','rgba(42,140,140,.13)','03'),
+   ('NW','MFA LG3','Medizinische*r Fachangestellte*r','teal','#2A8C8C','#1E6363','rgba(42,140,140,.13)','04'),
+   ('NW','PH LG1','Pflegehelfer*in (LG1)','gray_dark','#4A5468','#2F3644','rgba(74,84,104,.13)','05'),
+   ('NW','PH LG2','Pflegehelfer*in (LG2)','gray_dark','#4A5468','#2F3644','rgba(74,84,104,.13)','06'),
+   ('NW','PA','Pflegeassistenz','gray_dark','#4A5468','#2F3644','rgba(74,84,104,.13)','07'),
+   ('NW','PK','Pflegekraft','gray_dark','#4A5468','#2F3644','rgba(74,84,104,.13)','08'),
+   ('NW','HWK','Hauswirtschaftskraft','yellow','#B87A1A','#7A4F0E','rgba(184,122,26,.13)','09'),
+   ('NW','BK','Betreuungskraft','purple','#A0357A','#6E2554','rgba(160,53,122,.13)','10'),
+   ('NW','AUS','in Ausbildung','gray','#6B7280','#374151','rgba(107,114,128,.13)','11'),
+   ('NW','FSJ-BJD','FSJ / BFD','gray','#6B7280','#374151','rgba(107,114,128,.13)','12'),
+   ('NW','KEINE','Keine Angabe','neutral',NULL,NULL,NULL,'99')
+   ON CONFLICT (bundesland, code) DO NOTHING`,
+  // GRAAAAAA-14991: staff.primary_qualification column type — enum → text (for catalog codes)
+  "DO $$ BEGIN ALTER TABLE staff ALTER COLUMN primary_qualification TYPE text; EXCEPTION WHEN others THEN END $$",
+  "ALTER TABLE staff ALTER COLUMN primary_qualification DROP DEFAULT",
+  // Migrate existing enum values to corresponding catalog codes (safe after TYPE text)
+  "UPDATE staff SET primary_qualification = 'PFK' WHERE primary_qualification = 'pflegefachkraft'",
+  "UPDATE staff SET primary_qualification = 'PH LG1' WHERE primary_qualification = 'pflegehilfskraft'",
+  "UPDATE staff SET primary_qualification = 'PA' WHERE primary_qualification = 'pflegeassistent'",
+  "UPDATE staff SET primary_qualification = 'AUS' WHERE primary_qualification = 'auszubildende'",
+  "UPDATE staff SET primary_qualification = 'PK' WHERE primary_qualification = 'honorarkraft'",
+  "UPDATE staff SET primary_qualification = 'KEINE' WHERE primary_qualification = 'sonstige'",
+  "ALTER TABLE staff ALTER COLUMN primary_qualification SET DEFAULT 'KEINE'",
 ];
 
 export async function runMigrations(connectionString: string): Promise<void> {

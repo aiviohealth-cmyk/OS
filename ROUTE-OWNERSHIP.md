@@ -227,6 +227,14 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 
 **Schema:** `packages/db/src/schema/tenant_config.ts` (agentsEnabled column)
 
+### Qualifikationskatalog (GRAAAAAA-14991)
+
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /api/v1/qualifikationskatalog` | `apps/api/src/modules/stammdaten/routes/qualifikationskatalog.ts`, `apps/api/src/modules/stammdaten/services/qualifikationskatalog.ts` | Authenticated |
+
+**Schema:** `packages/db/src/schema/qualifikationskatalog.ts`
+
 ### Staff / Mitarbeitenden-API (GRAAAAAA-14421)
 
 | API-Route | Owned Module / Files | RBAC |

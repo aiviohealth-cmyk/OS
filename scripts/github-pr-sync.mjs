@@ -130,6 +130,8 @@ async function tryPostComment(issueId, body) {
       console.log(`  ⚠ Skipped (403 — permission denied for this issue)`);
     } else if (e.message.includes("409")) {
       console.log(`  ⚠ Skipped (409 — issue checked out by another run, will retry next sync)`);
+    } else if (e.message.includes("422")) {
+      console.log(`  ⚠ Skipped (422 — constraint violation on comment post, will retry next sync)`);
     } else {
       throw e;
     }
@@ -144,6 +146,12 @@ async function tryUpdateIssue(issueId, fields) {
       console.log(`  ⚠ Skipped (403 — permission denied for this issue)`);
     } else if (e.message.includes("409")) {
       console.log(`  ⚠ Skipped (409 — issue checked out by another run, will retry next sync)`);
+    } else if (e.message.includes("422")) {
+      // 422: Unprocessable — interaction/fallback constraint.
+      // Never retry a 422 for status/assignee transitions — server-side
+      // fallback may corrupt the issue (set done + reassign to board user).
+      // See GRAAAAAA-15001.
+      console.log(`  ⚠ Skipped (422 — constraint violation on this issue). Status/assignee not modified.`);
     } else {
       throw e;
     }
