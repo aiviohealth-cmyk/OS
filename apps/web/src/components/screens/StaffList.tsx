@@ -557,24 +557,20 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
 
   const groupedUsers = useMemo(() => {
     const filtered = searchQuery.trim()
-      ? displayUsers.filter(
-          (u) => {
-            const q = searchQuery.toLowerCase();
-            const shortcode = u.primaryQualificationShortcode ?? "";
-            const langform = shortcode ? PILL_COLORS[shortcode]?.langform ?? "" : "";
-            return (
-              u.firstName.toLowerCase().includes(q) ||
-              u.lastName.toLowerCase().includes(q) ||
-              u.email.toLowerCase().includes(q) ||
-              (u.primaryQualification ?? "").toLowerCase().includes(q) ||
-              shortcode.toLowerCase().includes(q) ||
-              langform.toLowerCase().includes(q) ||
-              (u.qualifications ?? []).some((qual: string) =>
-                qual.toLowerCase().includes(q)
-              )
-            );
-          }
-        )
+      ? displayUsers.filter((u) => {
+          const q = searchQuery.toLowerCase();
+          const shortcode = u.primaryQualificationShortcode ?? "";
+          const langform = shortcode ? (PILL_COLORS[shortcode]?.langform ?? "") : "";
+          return (
+            u.firstName.toLowerCase().includes(q) ||
+            u.lastName.toLowerCase().includes(q) ||
+            u.email.toLowerCase().includes(q) ||
+            (u.primaryQualification ?? "").toLowerCase().includes(q) ||
+            shortcode.toLowerCase().includes(q) ||
+            langform.toLowerCase().includes(q) ||
+            (u.qualifications ?? []).some((qual: string) => qual.toLowerCase().includes(q))
+          );
+        })
       : displayUsers;
 
     const groups: Record<RoleGroup, User[]> = {
