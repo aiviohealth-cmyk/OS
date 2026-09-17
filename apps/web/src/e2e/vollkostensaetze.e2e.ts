@@ -88,6 +88,8 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     const serverErrors = errors.filter((e) => e.includes("500"));
     expect(serverErrors).toHaveLength(0);
 
+    await expect(page.locator("text=28,50 €/h").first()).toBeVisible({ timeout: 8000 });
+
     await page.reload();
     await page.waitForURL("**/mein-pflegedienst**");
     await page.waitForTimeout(2000);

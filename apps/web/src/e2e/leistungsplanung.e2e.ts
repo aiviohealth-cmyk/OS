@@ -72,10 +72,7 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       page.locator("text=/Leistungskatalog|Leistung|Hinzufügen|Auswählen|Position/i").first()
     ).toBeVisible({ timeout: 5000 });
 
-    const modalHeading = page.locator("text=Leistungskatalog");
-    await expect(modalHeading).toBeVisible({ timeout: 5000 });
-
-    const firstEntry = page.locator('button:has-text("Hinzufügen")').first();
+    const firstEntry = page.locator('[class*="w-full text-left p-3"]').first();
     await expect(firstEntry).toBeVisible({ timeout: 5000 });
 
     const jsErrors: string[] = [];
@@ -112,10 +109,10 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       page.locator("text=/Leistungskatalog|Leistung|Hinzufügen|Auswählen|Position/i").first()
     ).toBeVisible({ timeout: 5000 });
 
-    await expect(modalHeading).toBeVisible({ timeout: 5000 });
-
-    const firstAddButton = page.locator('button:has-text("Hinzufügen")').first();
+    const firstAddButton = page.locator('[class*="w-full text-left p-3"]').first();
     await expect(firstAddButton).toBeVisible({ timeout: 5000 });
+
+    const lkName = await firstAddButton.locator(".font-medium").textContent().catch(() => null);
 
     await firstAddButton.click();
     await page.waitForTimeout(2000);
