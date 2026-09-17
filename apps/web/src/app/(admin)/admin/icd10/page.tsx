@@ -180,7 +180,10 @@ export default function Icd10Page() {
                   {searchDebounce && (
                     <button
                       type="button"
-                      onClick={() => { setSearchQuery(""); setSearchDebounce(""); }}
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchDebounce("");
+                      }}
                       className="ml-2 underline text-brand-ink hover:text-brand-slate"
                     >
                       Zurücksetzen
@@ -296,11 +299,19 @@ export default function Icd10Page() {
         cancelLabel="Abbrechen"
         isSaving={isSaving}
       >
-        <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2">
             {!selectedEntry && (
               <div className="col-span-1 sm:col-span-2">
-                <label htmlFor="icd10-code" className="block text-sm font-medium text-brand-ink mb-1">
+                <label
+                  htmlFor="icd10-code"
+                  className="block text-sm font-medium text-brand-ink mb-1"
+                >
                   Code *
                 </label>
                 <input
@@ -361,7 +372,10 @@ export default function Icd10Page() {
               />
             </div>
             <div>
-              <label htmlFor="icd10-status" className="block text-sm font-medium text-brand-ink mb-1">
+              <label
+                htmlFor="icd10-status"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
                 Status
               </label>
               <select

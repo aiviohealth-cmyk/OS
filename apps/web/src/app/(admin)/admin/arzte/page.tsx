@@ -214,7 +214,10 @@ export default function ArzteDirectoryPage() {
                   {searchDebounce && (
                     <button
                       type="button"
-                      onClick={() => { setSearchQuery(""); setSearchDebounce(""); }}
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchDebounce("");
+                      }}
                       className="ml-2 underline text-brand-ink hover:text-brand-slate"
                     >
                       Zurücksetzen
@@ -233,10 +236,7 @@ export default function ArzteDirectoryPage() {
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.praxisname || "-"}</td>
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.stadt}</td>
                   <td className="px-4 py-3">
-                    <StatusPill
-                      status={entry.aktiv ? "active" : "inactive"}
-                      size="sm"
-                    />
+                    <StatusPill status={entry.aktiv ? "active" : "inactive"} size="sm" />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
@@ -332,7 +332,12 @@ export default function ArzteDirectoryPage() {
         cancelLabel="Abbrechen"
         isSaving={isSaving}
       >
-        <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2">
             <div>
               <label htmlFor="lanr" className="block text-sm font-medium text-brand-ink mb-1">

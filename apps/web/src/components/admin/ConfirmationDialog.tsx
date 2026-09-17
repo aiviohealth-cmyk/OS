@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -51,11 +52,7 @@ export function ConfirmationDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={isSaving ? undefined : onCancel}
-        aria-hidden="true"
-      />
+      <BackdropOverlay onClick={isSaving ? undefined : onCancel} />
 
       <dialog
         ref={dialogRef}
@@ -65,10 +62,7 @@ export function ConfirmationDialog({
         className="relative z-50 w-full max-w-md bg-white rounded-lg shadow-lg border border-brand-mist mx-4 p-0"
       >
         <div className="p-6">
-          <h3
-            id="dialog-title"
-            className="text-lg font-semibold text-brand-ink mb-2"
-          >
+          <h3 id="dialog-title" className="text-lg font-semibold text-brand-ink mb-2">
             {title}
           </h3>
 

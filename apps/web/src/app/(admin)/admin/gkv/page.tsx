@@ -189,7 +189,10 @@ export default function GkvDirectoryPage() {
                   {searchDebounce && (
                     <button
                       type="button"
-                      onClick={() => { setSearchQuery(""); setSearchDebounce(""); }}
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchDebounce("");
+                      }}
                       className="ml-2 underline text-brand-ink hover:text-brand-slate"
                     >
                       Zurücksetzen
@@ -205,10 +208,7 @@ export default function GkvDirectoryPage() {
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.typ}</td>
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.stadt}</td>
                   <td className="px-4 py-3">
-                    <StatusPill
-                      status={entry.aktiv ? "active" : "inactive"}
-                      size="sm"
-                    />
+                    <StatusPill status={entry.aktiv ? "active" : "inactive"} size="sm" />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
@@ -304,7 +304,12 @@ export default function GkvDirectoryPage() {
         cancelLabel="Abbrechen"
         isSaving={isSaving}
       >
-        <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2 mt-4">
             <div>
               <label
@@ -353,7 +358,10 @@ export default function GkvDirectoryPage() {
               />
             </div>
             <div>
-              <label htmlFor="gkv-kurzname" className="block text-sm font-medium text-brand-ink mb-1">
+              <label
+                htmlFor="gkv-kurzname"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
                 Kurzname
               </label>
               <input
@@ -382,7 +390,10 @@ export default function GkvDirectoryPage() {
               </label>
             </div>
             <div className="col-span-1 sm:col-span-2">
-              <label htmlFor="gkv-strasse" className="block text-sm font-medium text-brand-ink mb-1">
+              <label
+                htmlFor="gkv-strasse"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
                 Straße
               </label>
               <input
