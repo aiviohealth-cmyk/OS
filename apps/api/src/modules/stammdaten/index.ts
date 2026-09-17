@@ -25,6 +25,7 @@ import { registerPatientDocumentsRoutes } from "./routes/patient-documents.js";
 import { registerPatientKostentraegerRoutes } from "./routes/patient-kostentraeger.js";
 import { registerPatientContactRoutes } from "./routes/patient_contacts.js";
 import { registerPatientRoutes } from "./routes/patients.js";
+import { registerQualifikationskatalogRoutes } from "./routes/qualifikationskatalog.js";
 import { registerPflegegradVerlaufRoutes } from "./routes/pflegegrad_verlauf.js";
 import { registerSkinAssessmentsRoutes } from "./routes/skin-assessments.js";
 import { registerStaffQualificationsRoutes } from "./routes/staff-qualifications.js";
@@ -68,6 +69,7 @@ export async function registerStammdatenModule(fastify: FastifyInstance) {
   registerPatientAssessmentsRoutes(fastify);
   registerSkinAssessmentsRoutes(fastify);
   registerBtmRoutes(fastify);
+  registerQualifikationskatalogRoutes(fastify);
 }
 
 export default registerStammdatenModule;

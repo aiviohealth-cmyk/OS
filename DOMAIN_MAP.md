@@ -4,7 +4,7 @@
 > Bevor ein Agent eine neue Entität, einen neuen Endpunkt oder ein neues Datenbankschema implementiert,
 > MUSS er dieses Dokument konsultieren. Siehe [Agent-Discovery-Protokoll](#agent-discovery-protokoll).
 >
-> **Letzte Aktualisierung:** 2026-05-12
+> **Letzte Aktualisierung:** 2026-09-16
 > **Owner:** CTO
 
 ---
@@ -336,6 +336,7 @@ Alle Endpunkte unter `/api/v1/`. Basis-URL: Backend-Port 3001.
 | GET/POST         | `/consent-gates`     | DSGVO-Einwilligungen  |
 | GET              | `/gkv-directory`     | GKV-Verzeichnis       |
 | GET              | `/address`           | Adresssuche           |
+| GET              | `/qualifikationskatalog` | Qualifikations-Pill-Katalog (bundeslandabhängig) |
 
 ### tours
 
@@ -401,6 +402,7 @@ Diese Entitäten haben **kein** `tenant_id` — sie sind global oder Bundesland-
 | `leistungskomplexe`       | LK-Katalog (SGB XI/V, je Bundesland) | Alle Mandanten lesend |
 | `leistungskomplex_preise` | Preisvarianten je Kostenträger       | Alle Mandanten lesend |
 | `gkvDirectory`            | GKV-Verzeichnis (IK-Nummern)         | Alle Mandanten lesend |
+| `qualifikationskatalog`   | Qualifikations-Pill-Katalog (bundeslandabhängig, Handoff 7.5) | Alle Mandanten lesend |
 
 **Konsequenz:** Diese Entitäten nie mit `tenant_id` anlegen oder duplizieren. Neue Bundesland-Kataloge werden als neue Einträge in `leistungskomplexe` angelegt, nicht als separate Tabellen.
 

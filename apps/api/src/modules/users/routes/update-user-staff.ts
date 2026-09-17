@@ -5,17 +5,8 @@ import { z } from "zod";
 const UpdateUserStaffSchema = z.object({
   handzeichen: z.string().max(3).nullable().optional(),
   qualifications: z.array(z.string()).optional(),
-  // Existing fields
-  primaryQualification: z
-    .enum([
-      "pflegefachkraft",
-      "pflegehilfskraft",
-      "pflegeassistent",
-      "auszubildende",
-      "honorarkraft",
-      "sonstige",
-    ])
-    .optional(),
+  // Primary qualification (SGB XI LK-Abrechnung) — catalog code or legacy enum value
+  primaryQualification: z.string().optional(),
   driverLicenseClass: z.enum(["none", "b", "be", "c1", "c1e"]).optional(),
   homeLatitude: z.number().nullable().optional(),
   homeLongitude: z.number().nullable().optional(),
