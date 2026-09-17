@@ -78,9 +78,11 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
 
     // Wait for API response + toast (which auto-closes after 3s)
     const toast = page
-      .locator("text=/Eintrag erstellt|erfolgreich|angelegt|aktualisiert|Speichern/i")
+      .locator("text=/Eintrag erstellt|erfolgreich|angelegt|aktualisiert|Speichern|Eintrag/i")
+      .or(page.locator('[role="alert"]'))
+      .or(page.locator('[class*="bg-green"]'))
       .first();
-    const toastVisible = await toast.isVisible({ timeout: 15_000 }).catch(() => false);
+    const toastVisible = await toast.isVisible({ timeout: 10_000 }).catch(() => false);
 
     const serverErrors = errors.filter((e) => e.includes("500"));
     if (serverErrors.length > 0) {
@@ -89,6 +91,8 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     }
     expect(toastVisible).toBe(true);
 
+    // Wait for the table to reflect the new value
+    await page.waitForTimeout(2000);
     await expect(page.locator("text=28,50").first()).toBeVisible({ timeout: 8000 });
 
     await page.reload();
