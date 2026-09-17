@@ -15,7 +15,9 @@ function filterAllowedJsErrors(errors: string[]): string[] {
 }
 
 async function clickQualifikationTab(page: import("@playwright/test").Page) {
-  const qualifikationsTab = page.locator('button[role="tab"]:has-text("Qualifikationskatalog"), button:has-text("Qualifikationskatalog")');
+  const loc =
+    'button[role="tab"]:has-text("Qualifikationskatalog"), button:has-text("Qualifikationskatalog")';
+  const qualifikationsTab = page.locator(loc);
   await expect(qualifikationsTab).toBeVisible({ timeout: 15_000 });
   await qualifikationsTab.click();
   await page.waitForTimeout(1500);
@@ -38,7 +40,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     }
     await addButton.click();
 
-    await expect(page.locator("text=/Neuer Eintrag|Eintrag erstellen|Vollkostensatz/i")).toBeVisible({ timeout: 5000 });
+    await expect(
+      page.locator("text=/Neuer Eintrag|Eintrag erstellen|Vollkostensatz/i")
+    ).toBeVisible({ timeout: 5000 });
 
     // Try #qualificationId or any select/combobox
     const qualificationSelect = page.locator("#qualificationId, select, [role='combobox']").first();
@@ -53,7 +57,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
       }
     }
 
-    const rateInput = page.locator("#rateEurPerHour, input[type='number'], input[step='0.01']").first();
+    const rateInput = page
+      .locator("#rateEurPerHour, input[type='number'], input[step='0.01']")
+      .first();
     if (await rateInput.isVisible().catch(() => false)) {
       await rateInput.fill("28.50");
     }
@@ -78,7 +84,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     const successIndicator = page
       .locator("text=/Eintrag erstellt|erfolgreich|angelegt|aktualisiert/i")
       .or(page.locator('[class*="bg-green"], [class*="success"], [class*="toast"]'));
-    await expect(successIndicator.or(page.locator("text=28,50").first())).toBeVisible({ timeout: 5000 });
+    await expect(successIndicator.or(page.locator("text=28,50").first())).toBeVisible({
+      timeout: 5000,
+    });
 
     await page.reload();
     await page.waitForURL("**/mein-pflegedienst**");
@@ -98,9 +106,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     }
     await bearbeitenButton.click();
 
-    await expect(
-      page.locator("text=/Eintrag bearbeiten|Bearbeiten|Vollkostensatz/i")
-    ).toBeVisible({ timeout: 5000 });
+    await expect(page.locator("text=/Eintrag bearbeiten|Bearbeiten|Vollkostensatz/i")).toBeVisible({
+      timeout: 5000,
+    });
 
     const rateInput = page.locator("#rateEurPerHour, input[type='number']").first();
     if (await rateInput.isVisible().catch(() => false)) {
@@ -113,7 +121,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     await page.waitForTimeout(2000);
 
     await expect(
-      page.locator("text=/Eintrag aktualisiert|erfolgreich|gespeichert/i").or(page.locator('[class*="bg-green"]'))
+      page
+        .locator("text=/Eintrag aktualisiert|erfolgreich|gespeichert/i")
+        .or(page.locator('[class*="bg-green"]'))
     ).toBeVisible({ timeout: 5000 });
 
     await page.reload();
@@ -124,9 +134,7 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     await expect(page.locator("text=32,00").first()).toBeVisible({ timeout: 8000 });
   });
 
-  test("gueltigBis-Persistenz: Tabelle zeigt Datum oder Platzhalter", async ({
-    page,
-  }) => {
+  test("gueltigBis-Persistenz: Tabelle zeigt Datum oder Platzhalter", async ({ page }) => {
     await clickQualifikationTab(page);
 
     const errors: string[] = [];
@@ -137,8 +145,14 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     const dashCells = page.locator("text=—");
     const anyRow = page.locator("tr, [role='row'], [class*='row']").first();
 
-    const hasDate = await dateCells.first().isVisible({ timeout: 5000 }).catch(() => false);
-    const hasDash = await dashCells.first().isVisible({ timeout: 3000 }).catch(() => false);
+    const hasDate = await dateCells
+      .first()
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    const hasDash = await dashCells
+      .first()
+      .isVisible({ timeout: 3000 })
+      .catch(() => false);
     const hasRow = await anyRow.isVisible({ timeout: 3000 }).catch(() => false);
 
     if (!hasDate && !hasDash && !hasRow) {
@@ -152,7 +166,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     expect(filterAllowedJsErrors(errors)).toHaveLength(0);
   });
 
-  test("Sollte keine kritischen JS-Fehler auf der Vollkostensätze-Seite werfen", async ({ page }) => {
+  test("Sollte keine kritischen JS-Fehler auf der Vollkostensätze-Seite werfen", async ({
+    page,
+  }) => {
     const jsErrors: string[] = [];
     page.on("pageerror", (err) => jsErrors.push(err.message));
     page.on("console", (msg) => {
@@ -177,8 +193,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     await clickQualifikationTab(page);
 
     const startTime = Date.now();
-    const content = page
-      .locator("text=/Verwaltung der mandantenspezifischen|Keine Einträge|Qualifikationskatalog/i");
+    const content = page.locator(
+      "text=/Verwaltung der mandantenspezifischen|Keine Einträge|Qualifikationskatalog/i"
+    );
     await expect(content).toBeVisible({ timeout: 8000 });
     const loadTime = Date.now() - startTime;
     expect(loadTime).toBeLessThan(3000);

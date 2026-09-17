@@ -41,7 +41,9 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
     expect(kpiVisible).toBe(true);
   });
 
-  test("Sollte Abrechnungs-Inhalt anzeigen (Seite lädt mit Daten oder EmptyState)", async ({ page }) => {
+  test("Sollte Abrechnungs-Inhalt anzeigen (Seite lädt mit Daten oder EmptyState)", async ({
+    page,
+  }) => {
     await page.waitForTimeout(3000);
     await expect(page.locator("text=Abrechnung").first()).toBeVisible({ timeout: 15_000 });
 
@@ -50,7 +52,9 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
       "text=/Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember/"
     );
     const kpiCards = page.locator("text=Offene Forderungen");
-    const anyTable = page.locator("table, [role='grid'], [class*='table'], [class*='list']").first();
+    const anyTable = page
+      .locator("table, [role='grid'], [class*='table'], [class*='list']")
+      .first();
     const anyButton = page.locator("button").first();
     const hasTable = await anyTable.isVisible().catch(() => false);
     const hasButton = await anyButton.isVisible().catch(() => false);

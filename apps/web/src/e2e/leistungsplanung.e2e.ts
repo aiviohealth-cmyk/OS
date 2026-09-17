@@ -90,9 +90,10 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       (e) => e.includes("500") || e.includes("positionen") || e.includes("Internal")
     );
     expect(posErrors).toHaveLength(0);
-    await expect(
-      page.locator("text=/Leistung hinzugefügt|erfolgreich|angelegt/i").or(page.locator('[class*="bg-green"]'))
-    ).toBeVisible({ timeout: 5000 });
+    const successLoc = page
+      .locator("text=/Leistung hinzugefügt|erfolgreich|angelegt/i")
+      .or(page.locator('[class*="bg-green"]'));
+    await expect(successLoc).toBeVisible({ timeout: 5000 });
   });
 
   test("Reg-2: Position erscheint im UI-Rendering nach Anlage (positionen vs leistungen)", async ({
@@ -115,9 +116,10 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       await hinzufuegenButton.click();
       await page.waitForTimeout(2000);
 
-      await expect(
-        page.locator("text=/Leistung hinzugefügt|erfolgreich|angelegt/i").or(page.locator('[class*="bg-green"]'))
-      ).toBeVisible({ timeout: 5000 });
+      const successLoc = page
+        .locator("text=/Leistung hinzugefügt|erfolgreich|angelegt/i")
+        .or(page.locator('[class*="bg-green"]'));
+      await expect(successLoc).toBeVisible({ timeout: 5000 });
     } else {
       test.skip(true, "No Leistung add button — skip rendering verification");
     }
@@ -153,15 +155,12 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
 
       const kv500Errors = responses.filter((s) => s >= 500);
       expect(kv500Errors).toHaveLength(0);
-      const success = page
-        .locator("text=/Kostenvoranschlag erstellt|KV erstellt|erfolgreich/i");
+      const success = page.locator("text=/Kostenvoranschlag erstellt|KV erstellt|erfolgreich/i");
       await expect(success).toBeVisible({ timeout: 5000 });
     }
   });
 
-  test("Reg-4: Tageszeiten-Blöcke (Morgen/Mittag/Abend/Nacht) sichtbar", async ({
-    page,
-  }) => {
+  test("Reg-4: Tageszeiten-Blöcke (Morgen/Mittag/Abend/Nacht) sichtbar", async ({ page }) => {
     await clickFirstClient(page);
     await navigateToLpTab(page);
 
@@ -191,8 +190,9 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
 
     const startTime = Date.now();
 
-    const lpContent = page
-      .locator("text=/Kostenvoranschlag|Keine Einsätze|Lade|Leistungsplanung/i");
+    const lpContent = page.locator(
+      "text=/Kostenvoranschlag|Keine Einsätze|Lade|Leistungsplanung/i"
+    );
     await expect(lpContent).toBeVisible({ timeout: 8000 });
     const loadTime = Date.now() - startTime;
     expect(loadTime).toBeLessThan(3000);
