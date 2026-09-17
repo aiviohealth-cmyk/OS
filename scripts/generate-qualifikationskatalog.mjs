@@ -10,9 +10,10 @@
  * Enforced by CI: scripts/check-qualifikationskatalog.mjs (GRAAAAAA-15279)
  */
 
-import { writeFileSync } from "fs";
-import { join } from "path";
-import { fileURLToPath } from "url";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
 import {
   QUALIFIKATIONSKATALOG_NRW,
   SHORT_DISPLAY_CODES,
@@ -22,10 +23,7 @@ import {
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = join(__dirname, "..");
-const TARGET_FILE = join(
-  ROOT,
-  "apps/web/src/lib/api/generated-qualifikationskatalog.ts"
-);
+const TARGET_FILE = join(ROOT, "apps/web/src/lib/api/generated-qualifikationskatalog.ts");
 
 const codes = QUALIFIKATIONSKATALOG_NRW.map((e) => e.code);
 
@@ -74,4 +72,10 @@ export const LEGACY_TO_CATALOG_CODE: Record<string, CatalogQualificationCode> = 
 `;
 
 writeFileSync(TARGET_FILE, fileContent, "utf8");
+try {
+  execSync(`npx @biomejs/biome@1.9.4 format --write "${TARGET_FILE}"`, {
+    stdio: "ignore",
+    cwd: ROOT,
+  });
+} catch {}
 console.log(`✅ Generated ${TARGET_FILE} (${codes.length} catalog codes)`);

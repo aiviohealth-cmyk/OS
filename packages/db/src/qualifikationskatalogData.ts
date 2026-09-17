@@ -26,9 +26,9 @@ export interface CanonicalQualifikationskatalogEntry {
   readonly code: string;
   readonly langform: string;
   readonly pillColorFamily: PillColorFamily;
-  readonly pillTextColor?: string;
-  readonly pillBgColor?: string;
-  readonly pillBgTint?: string;
+  readonly pillTextColor: string;
+  readonly pillBgColor: string;
+  readonly pillBgTint: string;
   readonly sortOrder: string;
 }
 
@@ -145,6 +145,9 @@ export const QUALIFIKATIONSKATALOG_NRW = [
     code: "KEINE",
     langform: "Keine Angabe",
     pillColorFamily: "neutral",
+    pillTextColor: "#6B7280",
+    pillBgColor: "#374151",
+    pillBgTint: "rgba(107,114,128,.13)",
     sortOrder: "99",
   },
 ] as const;
@@ -205,8 +208,9 @@ export function resolveToCatalogCode(
   if (!trimmed) return null;
 
   // 1. Check legacy mapping first (e.g. pflegefachkraft -> PFK, pflegehilfskraft -> PH LG1)
-  if (Object.hasOwn(LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE, trimmed)) {
-    return LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE[trimmed];
+  const legacyMapped = LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE[trimmed];
+  if (legacyMapped) {
+    return legacyMapped;
   }
 
   // 2. Check if already a valid catalog code
@@ -236,9 +240,9 @@ export const CATALOG_PILL_COLORS: Record<string, PillColorConfig> =
   QUALIFIKATIONSKATALOG_NRW.reduce(
     (acc, entry) => {
       acc[entry.code] = {
-        textColor: entry.pillTextColor ?? "#6B7280",
-        textColorDark: entry.pillBgColor ?? "#374151",
-        bgTint: entry.pillBgTint ?? "rgba(107,114,128,.13)",
+        textColor: entry.pillTextColor,
+        textColorDark: entry.pillBgColor,
+        bgTint: entry.pillBgTint,
         langform: entry.langform,
       };
       return acc;

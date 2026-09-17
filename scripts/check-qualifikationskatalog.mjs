@@ -12,9 +12,9 @@
  * Runs in CI (lint-and-typecheck) and pre-commit — no DB or network required.
  */
 
-import { readFileSync, readdirSync, statSync } from "fs";
-import { join, relative } from "path";
-import { fileURLToPath } from "url";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   QUALIFIKATIONSKATALOG_NRW,
   VALID_CATALOG_CODES,
@@ -64,43 +64,59 @@ for (const entry of QUALIFIKATIONSKATALOG_NRW) {
 
   // If pill colors exist, validate format
   if (entry.pillTextColor && !/^#[0-9A-Fa-f]{6}$/.test(entry.pillTextColor)) {
-    fail(`Entry '${entry.code}' has invalid pillTextColor '${entry.pillTextColor}' (must be #RRGGBB)`);
+    fail(
+      `Entry '${entry.code}' has invalid pillTextColor '${entry.pillTextColor}' (must be #RRGGBB)`
+    );
   }
   if (entry.pillBgColor && !/^#[0-9A-Fa-f]{6}$/.test(entry.pillBgColor)) {
     fail(`Entry '${entry.code}' has invalid pillBgColor '${entry.pillBgColor}' (must be #RRGGBB)`);
   }
   if (entry.pillBgTint && !entry.pillBgTint.startsWith("rgba(")) {
-    fail(`Entry '${entry.code}' has invalid pillBgTint '${entry.pillBgTint}' (must start with rgba)`);
+    fail(
+      `Entry '${entry.code}' has invalid pillBgTint '${entry.pillBgTint}' (must start with rgba)`
+    );
   }
 }
 
 // Ensure "PH" is NEVER present as a code (must be "PH LG1" or "PH LG2")
 if (seenCodes.has("PH")) {
-  fail("CRITICAL: 'PH' detected in QUALIFIKATIONSKATALOG_NRW. The catalog must only use 'PH LG1' and 'PH LG2'.");
+  fail(
+    "CRITICAL: 'PH' detected in QUALIFIKATIONSKATALOG_NRW. The catalog must only use 'PH LG1' and 'PH LG2'."
+  );
 }
 if (!seenCodes.has("PH LG1") || !seenCodes.has("PH LG2")) {
   fail("CRITICAL: 'PH LG1' and 'PH LG2' must both be present in QUALIFIKATIONSKATALOG_NRW.");
 }
 
-console.log(`✓ Canonical catalog has ${QUALIFIKATIONSKATALOG_NRW.length} valid entries without bare 'PH'.`);
+console.log(
+  `✓ Canonical catalog has ${QUALIFIKATIONSKATALOG_NRW.length} valid entries without bare 'PH'.`
+);
 
 // ─── 2. Legacy Mapping Sanity Check ──────────────────────────────────────────
 console.log("\n[2/5] Validating legacy primary qualification mapping...");
 
 if (LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE["pflegehilfskraft"] === "PH") {
-  fail("CRITICAL: LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE maps 'pflegehilfskraft' to 'PH'. It must map to 'PH LG1'.");
+  fail(
+    "CRITICAL: LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE maps 'pflegehilfskraft' to 'PH'. It must map to 'PH LG1'."
+  );
 }
 if (LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE["pflegehilfskraft"] !== "PH LG1") {
-  fail(`'pflegehilfskraft' must map to 'PH LG1', got '${LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE["pflegehilfskraft"]}'`);
+  fail(
+    `'pflegehilfskraft' must map to 'PH LG1', got '${LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE["pflegehilfskraft"]}'`
+  );
 }
 
 for (const [legacyKey, targetCode] of Object.entries(LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE)) {
   if (!seenCodes.has(targetCode)) {
-    fail(`Legacy key '${legacyKey}' maps to target code '${targetCode}' which does NOT exist in catalog!`);
+    fail(
+      `Legacy key '${legacyKey}' maps to target code '${targetCode}' which does NOT exist in catalog!`
+    );
   }
 }
 
-console.log("✓ Legacy primary qualification mapping maps all keys to valid catalog codes (pflegehilfskraft -> PH LG1).");
+console.log(
+  "✓ Legacy primary qualification mapping maps all keys to valid catalog codes (pflegehilfskraft -> PH LG1)."
+);
 
 // ─── 3. Generated Frontend File Synchronization Check ────────────────────────
 console.log("\n[3/5] Validating generated frontend catalog synchronization...");
@@ -110,14 +126,18 @@ let feContent = "";
 try {
   feContent = readFileSync(GENERATED_FE_FILE, "utf8");
 } catch {
-  fail(`Missing generated file: ${GENERATED_FE_FILE}. Run: node --experimental-strip-types scripts/generate-qualifikationskatalog.mjs`);
+  fail(
+    `Missing generated file: ${GENERATED_FE_FILE}. Run: node --experimental-strip-types scripts/generate-qualifikationskatalog.mjs`
+  );
 }
 
 if (feContent) {
   // Check that every catalog code appears in the generated file
   for (const code of VALID_CATALOG_CODES) {
     if (!feContent.includes(`"${code}"`)) {
-      fail(`Generated FE file is missing catalog code: "${code}". Run: node --experimental-strip-types scripts/generate-qualifikationskatalog.mjs`);
+      fail(
+        `Generated FE file is missing catalog code: "${code}". Run: node --experimental-strip-types scripts/generate-qualifikationskatalog.mjs`
+      );
     }
   }
 
@@ -143,8 +163,10 @@ const seedContent = readFileSync(SEED_DEMO_FILE, "utf8");
 if (!seedContent.includes("qualifikationskatalogData")) {
   fail("packages/db/src/seed-demo.ts does not import from qualifikationskatalogData.ts!");
 }
-if (seedContent.includes('const QUALIFIKATIONSKATALOG_NRW = [')) {
-  fail("packages/db/src/seed-demo.ts defines a local QUALIFIKATIONSKATALOG_NRW array instead of importing from SSoT!");
+if (seedContent.includes("const QUALIFIKATIONSKATALOG_NRW = [")) {
+  fail(
+    "packages/db/src/seed-demo.ts defines a local QUALIFIKATIONSKATALOG_NRW array instead of importing from SSoT!"
+  );
 }
 
 console.log("✓ DB seed-demo.ts consumes canonical SSoT directly.");
@@ -203,15 +225,21 @@ for (const file of filesToScan) {
   const content = readFileSync(file, "utf8");
 
   if (FORBIDDEN_PFLEGEHILFSKRAFT_PH.test(content)) {
-    fail(`Anti-pattern found in ${relPath}: 'pflegehilfskraft: "PH"' detected! Must map to "PH LG1".`);
+    fail(
+      `Anti-pattern found in ${relPath}: 'pflegehilfskraft: "PH"' detected! Must map to "PH LG1".`
+    );
   }
 
   if (FORBIDDEN_CODE_IS_PH.test(content)) {
-    fail(`Anti-pattern found in ${relPath}: Comparison '=== "PH"' detected! Catalog has no "PH" code.`);
+    fail(
+      `Anti-pattern found in ${relPath}: Comparison '=== "PH"' detected! Catalog has no "PH" code.`
+    );
   }
 
   if (FORBIDDEN_LEGACY_TO_CODE_PH.test(content)) {
-    fail(`Anti-pattern found in ${relPath}: LEGACY_TO_CODE with "PH" detected! Use SSoT resolveToCatalogCode().`);
+    fail(
+      `Anti-pattern found in ${relPath}: LEGACY_TO_CODE with "PH" detected! Use SSoT resolveToCatalogCode().`
+    );
   }
 }
 
