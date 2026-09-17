@@ -51,9 +51,9 @@ export const HANDOFF_PILL_COLORS: Record<
     langform: "Medizinische*r Fachangestellte*r",
   },
   "PH LG1": {
-    textColor: "#4A5468",
-    textColorDark: "#2F3644",
-    bgTint: "rgba(74,84,104,.13)",
+    textColor: "#B45309",
+    textColorDark: "#7A2E0E",
+    bgTint: "rgba(180,83,9,.13)",
     langform: "Pflegehelfer*in",
   },
   "PH LG2": {
