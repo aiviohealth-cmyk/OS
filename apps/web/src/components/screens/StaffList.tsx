@@ -86,8 +86,7 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   PPFK: {
     tintVar: "--q-fachkraft-tint",
     textVar: "--q-fachkraft-text",
-    displayCode: "PFK",
-    fullName: "Examinierte Pflegefachkraft",
+    fullName: "Palliativ Pflegefachkraft",
   },
   PFK: {
     tintVar: "--q-fachkraft-tint",
@@ -99,6 +98,11 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
     textVar: "--q-fachkraft-text",
     fullName: "Pflegehilfskraft",
   },
+  PH: {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Pflegehilfskraft",
+  },
   LG1: {
     tintVar: "--q-hilfskraft-tint",
     textVar: "--q-hilfskraft-text",
@@ -107,8 +111,7 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   "PH LG1": {
     tintVar: "--q-hilfskraft-tint",
     textVar: "--q-hilfskraft-text",
-    displayCode: "LG1",
-    fullName: "Pflegehilfskraft LG 1",
+    fullName: "Pflegehelfer*in (LG1)",
   },
   LG2: {
     tintVar: "--q-hilfskraft-tint",
@@ -118,8 +121,7 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   "PH LG2": {
     tintVar: "--q-hilfskraft-tint",
     textVar: "--q-hilfskraft-text",
-    displayCode: "LG2",
-    fullName: "Pflegehilfskraft LG 2",
+    fullName: "Pflegehelfer*in (LG2)",
   },
   FA: {
     tintVar: "--q-hilfskraft-tint",
@@ -201,8 +203,8 @@ function resolvePillKey(value: string): string | undefined {
 /**
  * Renders qualification shortcode pills for a user.
  * Uses `qualifications` array (from BE catalog) when available.
- * Falls back to primaryQualificationShortcode.
- * Unknown shortcodes (e.g. "SON") are silently omitted.
+ * Falls back to primaryQualificationShortcode.code.
+ * Unknown shortcodes are silently omitted.
  * Defensive: full-name reverse lookup if BE sends Volltext.
  */
 function renderQualPills(user: User): React.ReactNode {
@@ -575,12 +577,11 @@ function StaffTableRow({
 
   return (
     <div
-      className="grid items-center hover:bg-gray-50 transition-colors"
+      className="grid items-center hover:bg-gray-50 transition-colors h-[56px] min-h-[56px] max-h-[56px]"
       style={{
-        gridTemplateColumns: "36px 200px 170px 1fr 150px 140px 36px",
+        gridTemplateColumns: "36px 200px 170px minmax(0, 1fr) 150px 140px 36px",
         gap: 16,
         padding: "0 16px",
-        height: 56,
       }}
     >
       {/* Avatar 36px */}
