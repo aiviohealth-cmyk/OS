@@ -4358,7 +4358,7 @@ function MeinPflegedienstContent({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <div className="w-full max-w-[1184px] ml-0 px-4 sm:px-8 pt-[80px] pb-[96px] space-y-0">
+      <div className="w-full max-w-[1184px] ml-0 px-4 sm:px-8 pt-[80px] pb-[96px]">
         <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50 mb-6">
           Mein Pflegedienst
         </h2>
@@ -4443,7 +4443,7 @@ function MeinPflegedienstContent({
                   variant="secondary"
                   size="sm"
                   onClick={handleSaveBarDiscard}
-                  className="h-9"
+                  className="!min-h-[36px] h-9 !text-sm font-medium px-3.5"
                 >
                   Verwerfen
                 </Button>
@@ -4452,7 +4452,7 @@ function MeinPflegedienstContent({
                   variant="primary"
                   size="sm"
                   onClick={handleSaveBarSave}
-                  className="h-9"
+                  className="!min-h-[36px] h-9 !text-sm font-medium px-3.5"
                   disabled={errorFieldCount > 0}
                 >
                   Speichern
