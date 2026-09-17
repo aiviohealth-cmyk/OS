@@ -213,7 +213,8 @@ function renderQualPills(user: User): React.ReactNode {
     codes.push(...user.qualifications);
   }
   const primaryShort =
-    typeof user.primaryQualificationShortcode === "object" && user.primaryQualificationShortcode !== null
+    typeof user.primaryQualificationShortcode === "object" &&
+    user.primaryQualificationShortcode !== null
       ? (user.primaryQualificationShortcode as { code?: string }).code
       : typeof user.primaryQualificationShortcode === "string"
         ? user.primaryQualificationShortcode
