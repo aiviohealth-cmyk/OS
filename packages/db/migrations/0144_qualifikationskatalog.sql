@@ -1,6 +1,8 @@
 -- Migration 0144: Zentraler Qualifikationskatalog (bundeslandabhängig)
--- GRAAAAAA-14991: Replace primaryQualification-Enum + Shortcode-Hardcode with
+-- GRAAAAAA-14991 / GRAAAAAA-15166: Replace primaryQualification-Enum + Shortcode-Hardcode with
 -- DB-backed shortcode catalog for Pill rendering and EditStaffModal dropdown.
+--
+-- pill_bg_tint ist text (nicht varchar(7)) — rgba-Werte sind länger als 7 Zeichen.
 --
 -- Neue Tabelle qualifikationskatalog (separat vom bestehenden 'qualifications'-Katalog
 -- für Dokumenten-Nachweise). Shared reference data, kein tenant_id.
@@ -22,7 +24,7 @@ CREATE TABLE IF NOT EXISTS qualifikationskatalog (
   pill_color_family pill_color_family,
   pill_text_color varchar(7),
   pill_bg_color varchar(7),
-  pill_bg_tint varchar(7),
+  pill_bg_tint text,
   sort_order text,
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT qualifikationskatalog_bundesland_code_unique UNIQUE (bundesland, code)

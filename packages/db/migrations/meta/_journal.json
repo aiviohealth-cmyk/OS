@@ -981,6 +981,13 @@
       "when": 1814450000000,
       "tag": "0135_agents_enabled",
       "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1814540000000,
+      "tag": "0146_fix_qualifikationskatalog_pill_bg_tint",
+      "breakpoints": true
     }
   ]
 }
