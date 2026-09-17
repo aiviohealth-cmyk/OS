@@ -57,9 +57,9 @@ export const HANDOFF_PILL_COLORS: Record<
     langform: "Pflegehelfer*in",
   },
   "PH LG2": {
-    textColor: "#4A5468",
-    textColorDark: "#2F3644",
-    bgTint: "rgba(74,84,104,.13)",
+    textColor: "#B83A3A",
+    textColorDark: "#7C2727",
+    bgTint: "rgba(184,58,58,.13)",
     langform: "Pflegehelfer*in",
   },
   PA: {
