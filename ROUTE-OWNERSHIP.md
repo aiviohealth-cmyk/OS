@@ -314,6 +314,24 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 
 **Schema:** `packages/db/src/schema/elnw_bundles.ts`
 
+### TI / KIM API (GRAAAAAA-9352 / GRAAAAAA-12295)
+
+| API-Route | Owned Module / Files | RBAC |
+|-----------|---------------------|------|
+| `GET /api/v1/ti/kim/inbox` | `apps/api/src/modules/ti/routes/kim.ts` | Authenticated |
+| `POST /api/v1/ti/kim/send` | `apps/api/src/modules/ti/routes/kim.ts` | Authenticated |
+| `GET /api/v1/ti/kim/sent` | `apps/api/src/modules/ti/routes/kim.ts` | Authenticated |
+
+**Service:** `apps/api/src/modules/ti/services/kim.ts`
+
+**Gateway Adapters:** `apps/api/src/modules/ti/gateway/`:
+- `ti-gateway.interface.ts` — Adapter interface
+- `stub.adapter.ts` — Active default (503 until TI partner configured)
+- `mock.adapter.ts` — PoC/test mock (simulates successful delivery)
+- `smtp-kim.adapter.ts` — Real SMTP-over-TI adapter (active when `KIM_SMTP_HOST` set)
+
+**Schema:** `packages/db/src/schema/kim.ts`
+
 ---
 
 ## H · Versionierung
