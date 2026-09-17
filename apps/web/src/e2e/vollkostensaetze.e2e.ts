@@ -193,9 +193,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     await clickQualifikationTab(page);
 
     const startTime = Date.now();
-    const content = page.locator(
-      "text=/Verwaltung der mandantenspezifischen|Keine Einträge|Qualifikationskatalog/i"
-    );
+    const content = page
+      .locator("text=/Verwaltung der mandantenspezifischen|Keine Einträge|Qualifikationskatalog/i")
+      .first();
     await expect(content).toBeVisible({ timeout: 8000 });
     const loadTime = Date.now() - startTime;
     expect(loadTime).toBeLessThan(3000);
