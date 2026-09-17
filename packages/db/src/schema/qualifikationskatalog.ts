@@ -20,7 +20,7 @@ export const qualifikationskatalog = pgTable("qualifikationskatalog", {
   pillColorFamily: pillColorFamilyEnum("pill_color_family"),
   pillTextColor: varchar("pill_text_color", { length: 7 }),
   pillBgColor: varchar("pill_bg_color", { length: 7 }),
-  pillBgTint: varchar("pill_bg_tint", { length: 7 }),
+  pillBgTint: text("pill_bg_tint"),
   sortOrder: text("sort_order"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
