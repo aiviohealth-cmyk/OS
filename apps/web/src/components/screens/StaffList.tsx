@@ -209,9 +209,14 @@ function renderQualPills(user: User): React.ReactNode {
   const codes: string[] = [];
   if (user.qualifications && user.qualifications.length > 0) {
     codes.push(...user.qualifications);
-  } else if (user.primaryQualificationShortcode?.code) {
-    codes.push(user.primaryQualificationShortcode.code);
   }
+  const primaryShort =
+    typeof user.primaryQualificationShortcode === "object" && user.primaryQualificationShortcode !== null
+      ? (user.primaryQualificationShortcode as { code?: string }).code
+      : typeof user.primaryQualificationShortcode === "string"
+        ? user.primaryQualificationShortcode
+        : user.primaryQualification;
+  if (primaryShort) codes.push(primaryShort);
   const resolvedCodes = codes.map(resolvePillKey).filter((k): k is string => !!k);
   if (resolvedCodes.length === 0) return null;
   return (
@@ -575,12 +580,11 @@ function StaffTableRow({
 
   return (
     <div
-      className="grid items-center hover:bg-gray-50 transition-colors"
+      className="grid items-center hover:bg-gray-50 transition-colors h-[56px] min-h-[56px] max-h-[56px]"
       style={{
-        gridTemplateColumns: "36px 200px 170px 1fr 150px 140px 36px",
+        gridTemplateColumns: "36px 200px 170px minmax(0, 1fr) 150px 140px 36px",
         gap: 16,
         padding: "0 16px",
-        height: 56,
       }}
     >
       {/* Avatar 36px */}
