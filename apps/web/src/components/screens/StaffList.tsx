@@ -444,6 +444,7 @@ function StaffTableRow({
         height: 56,
         minHeight: 56,
         maxHeight: 56,
+        boxSizing: "border-box",
       }}
     >
       {/* Avatar 36px */}
@@ -464,7 +465,10 @@ function StaffTableRow({
       </div>
 
       {/* Name 14/600 Ink — fixed 200px */}
-      <div className="flex items-center" style={{ minWidth: 200, width: 200 }}>
+      <div
+        className="flex items-center"
+        style={{ minWidth: 200, width: 200, maxWidth: 200, boxSizing: "border-box" }}
+      >
         <span
           className="truncate"
           style={{ fontSize: 14, fontWeight: 600, color: "var(--brand-ink)" }}
@@ -474,7 +478,10 @@ function StaffTableRow({
       </div>
 
       {/* Qualifikation — P23, fixed 170px */}
-      <div className="flex items-center" style={{ gap: 6, minWidth: 170, width: 170 }}>
+      <div
+        className="flex items-center"
+        style={{ gap: 6, minWidth: 170, width: 170, maxWidth: 170, boxSizing: "border-box" }}
+      >
         {renderQualPills(user)}
       </div>
 
@@ -698,9 +705,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
                   </h3>
 
                   {/* Card — P20: no header row inside */}
-                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                  <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
                     {/* Desktop grid rows — P19: no thead, P20: CSS Grid rows, Trenner divide-gray-100 */}
-                    <div className="hidden md:block divide-y divide-gray-100">
+                    <div className="hidden md:block min-w-[860px] divide-y divide-gray-100">
                       {items.map((user) => (
                         <StaffTableRow key={user.id} user={user} onEdit={handleEdit} />
                       ))}
