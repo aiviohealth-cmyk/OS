@@ -306,7 +306,6 @@ jobs:
 
       - name: Run E2E business flow tests against staging
         id: e2e-tests
-        continue-on-error: true
         run: pnpm --filter=web exec playwright test src/e2e/leistungsplanung.e2e.ts src/e2e/vollkostensaetze.e2e.ts src/e2e/billing.e2e.ts --project=chromium --reporter=github
         env:
           CI: "true"
