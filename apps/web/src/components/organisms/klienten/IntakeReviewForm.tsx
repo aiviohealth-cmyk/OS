@@ -460,17 +460,16 @@ function dataToApiPayload(d: KlientIntakeDaten) {
     houseNumber: d.hausnummer,
     postalCode: d.plz,
     city: d.ort,
-    verordnung:
-      d.icdDiagnosen || d.verordneteLeistungen
-        ? {
-            icdCodes: d.icdDiagnosen,
-            leistungen: d.verordneteLeistungen,
-            von: d.verordnungVon,
-            bis: d.verordnungBis,
-            arzt: d.arzt,
-            praxis: d.praxis,
-          }
-        : undefined,
+    icdDiagnosen: d.icdDiagnosen,
+    verordnung: d.verordneteLeistungen
+      ? {
+          leistungen: d.verordneteLeistungen,
+          von: d.verordnungVon,
+          bis: d.verordnungBis,
+          arzt: d.arzt,
+          praxis: d.praxis,
+        }
+      : undefined,
     medikamente: d.medikamente,
   };
 }
