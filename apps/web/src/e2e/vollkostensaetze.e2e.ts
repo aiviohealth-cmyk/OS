@@ -76,12 +76,10 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     await expect(erstellenButton).toBeVisible({ timeout: 3000 });
     await erstellenButton.click();
 
-    // Wait for API response + toast (which auto-closes after 3s)
+    // Wait for API response + success toast (which auto-closes after 3s)
     await expect(
       page
-        .locator(
-          "text=/Eintrag erstellt|erfolgreich|angelegt|aktualisiert|Fehler beim Speichern/i"
-        )
+        .locator("text=/Eintrag erstellt|erfolgreich|angelegt|aktualisiert/i")
         .first()
     ).toBeVisible({ timeout: 15_000 });
 

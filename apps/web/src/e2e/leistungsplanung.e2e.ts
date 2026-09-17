@@ -61,7 +61,7 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
 
     await expandAllBlocks(page);
 
-    const addLeistungButton = page.locator('button:has-text("Leistung")').first();
+    const addLeistungButton = page.locator('button:not([role="tab"]):has-text("Leistung")').first();
     if (!(await addLeistungButton.isVisible())) {
       test.skip(true, "No Leistung add button visible");
       return;
@@ -72,7 +72,7 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       page.locator("text=/Leistungskatalog|Leistung|Hinzufügen|Auswählen|Position/i").first()
     ).toBeVisible({ timeout: 5000 });
 
-    const firstEntry = page.locator('[class*="w-full text-left p-3"]').first();
+    const firstEntry = page.locator('button:has-text("Hinzufügen")').first();
     await expect(firstEntry).toBeVisible({ timeout: 5000 });
 
     const jsErrors: string[] = [];
@@ -101,7 +101,7 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
     await navigateToLpTab(page);
     await expandAllBlocks(page);
 
-    const addLeistungButton = page.locator('button:has-text("Leistung")').first();
+    const addLeistungButton = page.locator('button:not([role="tab"]):has-text("Leistung")').first();
     await expect(addLeistungButton).toBeVisible({ timeout: 10000 });
     await addLeistungButton.click();
 
@@ -109,10 +109,8 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       page.locator("text=/Leistungskatalog|Leistung|Hinzufügen|Auswählen|Position/i").first()
     ).toBeVisible({ timeout: 5000 });
 
-    const firstAddButton = page.locator('[class*="w-full text-left p-3"]').first();
+    const firstAddButton = page.locator('button:has-text("Hinzufügen")').first();
     await expect(firstAddButton).toBeVisible({ timeout: 5000 });
-
-    const lkName = await firstAddButton.locator(".font-medium").textContent().catch(() => null);
 
     await firstAddButton.click();
     await page.waitForTimeout(2000);
