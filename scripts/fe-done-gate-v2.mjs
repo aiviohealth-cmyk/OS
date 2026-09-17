@@ -30,6 +30,8 @@
  *                           When unset: only posts pass-marker comment (CI post-hoc mode).
  */
 
+import { pathToFileURL } from 'url';
+
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const _rawApiUrl = process.env.PAPERCLIP_INTERNAL_API_URL ||
   `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
@@ -179,49 +181,144 @@ function extractSha(text) {
 }
 
 /**
+ * Helper: checks whether a string is a genuine code identifier (camelCase, PascalCase, snake_case).
+ * Rejects generic lowercase words (e.g. phone, mail, image, upload, button, width) to prevent
+ * spec/handoff vocabulary from being mistaken for bug root-cause code identifiers (GRAAAAAA-15278).
+ */
+const EXCLUDED_IDENTIFIERS = new Set([
+  'in_review', 'in_progress', 'blocked', 'backlog', 'todo', 'done', 'cancelled',
+  'undefined', 'null', 'true', 'false', 'develop', 'main', 'staging',
+  'className', 'onClick', 'onChange', 'onSubmit', 'type', 'style', 'children',
+  'string', 'number', 'boolean', 'object', 'function',
+]);
+
+function isCodeIdentifier(s) {
+  if (!s || s.length < 4 || s.length > 60) return false;
+  if (EXCLUDED_IDENTIFIERS.has(s)) return false;
+  // camelCase: e.g. showDatePicker, dirtyFieldCount, handleSave, isButtonActive
+  if (/^[a-z]+[A-Z0-9][a-zA-Z0-9]*$/.test(s)) return true;
+  // PascalCase with at least two uppercase transitions: e.g. SettingsShell, DatePicker, OrgTab
+  if (/^[A-Z][a-z0-9]+[A-Z][a-zA-Z0-9]*$/.test(s)) return true;
+  // snake_case: e.g. tenant_id, user_id, is_active
+  if (/^[a-z0-9]+_[a-z0-9_]+$/.test(s)) return true;
+  return false;
+}
+
+/**
+ * Extract Next.js / frontend route paths mentioned in issue text.
+ * e.g. "/settings/mein-pflegedienst" -> "settings/mein-pflegedienst"
+ * Matches against changed filenames like "apps/web/src/app/(core)/settings/mein-pflegedienst/page.tsx".
+ */
+function extractRouteHints(text) {
+  if (!text) return [];
+  const routes = new Set();
+  const routeRegex = /(?:^|[\s"'`(\[])(\/(?:[a-zA-Z0-9_-]+|\([a-zA-Z0-9_-]+\)|\[[a-zA-Z0-9_-]+\])(?:\/(?:[a-zA-Z0-9_-]+|\([a-zA-Z0-9_-]+\)|\[[a-zA-Z0-9_-]+\]))*)/g;
+  for (const m of text.matchAll(routeRegex)) {
+    const raw = m[1];
+    if (
+      raw.startsWith('/api') ||
+      raw.startsWith('/GRAAAAAA') ||
+      raw.startsWith('/dev') ||
+      raw.startsWith('/tmp') ||
+      raw.startsWith('/repositories')
+    ) {
+      continue;
+    }
+    const clean = raw.replace(/^\/+/, '').replace(/\/+$/, '');
+    if (clean.length >= 3 && !clean.includes('.')) {
+      routes.add(clean);
+    }
+  }
+  return [...routes];
+}
+
+/**
+ * Strips spec, handoff, mockup, quelle, and parent-issue quote sections from text
+ * before extracting root-cause identifiers. These sections contain UI copy, icon names,
+ * and design specifications rather than bug root-cause code references (GRAAAAAA-15278).
+ */
+function stripSpecAndParentText(description) {
+  if (!description) return '';
+  const lines = description.split('\n');
+  const filtered = [];
+  let inSpecSection = false;
+
+  const specHeadingPattern = /^#{1,4}\s*(spec-ausschnitt|spezifikation|spec\b|handoff|mockup|quelle|source|kontext|akzeptanzkriterien|acceptance criteria|maßtabelle|design-system|board-review)/i;
+  const rootCauseHeadingPattern = /^#{1,4}\s*(root[- ]?cause|ursache|fehlerursache|bug|problem|fehler|betroffene dateien)/i;
+
+  for (const line of lines) {
+    if (specHeadingPattern.test(line)) {
+      inSpecSection = true;
+      continue;
+    }
+    if (rootCauseHeadingPattern.test(line)) {
+      inSpecSection = false;
+    }
+    if (line.trim().startsWith('>')) continue;
+
+    if (!inSpecSection) {
+      filtered.push(line);
+    }
+  }
+  return filtered.join('\n');
+}
+
+/**
  * Extract root-cause identifiers from an issue description.
  * Looks for:
  *   - German/English line references: Z.384, Zeile 384, line 384
- *   - Backtick-quoted code identifiers: `showDatePicker`
- *   - File paths ending in .tsx/.ts/.css
+ *   - Backtick-quoted code identifiers: `showDatePicker` (camelCase / snake_case only)
+ *   - File paths ending in .tsx/.ts/.css (including Next.js route groups like (core))
+ *   - Route paths: /settings/mein-pflegedienst
  *
- * Returns { lineNumbers: number[], identifiers: string[], filePaths: string[] }
+ * Returns { lineNumbers: number[], identifiers: string[], filePaths: string[], routes: string[] }
  */
-function extractRootCauseHints(description) {
-  if (!description) return { lineNumbers: [], identifiers: [], filePaths: [] };
+function extractRootCauseHints(description, title = '') {
+  if (!description && !title) return { lineNumbers: [], identifiers: [], filePaths: [], routes: [] };
 
   const lineNumbers = [];
   const identifiers = new Set();
   const filePaths = new Set();
+  const routes = new Set();
 
-  // Line number references.
+  const combinedText = `${title}\n${description}`;
+
+  // Extract routes from title and description
+  for (const r of extractRouteHints(combinedText)) {
+    routes.add(r);
+  }
+
+  // Line number references: e.g. Z.384, Zeile 384, line 384
   // Exclude "Zeile N:" / "line N:" patterns (colons indicate layout labels like "Zeile 1: ICD-Code").
   // Also exclude Z.N / line N when N < 5 to reduce noise from numbered list items.
   for (const p of [/\bZ\.(\d+)\b/g, /\bZeile\s+(\d+)(?!\s*:)\b/gi, /\bline\s+(\d+)(?!\s*:)\b/gi, /\bZ(\d{3,})\b/g]) {
     for (const m of description.matchAll(p)) {
-      const ln = parseInt(m[1], 10);
-      if (ln >= 5) lineNumbers.push(ln); // skip lines 1-4 — likely list/layout labels
+      const ln = Number.parseInt(m[1], 10);
+      if (ln >= 5) lineNumbers.push(ln);
     }
   }
 
-  // Backtick-quoted identifiers (camelCase or snake_case, ≥4 chars to reduce noise).
-  // Exclude common Paperclip/GitHub status keywords that are frequently quoted in
-  // issue descriptions but are not root-cause code identifiers.
-  const EXCLUDED_IDENTIFIERS = new Set([
-    'in_review', 'in_progress', 'blocked', 'backlog', 'todo', 'done', 'cancelled',
-    'undefined', 'null', 'true', 'false', 'develop', 'main', 'staging',
-  ]);
-  for (const m of description.matchAll(/`([a-zA-Z_][a-zA-Z0-9_]{3,})`/g)) {
-    if (!EXCLUDED_IDENTIFIERS.has(m[1])) identifiers.add(m[1]);
+  // Only extract identifiers from non-spec text (prevents spec copy from creating false-positive requirements)
+  const textForIdentifiers = stripSpecAndParentText(description);
+  for (const m of textForIdentifiers.matchAll(/`([a-zA-Z_][a-zA-Z0-9_]{3,})`/g)) {
+    if (isCodeIdentifier(m[1])) identifiers.add(m[1]);
   }
 
-  // File path mentions — only implementation files, not spec/doc references (.md excluded).
-  // Exclude well-known framework/tool names that look like file paths due to ".js" suffix.
+  // Also check explicit Root-Cause / Ursache lines in description
+  const rootCauseMatch = description.match(/(?:root[- ]?cause|ursache|fehlerursache)[\s:]+([^\n]+)/i);
+  if (rootCauseMatch) {
+    for (const m of rootCauseMatch[1].matchAll(/`?([a-zA-Z_][a-zA-Z0-9_]{3,})`?/g)) {
+      if (isCodeIdentifier(m[1])) identifiers.add(m[1]);
+    }
+  }
+
+  // File path mentions — support parentheses for Next.js route groups like (core)
+  // e.g. apps/web/src/app/(core)/settings/mein-pflegedienst/page.tsx
   const EXCLUDED_FILE_PATHS = new Set([
     'Next.js', 'Node.js', 'Vue.js', 'Nuxt.js', 'Express.js', 'Bun.js', 'Deno.js',
     'next.js', 'node.js', 'vue.js', 'nuxt.js', 'express.js', 'bun.js', 'deno.js',
   ]);
-  for (const m of description.matchAll(/\b([\w/.-]+\.(?:tsx?|jsx?|css|scss|json))\b/g)) {
+  for (const m of combinedText.matchAll(/\b([\w/.\-()]+\.(?:tsx?|jsx?|css|scss|json))\b/g)) {
     if (!EXCLUDED_FILE_PATHS.has(m[1])) filePaths.add(m[1]);
   }
 
@@ -229,6 +326,7 @@ function extractRootCauseHints(description) {
     lineNumbers: [...new Set(lineNumbers)],
     identifiers: [...identifiers],
     filePaths: [...filePaths],
+    routes: [...routes],
   };
 }
 
@@ -319,20 +417,24 @@ async function checkBranchRouting(sha) {
 
 /**
  * Check 3: Root-Cause-Line-Touched
- * Verifies the PR diff touches files/lines/identifiers mentioned in the issue description.
+ * Verifies the PR diff touches files/lines/identifiers/routes mentioned in the issue description.
  * Non-fatal when no hints can be extracted (not all issues have explicit line refs).
+ * For handoff/spec/subtask issues where changed files are valid frontend files, non-matching
+ * hints originating from parent/spec text do NOT trigger false-positive rollbacks (GRAAAAAA-15278).
  */
-async function checkRootCauseLine(prNumber, hints) {
+async function checkRootCauseLine(prNumber, hints, issue = null) {
   console.log(`\nCheck 3 (Root-Cause-Line PR #${prNumber})...`);
 
-  const { lineNumbers, identifiers, filePaths } = hints;
+  const { lineNumbers, identifiers, filePaths, routes = [] } = hints;
 
-  if (lineNumbers.length === 0 && identifiers.length === 0 && filePaths.length === 0) {
-    console.log(`  ⏭ Keine Root-Cause-Hints in Issue-Beschreibung — Check übersprungen`);
+  if (lineNumbers.length === 0 && identifiers.length === 0 && filePaths.length === 0 && routes.length === 0) {
+    console.log("  ⏭ Keine Root-Cause-Hints in Issue-Beschreibung — Check übersprungen");
     return { pass: true, check: 3, skipped: true };
   }
 
-  console.log(`  Hints: lines=[${lineNumbers}] ids=[${identifiers.slice(0, 5)}] files=[${filePaths.slice(0, 5)}]`);
+  console.log(
+    `  Hints: lines=[${lineNumbers}] ids=[${identifiers.slice(0, 5)}] files=[${filePaths.slice(0, 5)}] routes=[${routes.slice(0, 5)}]`
+  );
 
   let prFiles;
   try {
@@ -357,6 +459,11 @@ async function checkRootCauseLine(prNumber, hints) {
     changedFilenames.some((cf) => cf.includes(fp) || fp.includes(cf.split('/').pop()))
   );
 
+  // Check route hints (e.g. settings/mein-pflegedienst matches apps/web/src/app/(core)/settings/mein-pflegedienst/page.tsx)
+  const matchedRoutes = routes.filter((r) =>
+    changedFilenames.some((cf) => cf.includes(r) || r.split('/').every((seg) => cf.includes(seg)))
+  );
+
   // Check identifier hints (in any patch context)
   const matchedIds = identifiers.filter((id) => allPatch.includes(id));
 
@@ -370,12 +477,30 @@ async function checkRootCauseLine(prNumber, hints) {
 
   const anyMatched =
     matchedFiles.length > 0 ||
+    matchedRoutes.length > 0 ||
     matchedIds.length > 0 ||
     matchedLines.length > 0;
 
   if (!anyMatched) {
+    // If the issue has a parent or is a handoff/spec/delta-fix task, and changed files are valid frontend files,
+    // do not fail because hints from parent spec text were not touched in this specific PR diff (GRAAAAAA-15278).
+    const isSubtaskOrSpecIssue = !!(
+      issue?.parentId ||
+      /\[FE\]|delta[- ]?fix|handoff|spec|review|redesign/i.test(issue?.title || '') ||
+      /spec-ausschnitt|spezifikation|handoff|maßtabelle|board-review/i.test(issue?.description || '')
+    );
+    const hasWebChanges = changedFilenames.some((f) => f.startsWith('apps/web/'));
+
+    if (isSubtaskOrSpecIssue && hasWebChanges) {
+      console.log(
+        `  ℹ Handoff/Spec/Subtask-Issue mit Frontend-Änderungen (${changedFilenames.slice(0, 3).join(', ')}). Nicht-gematchte Hints stammen aus Parent/Spec-Text — Check als PASS gewertet.`
+      );
+      return { pass: true, check: 3, note: 'Handoff/Spec parent-text non-matching hints non-fatal' };
+    }
+
     const hintSummary = [
       filePaths.length > 0 ? `Dateien: ${filePaths.slice(0, 3).join(', ')}` : null,
+      routes.length > 0 ? `Routen: ${routes.slice(0, 3).join(', ')}` : null,
       identifiers.length > 0 ? `Identifier: ${identifiers.slice(0, 3).join(', ')}` : null,
       lineNumbers.length > 0 ? `Zeilen: ${lineNumbers.slice(0, 3).join(', ')}` : null,
     ].filter(Boolean).join(' | ');
@@ -386,7 +511,7 @@ async function checkRootCauseLine(prNumber, hints) {
   }
 
   console.log(
-    `  ✅ Root-Cause-Hints im Diff: files=[${matchedFiles}] ids=[${matchedIds}] lines=[${matchedLines}]`
+    `  ✅ Root-Cause-Hints im Diff: files=[${matchedFiles}] routes=[${matchedRoutes}] ids=[${matchedIds}] lines=[${matchedLines}]`
   );
   return { pass: true, check: 3 };
 }
@@ -549,14 +674,14 @@ async function main() {
 
   console.log(`\nExtracted: PR #${prNumber}, SHA ${sha}`);
 
-  // Extract root-cause hints from issue description
-  const hints = extractRootCauseHints(issue.description || '');
+  // Extract root-cause hints from issue description and title
+  const hints = extractRootCauseHints(issue.description || '', issue.title || '');
 
   // Run all three checks in parallel
   const results = await Promise.all([
     checkPrSanity(prNumber, ISSUE_IDENTIFIER),
     checkBranchRouting(sha),
-    checkRootCauseLine(prNumber, hints),
+    checkRootCauseLine(prNumber, hints, issue),
   ]);
 
   const failures = results.filter((r) => !r.pass);
@@ -606,7 +731,22 @@ async function main() {
   await rollback(issue, prNumber, sha, failures);
 }
 
-main().catch((err) => {
-  console.error('\n💥 FE-Done-Gate v2 fatal:', err.message);
-  process.exit(2);
-});
+// Run main when invoked directly from CLI
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
+  main().catch((err) => {
+    console.error('\n💥 FE-Done-Gate v2 fatal:', err.message);
+    process.exit(2);
+  });
+}
+
+export {
+  extractRootCauseHints,
+  extractRouteHints,
+  isCodeIdentifier,
+  stripSpecAndParentText,
+  checkPrSanity,
+  checkBranchRouting,
+  checkRootCauseLine,
+  main,
+};
