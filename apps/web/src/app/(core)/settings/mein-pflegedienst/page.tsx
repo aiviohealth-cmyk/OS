@@ -609,7 +609,7 @@ const OrgTab = React.forwardRef<
     <form id="org-tab-form" onSubmit={handleSave} className="space-y-0">
       {/* ─── Sektion: Pflegedienst ─── */}
       <div className="py-6">
-        <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Pflegedienst
@@ -619,7 +619,7 @@ const OrgTab = React.forwardRef<
               gebunden.
             </p>
           </div>
-          <div className="space-y-4 w-full md:max-w-[560px]">
+          <div className="space-y-4 w-full sm:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-name"
@@ -703,7 +703,7 @@ const OrgTab = React.forwardRef<
 
       {/* ─── Sektion: Kontaktdaten ─── */}
       <div className="py-6">
-        <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Kontaktdaten
@@ -712,7 +712,7 @@ const OrgTab = React.forwardRef<
               Erscheint auf Rechnungen, Verordnungen und im Klient:innen-Portal.
             </p>
           </div>
-          <div className="space-y-4 w-full md:max-w-[560px]">
+          <div className="space-y-4 w-full sm:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-strasse-hausnummer"
@@ -846,14 +846,14 @@ const OrgTab = React.forwardRef<
 
       {/* ─── Sektion: Logo ─── */}
       <div className="py-6">
-        <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">Logo</h3>
             <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
               PNG, JPG, SVG — max. 5 MB. Quadratisch oder Querformat.
             </p>
           </div>
-          <div className="w-full md:max-w-[560px]">
+          <div className="w-full sm:max-w-[560px]">
             <div
               className={`flex items-start gap-4 transition-colors ${
                 logoDragging ? "bg-[var(--brand-ink)]/5" : ""
@@ -930,7 +930,7 @@ const OrgTab = React.forwardRef<
 
       {/* ─── Sektion: Datenschutz ─── */}
       <div className="py-6">
-        <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-[240px_1fr] gap-x-8 gap-y-2 items-start">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-1">
               Datenschutz
@@ -939,7 +939,7 @@ const OrgTab = React.forwardRef<
               Datenschutzbeauftragte:r nach Art. 37 DSGVO.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full md:max-w-[560px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full sm:max-w-[560px]">
             <div>
               <label
                 htmlFor="form-dsb-name"
