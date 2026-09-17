@@ -17,7 +17,9 @@
     "openapi:generate": "pnpm --filter @orai/api run openapi:generate && cp apps/api/openapi.json openapi.json",
     "openapi:check": "pnpm --filter @orai/api run openapi:check",
     "openapi:generate:types": "pnpm --filter @orai/web exec -- openapi-typescript ../../openapi.json --output src/lib/api/generated.ts",
-    "openapi:check:types": "pnpm --filter @orai/web exec -- openapi-typescript ../../openapi.json --check --output src/lib/api/generated.ts"
+    "openapi:check:types": "pnpm --filter @orai/web exec -- openapi-typescript ../../openapi.json --check --output src/lib/api/generated.ts",
+    "generate:qualifikationskatalog": "node --experimental-strip-types scripts/generate-qualifikationskatalog.mjs",
+    "check:qualifikationskatalog": "node --experimental-strip-types scripts/check-qualifikationskatalog.mjs"
   },
   "lint-staged": {
     "**/*.{ts,tsx,js,jsx}": ["biome check --write"],

@@ -14,6 +14,10 @@
     "./gkvData": {
       "import": "./dist/gkvData.js",
       "types": "./dist/gkvData.d.ts"
+    },
+    "./qualifikationskatalogData": {
+      "import": "./dist/qualifikationskatalogData.js",
+      "types": "./dist/qualifikationskatalogData.d.ts"
     }
   },
   "scripts": {

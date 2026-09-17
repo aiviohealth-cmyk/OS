@@ -5,6 +5,7 @@ import {
   createTenantDb,
   eq,
   qualifikationskatalog,
+  resolveToCatalogCode,
   staff as staffTable,
   tenants,
 } from "@orai/db";
@@ -189,32 +190,7 @@ export async function registerUserMeRoutes(fastify: any) {
           const bundesland = tenantRow?.bundesland
             ? normalizeBundeslandCode(tenantRow.bundesland)
             : undefined;
-          const LEGACY_TO_CODE: Record<string, string | null> = {
-            pflegefachkraft: "PFK",
-            pflegehilfskraft: "PH",
-            pflegeassistent: "PA",
-            auszubildende: "AUS",
-            honorarkraft: "PK",
-            sonstige: null,
-          };
-          let displayCode: string | null = null;
-          if (LEGACY_TO_CODE[pq] !== undefined) {
-            displayCode = LEGACY_TO_CODE[pq];
-            if (displayCode === "PH" && bundesland) {
-              const codes = await db
-                .select({ code: qualifikationskatalog.code })
-                .from(qualifikationskatalog)
-                .where(
-                  and(
-                    eq(qualifikationskatalog.bundesland, bundesland as any),
-                    eq(qualifikationskatalog.code, "PH LG1" as any)
-                  )
-                );
-              displayCode = codes.length > 0 ? "PH LG1" : "PH LG2";
-            }
-          } else {
-            displayCode = pq;
-          }
+          const displayCode = resolveToCatalogCode(pq);
           if (displayCode && bundesland) {
             const [entry] = await db
               .select({

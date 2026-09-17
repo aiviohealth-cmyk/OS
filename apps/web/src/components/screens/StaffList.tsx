@@ -17,7 +17,7 @@ import {
 import React, { useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../ui/EmptyState";
 import { EditUserModal } from "../nutzerverwaltung/EditUserModal";
-import { HANDOFF_PILL_COLORS } from "@/lib/api/qualifikationskatalog";
+import { HANDOFF_PILL_COLORS, pillDisplayCode } from "@/lib/api/qualifikationskatalog";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -50,24 +50,9 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
   readonly: "verwaltung",
 };
 
-// ─── Qualifikations-Pills (Handoff 7.5 NRW) ────────────────────────────────────
+// ─── Qualifikations-Pills (Handoff 7.5 NRW — SSoT via qualifikationskatalog) ────
 
 const PILL_COLORS = HANDOFF_PILL_COLORS;
-
-/**
- * Short display codes for multi-word qualification codes.
- * Mockup requires 2-3 letter codes on pills with full text in tooltip.
- */
-const SHORT_DISPLAY: Record<string, string> = {
-  "PH LG1": "PH LG1/2",
-  "PH LG2": "PH LG1/2",
-  "PFA LG3": "LG3",
-  "MFA LG3": "LG3",
-};
-
-function pillDisplayCode(code: string): string {
-  return SHORT_DISPLAY[code] ?? code;
-}
 
 /**
  * Renders qualification shortcode pills for a user.
@@ -81,15 +66,17 @@ function renderQualPills(user: User): React.ReactNode {
   const code = qual.code;
   if (code === "KEINE") return null;
   const colors = PILL_COLORS[code];
-  if (!colors) return null;
+  const bgTint = (qual.pillBgTint as string | undefined) || colors?.bgTint;
+  const textColor = (qual.pillTextColor as string | undefined) || colors?.textColor;
+  if (!bgTint || !textColor) return null;
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Qualifikationen">
       <li
         className="inline-flex items-center px-2 rounded-full text-[11px] font-bold leading-none"
         style={{
           height: 22,
-          backgroundColor: colors.bgTint,
-          color: colors.textColor,
+          backgroundColor: bgTint,
+          color: textColor,
         }}
         title={qual.langform || code}
       >
