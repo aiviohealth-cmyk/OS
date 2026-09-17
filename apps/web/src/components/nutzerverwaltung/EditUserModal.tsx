@@ -15,6 +15,10 @@ import {
   updateUserScope,
   updateUserStaff,
 } from "@/lib/api/users";
+import {
+  type QualifikationskatalogItem,
+  getQualifikationskatalog,
+} from "@/lib/api/qualifikationskatalog";
 import { useEffect, useState } from "react";
 
 const ROLE_OPTIONS: { value: string; label: string }[] = [
@@ -112,6 +116,7 @@ export function EditUserModal({
   const [homeLatitude, setHomeLatitude] = useState<number | null>(null);
   const [homeLongitude, setHomeLongitude] = useState<number | null>(null);
   const [languages, setLanguages] = useState<string[]>([]);
+  const [qualifikationskatalog, setQualifikationskatalog] = useState<QualifikationskatalogItem[]>([]);
 
   // Payroll
   const [taxId, setTaxId] = useState("");
@@ -180,6 +185,9 @@ export function EditUserModal({
       .catch(() => {});
     getTenants()
       .then(setTenants)
+      .catch(() => {});
+    getQualifikationskatalog()
+      .then(setQualifikationskatalog)
       .catch(() => {});
   }, []);
 
@@ -623,13 +631,19 @@ export function EditUserModal({
                 onChange={(e) => setPrimaryQualification(e.target.value)}
                 className={SELECT_CLASS}
               >
-                <option value="">Bitte wählen</option>
-                <option value="pflegefachkraft">Pflegefachkraft</option>
-                <option value="pflegehilfskraft">Pflegehilfskraft</option>
-                <option value="pflegeassistent">Pflegeassistent</option>
-                <option value="auszubildende">Auszubildende/r</option>
-                <option value="honorarkraft">Honorarkraft</option>
-                <option value="sonstige">Sonstige</option>
+                <option value="">Keine Angabe</option>
+                {qualifikationskatalog
+                  .filter((item) => item.code !== "KEINE")
+                  .sort((a, b) => {
+                    const ao = a.sortOrder ? Number.parseInt(a.sortOrder, 10) : 99;
+                    const bo = b.sortOrder ? Number.parseInt(b.sortOrder, 10) : 99;
+                    return ao - bo;
+                  })
+                  .map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.code} — {item.langform}
+                    </option>
+                  ))}
               </select>
             </div>
             <div>

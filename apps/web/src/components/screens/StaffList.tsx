@@ -17,6 +17,7 @@ import {
 import React, { useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../ui/EmptyState";
 import { EditUserModal } from "../nutzerverwaltung/EditUserModal";
+import { HANDOFF_PILL_COLORS } from "@/lib/api/qualifikationskatalog";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -49,193 +50,34 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
   readonly: "verwaltung",
 };
 
-// ─── Qualifikations-Pills ─────────────────────────────────────────────────────
+// ─── Qualifikations-Pills (Handoff 7.5 NRW) ────────────────────────────────────
 
-/**
- * Maps qualification shortcodes (from API catalog) to pill color tokens.
- * Covers both primary shortcode (from resolvePrimaryQualShortcode) and
- * individual catalog-qualification shortcodes.
- *
- * Shortcode → display-code mapping (PFK is 3-char display, DB has PPFK etc.):
- *   PPFK → PFK (Pflegefachkraft)
- *   PHK  → PHK (Pflegehilfskraft)
- *   LG1, PH LG1 → LG1
- *   LG2, PH LG2 → LG2
- *   FA           → FA  (fachfremde Assistenz)
- *   HI           → HI  (Hilfskraft)
- *   BE           → BE  (Betreuungskraft)
- *   HW, HWK      → HW  (Hauswirtschaft)
- *   VW           → VW  (Verwaltung)
- *   AUS, FSJ-BJD → AUS (Auszubildende)
- *   BK, PK, PA, PFA LG3, MFA LG3 → same code (add as needed)
- *
- * Unknown shortcodes (e.g. "SON") are silently omitted per Board spec.
- *
- * Defensive: if the API sends a full qualification name (e.g. "Pflegefachkraft")
- * as primaryQualificationShortcode instead of a shortcode, the resolveShortcode
- * function does a reverse-lookup on fullName to find the matching pill config.
- */
-interface PillConfig {
-  tintVar: string;
-  textVar: string;
-  displayCode?: string;
-  fullName?: string;
-}
-
-const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
-  PPFK: {
-    tintVar: "--q-fachkraft-tint",
-    textVar: "--q-fachkraft-text",
-    fullName: "Palliativ Pflegefachkraft",
-  },
-  PFK: {
-    tintVar: "--q-fachkraft-tint",
-    textVar: "--q-fachkraft-text",
-    fullName: "Pflegefachkraft",
-  },
-  PHK: {
-    tintVar: "--q-fachkraft-tint",
-    textVar: "--q-fachkraft-text",
-    fullName: "Pflegehilfskraft",
-  },
-  PH: {
-    tintVar: "--q-hilfskraft-tint",
-    textVar: "--q-hilfskraft-text",
-    fullName: "Pflegehilfskraft",
-  },
-  LG1: {
-    tintVar: "--q-hilfskraft-tint",
-    textVar: "--q-hilfskraft-text",
-    fullName: "Pflegehilfskraft LG 1",
-  },
-  "PH LG1": {
-    tintVar: "--q-hilfskraft-tint",
-    textVar: "--q-hilfskraft-text",
-    fullName: "Pflegehelfer*in (LG1)",
-  },
-  LG2: {
-    tintVar: "--q-hilfskraft-tint",
-    textVar: "--q-hilfskraft-text",
-    fullName: "Pflegehilfskraft LG 2",
-  },
-  "PH LG2": {
-    tintVar: "--q-hilfskraft-tint",
-    textVar: "--q-hilfskraft-text",
-    fullName: "Pflegehelfer*in (LG2)",
-  },
-  FA: {
-    tintVar: "--q-hilfskraft-tint",
-    textVar: "--q-hilfskraft-text",
-    fullName: "Fachfremde Assistenz",
-  },
-  HI: { tintVar: "--q-hilfskraft-tint", textVar: "--q-hilfskraft-text", fullName: "Hilfskraft" },
-  BE: {
-    tintVar: "--q-verwaltung-tint",
-    textVar: "--q-verwaltung-text",
-    fullName: "Betreuungskraft",
-  },
-  BK: {
-    tintVar: "--q-verwaltung-tint",
-    textVar: "--q-verwaltung-text",
-    fullName: "Betreuungskraft",
-  },
-  HW: {
-    tintVar: "--q-verwaltung-tint",
-    textVar: "--q-verwaltung-text",
-    fullName: "Hauswirtschaft",
-  },
-  HWK: {
-    tintVar: "--q-verwaltung-tint",
-    textVar: "--q-verwaltung-text",
-    displayCode: "HW",
-    fullName: "Hauswirtschaft",
-  },
-  VW: {
-    tintVar: "--q-verwaltung-tint",
-    textVar: "--q-verwaltung-text",
-    fullName: "Verwaltungskraft",
-  },
-  AUS: {
-    tintVar: "--q-verwaltung-tint",
-    textVar: "--q-verwaltung-text",
-    fullName: "Auszubildende:r",
-  },
-  "FSJ-BJD": {
-    tintVar: "--q-verwaltung-tint",
-    textVar: "--q-verwaltung-text",
-    displayCode: "AUS",
-    fullName: "Auszubildende:r (FSJ/BFD)",
-  },
-  PK: {
-    tintVar: "--q-fachkraft-tint",
-    textVar: "--q-fachkraft-text",
-    fullName: "Pflegekraft",
-  },
-  PA: {
-    tintVar: "--q-fachkraft-tint",
-    textVar: "--q-fachkraft-text",
-    fullName: "Pflegeassistenz",
-  },
-  "PFA LG3": {
-    tintVar: "--q-hilfskraft-tint",
-    textVar: "--q-hilfskraft-text",
-    fullName: "Pflegefachassistenz LG 3",
-  },
-  "MFA LG3": {
-    tintVar: "--q-hilfskraft-tint",
-    textVar: "--q-hilfskraft-text",
-    fullName: "Medizinische Fachangestellte LG 3",
-  },
-};
-
-/**
- * Resolves a shortcode or full qualification name to a valid pill config key.
- * 1. Direct lookup in PILL_BY_SHORTCODE
- * 2. Reverse lookup by fullName (defensive: BE might send full text)
- * Returns the matched key or undefined.
- */
-function resolvePillKey(value: string): string | undefined {
-  if (PILL_BY_SHORTCODE[value]) return value;
-  const byFullName = Object.entries(PILL_BY_SHORTCODE).find(([_, cfg]) => cfg.fullName === value);
-  return byFullName?.[0];
-}
+const PILL_COLORS = HANDOFF_PILL_COLORS;
 
 /**
  * Renders qualification shortcode pills for a user.
- * Uses `qualifications` array (from BE catalog) when available.
- * Falls back to primaryQualificationShortcode.code.
- * Unknown shortcodes are silently omitted.
- * Defensive: full-name reverse lookup if BE sends Volltext.
+ * Uses primaryQualificationShortcode from the API.
+ * Unknown shortcodes (e.g. "SON") are silently omitted.
+ * "KEINE" / empty → no pill rendered.
  */
 function renderQualPills(user: User): React.ReactNode {
-  const codes: string[] = [];
-  if (user.qualifications && user.qualifications.length > 0) {
-    codes.push(...user.qualifications);
-  } else if (user.primaryQualificationShortcode?.code) {
-    codes.push(user.primaryQualificationShortcode.code);
-  }
-  const resolvedCodes = codes.map(resolvePillKey).filter((k): k is string => !!k);
-  if (resolvedCodes.length === 0) return null;
+  const code = user.primaryQualificationShortcode;
+  if (!code || code === "KEINE") return null;
+  const colors = PILL_COLORS[code];
+  if (!colors) return null;
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Qualifikationen">
-      {resolvedCodes.map((code) => {
-        const pillCfg = PILL_BY_SHORTCODE[code]!;
-        const displayCode = pillCfg.displayCode ?? code;
-        return (
-          <li
-            key={code}
-            className="inline-flex items-center px-2 rounded-full text-[11px] font-bold leading-none"
-            style={{
-              height: 22,
-              backgroundColor: `var(${pillCfg.tintVar})`,
-              color: `var(${pillCfg.textVar})`,
-            }}
-            title={pillCfg.fullName ?? displayCode}
-          >
-            {displayCode}
-          </li>
-        );
-      })}
+      <li
+        className="inline-flex items-center px-2 rounded-full text-[11px] font-bold leading-none"
+        style={{
+          height: 22,
+          backgroundColor: colors.bgTint,
+          color: colors.textColor,
+        }}
+        title={code}
+      >
+        {code}
+      </li>
     </ul>
   );
 }
@@ -577,11 +419,12 @@ function StaffTableRow({
 
   return (
     <div
-      className="grid items-center hover:bg-gray-50 transition-colors h-[56px] min-h-[56px] max-h-[56px]"
+      className="grid items-center hover:bg-gray-50 transition-colors"
       style={{
-        gridTemplateColumns: "36px 200px 170px minmax(0, 1fr) 150px 140px 36px",
+        gridTemplateColumns: "36px 200px 170px 1fr 150px 140px 36px",
         gap: 16,
         padding: "0 16px",
+        height: 56,
       }}
     >
       {/* Avatar 36px */}
@@ -720,7 +563,7 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             u.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
             (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (u.primaryQualificationShortcode?.code ?? "")
+            (u.primaryQualificationShortcode ?? "")
               .toLowerCase()
               .includes(searchQuery.toLowerCase()) ||
             (u.qualifications ?? []).some((q: string) =>

@@ -22,6 +22,10 @@ import {
   updateStaff,
   uploadCertificateFile,
 } from "@/lib/api/staff";
+import {
+  type QualifikationskatalogItem,
+  getQualifikationskatalog,
+} from "@/lib/api/qualifikationskatalog";
 import { useEffect, useState } from "react";
 
 interface EditStaffModalProps {
@@ -73,6 +77,7 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
   const [formData, setFormData] = useState<StaffUpdateInput>({});
   const [gender, setGenderState] = useState<GenderValue>("");
+  const [qualifikationskatalog, setQualifikationskatalog] = useState<QualifikationskatalogItem[]>([]);
 
   useEffect(() => {
     if (isOpen && staffId) {
@@ -125,6 +130,8 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
       setGenderState(staffGender);
       const quals = await getStaffQualifications(staffId);
       setQualifications(quals);
+      const katalog = await getQualifikationskatalog();
+      setQualifikationskatalog(katalog);
     } catch (err) {
       setError("Fehler beim Laden der Daten");
       console.error(err);
@@ -449,11 +456,25 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
               <label className="block text-body font-medium text-gray-900 dark:text-gray-50 mb-2">
                 Primärqualifikation
               </label>
-              <Input
+              <select
                 value={formData.primaryQualification || ""}
                 onChange={(e) => updateField("primaryQualification", e.target.value)}
-                placeholder="z.B. Pflegefachkraft"
-              />
+                className="w-full px-3 py-2 text-body rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              >
+                <option value="">Keine Angabe</option>
+                {qualifikationskatalog
+                  .filter((item) => item.code !== "KEINE")
+                  .sort((a, b) => {
+                    const ao = a.sortOrder ? Number.parseInt(a.sortOrder, 10) : 99;
+                    const bo = b.sortOrder ? Number.parseInt(b.sortOrder, 10) : 99;
+                    return ao - bo;
+                  })
+                  .map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.code} — {item.langform}
+                    </option>
+                  ))}
+              </select>
             </div>
 
             <div>
