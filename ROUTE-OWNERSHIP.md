@@ -322,7 +322,7 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 | `POST /api/v1/ti/kim/send` | `apps/api/src/modules/ti/routes/kim.ts` | Authenticated |
 | `GET /api/v1/ti/kim/sent` | `apps/api/src/modules/ti/routes/kim.ts` | Authenticated |
 
-**Service:** `apps/api/src/modules/ti/services/kim.ts`
+**Service:** `apps/api/src/modules/ti/services/kim.service.ts`
 
 **Gateway Adapters:** `apps/api/src/modules/ti/gateway/`:
 - `ti-gateway.interface.ts` — Adapter interface
@@ -330,7 +330,7 @@ Ist eine Komponente nicht in dieser Liste? → Regel: Besitzt sie die Komponente
 - `mock.adapter.ts` — PoC/test mock (simulates successful delivery)
 - `smtp-kim.adapter.ts` — Real SMTP-over-TI adapter (active when `KIM_SMTP_HOST` set)
 
-**Schema:** `packages/db/src/schema/kim.ts`
+**Schema:** `packages/db/src/schema/ti_kim_nachrichten.ts`, `packages/db/src/schema/ti_einrichtungen.ts`
 
 ---
 
