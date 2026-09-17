@@ -695,15 +695,15 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
             <p className="text-sm text-gray-500">Wird geladen...</p>
           </div>
         ) : totalFiltered > 0 ? (
-          <div className="space-y-5">
-            {ROLE_GROUPS.map((group) => {
+          <div className="flex flex-col" style={{ gap: 0 }}>
+            {ROLE_GROUPS.map((group, index) => {
               const items = groupedUsers[group.key];
               if (items.length === 0) return null;
 
               return (
-                <div key={group.key}>
+                <div key={group.key} style={index > 0 ? { marginTop: 20 } : undefined}>
                   {/* Group label OUTSIDE card — P18: overline 11/700 uppercase 0.12em Gray-500 + counter Gray-400 */}
-                  <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-gray-500">
+                  <h3 className="m-0 mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-gray-500">
                     {group.label}
                     <span className="ml-0.5 text-[11px] font-bold text-gray-400">
                       · {items.length}
