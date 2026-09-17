@@ -698,8 +698,8 @@ const OrgTab = React.forwardRef<
         </div>
       </div>
 
-      {/* Divider — full card width */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
+      {/* Divider */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800" />
 
       {/* ─── Sektion: Kontaktdaten ─── */}
       <div className="py-6">
@@ -841,8 +841,8 @@ const OrgTab = React.forwardRef<
         </div>
       </div>
 
-      {/* Divider — full card width */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
+      {/* Divider */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800" />
 
       {/* ─── Sektion: Logo ─── */}
       <div className="py-6">
@@ -884,7 +884,7 @@ const OrgTab = React.forwardRef<
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={logoUploading}
-                    className="inline-flex items-center justify-center gap-1.5 h-7 px-3 rounded-md text-[13px] font-medium bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 h-7 min-h-[28px] max-h-7 py-0 px-3 rounded-md text-[13px] font-medium bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
                   >
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     Logo hochladen
@@ -893,7 +893,7 @@ const OrgTab = React.forwardRef<
                     type="button"
                     onClick={handleRemoveLogo}
                     disabled={!hasLogo || logoImgFailed}
-                    className="inline-flex items-center justify-center h-7 px-3 rounded-md text-[13px] font-medium bg-transparent text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
+                    className="inline-flex items-center justify-center h-7 min-h-[28px] max-h-7 py-0 px-3 rounded-md text-[13px] font-medium bg-transparent text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
                   >
                     Entfernen
                   </button>
@@ -925,8 +925,8 @@ const OrgTab = React.forwardRef<
         </div>
       </div>
 
-      {/* Divider — full card width */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
+      {/* Divider */}
+      <div className="h-px bg-gray-100 dark:bg-gray-800" />
 
       {/* ─── Sektion: Datenschutz ─── */}
       <div className="py-6">
@@ -4421,15 +4421,8 @@ function MeinPflegedienstContent({
 
         {/* Save Bar */}
         {saveBarVisible && (
-          <div className="fixed bottom-0 left-0 right-0 z-40 h-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 transition-all duration-[240ms]">
-            <div
-              className="w-full h-full flex items-center justify-between px-8"
-              style={{
-                marginLeft: "max(0px, calc((100vw - 1184px) / 2))",
-                marginRight: "auto",
-                maxWidth: "1184px",
-              }}
-            >
+          <div className="fixed bottom-0 left-0 right-0 z-40 h-16 max-h-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 transition-all duration-[240ms]">
+            <div className="w-full h-full flex items-center justify-between px-8">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full shrink-0 bg-amber-500" aria-hidden="true" />
                 <span className="text-[13px] text-gray-700 dark:text-gray-300">
@@ -4437,7 +4430,7 @@ function MeinPflegedienstContent({
                   {dirtyFieldCount === 1 ? "Feld" : "Feldern"}
                 </span>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <Button
                   type="button"
                   variant="secondary"
