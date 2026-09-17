@@ -72,8 +72,11 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       page.locator("text=/Leistung|Hinzufügen|Auswählen|Position/i").first()
     ).toBeVisible({ timeout: 5000 });
 
-    const hinzufuegenButton = page.locator('button:has-text("Hinzufügen")').first();
-    await expect(hinzufuegenButton).toBeVisible({ timeout: 5000 });
+    const combobox = page.locator("text=Leistungskomplex hinzufügen");
+    await expect(combobox).toBeVisible({ timeout: 5000 });
+
+    const firstEntry = page.locator("div.max-h-80 button").first();
+    await expect(firstEntry).toBeVisible({ timeout: 5000 });
 
     const jsErrors: string[] = [];
     page.on("pageerror", (err) => jsErrors.push(err.message));
@@ -81,7 +84,7 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       if (resp.status() >= 500) jsErrors.push(`HTTP ${resp.status()} on ${resp.url()}`);
     });
 
-    await hinzufuegenButton.click();
+    await firstEntry.click();
     await page.waitForTimeout(2000);
 
     const posErrors = jsErrors.filter(
@@ -109,10 +112,13 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
       page.locator("text=/Leistung|Hinzufügen|Auswählen|Position/i").first()
     ).toBeVisible({ timeout: 5000 });
 
-    const hinzufuegenButton = page.locator('button:has-text("Hinzufügen")').first();
-    await expect(hinzufuegenButton).toBeVisible({ timeout: 5000 });
+    const combobox = page.locator("text=Leistungskomplex hinzufügen");
+    await expect(combobox).toBeVisible({ timeout: 5000 });
 
-    await hinzufuegenButton.click();
+    const firstEntry = page.locator("div.max-h-80 button").first();
+    await expect(firstEntry).toBeVisible({ timeout: 5000 });
+
+    await firstEntry.click();
     await page.waitForTimeout(2000);
 
     const successLoc = page

@@ -57,12 +57,9 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
       .first();
     const emptyState = page.locator("text=Keine Abrechnungen");
 
-    const hasMonth = await monthDisplay.isVisible().catch(() => false);
-    const hasKpis = await kpiCards.isVisible().catch(() => false);
-    const hasTable = await billingTable.isVisible().catch(() => false);
-    const hasEmpty = await emptyState.isVisible().catch(() => false);
-
-    expect(hasMonth || hasKpis || hasTable || hasEmpty).toBe(true);
+    await expect(
+      monthDisplay.or(kpiCards).or(billingTable).or(emptyState).first()
+    ).toBeVisible({ timeout: 10_000 });
   });
 
   test("Sollte Monats-Navigation funktionieren", async ({ page }) => {

@@ -75,14 +75,13 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     const erstellenButton = page.locator('button:has-text("Erstellen")').last();
     await expect(erstellenButton).toBeVisible({ timeout: 3000 });
     await erstellenButton.click();
-    await page.waitForTimeout(2000);
-
-    const serverErrors = errors.filter((e) => e.includes("500"));
-    expect(serverErrors).toHaveLength(0);
 
     await expect(
       page.locator("text=/Eintrag erstellt|erfolgreich|angelegt|aktualisiert/i").first()
     ).toBeVisible({ timeout: 5000 });
+
+    const serverErrors = errors.filter((e) => e.includes("500"));
+    expect(serverErrors).toHaveLength(0);
 
     await page.reload();
     await page.waitForURL("**/mein-pflegedienst**");
