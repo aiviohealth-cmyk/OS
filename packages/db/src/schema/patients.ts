@@ -96,6 +96,29 @@ export const patients = pgTable("patients", {
   hkpExpiryDate: date("hkp_expiry_date"),
   // Kostenträger
   kostentraegerSelbstanteil: boolean("kostentraeger_selbstanteil").notNull().default(false),
+  // QR-Intake: Verordnung (Muster 10/13/16)
+  icdDiagnosen: jsonb("icd_diagnosen").$type<string[]>(),
+  verordnungMeta: jsonb("verordnung_meta").$type<{
+    leistungen?: string[];
+    von?: string;
+    bis?: string;
+    arzt?: string;
+    praxis?: string;
+  }>(),
+  // QR-Intake: Medikationsplan (AMTS-Standard)
+  medikamente:
+    jsonb("medikamente").$type<
+      Array<{
+        name: string;
+        staerke?: string;
+        darreichungsform?: string;
+        dosierungMorgens?: string;
+        dosierungMittags?: string;
+        dosierungAbends?: string;
+        dosierungNachts?: string;
+        einnahmehinweis?: string;
+      }>
+    >(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
