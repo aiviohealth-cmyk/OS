@@ -884,7 +884,7 @@ const OrgTab = React.forwardRef<
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={logoUploading}
-                    className="inline-flex items-center justify-center gap-1.5 h-7 min-h-[28px] max-h-7 py-0 px-3 rounded-md text-[13px] font-medium bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 !min-h-[28px] h-7 max-h-7 py-0 px-3 rounded-md text-[13px] font-medium bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
                   >
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     Logo hochladen
@@ -893,7 +893,7 @@ const OrgTab = React.forwardRef<
                     type="button"
                     onClick={handleRemoveLogo}
                     disabled={!hasLogo || logoImgFailed}
-                    className="inline-flex items-center justify-center h-7 min-h-[28px] max-h-7 py-0 px-3 rounded-md text-[13px] font-medium bg-transparent text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
+                    className="inline-flex items-center justify-center !min-h-[28px] h-7 max-h-7 py-0 px-3 rounded-md text-[13px] font-medium bg-transparent text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] transition-colors"
                   >
                     Entfernen
                   </button>
