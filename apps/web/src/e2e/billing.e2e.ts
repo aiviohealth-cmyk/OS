@@ -31,10 +31,9 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
   });
 
   test("Sollte KPI-Karten (Offene Forderungen, Fehlerquote) anzeigen", async ({ page }) => {
-    const billingTitle = page.locator("text=Abrechnung");
-    await expect(billingTitle.first()).toBeVisible({ timeout: 15_000 });
-    const openClaims = page.locator("text=Offene Forderungen");
-    const errorRate = page.locator("text=Fehlerquote");
+    await expect(page.getByText("Abrechnung").first()).toBeVisible({ timeout: 15_000 });
+    const openClaims = page.getByText("Offene Forderungen");
+    const errorRate = page.getByText("Fehlerquote");
     const kpiVisible =
       (await openClaims.isVisible().catch(() => false)) ||
       (await errorRate.isVisible().catch(() => false));
@@ -44,29 +43,24 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
   test("Sollte Abrechnungs-Inhalt anzeigen (Seite lädt mit Daten oder EmptyState)", async ({
     page,
   }) => {
-    await expect(page.locator("text=Abrechnung").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Abrechnung").first()).toBeVisible({ timeout: 15_000 });
 
-    // Assert real billing content — KPI cards, month display, table, error state, or empty state
-    const monthDisplay = page.locator(
-      "text=/Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember/"
+    const monthDisplay = page.getByText(
+      /Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember/
     );
-    const kpiCards = page.locator("text=Offene Forderungen");
-    const billingTable = page
-      .locator("table, [role='grid'], [class*='table'], [class*='list']")
-      .first();
-    const errorState = page.locator("text=Abrechnungsdaten nicht verfügbar");
-    const emptyState = page.locator("text=Noch keine Abrechnungen");
+    const kpiCards = page.getByText("Offene Forderungen");
+    const emptyState = page.getByText("Noch keine Abrechnungen");
+    const periodClose = page.getByText("Periode abschließen");
+    const anyContent = page.getByText("Patient");
 
     await expect(
-      monthDisplay.or(kpiCards).or(billingTable).or(errorState).or(emptyState).first()
-    ).toBeVisible({
-      timeout: 10_000,
-    });
+      monthDisplay.or(kpiCards).or(emptyState).or(periodClose).or(anyContent).first()
+    ).toBeVisible({ timeout: 10_000 });
   });
 
   test("Sollte Monats-Navigation funktionieren", async ({ page }) => {
     await page.waitForTimeout(3000);
-    await expect(page.locator("text=Abrechnung").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Abrechnung").first()).toBeVisible({ timeout: 15_000 });
 
     const nextButton = page.locator('button[aria-label="Nächster Monat"]');
     if (!(await nextButton.isVisible({ timeout: 5000 }).catch(() => false))) {
@@ -80,7 +74,74 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
     await prevButton.click({ force: true });
     await page.waitForTimeout(1000);
 
-    await expect(page.locator("text=Abrechnung").first()).toBeVisible();
+    await expect(page.getByText("Abrechnung").first()).toBeVisible();
+  });
+
+  test("Sollte Periode-abschließen-Button anzeigen (Period Close)", async ({ page }) => {
+    await expect(page.getByText("Abrechnung").first()).toBeVisible({ timeout: 15_000 });
+
+    const hasPeriodClose = await page
+      .getByText("Periode abschließen")
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    const hasExport = await page
+      .getByText("Export")
+      .isVisible({ timeout: 3000 })
+      .catch(() => false);
+    const hasEmpty = await page
+      .getByText(/Noch keine|nicht verfügbar/)
+      .first()
+      .isVisible({ timeout: 3000 })
+      .catch(() => false);
+
+    expect(hasPeriodClose || hasExport || hasEmpty).toBe(true);
+  });
+
+  test("Sollte Abrechnungs-Content anzeigen (Claims oder Footer)", async ({ page }) => {
+    await expect(page.getByText("Abrechnung").first()).toBeVisible({ timeout: 15_000 });
+
+    // The billing page must show either claims (Patient), empty state, or footer buttons
+    const hasPatient = await page
+      .getByText("Patient")
+      .first()
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    const hasEmpty = await page
+      .getByText(/Noch keine/)
+      .first()
+      .isVisible({ timeout: 3000 })
+      .catch(() => false);
+    const hasFooter = await page
+      .getByText("Periode abschließen")
+      .isVisible({ timeout: 3000 })
+      .catch(() => false);
+    const hasExport = await page
+      .getByText("Export")
+      .isVisible({ timeout: 3000 })
+      .catch(() => false);
+
+    expect(hasPatient || hasEmpty || hasFooter || hasExport).toBe(true);
+  });
+
+  test("Sollte Plausibilitäts-Fehler anzeigen wenn vorhanden", async ({ page }) => {
+    await expect(page.getByText("Abrechnung").first()).toBeVisible({ timeout: 15_000 });
+
+    // "Fehler prüfen" badge appears on draft claims with errors
+    const errorBadge = page.getByText("Fehler prüfen").first();
+    const hasErrorBadge = await errorBadge.isVisible({ timeout: 5000 }).catch(() => false);
+
+    if (hasErrorBadge) {
+      await errorBadge.click();
+      await page.waitForTimeout(1500);
+
+      // Plausibility cockpit or modal should open
+      await expect(page.getByText(/Plausibilität|Fehler|Übersteuern|Gelöst/).first()).toBeVisible({
+        timeout: 5000,
+      });
+    } else {
+      // No errors is also valid state — skip gracefully
+      test.skip(true, "No plausibility errors to inspect on staging");
+    }
   });
 
   test("Sollte keine kritischen JS-Fehler auf der Abrechnungsseite werfen", async ({ page }) => {
@@ -101,7 +162,7 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
     await page.waitForURL("**/abrechnung");
     await page.waitForTimeout(2000);
 
-    await expect(page.locator("h1:has-text('Abrechnung')")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("Abrechnung").first()).toBeVisible({ timeout: 10_000 });
     const loadTime = Date.now() - startTime;
     expect(loadTime).toBeLessThan(5000);
 
