@@ -16,9 +16,12 @@ async function login(page: Page) {
   await page.fill("input#identifier", TEST_USER.email);
   await page.fill('input[type="password"]', TEST_USER.password);
   await page.click('button[type="submit"]');
-  await page.waitForURL(/\/(klienten|mandanten|mein-pflegedienst|dashboard)/, {
-    timeout: LOGIN_TIMEOUT,
-  });
+  await page.waitForURL(
+    /\/(klienten|mandanten|settings|dashboard|mitarbeitende|tours|dienstplanung|abrechnung|kv|leistungsnachweise|vertraege|fahrtenbuch|fuhrpark|reporting|planning|aufgaben|mdk-vorbereitung|standorte|verwaltung|profil|patients|docs|einstellungen)/,
+    {
+      timeout: LOGIN_TIMEOUT,
+    }
+  );
   await page.waitForLoadState("load");
 }
 
@@ -31,11 +34,27 @@ async function navigateAfterLogin(page: Page, path: string) {
 const AUTHENTICATED_SCREENS = [
   { name: "klienten", path: "/klienten" },
   { name: "mandanten", path: "/mandanten" },
-  { name: "mein-pflegedienst", path: "/mein-pflegedienst" },
+  { name: "mein-pflegedienst", path: "/settings/mein-pflegedienst" },
   { name: "planning", path: "/planning" },
   { name: "tours", path: "/tours" },
   { name: "dienstplanung", path: "/dienstplanung" },
   { name: "leistungsnachweise", path: "/leistungsnachweise" },
+  { name: "dashboard", path: "/dashboard" },
+  { name: "mitarbeitende", path: "/mitarbeitende" },
+  { name: "abrechnung", path: "/abrechnung" },
+  { name: "kv", path: "/kv" },
+  { name: "vertraege", path: "/vertraege" },
+  { name: "fahrtenbuch", path: "/fahrtenbuch" },
+  { name: "fuhrpark", path: "/fuhrpark" },
+  { name: "reporting", path: "/reporting" },
+  { name: "aufgaben", path: "/aufgaben" },
+  { name: "mdk-vorbereitung", path: "/mdk-vorbereitung" },
+  { name: "standorte", path: "/standorte" },
+  { name: "verwaltung", path: "/verwaltung" },
+  { name: "profil", path: "/profil" },
+  { name: "patients", path: "/patients" },
+  { name: "docs", path: "/docs" },
+  { name: "einstellungen", path: "/einstellungen" },
 ];
 
 for (const route of AUTHENTICATED_SCREENS) {
