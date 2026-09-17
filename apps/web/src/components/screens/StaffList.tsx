@@ -74,7 +74,7 @@ function renderQualPills(user: User): React.ReactNode {
           backgroundColor: colors.bgTint,
           color: colors.textColor,
         }}
-        title={code}
+        title={colors.langform || code}
       >
         {code}
       </li>
@@ -558,17 +558,22 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
   const groupedUsers = useMemo(() => {
     const filtered = searchQuery.trim()
       ? displayUsers.filter(
-          (u) =>
-            u.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            u.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (u.primaryQualification ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (u.primaryQualificationShortcode ?? "")
-              .toLowerCase()
-              .includes(searchQuery.toLowerCase()) ||
-            (u.qualifications ?? []).some((q: string) =>
-              q.toLowerCase().includes(searchQuery.toLowerCase())
-            )
+          (u) => {
+            const q = searchQuery.toLowerCase();
+            const shortcode = u.primaryQualificationShortcode ?? "";
+            const langform = shortcode ? PILL_COLORS[shortcode]?.langform ?? "" : "";
+            return (
+              u.firstName.toLowerCase().includes(q) ||
+              u.lastName.toLowerCase().includes(q) ||
+              u.email.toLowerCase().includes(q) ||
+              (u.primaryQualification ?? "").toLowerCase().includes(q) ||
+              shortcode.toLowerCase().includes(q) ||
+              langform.toLowerCase().includes(q) ||
+              (u.qualifications ?? []).some((qual: string) =>
+                qual.toLowerCase().includes(q)
+              )
+            );
+          }
         )
       : displayUsers;
 
