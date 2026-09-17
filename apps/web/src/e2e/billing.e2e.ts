@@ -47,27 +47,22 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
     await page.waitForTimeout(3000);
     await expect(page.locator("text=Abrechnung").first()).toBeVisible({ timeout: 15_000 });
 
-    // Try multiple content indicators — any one suffices
+    // Assert real billing content — KPI cards, month display, or table
     const monthDisplay = page.locator(
       "text=/Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember/"
     );
     const kpiCards = page.locator("text=Offene Forderungen");
-    const anyTable = page
+    const billingTable = page
       .locator("table, [role='grid'], [class*='table'], [class*='list']")
       .first();
-    const anyButton = page.locator("button").first();
-    const hasTable = await anyTable.isVisible().catch(() => false);
-    const hasButton = await anyButton.isVisible().catch(() => false);
+    const emptyState = page.locator("text=Keine Abrechnungen");
 
-    const hasContent =
-      (await monthDisplay.isVisible().catch(() => false)) ||
-      (await kpiCards.isVisible().catch(() => false)) ||
-      hasTable ||
-      hasButton;
+    const hasMonth = await monthDisplay.isVisible().catch(() => false);
+    const hasKpis = await kpiCards.isVisible().catch(() => false);
+    const hasTable = await billingTable.isVisible().catch(() => false);
+    const hasEmpty = await emptyState.isVisible().catch(() => false);
 
-    if (!hasContent) {
-      test.skip(true, "No billing content indicators found on staging");
-    }
+    expect(hasMonth || hasKpis || hasTable || hasEmpty).toBe(true);
   });
 
   test("Sollte Monats-Navigation funktionieren", async ({ page }) => {

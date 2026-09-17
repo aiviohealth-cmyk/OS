@@ -68,22 +68,12 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
     }
     await addLeistungButton.click();
 
-    // Modal may have various titles — broad check for any dialog content
-    const modalVisible = await page
-      .locator("text=/Leistung|Hinzufügen|Auswählen|Position/i")
-      .first()
-      .isVisible({ timeout: 5000 })
-      .catch(() => false);
-    if (!modalVisible) {
-      test.skip(true, "Modal not detected — staging may render differently");
-      return;
-    }
+    await expect(
+      page.locator("text=/Leistung|Hinzufügen|Auswählen|Position/i").first()
+    ).toBeVisible({ timeout: 5000 });
 
     const hinzufuegenButton = page.locator('button:has-text("Hinzufügen")').first();
-    if (!(await hinzufuegenButton.isVisible({ timeout: 5000 }).catch(() => false))) {
-      test.skip(true, "Hinzufügen button not found in modal — staging modal structure may differ");
-      return;
-    }
+    await expect(hinzufuegenButton).toBeVisible({ timeout: 5000 });
 
     const jsErrors: string[] = [];
     page.on("pageerror", (err) => jsErrors.push(err.message));
@@ -112,37 +102,23 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
     await expandAllBlocks(page);
 
     const addLeistungButton = page.locator('button:has-text("Leistung")').first();
-    if (await addLeistungButton.isVisible()) {
-      await addLeistungButton.click();
-      const modalVisible = await page
-        .locator("text=/Leistung|Hinzufügen|Auswählen|Position/i")
-        .first()
-        .isVisible({ timeout: 5000 })
-        .catch(() => false);
-      if (!modalVisible) {
-        test.skip(true, "Modal not detected");
-        return;
-      }
+    await expect(addLeistungButton).toBeVisible({ timeout: 10000 });
+    await addLeistungButton.click();
 
-      const hinzufuegenButton = page.locator('button:has-text("Hinzufügen")').first();
-      if (!(await hinzufuegenButton.isVisible({ timeout: 5000 }).catch(() => false))) {
-        test.skip(
-          true,
-          "Hinzufügen button not found in modal — staging modal structure may differ"
-        );
-        return;
-      }
+    await expect(
+      page.locator("text=/Leistung|Hinzufügen|Auswählen|Position/i").first()
+    ).toBeVisible({ timeout: 5000 });
 
-      await hinzufuegenButton.click();
-      await page.waitForTimeout(2000);
+    const hinzufuegenButton = page.locator('button:has-text("Hinzufügen")').first();
+    await expect(hinzufuegenButton).toBeVisible({ timeout: 5000 });
 
-      const successLoc = page
-        .locator("text=/Leistung hinzugefügt|erfolgreich|angelegt/i")
-        .or(page.locator('[class*="bg-green"]'));
-      await expect(successLoc).toBeVisible({ timeout: 5000 });
-    } else {
-      test.skip(true, "No Leistung add button — skip rendering verification");
-    }
+    await hinzufuegenButton.click();
+    await page.waitForTimeout(2000);
+
+    const successLoc = page
+      .locator("text=/Leistung hinzugefügt|erfolgreich|angelegt/i")
+      .or(page.locator('[class*="bg-green"]'));
+    await expect(successLoc).toBeVisible({ timeout: 5000 });
   });
 
   test("Reg-3: KV-Erstellung mit Multi-Block-Auswahl (Subquery-Bug)", async ({ page }) => {

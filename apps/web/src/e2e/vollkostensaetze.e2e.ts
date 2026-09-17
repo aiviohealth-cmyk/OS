@@ -80,15 +80,9 @@ test.describe("Vollkostensätze — Gültigkeits-Datum Persistenz", () => {
     const serverErrors = errors.filter((e) => e.includes("500"));
     expect(serverErrors).toHaveLength(0);
 
-    // Success may show as toast, status change, or entry in table
-    const successToast = page
-      .locator("text=/Eintrag erstellt|erfolgreich|angelegt|aktualisiert/i")
-      .first();
-    const hasToast = await successToast.isVisible({ timeout: 5000 }).catch(() => false);
-    if (!hasToast) {
-      test.skip(true, "No success indicator visible — staging save behavior may differ");
-      return;
-    }
+    await expect(
+      page.locator("text=/Eintrag erstellt|erfolgreich|angelegt|aktualisiert/i").first()
+    ).toBeVisible({ timeout: 5000 });
 
     await page.reload();
     await page.waitForURL("**/mein-pflegedienst**");
