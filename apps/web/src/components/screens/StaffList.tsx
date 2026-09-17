@@ -86,8 +86,7 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   PPFK: {
     tintVar: "--q-fachkraft-tint",
     textVar: "--q-fachkraft-text",
-    displayCode: "PFK",
-    fullName: "Examinierte Pflegefachkraft",
+    fullName: "Palliativ Pflegefachkraft",
   },
   PFK: {
     tintVar: "--q-fachkraft-tint",
@@ -99,6 +98,11 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
     textVar: "--q-fachkraft-text",
     fullName: "Pflegehilfskraft",
   },
+  PH: {
+    tintVar: "--q-hilfskraft-tint",
+    textVar: "--q-hilfskraft-text",
+    fullName: "Pflegehilfskraft",
+  },
   LG1: {
     tintVar: "--q-hilfskraft-tint",
     textVar: "--q-hilfskraft-text",
@@ -107,8 +111,7 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   "PH LG1": {
     tintVar: "--q-hilfskraft-tint",
     textVar: "--q-hilfskraft-text",
-    displayCode: "LG1",
-    fullName: "Pflegehilfskraft LG 1",
+    fullName: "Pflegehelfer*in (LG1)",
   },
   LG2: {
     tintVar: "--q-hilfskraft-tint",
@@ -118,8 +121,7 @@ const PILL_BY_SHORTCODE: Record<string, PillConfig> = {
   "PH LG2": {
     tintVar: "--q-hilfskraft-tint",
     textVar: "--q-hilfskraft-text",
-    displayCode: "LG2",
-    fullName: "Pflegehilfskraft LG 2",
+    fullName: "Pflegehelfer*in (LG2)",
   },
   FA: {
     tintVar: "--q-hilfskraft-tint",
