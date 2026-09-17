@@ -73,7 +73,9 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
     ).toBeVisible({ timeout: 5000 });
 
     const firstEntry = page
-      .locator('button:has-text("Hinzufügen"), [class*="w-full text-left p-3"], [class*="hover:bg"]')
+      .locator(
+        'button:has-text("Hinzufügen"), [class*="w-full text-left p-3"], [class*="hover:bg"]'
+      )
       .first();
     await expect(firstEntry).toBeVisible({ timeout: 5000 });
 
@@ -116,7 +118,9 @@ test.describe("Leistungsplanung — Regressions-Deckung (GRAAAAAA-14344)", () =>
     ).toBeVisible({ timeout: 5000 });
 
     const firstAddButton = page
-      .locator('button:has-text("Hinzufügen"), [class*="w-full text-left p-3"], [class*="hover:bg"]')
+      .locator(
+        'button:has-text("Hinzufügen"), [class*="w-full text-left p-3"], [class*="hover:bg"]'
+      )
       .first();
     await expect(firstAddButton).toBeVisible({ timeout: 5000 });
     await firstAddButton.click();
