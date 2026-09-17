@@ -61,8 +61,10 @@ const PILL_COLORS = HANDOFF_PILL_COLORS;
  * "KEINE" / empty → no pill rendered.
  */
 function renderQualPills(user: User): React.ReactNode {
-  const code = user.primaryQualificationShortcode;
-  if (!code || code === "KEINE") return null;
+  const qual = user.primaryQualificationShortcode;
+  if (!qual) return null;
+  const code = qual.code;
+  if (code === "KEINE") return null;
   const colors = PILL_COLORS[code];
   if (!colors) return null;
   return (
@@ -74,7 +76,7 @@ function renderQualPills(user: User): React.ReactNode {
           backgroundColor: colors.bgTint,
           color: colors.textColor,
         }}
-        title={colors.langform || code}
+        title={qual.langform || code}
       >
         {code}
       </li>
@@ -559,8 +561,9 @@ const StaffListImpl: React.FC<StaffListProps> = ({ onStaffSelect }) => {
     const filtered = searchQuery.trim()
       ? displayUsers.filter((u) => {
           const q = searchQuery.toLowerCase();
-          const shortcode = u.primaryQualificationShortcode ?? "";
-          const langform = shortcode ? (PILL_COLORS[shortcode]?.langform ?? "") : "";
+          const shortcodeObj = u.primaryQualificationShortcode;
+          const shortcode = shortcodeObj?.code ?? "";
+          const langform = shortcodeObj?.langform ?? "";
           return (
             u.firstName.toLowerCase().includes(q) ||
             u.lastName.toLowerCase().includes(q) ||

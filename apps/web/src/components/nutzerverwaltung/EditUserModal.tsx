@@ -116,7 +116,9 @@ export function EditUserModal({
   const [homeLatitude, setHomeLatitude] = useState<number | null>(null);
   const [homeLongitude, setHomeLongitude] = useState<number | null>(null);
   const [languages, setLanguages] = useState<string[]>([]);
-  const [qualifikationskatalog, setQualifikationskatalog] = useState<QualifikationskatalogItem[]>([]);
+  const [qualifikationskatalog, setQualifikationskatalog] = useState<QualifikationskatalogItem[]>(
+    []
+  );
 
   // Payroll
   const [taxId, setTaxId] = useState("");

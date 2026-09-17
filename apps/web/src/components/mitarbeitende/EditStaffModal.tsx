@@ -77,7 +77,9 @@ export function EditStaffModal({ isOpen, onClose, staffId }: EditStaffModalProps
 
   const [formData, setFormData] = useState<StaffUpdateInput>({});
   const [gender, setGenderState] = useState<GenderValue>("");
-  const [qualifikationskatalog, setQualifikationskatalog] = useState<QualifikationskatalogItem[]>([]);
+  const [qualifikationskatalog, setQualifikationskatalog] = useState<QualifikationskatalogItem[]>(
+    []
+  );
 
   useEffect(() => {
     if (isOpen && staffId) {
