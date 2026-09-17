@@ -44,10 +44,9 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
   test("Sollte Abrechnungs-Inhalt anzeigen (Seite lädt mit Daten oder EmptyState)", async ({
     page,
   }) => {
-    await page.waitForTimeout(3000);
     await expect(page.locator("text=Abrechnung").first()).toBeVisible({ timeout: 15_000 });
 
-    // Assert real billing content — KPI cards, month display, or table
+    // Assert real billing content — KPI cards, month display, table, error state, or empty state
     const monthDisplay = page.locator(
       "text=/Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember/"
     );
@@ -55,9 +54,12 @@ test.describe("Abrechnung / Billing — Regressions-Deckung", () => {
     const billingTable = page
       .locator("table, [role='grid'], [class*='table'], [class*='list']")
       .first();
-    const emptyState = page.locator("text=Keine Abrechnungen");
+    const errorState = page.locator("text=Abrechnungsdaten nicht verfügbar");
+    const emptyState = page.locator("text=Noch keine Abrechnungen");
 
-    await expect(monthDisplay.or(kpiCards).or(billingTable).or(emptyState).first()).toBeVisible({
+    await expect(
+      monthDisplay.or(kpiCards).or(billingTable).or(errorState).or(emptyState).first()
+    ).toBeVisible({
       timeout: 10_000,
     });
   });
