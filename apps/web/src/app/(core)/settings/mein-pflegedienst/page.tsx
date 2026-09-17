@@ -4358,7 +4358,7 @@ function MeinPflegedienstContent({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <div className="w-full max-w-[1184px] ml-0 px-4 sm:px-8 pt-[80px] pb-[88px] space-y-0">
+      <div className="w-full max-w-[1184px] ml-0 px-4 sm:px-8 pt-[80px] pb-[96px] space-y-0">
         <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50 mb-6">
           Mein Pflegedienst
         </h2>
@@ -4377,7 +4377,7 @@ function MeinPflegedienstContent({
             <MitarbeiterTab onSaved={setToast} selectedTenantId={selectedTenantId} />
           </div>
         ) : (
-          <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-6 mb-6">
+          <div className="bg-white dark:bg-gray-900 rounded-[10px] border border-gray-200 dark:border-gray-700 mt-6 mb-6 max-w-[1120px]">
             <div className="px-6 py-0">
               {activeTab === "organisation" &&
                 (loadingTenant ? (
@@ -4431,16 +4431,10 @@ function MeinPflegedienstContent({
               }}
             >
               <div className="flex items-center gap-2">
-                <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${
-                    errorFieldCount > 0 ? "bg-[#DC2626]" : "bg-amber-500"
-                  }`}
-                  aria-hidden="true"
-                />
+                <span className="w-2 h-2 rounded-full shrink-0 bg-amber-500" aria-hidden="true" />
                 <span className="text-[13px] text-gray-700 dark:text-gray-300">
-                  {errorFieldCount > 0
-                    ? `${errorFieldCount} ${errorFieldCount === 1 ? "Feld mit Fehlern" : "Felder mit Fehlern"}`
-                    : `Ungespeicherte Änderungen in ${dirtyFieldCount} ${dirtyFieldCount === 1 ? "Feld" : "Feldern"}`}
+                  Ungespeicherte Änderungen in {dirtyFieldCount}{" "}
+                  {dirtyFieldCount === 1 ? "Feld" : "Feldern"}
                 </span>
               </div>
               <div className="flex items-center gap-3">
