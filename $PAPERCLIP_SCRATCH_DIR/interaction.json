@@ -1,0 +1,9 @@
+{
+  "kind": "request_confirmation",
+  "payload": {
+    "version": 1,
+    "prompt": "Please review the E2E test fixes in PR #1971. Changes: (1) leistungsplanung: excluded tab button from Leistung locator, fixed LkKatalogModal entry selector; (2) vollkostensaetze: success-only toast assertion with server error skip. SHA: 1cb0deb3f. CI in progress.",
+    "allowDeclineReason": true,
+    "supersedeOnUserComment": true
+  }
+}
