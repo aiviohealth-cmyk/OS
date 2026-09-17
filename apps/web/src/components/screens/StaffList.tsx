@@ -55,6 +55,21 @@ const ROLE_GROUP_MAP: Record<string, RoleGroup> = {
 const PILL_COLORS = HANDOFF_PILL_COLORS;
 
 /**
+ * Short display codes for multi-word qualification codes.
+ * Mockup requires 2-3 letter codes on pills with full text in tooltip.
+ */
+const SHORT_DISPLAY: Record<string, string> = {
+  "PH LG1": "LG1",
+  "PH LG2": "LG2",
+  "PFA LG3": "LG3",
+  "MFA LG3": "LG3",
+};
+
+function pillDisplayCode(code: string): string {
+  return SHORT_DISPLAY[code] ?? code;
+}
+
+/**
  * Renders qualification shortcode pills for a user.
  * Uses primaryQualificationShortcode from the API.
  * Unknown shortcodes (e.g. "SON") are silently omitted.
@@ -78,7 +93,7 @@ function renderQualPills(user: User): React.ReactNode {
         }}
         title={qual.langform || code}
       >
-        {code}
+        {pillDisplayCode(code)}
       </li>
     </ul>
   );
@@ -423,10 +438,12 @@ function StaffTableRow({
     <div
       className="grid items-center hover:bg-gray-50 transition-colors"
       style={{
-        gridTemplateColumns: "36px 200px 170px 1fr 150px 140px 36px",
+        gridTemplateColumns: "36px 200px 170px minmax(0, 1fr) 150px 140px 36px",
         gap: 16,
         padding: "0 16px",
         height: 56,
+        minHeight: 56,
+        maxHeight: 56,
       }}
     >
       {/* Avatar 36px */}
@@ -446,8 +463,8 @@ function StaffTableRow({
         </div>
       </div>
 
-      {/* Name 14/600 Ink */}
-      <div className="flex items-center">
+      {/* Name 14/600 Ink — fixed 200px */}
+      <div className="flex items-center" style={{ minWidth: 200, width: 200 }}>
         <span
           className="truncate"
           style={{ fontSize: 14, fontWeight: 600, color: "var(--brand-ink)" }}
@@ -456,8 +473,8 @@ function StaffTableRow({
         </span>
       </div>
 
-      {/* Qualifikation — P23 */}
-      <div className="flex items-center" style={{ gap: 6 }}>
+      {/* Qualifikation — P23, fixed 170px */}
+      <div className="flex items-center" style={{ gap: 6, minWidth: 170, width: 170 }}>
         {renderQualPills(user)}
       </div>
 
