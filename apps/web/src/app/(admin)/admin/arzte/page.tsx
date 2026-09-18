@@ -9,6 +9,7 @@ import {
   deleteDoctorEntry,
 } from "@/lib/api/admin";
 import { ConfirmationDialog } from "@/components/admin/ConfirmationDialog";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { toast } from "@/components/ui/Toaster";
 
 type DoctorFormState = Omit<DoctorEntry, "id">;
@@ -178,7 +179,7 @@ export default function ArzteDirectoryPage() {
           placeholder="Suchen (Name, Fachgebiet, Stadt)..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full px-4 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+          className="w-full min-h-[44px] px-4 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
           aria-label="Suche"
         />
       </div>
@@ -207,7 +208,21 @@ export default function ArzteDirectoryPage() {
             ) : entries.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-brand-slate">
-                  Keine Einträge gefunden.
+                  {searchDebounce
+                    ? `Keine Treffer für "${searchDebounce}".`
+                    : "Keine Einträge gefunden."}
+                  {searchDebounce && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchDebounce("");
+                      }}
+                      className="ml-2 underline text-brand-ink hover:text-brand-slate"
+                    >
+                      Zurücksetzen
+                    </button>
+                  )}
                 </td>
               </tr>
             ) : (
@@ -221,13 +236,7 @@ export default function ArzteDirectoryPage() {
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.praxisname || "-"}</td>
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.stadt}</td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`inline-block w-3 h-3 rounded-full ${
-                        entry.aktiv ? "bg-success" : "bg-danger"
-                      }`}
-                      aria-label={entry.aktiv ? "Aktiv" : "Inaktiv"}
-                      title={entry.aktiv ? "Aktiv" : "Inaktiv"}
-                    />
+                    <StatusPill status={entry.aktiv ? "active" : "inactive"} size="sm" />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
@@ -321,166 +330,174 @@ export default function ArzteDirectoryPage() {
         onCancel={() => setIsModalOpen(false)}
         confirmLabel="Speichern"
         cancelLabel="Abbrechen"
+        isSaving={isSaving}
       >
-        <div className="grid grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2">
-          <div>
-            <label htmlFor="lanr" className="block text-sm font-medium text-brand-ink mb-1">
-              LANR *
-            </label>
-            <input
-              id="lanr"
-              type="text"
-              value={formData.lanr}
-              onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="vorname" className="block text-sm font-medium text-brand-ink mb-1">
-              Vorname *
-            </label>
-            <input
-              id="vorname"
-              type="text"
-              value={formData.vorname}
-              onChange={(e) => setFormData({ ...formData, vorname: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="nachname" className="block text-sm font-medium text-brand-ink mb-1">
-              Nachname *
-            </label>
-            <input
-              id="nachname"
-              type="text"
-              value={formData.nachname}
-              onChange={(e) => setFormData({ ...formData, nachname: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="fachgebiet" className="block text-sm font-medium text-brand-ink mb-1">
-              Fachgebiet
-            </label>
-            <input
-              id="fachgebiet"
-              type="text"
-              value={formData.fachgebiet}
-              onChange={(e) => setFormData({ ...formData, fachgebiet: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="praxisname" className="block text-sm font-medium text-brand-ink mb-1">
-              Praxisname
-            </label>
-            <input
-              id="praxisname"
-              type="text"
-              value={formData.praxisname}
-              onChange={(e) => setFormData({ ...formData, praxisname: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="bsnr" className="block text-sm font-medium text-brand-ink mb-1">
-              BSNR
-            </label>
-            <input
-              id="bsnr"
-              type="text"
-              value={formData.bsnr}
-              onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div className="col-span-2">
-            <label htmlFor="strasse" className="block text-sm font-medium text-brand-ink mb-1">
-              Straße
-            </label>
-            <input
-              id="strasse"
-              type="text"
-              value={formData.strasse}
-              onChange={(e) => setFormData({ ...formData, strasse: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="plz" className="block text-sm font-medium text-brand-ink mb-1">
-              PLZ
-            </label>
-            <input
-              id="plz"
-              type="text"
-              value={formData.plz}
-              onChange={(e) => setFormData({ ...formData, plz: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="stadt" className="block text-sm font-medium text-brand-ink mb-1">
-              Stadt
-            </label>
-            <input
-              id="stadt"
-              type="text"
-              value={formData.stadt}
-              onChange={(e) => setFormData({ ...formData, stadt: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="telefon" className="block text-sm font-medium text-brand-ink mb-1">
-              Telefon
-            </label>
-            <input
-              id="telefon"
-              type="tel"
-              value={formData.telefon}
-              onChange={(e) => setFormData({ ...formData, telefon: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="bundesland" className="block text-sm font-medium text-brand-ink mb-1">
-              Bundesland
-            </label>
-            <select
-              id="bundesland"
-              value={formData.bundesland}
-              onChange={(e) => setFormData({ ...formData, bundesland: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            >
-              <option value="">Bitte wählen</option>
-              {BUNDESLAENDER.map((bl) => (
-                <option key={bl} value={bl}>
-                  {bl}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="aktiv" className="block text-sm font-medium text-brand-ink mb-1">
-              Aktiv
-            </label>
-            <div className="flex items-center mt-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2">
+            <div>
+              <label htmlFor="lanr" className="block text-sm font-medium text-brand-ink mb-1">
+                LANR *
+              </label>
               <input
-                type="checkbox"
-                checked={formData.aktiv}
-                onChange={(e) => setFormData({ ...formData, aktiv: e.target.checked })}
-                className="h-4 w-4 text-brand-ink border-brand-mist rounded focus:ring-brand-ink"
+                id="lanr"
+                type="text"
+                value={formData.lanr}
+                onChange={(e) => setFormData({ ...formData, lanr: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                required
               />
-              <span className="ml-2 text-sm text-brand-slate">
-                {formData.aktiv ? "Ja" : "Nein"}
-              </span>
+            </div>
+            <div>
+              <label htmlFor="vorname" className="block text-sm font-medium text-brand-ink mb-1">
+                Vorname *
+              </label>
+              <input
+                id="vorname"
+                type="text"
+                value={formData.vorname}
+                onChange={(e) => setFormData({ ...formData, vorname: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="nachname" className="block text-sm font-medium text-brand-ink mb-1">
+                Nachname *
+              </label>
+              <input
+                id="nachname"
+                type="text"
+                value={formData.nachname}
+                onChange={(e) => setFormData({ ...formData, nachname: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="fachgebiet" className="block text-sm font-medium text-brand-ink mb-1">
+                Fachgebiet
+              </label>
+              <input
+                id="fachgebiet"
+                type="text"
+                value={formData.fachgebiet}
+                onChange={(e) => setFormData({ ...formData, fachgebiet: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="praxisname" className="block text-sm font-medium text-brand-ink mb-1">
+                Praxisname
+              </label>
+              <input
+                id="praxisname"
+                type="text"
+                value={formData.praxisname}
+                onChange={(e) => setFormData({ ...formData, praxisname: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="bsnr" className="block text-sm font-medium text-brand-ink mb-1">
+                BSNR
+              </label>
+              <input
+                id="bsnr"
+                type="text"
+                value={formData.bsnr}
+                onChange={(e) => setFormData({ ...formData, bsnr: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label htmlFor="strasse" className="block text-sm font-medium text-brand-ink mb-1">
+                Straße
+              </label>
+              <input
+                id="strasse"
+                type="text"
+                value={formData.strasse}
+                onChange={(e) => setFormData({ ...formData, strasse: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="plz" className="block text-sm font-medium text-brand-ink mb-1">
+                PLZ
+              </label>
+              <input
+                id="plz"
+                type="text"
+                value={formData.plz}
+                onChange={(e) => setFormData({ ...formData, plz: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="stadt" className="block text-sm font-medium text-brand-ink mb-1">
+                Stadt
+              </label>
+              <input
+                id="stadt"
+                type="text"
+                value={formData.stadt}
+                onChange={(e) => setFormData({ ...formData, stadt: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="telefon" className="block text-sm font-medium text-brand-ink mb-1">
+                Telefon
+              </label>
+              <input
+                id="telefon"
+                type="tel"
+                value={formData.telefon}
+                onChange={(e) => setFormData({ ...formData, telefon: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="bundesland" className="block text-sm font-medium text-brand-ink mb-1">
+                Bundesland
+              </label>
+              <select
+                id="bundesland"
+                value={formData.bundesland}
+                onChange={(e) => setFormData({ ...formData, bundesland: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              >
+                <option value="">Bitte wählen</option>
+                {BUNDESLAENDER.map((bl) => (
+                  <option key={bl} value={bl}>
+                    {bl}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="aktiv" className="block text-sm font-medium text-brand-ink mb-1">
+                Aktiv
+              </label>
+              <label className="flex items-center min-h-[44px] mt-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.aktiv}
+                  onChange={(e) => setFormData({ ...formData, aktiv: e.target.checked })}
+                  className="h-5 w-5 text-brand-ink border-brand-mist rounded focus:ring-brand-ink"
+                />
+                <span className="ml-2 text-sm text-brand-slate">
+                  {formData.aktiv ? "Ja" : "Nein"}
+                </span>
+              </label>
             </div>
           </div>
-        </div>
+        </form>
       </ConfirmationDialog>
 
       {/* Delete Confirmation */}
@@ -493,6 +510,7 @@ export default function ArzteDirectoryPage() {
         confirmLabel="Löschen"
         cancelLabel="Abbrechen"
         isDestructive
+        isSaving={isSaving}
       />
     </div>
   );

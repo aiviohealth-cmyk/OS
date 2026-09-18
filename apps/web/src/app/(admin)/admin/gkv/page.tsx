@@ -5,6 +5,7 @@ import type { GkvEntry } from "@/lib/api/admin";
 import { getGkvDirectory, createGkvEntry, updateGkvEntry, deleteGkvEntry } from "@/lib/api/admin";
 import { ConfirmationDialog } from "@/components/admin/ConfirmationDialog";
 import { GkvOutdatedHintBanner } from "@/components/admin/GkvOutdatedHintBanner";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { toast } from "@/components/ui/Toaster";
 
 type GkvFormState = Omit<GkvEntry, "id">;
@@ -154,7 +155,7 @@ export default function GkvDirectoryPage() {
           placeholder="Suchen (Name, IK-Nummer, Stadt)..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full px-4 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+          className="w-full min-h-[44px] px-4 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
           aria-label="Suche"
         />
       </div>
@@ -182,7 +183,21 @@ export default function GkvDirectoryPage() {
             ) : entries.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-8 text-center text-brand-slate">
-                  Keine Einträge gefunden.
+                  {searchDebounce
+                    ? `Keine Treffer für "${searchDebounce}".`
+                    : "Keine Einträge gefunden."}
+                  {searchDebounce && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchDebounce("");
+                      }}
+                      className="ml-2 underline text-brand-ink hover:text-brand-slate"
+                    >
+                      Zurücksetzen
+                    </button>
+                  )}
                 </td>
               </tr>
             ) : (
@@ -193,13 +208,7 @@ export default function GkvDirectoryPage() {
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.typ}</td>
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.stadt}</td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`inline-block w-3 h-3 rounded-full ${
-                        entry.aktiv ? "bg-success" : "bg-danger"
-                      }`}
-                      aria-label={entry.aktiv ? "Aktiv" : "Inaktiv"}
-                      title={entry.aktiv ? "Aktiv" : "Inaktiv"}
-                    />
+                    <StatusPill status={entry.aktiv ? "active" : "inactive"} size="sm" />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
@@ -293,120 +302,134 @@ export default function GkvDirectoryPage() {
         onCancel={() => setIsModalOpen(false)}
         confirmLabel="Speichern"
         cancelLabel="Abbrechen"
+        isSaving={isSaving}
       >
-        <div className="grid grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2 mt-4">
-          <div>
-            <label
-              htmlFor="gkv-ik-nummer"
-              className="block text-sm font-medium text-brand-ink mb-1"
-            >
-              IK-Nummer *
-            </label>
-            <input
-              id="gkv-ik-nummer"
-              type="text"
-              value={formData.ikNummer}
-              onChange={(e) => setFormData({ ...formData, ikNummer: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="gkv-typ" className="block text-sm font-medium text-brand-ink mb-1">
-              Typ *
-            </label>
-            <select
-              id="gkv-typ"
-              value={formData.typ}
-              onChange={(e) => setFormData({ ...formData, typ: e.target.value as GkvType })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            >
-              {GVK_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="col-span-2">
-            <label htmlFor="gkv-name" className="block text-sm font-medium text-brand-ink mb-1">
-              Name *
-            </label>
-            <input
-              id="gkv-name"
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="gkv-kurzname" className="block text-sm font-medium text-brand-ink mb-1">
-              Kurzname
-            </label>
-            <input
-              id="gkv-kurzname"
-              type="text"
-              value={formData.kurzname}
-              onChange={(e) => setFormData({ ...formData, kurzname: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="gkv-aktiv" className="block text-sm font-medium text-brand-ink mb-1">
-              Aktiv
-            </label>
-            <div className="flex items-center mt-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2 mt-4">
+            <div>
+              <label
+                htmlFor="gkv-ik-nummer"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
+                IK-Nummer *
+              </label>
               <input
-                id="gkv-aktiv"
-                type="checkbox"
-                checked={formData.aktiv}
-                onChange={(e) => setFormData({ ...formData, aktiv: e.target.checked })}
-                className="h-4 w-4 text-brand-ink border-brand-mist rounded focus:ring-brand-ink"
+                id="gkv-ik-nummer"
+                type="text"
+                value={formData.ikNummer}
+                onChange={(e) => setFormData({ ...formData, ikNummer: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                required
               />
-              <span className="ml-2 text-sm text-brand-slate">
-                {formData.aktiv ? "Ja" : "Nein"}
-              </span>
+            </div>
+            <div>
+              <label htmlFor="gkv-typ" className="block text-sm font-medium text-brand-ink mb-1">
+                Typ *
+              </label>
+              <select
+                id="gkv-typ"
+                value={formData.typ}
+                onChange={(e) => setFormData({ ...formData, typ: e.target.value as GkvType })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              >
+                {GVK_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label htmlFor="gkv-name" className="block text-sm font-medium text-brand-ink mb-1">
+                Name *
+              </label>
+              <input
+                id="gkv-name"
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                required
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="gkv-kurzname"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
+                Kurzname
+              </label>
+              <input
+                id="gkv-kurzname"
+                type="text"
+                value={formData.kurzname}
+                onChange={(e) => setFormData({ ...formData, kurzname: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="gkv-aktiv" className="block text-sm font-medium text-brand-ink mb-1">
+                Aktiv
+              </label>
+              <label className="flex items-center min-h-[44px] mt-2 cursor-pointer">
+                <input
+                  id="gkv-aktiv"
+                  type="checkbox"
+                  checked={formData.aktiv}
+                  onChange={(e) => setFormData({ ...formData, aktiv: e.target.checked })}
+                  className="h-5 w-5 text-brand-ink border-brand-mist rounded focus:ring-brand-ink"
+                />
+                <span className="ml-2 text-sm text-brand-slate">
+                  {formData.aktiv ? "Ja" : "Nein"}
+                </span>
+              </label>
+            </div>
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="gkv-strasse"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
+                Straße
+              </label>
+              <input
+                id="gkv-strasse"
+                type="text"
+                value={formData.strasse}
+                onChange={(e) => setFormData({ ...formData, strasse: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="gkv-plz" className="block text-sm font-medium text-brand-ink mb-1">
+                PLZ
+              </label>
+              <input
+                id="gkv-plz"
+                type="text"
+                value={formData.plz}
+                onChange={(e) => setFormData({ ...formData, plz: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="gkv-stadt" className="block text-sm font-medium text-brand-ink mb-1">
+                Stadt
+              </label>
+              <input
+                id="gkv-stadt"
+                type="text"
+                value={formData.stadt}
+                onChange={(e) => setFormData({ ...formData, stadt: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
             </div>
           </div>
-          <div className="col-span-2">
-            <label htmlFor="gkv-strasse" className="block text-sm font-medium text-brand-ink mb-1">
-              Straße
-            </label>
-            <input
-              id="gkv-strasse"
-              type="text"
-              value={formData.strasse}
-              onChange={(e) => setFormData({ ...formData, strasse: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="gkv-plz" className="block text-sm font-medium text-brand-ink mb-1">
-              PLZ
-            </label>
-            <input
-              id="gkv-plz"
-              type="text"
-              value={formData.plz}
-              onChange={(e) => setFormData({ ...formData, plz: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="gkv-stadt" className="block text-sm font-medium text-brand-ink mb-1">
-              Stadt
-            </label>
-            <input
-              id="gkv-stadt"
-              type="text"
-              value={formData.stadt}
-              onChange={(e) => setFormData({ ...formData, stadt: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-        </div>
+        </form>
       </ConfirmationDialog>
 
       {/* Delete Confirmation */}
@@ -419,6 +442,7 @@ export default function GkvDirectoryPage() {
         confirmLabel="Löschen"
         cancelLabel="Abbrechen"
         isDestructive
+        isSaving={isSaving}
       />
     </div>
   );

@@ -9,6 +9,7 @@ import {
   deleteIcd10Code,
 } from "@/lib/api/admin";
 import { ConfirmationDialog } from "@/components/admin/ConfirmationDialog";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { toast } from "@/components/ui/Toaster";
 
 type Icd10FormState = Omit<Icd10Entry, "code"> & { code?: string };
@@ -144,7 +145,7 @@ export default function Icd10Page() {
           placeholder="Suchen (Code, Beschreibung, Kapitel)..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full px-4 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+          className="w-full min-h-[44px] px-4 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
           aria-label="Suche"
         />
       </div>
@@ -173,7 +174,21 @@ export default function Icd10Page() {
             ) : entries.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-brand-slate">
-                  Keine Einträge gefunden.
+                  {searchDebounce
+                    ? `Keine Treffer für "${searchDebounce}".`
+                    : "Keine Einträge gefunden."}
+                  {searchDebounce && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchDebounce("");
+                      }}
+                      className="ml-2 underline text-brand-ink hover:text-brand-slate"
+                    >
+                      Zurücksetzen
+                    </button>
+                  )}
                 </td>
               </tr>
             ) : (
@@ -183,15 +198,10 @@ export default function Icd10Page() {
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.beschreibung}</td>
                   <td className="px-4 py-3 text-sm text-brand-ink">{entry.kapitel || "-"}</td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`inline-block px-2 py-1 text-xs rounded-full ${
-                        entry.status === "active"
-                          ? "bg-success/10 text-success"
-                          : "bg-danger/10 text-danger"
-                      }`}
-                    >
-                      {entry.status === "active" ? "aktiv" : "deprecated"}
-                    </span>
+                    <StatusPill
+                      status={entry.status === "active" ? "active" : "inactive"}
+                      size="sm"
+                    />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
@@ -287,90 +297,104 @@ export default function Icd10Page() {
         onCancel={() => setIsModalOpen(false)}
         confirmLabel="Speichern"
         cancelLabel="Abbrechen"
+        isSaving={isSaving}
       >
-        <div className="grid grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2">
-          {!selectedEntry && (
-            <div className="col-span-2">
-              <label htmlFor="icd10-code" className="block text-sm font-medium text-brand-ink mb-1">
-                Code *
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2">
+            {!selectedEntry && (
+              <div className="col-span-1 sm:col-span-2">
+                <label
+                  htmlFor="icd10-code"
+                  className="block text-sm font-medium text-brand-ink mb-1"
+                >
+                  Code *
+                </label>
+                <input
+                  id="icd10-code"
+                  type="text"
+                  value={formData.code}
+                  onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                  className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                  placeholder="z.B. A00.0"
+                  required
+                />
+              </div>
+            )}
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="icd10-beschreibung"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
+                Beschreibung (DE) *
               </label>
-              <input
-                id="icd10-code"
-                type="text"
-                value={formData.code}
-                onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-                placeholder="z.B. A00.0"
+              <textarea
+                id="icd10-beschreibung"
+                value={formData.beschreibung}
+                onChange={(e) => setFormData({ ...formData, beschreibung: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                rows={3}
                 required
               />
             </div>
-          )}
-          <div className="col-span-2">
-            <label
-              htmlFor="icd10-beschreibung"
-              className="block text-sm font-medium text-brand-ink mb-1"
-            >
-              Beschreibung (DE) *
-            </label>
-            <textarea
-              id="icd10-beschreibung"
-              value={formData.beschreibung}
-              onChange={(e) => setFormData({ ...formData, beschreibung: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-              rows={3}
-              required
-            />
+            <div className="col-span-1 sm:col-span-2">
+              <label
+                htmlFor="icd10-beschreibung-en"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
+                Beschreibung (EN)
+              </label>
+              <textarea
+                id="icd10-beschreibung-en"
+                value={formData.beschreibungEn}
+                onChange={(e) => setFormData({ ...formData, beschreibungEn: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+                rows={2}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="icd10-kapitel"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
+                Kapitel
+              </label>
+              <input
+                id="icd10-kapitel"
+                type="text"
+                value={formData.kapitel}
+                onChange={(e) => setFormData({ ...formData, kapitel: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="icd10-status"
+                className="block text-sm font-medium text-brand-ink mb-1"
+              >
+                Status
+              </label>
+              <select
+                id="icd10-status"
+                value={formData.status}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    status: e.target.value as "active" | "deprecated",
+                  })
+                }
+                className="w-full min-h-[44px] px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
+              >
+                <option value="active">aktiv</option>
+                <option value="deprecated">deprecated</option>
+              </select>
+            </div>
           </div>
-          <div className="col-span-2">
-            <label
-              htmlFor="icd10-beschreibung-en"
-              className="block text-sm font-medium text-brand-ink mb-1"
-            >
-              Beschreibung (EN)
-            </label>
-            <textarea
-              id="icd10-beschreibung-en"
-              value={formData.beschreibungEn}
-              onChange={(e) => setFormData({ ...formData, beschreibungEn: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-              rows={2}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="icd10-kapitel"
-              className="block text-sm font-medium text-brand-ink mb-1"
-            >
-              Kapitel
-            </label>
-            <input
-              id="icd10-kapitel"
-              type="text"
-              value={formData.kapitel}
-              onChange={(e) => setFormData({ ...formData, kapitel: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            />
-          </div>
-          <div>
-            <label htmlFor="icd10-status" className="block text-sm font-medium text-brand-ink mb-1">
-              Status
-            </label>
-            <select
-              id="icd10-status"
-              value={formData.status}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  status: e.target.value as "active" | "deprecated",
-                })
-              }
-              className="w-full px-3 py-2 border border-brand-mist rounded focus:outline-none focus:ring-2 focus:ring-brand-ink"
-            >
-              <option value="active">aktiv</option>
-              <option value="deprecated">deprecated</option>
-            </select>
-          </div>
-        </div>
+        </form>
       </ConfirmationDialog>
 
       {/* Delete Confirmation */}
@@ -383,6 +407,7 @@ export default function Icd10Page() {
         confirmLabel="Deprecated setzen"
         cancelLabel="Abbrechen"
         isDestructive
+        isSaving={isSaving}
       />
     </div>
   );
