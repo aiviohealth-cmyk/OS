@@ -68,6 +68,25 @@ export const ContractStatusEnum = z.enum(["active", "suspended", "terminated"]);
 
 export const FrequencyEnum = z.enum(["daily", "weekly", "as_needed"]);
 
+const MedikamentSchema = z.object({
+  name: z.string(),
+  staerke: z.string().optional(),
+  darreichungsform: z.string().optional(),
+  dosierungMorgens: z.string().optional(),
+  dosierungMittags: z.string().optional(),
+  dosierungAbends: z.string().optional(),
+  dosierungNachts: z.string().optional(),
+  einnahmehinweis: z.string().optional(),
+});
+
+const VerordnungMetaSchema = z.object({
+  leistungen: z.array(z.string()).optional(),
+  von: z.string().optional(),
+  bis: z.string().optional(),
+  arzt: z.string().optional(),
+  praxis: z.string().optional(),
+});
+
 // Patient Schemas
 export const PatientContactCreateSchema = z.object({
   firstName: z.string().min(1).max(100),
@@ -110,20 +129,70 @@ export const PatientContactUpdateSchema = z.object({
 export type PatientContactCreate = z.infer<typeof PatientContactCreateSchema>;
 export type PatientContactUpdate = z.infer<typeof PatientContactUpdateSchema>;
 
-export const PatientCreateSchema = z.object({
-  firstName: z.string().min(1).max(100),
-  lastName: z.string().min(1).max(100),
-  dateOfBirth: z.string().date(), // YYYY-MM-DD
+export const PatientCreateSchema = z
+  .object({
+    firstName: z.string().min(1).max(100),
+    lastName: z.string().min(1).max(100),
+    dateOfBirth: z.string().date(), // YYYY-MM-DD
+    gender: z.enum(["male", "female", "other"]).optional(),
+    salutation: SalutationEnum.optional(),
+    pflegeGrad: PflegeGradEnum,
+    pflegeGradSince: z.string().date().optional(),
+    // Either kostentraegerId (UUID) or krankenkasse (name for QR/NFC intake lookup)
+    kostentraegerId: z.string().uuid().optional(),
+    krankenkasse: z.string().max(255).optional(),
+    versichertenNummer: z.string().max(30).optional(),
+    street: z.string().min(1).max(255),
+    houseNumber: z.string().min(1).max(20),
+    postalCode: z.string().min(5).max(10),
+    city: z.string().min(1).max(100),
+    phone: z.string().max(20).optional(),
+    email: z.string().email().optional(),
+    emergencyContact: z
+      .object({
+        name: z.string().optional(),
+        phone: z.string().optional(),
+        relationship: z.string().optional(),
+      })
+      .optional(),
+    notes: z.string().optional(),
+    diagnosen: z.array(z.unknown()).optional(),
+    schluesselNummer: z.string().optional(),
+    sprachPraeferenz: z.string().optional(),
+    besuchsHinweise: z.string().optional(),
+    lat: z.number().int().optional(), // microdegrees
+    lng: z.number().int().optional(),
+    consentGivenAt: z.string().datetime().optional(),
+    versorgungsbeginn: z.string().date().optional(),
+    versorgungsende: z.string().date().optional(),
+    spokenLanguages: z.array(z.string()).optional().default([]),
+    kostentraegerSelbstanteil: z.boolean().optional().default(false),
+    // QR-Intake: Verordnung
+    icdDiagnosen: z.array(z.string()).optional(),
+    verordnung: VerordnungMetaSchema.optional(),
+    // QR-Intake: Medikationsplan (AMTS)
+    medikamente: z.array(MedikamentSchema).optional(),
+  })
+  .refine((d) => d.kostentraegerId || d.krankenkasse, {
+    message: "Either kostentraegerId or krankenkasse must be provided",
+    path: ["kostentraegerId"],
+  });
+
+export const PatientUpdateSchema = z.object({
+  firstName: z.string().min(1).max(100).optional(),
+  lastName: z.string().min(1).max(100).optional(),
+  dateOfBirth: z.string().date().optional(),
   gender: z.enum(["male", "female", "other"]).optional(),
   salutation: SalutationEnum.optional(),
-  pflegeGrad: PflegeGradEnum,
+  pflegeGrad: PflegeGradEnum.optional(),
   pflegeGradSince: z.string().date().optional(),
-  kostentraegerId: z.string().uuid(),
+  kostentraegerId: z.string().uuid().optional(),
+  krankenkasse: z.string().max(255).optional(),
   versichertenNummer: z.string().max(30).optional(),
-  street: z.string().min(1).max(255),
-  houseNumber: z.string().min(1).max(20),
-  postalCode: z.string().min(5).max(10),
-  city: z.string().min(1).max(100),
+  street: z.string().min(1).max(255).optional(),
+  houseNumber: z.string().min(1).max(20).optional(),
+  postalCode: z.string().min(5).max(10).optional(),
+  city: z.string().min(1).max(100).optional(),
   phone: z.string().max(20).optional(),
   email: z.string().email().optional(),
   emergencyContact: z
@@ -138,16 +207,17 @@ export const PatientCreateSchema = z.object({
   schluesselNummer: z.string().optional(),
   sprachPraeferenz: z.string().optional(),
   besuchsHinweise: z.string().optional(),
-  lat: z.number().int().optional(), // microdegrees
+  lat: z.number().int().optional(),
   lng: z.number().int().optional(),
   consentGivenAt: z.string().datetime().optional(),
   versorgungsbeginn: z.string().date().optional(),
   versorgungsende: z.string().date().optional(),
   spokenLanguages: z.array(z.string()).optional().default([]),
   kostentraegerSelbstanteil: z.boolean().optional().default(false),
+  icdDiagnosen: z.array(z.string()).optional(),
+  verordnung: VerordnungMetaSchema.optional(),
+  medikamente: z.array(MedikamentSchema).optional(),
 });
-
-export const PatientUpdateSchema = PatientCreateSchema.partial();
 
 export type PatientCreate = z.infer<typeof PatientCreateSchema>;
 export type PatientUpdate = z.infer<typeof PatientUpdateSchema>;

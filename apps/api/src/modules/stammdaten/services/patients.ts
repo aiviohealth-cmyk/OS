@@ -1,5 +1,5 @@
 import { type TenantId, createTenantDb, patients, kostentraeger } from "@orai/db";
-import { eq, and, desc, sql } from "@orai/db";
+import { eq, and, desc, sql, ilike } from "@orai/db";
 import { getTableColumns } from "drizzle-orm";
 import type { PatientCreate, PatientUpdate } from "../../../schemas/stammdaten.js";
 
@@ -8,6 +8,37 @@ export class PatientsService {
 
   constructor(tenantId: TenantId) {
     this.tenantId = tenantId;
+  }
+
+  private async resolveKostentraegerId(
+    db: Awaited<ReturnType<typeof createTenantDb>>,
+    kostentraegerId: string | undefined,
+    krankenkasseName: string | undefined
+  ): Promise<string> {
+    if (kostentraegerId) return kostentraegerId;
+    if (!krankenkasseName) throw new Error("kostentraegerId or krankenkasse is required");
+
+    const existing = await db
+      .select()
+      .from(kostentraeger)
+      .where(
+        and(eq(kostentraeger.tenantId, this.tenantId), ilike(kostentraeger.name, krankenkasseName))
+      )
+      .limit(1);
+
+    if (existing[0]) return existing[0].id;
+
+    const created = await db
+      .insert(kostentraeger)
+      .values({
+        tenantId: this.tenantId,
+        name: krankenkasseName,
+        type: "krankenversicherung",
+        active: true,
+      } as any)
+      .returning();
+
+    return created[0].id;
   }
 
   async create(data: PatientCreate) {
@@ -31,6 +62,12 @@ export class PatientsService {
       salutation = "frau";
     }
 
+    const resolvedKostentraegerId = await this.resolveKostentraegerId(
+      db,
+      data.kostentraegerId,
+      (data as any).krankenkasse
+    );
+
     const result = await db
       .insert(patients)
       .values({
@@ -41,7 +78,7 @@ export class PatientsService {
         gender: gender,
         pflegeGrad: data.pflegeGrad,
         pflegeGradSince: data.pflegeGradSince,
-        kostentraegerId: data.kostentraegerId,
+        kostentraegerId: resolvedKostentraegerId,
         versichertenNummer: data.versichertenNummer,
         street: data.street,
         houseNumber: data.houseNumber,
@@ -60,6 +97,9 @@ export class PatientsService {
         consentGivenAt: data.consentGivenAt ? new Date(data.consentGivenAt) : null,
         spokenLanguages: data.spokenLanguages,
         salutation: salutation,
+        icdDiagnosen: data.icdDiagnosen ?? null,
+        verordnungMeta: data.verordnung ?? null,
+        medikamente: data.medikamente ?? null,
       } as any)
       .returning();
 
@@ -206,6 +246,9 @@ export class PatientsService {
     if (data.versorgungsende !== undefined) updateData.versorgungsende = data.versorgungsende;
     if (data.kostentraegerSelbstanteil !== undefined)
       updateData.kostentraegerSelbstanteil = data.kostentraegerSelbstanteil;
+    if (data.icdDiagnosen !== undefined) updateData.icdDiagnosen = data.icdDiagnosen;
+    if (data.verordnung !== undefined) updateData.verordnungMeta = data.verordnung;
+    if (data.medikamente !== undefined) updateData.medikamente = data.medikamente;
 
     await db
       .update(patients)
