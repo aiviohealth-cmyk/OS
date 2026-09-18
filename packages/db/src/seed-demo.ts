@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { endAllPools } from "./client.js";
 import * as schema from "./schema/index.js";
+import { QUALIFIKATIONSKATALOG_NRW } from "./qualifikationskatalogData.js";
 import seedDienstplanungDemo from "./seeds/dienstplanung-demo.js";
 import { seedDoctorsDirectory } from "./seeds/doctorsDirectory.js";
 
@@ -215,22 +216,7 @@ for (const lk of NRW_LK_DATA) {
 }
 console.log(`✅ NRW LK catalog seeded (${NRW_LK_DATA.length} entries)`);
 
-// Seed qualifikationskatalog (Qualifikations-Pill-Katalog, NRW) — idempotent
-const QUALIFIKATIONSKATALOG_NRW = [
-  { code: "PPFK", langform: "Palliativ Pflegefachkraft", pillColorFamily: "red", pillTextColor: "#B83A3A", pillBgColor: "#7C2727", pillBgTint: "rgba(184,58,58,.13)", sortOrder: "01" },
-  { code: "PFK", langform: "Pflegefachkraft", pillColorFamily: "blue", pillTextColor: "#3D4FAE", pillBgColor: "#2A3878", pillBgTint: "rgba(61,79,174,.13)", sortOrder: "02" },
-  { code: "PFA LG3", langform: "Pflegefachassistenz", pillColorFamily: "teal", pillTextColor: "#2A8C8C", pillBgColor: "#1E6363", pillBgTint: "rgba(42,140,140,.13)", sortOrder: "03" },
-  { code: "MFA LG3", langform: "Medizinische*r Fachangestellte*r", pillColorFamily: "teal", pillTextColor: "#2A8C8C", pillBgColor: "#1E6363", pillBgTint: "rgba(42,140,140,.13)", sortOrder: "04" },
-  { code: "PH LG1", langform: "Pflegehelfer*in (LG1)", pillColorFamily: "gray_dark", pillTextColor: "#4A5468", pillBgColor: "#2F3644", pillBgTint: "rgba(74,84,104,.13)", sortOrder: "05" },
-  { code: "PH LG2", langform: "Pflegehelfer*in (LG2)", pillColorFamily: "gray_dark", pillTextColor: "#4A5468", pillBgColor: "#2F3644", pillBgTint: "rgba(74,84,104,.13)", sortOrder: "06" },
-  { code: "PA", langform: "Pflegeassistenz", pillColorFamily: "gray_dark", pillTextColor: "#4A5468", pillBgColor: "#2F3644", pillBgTint: "rgba(74,84,104,.13)", sortOrder: "07" },
-  { code: "PK", langform: "Pflegekraft", pillColorFamily: "gray_dark", pillTextColor: "#4A5468", pillBgColor: "#2F3644", pillBgTint: "rgba(74,84,104,.13)", sortOrder: "08" },
-  { code: "HWK", langform: "Hauswirtschaftskraft", pillColorFamily: "yellow", pillTextColor: "#B87A1A", pillBgColor: "#7A4F0E", pillBgTint: "rgba(184,122,26,.13)", sortOrder: "09" },
-  { code: "BK", langform: "Betreuungskraft", pillColorFamily: "purple", pillTextColor: "#A0357A", pillBgColor: "#6E2554", pillBgTint: "rgba(160,53,122,.13)", sortOrder: "10" },
-  { code: "AUS", langform: "in Ausbildung", pillColorFamily: "gray", pillTextColor: "#6B7280", pillBgColor: "#374151", pillBgTint: "rgba(107,114,128,.13)", sortOrder: "11" },
-  { code: "FSJ-BJD", langform: "FSJ / BFD", pillColorFamily: "gray", pillTextColor: "#6B7280", pillBgColor: "#374151", pillBgTint: "rgba(107,114,128,.13)", sortOrder: "12" },
-  { code: "KEINE", langform: "Keine Angabe", pillColorFamily: "neutral", sortOrder: "99" },
-];
+// Seed qualifikationskatalog (Qualifikations-Pill-Katalog, NRW) — idempotent from canonical SSoT (GRAAAAAA-15279)
 for (const entry of QUALIFIKATIONSKATALOG_NRW) {
   await db
     .insert(schema.qualifikationskatalog)

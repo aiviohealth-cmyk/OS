@@ -4,6 +4,7 @@ import * as React from "react";
 import { Briefcase } from "lucide-react";
 import { ReadonlySectionCard, ProfileField } from "./SectionCard";
 import type { ProfileStaff } from "@/lib/api/profile-staff";
+import { HANDOFF_PILL_COLORS } from "@/lib/api/qualifikationskatalog";
 
 interface Props {
   staff: ProfileStaff | null;
@@ -83,6 +84,7 @@ export function BeschaeftigungSection({ staff, loading }: Props) {
         <ProfileField
           label="Primäre Qualifikation"
           value={
+            HANDOFF_PILL_COLORS[staff?.primaryQualification || ""]?.langform ||
             PRIMARY_QUAL_LABELS[staff?.primaryQualification || ""] ||
             staff?.primaryQualification ||
             "—"

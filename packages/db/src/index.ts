@@ -47,3 +47,6 @@ export { asTenantId } from "./types.js";
 
 // Re-export GKV data utilities
 export * from "./gkvData.js";
+
+// Re-export Qualifikationskatalog canonical reference data and types (GRAAAAAA-15279)
+export * from "./qualifikationskatalogData.js";

@@ -109,6 +109,9 @@ jobs:
       - name: No inline <svg> outside lucide-react (Brand-Regel GRAAAAAA-3651, new occurrences only)
         run: node scripts/check-no-inline-svg.mjs --pr
 
+      - name: Validate Qualifikationskatalog SSoT & Anti-Pattern Guard (GRAAAAAA-15279)
+        run: node --experimental-strip-types scripts/check-qualifikationskatalog.mjs
+
   test:
     name: Tests
     runs-on: ubuntu-latest

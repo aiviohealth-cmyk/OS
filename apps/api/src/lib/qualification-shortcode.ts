@@ -6,6 +6,12 @@
  * resolve via the DB-backed qualifikationskatalog table directly.
  */
 
+import {
+  type CatalogQualificationCode,
+  LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE,
+  resolveToCatalogCode,
+} from "@orai/db";
+
 export type PrimaryQualification =
   | "pflegefachkraft"
   | "pflegehilfskraft"
@@ -14,23 +20,17 @@ export type PrimaryQualification =
   | "honorarkraft"
   | "sonstige";
 
-const LEGACY_TO_CODE: Record<string, string | null> = {
-  pflegefachkraft: "PFK",
-  pflegehilfskraft: "PH",
-  pflegeassistent: "PA",
-  auszubildende: "AUS",
-  honorarkraft: "PK",
-  sonstige: null,
-};
-
 /**
- * @deprecated Use QualifikationskatalogService.resolveByStaffPrimaryQualification() instead.
- * Returns a catalog code (e.g. "PFK", "PH", "PA") or null for legacy enum values.
- * For "PH" returns "PH" (not the full "PH LG1"/"PH LG2" — use DB service for that).
+ * Resolves primary qualification values (legacy enum or catalog code)
+ * to a canonical CatalogQualificationCode or null.
+ *
+ * CRITICAL (GRAAAAAA-14714, GRAAAAAA-14819, GRAAAAAA-15279):
+ * 'pflegehilfskraft' resolves to 'PH LG1', NEVER bare 'PH'.
  */
-export function resolvePrimaryQualShortcode(primaryQual: string | undefined | null): string | null {
-  if (!primaryQual) return null;
-  // If it's already a catalog code, return as-is
-  if (!Object.hasOwn(LEGACY_TO_CODE, primaryQual)) return primaryQual;
-  return LEGACY_TO_CODE[primaryQual] ?? null;
+export function resolvePrimaryQualShortcode(
+  primaryQual: string | undefined | null
+): CatalogQualificationCode | null {
+  return resolveToCatalogCode(primaryQual);
 }
+
+export { LEGACY_PRIMARY_QUAL_TO_CATALOG_CODE };

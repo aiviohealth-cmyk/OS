@@ -1,4 +1,11 @@
-import { type TenantId, createTenantDb, eq, qualifikationskatalog, tenants } from "@orai/db";
+import {
+  type TenantId,
+  createTenantDb,
+  eq,
+  qualifikationskatalog,
+  resolveToCatalogCode,
+  tenants,
+} from "@orai/db";
 import { normalizeBundeslandCode } from "../../../lib/bundesland.js";
 
 export interface QualifikationskatalogItem {
@@ -127,23 +134,8 @@ export class QualifikationskatalogService {
 
     if (!normalizedBundesland) return null;
 
-    const mapping: Record<string, string> = {
-      pflegefachkraft: "PFK",
-      pflegehilfskraft: "PH",
-      pflegeassistent: "PA",
-      auszubildende: "AUS",
-      honorarkraft: "PK",
-      sonstige: "KEINE",
-    };
-
-    const targetCode = mapping[primaryQualification];
+    const targetCode = resolveToCatalogCode(primaryQualification);
     if (!targetCode) return null;
-
-    if (targetCode === "PH") {
-      const phLG1 = await this.resolveShortcode("PH LG1", normalizedBundesland);
-      if (phLG1) return phLG1;
-      return this.resolveShortcode("PH LG2", normalizedBundesland);
-    }
 
     return this.resolveShortcode(targetCode, normalizedBundesland);
   }

@@ -1,4 +1,11 @@
-import { and, createTenantDb, eq, staff as staffTable, users } from "@orai/db";
+import {
+  and,
+  createTenantDb,
+  eq,
+  resolveToCatalogCode,
+  staff as staffTable,
+  users,
+} from "@orai/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
@@ -198,7 +205,11 @@ export async function registerUpdateUserStaffRoute(fastify: any) {
 
         for (const field of nonPayrollFields) {
           if (validated[field] !== undefined) {
-            updateData[field] = validated[field];
+            if (field === "primaryQualification" && typeof validated[field] === "string") {
+              updateData[field] = resolveToCatalogCode(validated[field]) ?? validated[field];
+            } else {
+              updateData[field] = validated[field];
+            }
           }
         }
         if (isAdmin) {

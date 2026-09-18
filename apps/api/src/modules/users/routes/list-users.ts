@@ -6,6 +6,7 @@ import {
   inArray,
   staff as staffTable,
   qualifikationskatalog,
+  resolveToCatalogCode,
   tenants,
   users,
 } from "@orai/db";
@@ -177,34 +178,11 @@ export async function registerListUsersRoute(fastify: any) {
         }
         const katalogByCode = new Map(katalogEntries.map((e) => [e.code, e]));
 
-        const LEGACY_TO_CODE: Record<string, string | null> = {
-          pflegefachkraft: "PFK",
-          pflegehilfskraft: "PH",
-          pflegeassistent: "PA",
-          auszubildende: "AUS",
-          honorarkraft: "PK",
-          sonstige: null,
-        };
-
         const result = allUsers.map((u) => {
           const staffData = staffMap[u.id] ?? {};
           const pq = (staffData?.primaryQualification as string | undefined) ?? "";
-          // Resolve the display code: legacy enum or already a catalog code
-          let displayCode: string | null = null;
-          if (LEGACY_TO_CODE[pq] !== undefined) {
-            displayCode = LEGACY_TO_CODE[pq];
-            if (displayCode === "PH") {
-              // PH LG1 preferred, fallback to PH LG2
-              displayCode = katalogByCode.has("PH LG1")
-                ? "PH LG1"
-                : katalogByCode.has("PH LG2")
-                  ? "PH LG2"
-                  : null;
-            }
-          } else if (pq) {
-            // Already a catalog code or text
-            displayCode = pq;
-          }
+          // Resolve the display code via canonical SSoT (GRAAAAAA-15279)
+          const displayCode = resolveToCatalogCode(pq);
 
           let primaryQualificationShortcode: Record<string, unknown> | null = null;
           if (displayCode) {
