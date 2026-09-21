@@ -37,7 +37,7 @@ export default function TelefonassistenzPage() {
 
   return (
     <PageContainer>
-      <div className="pt-[28px] pb-0 px-[32px] max-md:px-[24px] max-md:pb-[120px] max-sm:px-[16px] max-sm:pb-[100px]">
+      <div className="pt-[28px] md:pt-[84px] pb-0 px-[32px] max-md:px-[24px] max-md:pb-[120px] max-sm:px-[16px] max-sm:pb-[100px]">
         <div className="flex items-center gap-[14px] mb-4">
           <h1 className="text-[24px] font-semibold tracking-[-.01em] text-[#0A0A0F] m-0">
             Telefonassistenz

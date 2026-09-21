@@ -56,7 +56,6 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               3
             </span>
           </button>
-          <NotificationPopover open={notifOpen} onClose={() => setNotifOpen(false)} />
         </div>
       </header>
 
@@ -107,7 +106,6 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-[5px] bg-[#0A0A0F] rounded-full text-[11px] font-semibold text-white flex items-center justify-center tabular-nums">
               3
             </span>
-            <NotificationPopover open={notifOpen} onClose={() => setNotifOpen(false)} />
           </div>
 
           {/* Mein Kalender */}
@@ -147,6 +145,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           </div>
         </div>
       </header>
+      <NotificationPopover open={notifOpen} onClose={() => setNotifOpen(false)} />
     </>
   );
 }

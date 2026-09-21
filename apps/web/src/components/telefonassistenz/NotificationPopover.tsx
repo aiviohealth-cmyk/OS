@@ -71,7 +71,7 @@ export function NotificationPopover({
   return (
     <div
       ref={ref}
-      className="fixed right-6 top-[72px] w-[420px] rounded-[12px] bg-white border border-[#E5E7EB] shadow-[0_12px_32px_rgba(10,10,15,.16)] z-50 overflow-hidden"
+      className="fixed right-6 top-[72px] w-[420px] max-sm:left-4 max-sm:right-4 max-sm:w-auto max-sm:top-[68px] rounded-[12px] bg-white border border-[#E5E7EB] shadow-[0_12px_32px_rgba(10,10,15,.16)] z-50 overflow-hidden"
       aria-label="Benachrichtigungen"
     >
       <div className="flex items-center justify-between px-4 py-[14px] border-b border-[#F3F4F6]">
