@@ -144,7 +144,7 @@ async function seedStammdaten() {
     phone: `+49${Math.floor(Math.random() * 9000000000)
       .toString()
       .padStart(10, "0")}`,
-    email: `${name.first.toLowerCase()}.${name.last.toLowerCase()}@aivio.test`,
+    email: `${name.first.toLowerCase()}.${name.last.toLowerCase()}@orai.test`,
     street: `${Math.floor(Math.random() * 150) + 1}. Str.`,
     houseNumber: (index + 1).toString(),
     postalCode: `4${Math.floor(Math.random() * 8)}${Math.floor(Math.random() * 100)

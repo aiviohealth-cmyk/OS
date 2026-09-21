@@ -1,12 +1,12 @@
 # Database Connection Pool Analysis
 
-**Issue:** GRAAAAAA-11363 — [BE] DB Connection Pool Review after AivioHighDBConnections Alert  
+**Issue:** GRAAAAAA-11363 — [BE] DB Connection Pool Review after OraiHighDBConnections Alert  
 **Date:** 2026-07-10  
 **Status:** Implemented
 
 ## Problem Summary
 
-AlertManager fired `AivioHighDBConnections` alert when PostgreSQL `max_connections` (50) was exhausted by crash-looping API pods. Each restart created stale connections, blocking migration pods with FATAL 53300.
+AlertManager fired `OraiHighDBConnections` alert when PostgreSQL `max_connections` (50) was exhausted by crash-looping API pods. Each restart created stale connections, blocking migration pods with FATAL 53300.
 
 ## Root Cause Analysis
 
@@ -74,7 +74,7 @@ Old threshold (80) was appropriate for `max_connections=50` (80% utilization war
 New threshold (160) is 80% of `max_connections=200`.
 
 ```yaml
-- alert: AivioHighDBConnections
+- alert: OraiHighDBConnections
   expr: |
     pg_stat_activity_count > 160
   for: 5m

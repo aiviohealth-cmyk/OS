@@ -2,7 +2,7 @@
 /**
  * github-pr-sync.mjs
  *
- * Polls aiviohealth-cmyk/platform for PRs matching GRAAAAAA-{N}/... branch patterns
+ * Polls the platform repo for PRs matching GRAAAAAA-{N}/... branch patterns
  * and syncs state to Paperclip issues:
  *   - PR opened → post PR link comment on the matching issue
  *   - PR merged to main → mark issue done
@@ -12,7 +12,7 @@
  *   GITHUB_TOKEN         GitHub personal access token (required)
  *   PAPERCLIP_API_KEY    Paperclip API key (required)
  *   PAPERCLIP_API_URL    Paperclip API base URL (default: http://localhost:3100)
- *   GITHUB_REPO          owner/repo to poll (default: aiviohealth-cmyk/platform)
+ *   GITHUB_REPO          owner/repo to poll (default: org/platform)
  *   ISSUE_PREFIX         Paperclip identifier prefix (default: GRAAAAAA)
  *   DRY_RUN              Set to "1" to log actions without executing them
  */

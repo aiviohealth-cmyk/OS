@@ -1,6 +1,6 @@
 # Feature Development Process — KI-Agenten-Prozess
 
-> **Board-Direktive 2026-07-03.** Dieses Dokument definiert den verbindlichen Entwicklungsprozess für alle KI-Agenten (FrontendEngineer, BackendEngineer) auf der Aivio/Orai-Plattform. Es überschreibt alle widersprechenden Prozessbeschreibungen in anderen Dokumenten.
+> **Board-Direktive 2026-07-03.** Dieses Dokument definiert den verbindlichen Entwicklungsprozess für alle KI-Agenten (FrontendEngineer, BackendEngineer) auf der Orai-Plattform. Es überschreibt alle widersprechenden Prozessbeschreibungen in anderen Dokumenten.
 
 ---
 

@@ -37,7 +37,7 @@ const BACKEND_ENGINEER_ID = "dff9ada9-9319-47d2-a8c8-b0789af04b66";
 const FRONTEND_ENGINEER_ID = "f2387ec5-80b5-4166-a3ec-0636c2471887";
 const CEO_AGENT_ID = "65c6266b-1c6e-4554-bcfe-67c0551d1314";
 
-// Project: AIvio Hauptprodukt
+// Project: Orai Hauptprodukt
 const PROJECT_ID = "2abbbc73-6368-45a3-83cc-2e56a579edbb";
 
 // Severity thresholds

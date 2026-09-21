@@ -56,7 +56,7 @@ For annual updates, add a cronjob to your server:
 
 ```bash
 # Crontab entry: Run on January 1st at 2:00 AM
-0 2 1 1 * cd /path/to/aivio/platform && pnpm tsx packages/db/src/seed/kbv-doctors.import.ts update ./data/kbv-doctors-$(date +\%Y).csv >> logs/kbv-update.log 2>&1
+0 2 1 1 * cd /path/to/orai/platform && pnpm tsx packages/db/src/seed/kbv-doctors.import.ts update ./data/kbv-doctors-$(date +\%Y).csv >> logs/kbv-update.log 2>&1
 ```
 
 ## API Usage

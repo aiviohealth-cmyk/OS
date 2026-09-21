@@ -2,9 +2,9 @@ import { test, expect } from "@playwright/test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("auth-smoke: Login gf@aivio.test → authenticated route", async ({ page, request }) => {
-  const email = process.env.TEST_EMAIL ?? "gf@aivio.test";
-  const password = process.env.TEST_PASSWORD ?? "AivioDemo2026!";
+test("auth-smoke: Login gf@orai.test → authenticated route", async ({ page, request }) => {
+  const email = process.env.TEST_EMAIL ?? "gf@orai.test";
+  const password = process.env.TEST_PASSWORD ?? "OraiDemo2026!";
   const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "https://staging.orai.care";
 
   try {

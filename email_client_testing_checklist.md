@@ -14,7 +14,7 @@ Before testing in email clients, validate:
 - [ ] No `{{PLACEHOLDER}}` tokens remain unprocessed in test sends
 - [ ] All links have UTM parameters (check with regex: `utm_source=email&utm_medium=activation&utm_campaign=hessen-compliance`)
 - [ ] Unsubscribe token is a valid JWT format (test with `jwt.io`)
-- [ ] Logo URL resolves: `https://aivio.health/brand/logo.png`
+- [ ] Logo URL resolves: `https://orai.care/brand/logo.png`
 
 ---
 
@@ -38,7 +38,7 @@ Before testing in email clients, validate:
 | ------------------------------------- | ----- | ----- | --------------------- |
 | Layout width correct (max 600px)      | ☐     | ☐     | Centered in viewport  |
 | All CSS inline (no external styles)   | ☐     | ☐     | Inspect element       |
-| CTA buttons render with correct color | ☐     | ☐     | Aivio blue: `#0055D4` |
+| CTA buttons render with correct color | ☐     | ☐     | Orai blue: `#0055D4` |
 | Footer links visible and spaced       | ☐     | ☐     | Min 44px touch target |
 
 ### Apple Mail (macOS)
@@ -127,14 +127,14 @@ Before testing in email clients, validate:
 
 | Link Type              | day-3 | day-7 | Target URL Pattern                                                                        |
 | ---------------------- | ----- | ----- | ----------------------------------------------------------------------------------------- |
-| Logo                   | ☐     | ☐     | `https://aivio.health/?utm_source=...`                                                    |
-| Primary CTA            | ☐     | ☐     | `https://aivio.health/hessen/aktivieren?utm_content=cta-primary-day{N}&ref={{TENANT_ID}}` |
-| Demo CTA (day-3 only)  | ☐     | ☐     | `https://aivio.health/demo?utm_content=cta-demo-day3`                                     |
-| Email preferences      | ☐     | ☐     | `https://aivio.health/einstellungen/email`                                                |
-| Privacy policy         | ☐     | ☐     | `https://aivio.health/datenschutz`                                                        |
-| Imprint                | ☐     | ☐     | `https://aivio.health/impressum`                                                          |
-| Unsubscribe            | ☐     | ☐     | `https://aivio.health/abmelden?token={{UNSUBSCRIBE_TOKEN}}`                               |
-| Support mailto (day-7) | ☐     | ☐     | `mailto:support@aivio.health`                                                             |
+| Logo                   | ☐     | ☐     | `https://orai.care/?utm_source=...`                                                    |
+| Primary CTA            | ☐     | ☐     | `https://orai.care/hessen/aktivieren?utm_content=cta-primary-day{N}&ref={{TENANT_ID}}` |
+| Demo CTA (day-3 only)  | ☐     | ☐     | `https://orai.care/demo?utm_content=cta-demo-day3`                                     |
+| Email preferences      | ☐     | ☐     | `https://orai.care/einstellungen/email`                                                |
+| Privacy policy         | ☐     | ☐     | `https://orai.care/datenschutz`                                                        |
+| Imprint                | ☐     | ☐     | `https://orai.care/impressum`                                                          |
+| Unsubscribe            | ☐     | ☐     | `https://orai.care/abmelden?token={{UNSUBSCRIBE_TOKEN}}`                               |
+| Support mailto (day-7) | ☐     | ☐     | `mailto:support@orai.care`                                                             |
 
 **UTM Parameter Checklist:**
 
@@ -148,13 +148,13 @@ Before testing in email clients, validate:
 
 | Image               | Test                                          | Status |
 | ------------------- | --------------------------------------------- | ------ |
-| Logo                | Loads, correct aspect ratio, alt text "Aivio" | ☐      |
+| Logo                | Loads, correct aspect ratio, alt text "Orai" | ☐      |
 | Hero image (if any) | Loads, < 200KB, alt text present              | ☐      |
 | Icons               | SVG or PNG with transparency                  | ☐      |
 
 **Alt Text Verification:**
 
-- [ ] Logo has `alt="Aivio"`
+- [ ] Logo has `alt="Orai"`
 - [ ] All decorative images have `alt=""` (empty for accessibility)
 - [ ] No broken image icons in offline mode
 
@@ -170,7 +170,7 @@ Before testing in email clients, validate:
 | Imprint linked              | ☐     | ☐     | Correct URL                  |
 | Email preferences link      | ☐     | ☐     | Correct URL                  |
 | Recipient email in footer   | ☐     | ☐     | `{{EMAIL_ADDRESS}}` renders  |
-| Company info complete       | ☐     | ☐     | Aivio Health GmbH, Frankfurt |
+| Company info complete       | ☐     | ☐     | Orai Health GmbH, Frankfurt |
 | Legal basis stated          | ☐     | ☐     | Art. 6 Abs. 1 lit. a DSGVO   |
 | No hidden tracking pixels   | ☐     | ☐     | Inspect HTML source          |
 
@@ -205,11 +205,11 @@ Before testing in email clients, validate:
 
 Before production send, test with seed list:
 
-- [ ] `outlook-test@aivio.health` (Outlook 2019)
-- [ ] `gmail-test@aivio.health` (Gmail web + app)
-- [ ] `ios-test@aivio.health` (Apple Mail iOS)
-- [ ] `android-test@aivio.health` (Gmail Android)
-- [ ] `yahoo-test@aivio.health` (Yahoo Mail)
+- [ ] `outlook-test@orai.care` (Outlook 2019)
+- [ ] `gmail-test@orai.care` (Gmail web + app)
+- [ ] `ios-test@orai.care` (Apple Mail iOS)
+- [ ] `android-test@orai.care` (Gmail Android)
+- [ ] `yahoo-test@orai.care` (Yahoo Mail)
 - [ ] Physical devices: at least 1 iOS + 1 Android
 
 ---

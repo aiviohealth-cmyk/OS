@@ -1,5 +1,5 @@
 /**
- * k6 Smoke Test — AIvio Staging
+ * k6 Smoke Test — Orai Staging
  *
  * Thresholds:
  *   - p95 response time < 500ms
@@ -12,8 +12,8 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 import { Rate, Trend } from "k6/metrics";
 
-const errorRate = new Rate("aivio_errors");
-const requestDuration = new Trend("aivio_request_duration");
+const errorRate = new Rate("orai_errors");
+const requestDuration = new Trend("orai_request_duration");
 
 const BASE_URL = __ENV.BASE_URL || "https://staging.orai.care";
 
@@ -30,7 +30,7 @@ export const options = {
     http_req_duration: ["p(95)<500"],
     // Error rate must be below 1%
     http_req_failed: ["rate<0.01"],
-    aivio_errors: ["rate<0.01"],
+    orai_errors: ["rate<0.01"],
   },
 };
 
@@ -74,7 +74,7 @@ export function handleSummary(data) {
   const errorRate = data.metrics.http_req_failed?.values?.rate ?? 0;
   const passed = p95 < 500 && errorRate < 0.01;
 
-  console.log("\n📊 AIvio Smoke Test Summary");
+  console.log("\n📊 Orai Smoke Test Summary");
   console.log(
     `   p95 latency: ${Math.round(p95)}ms (threshold: <500ms) ${p95 < 500 ? "✅" : "❌"}`
   );

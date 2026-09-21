@@ -1,4 +1,4 @@
-# Aivio Frontend — Doku-Modul Mobile App
+# Orai Frontend — Doku-Modul Mobile App
 
 Mobile-first React 19 + Next.js 15 frontend for structured nursing documentation (Pflegedokumentation).
 
@@ -125,8 +125,8 @@ Toggle offline mode in DevTools → Network tab → Offline checkbox.
 Runs on container with Next.js export:
 
 ```bash
-docker build -t aivio-web .
-docker run -p 3000:3000 aivio-web
+docker build -t orai-web .
+docker run -p 3000:3000 orai-web
 ```
 
 See `Dockerfile` for production build config.

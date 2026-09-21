@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ImportWizard } from "@/components/import/ImportWizard";
 
 export const metadata: Metadata = {
-  title: "Mitarbeitende importieren - AIvio",
+  title: "Mitarbeitende importieren - Orai",
   description: "CSV/XLS-Import für Mitarbeitendenstammdaten",
 };
 

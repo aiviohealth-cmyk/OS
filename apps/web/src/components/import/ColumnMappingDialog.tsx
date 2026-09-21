@@ -75,7 +75,7 @@ export const ColumnMappingDialog: React.FC<ColumnMappingDialogProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-caption text-slate-600 dark:text-slate-400">
-        Ordnen Sie die Quell-Spalten den AIvio-Feldern zu. Nicht benötigte Spalten auf{" "}
+        Ordnen Sie die Quell-Spalten den Orai-Feldern zu. Nicht benötigte Spalten auf{" "}
         <em>nicht importieren</em> lassen.
       </p>
 
@@ -87,7 +87,7 @@ export const ColumnMappingDialog: React.FC<ColumnMappingDialogProps> = ({
             Quell-Spalte
           </p>
           <p className="text-caption font-semibold text-slate-700 dark:text-slate-300">
-            AIvio-Feld
+            Orai-Feld
           </p>
         </div>
 

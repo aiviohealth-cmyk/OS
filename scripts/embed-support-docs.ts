@@ -35,10 +35,10 @@ async function main() {
 
   // Sample support document
   const sampleDoc = {
-    filename: "how-to-use-aivio.md",
-    content: `# How to Use Aivio
+    filename: "how-to-use-orai.md",
+    content: `# How to Use Orai
 
-Aivio is a comprehensive care management platform designed to streamline documentation, billing, and care coordination for ambulatory care services in Germany.
+Orai is a comprehensive care management platform designed to streamline documentation, billing, and care coordination for ambulatory care services in Germany.
 
 ## Getting Started
 
@@ -71,7 +71,7 @@ Aivio is a comprehensive care management platform designed to streamline documen
 
 For more information, contact support@orai.care.
     `,
-    sourceUrl: "https://docs.orai.care/support/how-to-use-aivio",
+    sourceUrl: "https://docs.orai.care/support/how-to-use-orai",
     metadata: {
       version: "1.0",
       category: "getting-started",

@@ -21,7 +21,7 @@ async function main() {
   console.log("🔄 Starte GKV Vollimport...");
 
   const connectionString =
-    process.env.DATABASE_URL || "postgresql://aivio:aivio@localhost:5432/aivio_dev";
+    process.env.DATABASE_URL || "postgresql://orai:orai@localhost:5432/orai_dev";
 
   const client = postgres(connectionString);
   const db = drizzle(client);

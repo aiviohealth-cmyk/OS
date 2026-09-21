@@ -14,7 +14,7 @@ import { runMigrations } from "../src/migrate.js";
  * (rename tenant_groups→holdings) caused CrashLoopBackOff.
  */
 
-const TEST_DB_NAME = "aivio_migration_idempotency_test";
+const TEST_DB_NAME = "orai_migration_idempotency_test";
 const BASE_DB = process.env["DATABASE_URL"] ?? "";
 
 function buildTestDbUrl(): string {

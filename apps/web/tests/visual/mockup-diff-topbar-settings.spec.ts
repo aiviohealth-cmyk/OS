@@ -24,8 +24,8 @@ import { expect, test, type Page } from "@playwright/test";
 // ---------------------------------------------------------------------------
 
 const TEST_USER = {
-  email: (process.env.VRT_TEST_EMAIL ?? "gf@aivio.test") as string,
-  password: (process.env.VRT_TEST_PASSWORD ?? "AivioDemo2026!") as string,
+  email: (process.env.VRT_TEST_EMAIL ?? "gf@orai.test") as string,
+  password: (process.env.VRT_TEST_PASSWORD ?? "OraiDemo2026!") as string,
 };
 
 const LOGIN_TIMEOUT = 60_000;
