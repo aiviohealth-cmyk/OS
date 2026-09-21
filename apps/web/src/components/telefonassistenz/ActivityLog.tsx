@@ -34,6 +34,10 @@ const ACTIVITY_LOG = [
   },
 ];
 
+function AiStrip() {
+  return <span className="flex-shrink-0 w-[3px] h-[18px] rounded-[2px] bg-[--ai-gradient]" />;
+}
+
 export function ActivityLog({ className = "" }: ActivityLogProps) {
   const [showAll, setShowAll] = useState(false);
   const displayed = showAll ? ACTIVITY_LOG : ACTIVITY_LOG.slice(0, 3);
@@ -42,33 +46,40 @@ export function ActivityLog({ className = "" }: ActivityLogProps) {
     <div
       className={`rounded-[10px] border border-[#E5E7EB] bg-white overflow-hidden ${className ?? ""}`}
     >
-      <div className="flex items-center justify-between px-5 py-[14px] border-b border-[#F3F4F6]">
+      <div className="flex items-center justify-between p-[16px_20px] border-b border-[#F3F4F6]">
         <div className="flex items-center gap-2">
-          <div className="w-[3px] h-[18px] rounded-[2px] bg-[--ai-gradient]" />
-          <h3 className="text-[16px] font-semibold text-[#0A0A0F]">Miras Aktivitäten</h3>
+          <AiStrip />
+          <div>
+            <h3 className="text-[16px] font-semibold text-[#0A0A0F]">Was Mira zuletzt getan hat</h3>
+            <p className="text-[13px] text-[#6B7280]">Heute &middot; 47 Aktionen</p>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col">
-        {displayed.map((entry) => (
+      <div className="p-[6px_20px_12px] flex flex-col">
+        {displayed.map((entry, index) => (
           <div
             key={entry.time + entry.text}
-            className="grid grid-cols-[42px_24px_1fr] gap-[10px] px-5 py-[9px] border-b border-[#F3F4F6] last:border-b-0 items-start max-md:grid-cols-[40px_1fr]"
+            className="grid grid-cols-[42px_24px_1fr] gap-[10px] py-[9px] items-start max-md:grid-cols-[40px_1fr]"
+            style={{
+              borderTop: index > 0 ? "1px solid #F3F4F6" : "transparent",
+            }}
           >
             <span className="text-[12px] tabular-nums text-[#6B7280] leading-6">{entry.time}</span>
 
             <div className="flex items-center justify-center w-[24px] h-[24px] rounded-md bg-[#F3F4F6] flex-shrink-0 max-md:hidden">
-              <entry.icon size={12} className="text-[#6B7280]" />
+              <entry.icon size={13} className="text-[#374151]" />
             </div>
 
             <div className="min-w-0">
-              <p className="text-[13px] text-[#374151] leading-snug">{entry.text}</p>
+              <p className="text-[13px] font-medium text-[#0A0A0F] leading-[1.4]">{entry.text}</p>
               {entry.ticket && (
                 <button
                   type="button"
-                  className="text-[12px] font-medium text-[#0A0A0F] hover:underline mt-0.5 focus-visible:outline-none focus-visible:underline"
+                  className="inline-flex items-center gap-1 text-[12px] text-[#6B7280] hover:underline mt-0.5 focus-visible:outline-none focus-visible:underline"
                 >
-                  {entry.ticket} ansehen &rarr;
+                  <Ticket size={11} className="inline" />
+                  {entry.ticket} ansehen
                 </button>
               )}
             </div>
@@ -101,7 +112,7 @@ function ActivityEmptyState() {
       <Activity size={32} className="text-[#9CA3AF] mb-3" />
       <p className="text-[14px] font-semibold text-[#0A0A0F]">Heute noch keine Aktionen</p>
       <p className="text-[13px] text-[#6B7280] mt-1 max-w-[280px]">
-        Sobald Anrufe eingehen oder Mira Aufgaben ausführt, erscheint der Verlauf hier.
+        Sobald Mira Anrufe entgegennimmt oder Aufgaben erledigt, erscheinen sie hier.
       </p>
     </div>
   );

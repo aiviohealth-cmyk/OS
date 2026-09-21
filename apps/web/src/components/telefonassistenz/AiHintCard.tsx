@@ -12,7 +12,7 @@ interface AiHintCardProps {
 
 export function AiHintCard({ variant, title, ctaLabel, onCta, onDismiss }: AiHintCardProps) {
   return (
-    <div className="relative flex items-center gap-3 rounded-[10px] border border-[#E5E7EB] bg-white p-[14px_20px] max-md:p-[12px_16px]">
+    <div className="relative flex items-center gap-3 rounded-[10px] border border-[#E5E7EB] bg-white p-[14px_20px_14px_16px] max-md:p-[12px_16px]">
       {/* AiStrip */}
       <span className="flex-shrink-0 w-[3px] h-[18px] rounded-[2px] bg-[--ai-gradient]" />
 

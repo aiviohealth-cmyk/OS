@@ -51,13 +51,15 @@ export function StatusToggle({ checked, onCheckedChange }: StatusToggleProps) {
       <button
         ref={pillRef}
         type="button"
+        role="switch"
+        aria-checked={isActive}
         onClick={handleToggle}
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
         onFocus={() => setShowTooltip(true)}
         onBlur={() => setShowTooltip(false)}
         className={`
-          inline-flex items-center h-[28px] rounded-[999px] px-[10px] pl-[6px] gap-[6px]
+          inline-flex items-center h-[28px] rounded-[999px] px-[10px] pl-[4px] gap-[6px]
           border-0 cursor-pointer transition-colors
           focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]
           ${isActive ? "bg-[#D1FAE5]" : "bg-[#FEE2E2]"}
@@ -106,7 +108,7 @@ export function StatusToggle({ checked, onCheckedChange }: StatusToggleProps) {
       <Modal
         isOpen={showConfirm}
         onClose={() => setShowConfirm(false)}
-        title="Telefonassistenz pausieren?"
+        title="Telefonzentrale pausieren?"
         closeOnBackdrop
         footer={
           <div className="flex gap-2 justify-end">
@@ -120,8 +122,7 @@ export function StatusToggle({ checked, onCheckedChange }: StatusToggleProps) {
         }
       >
         <p className="text-[13px] leading-[1.45] text-[#374151] mt-2">
-          Anrufe werden an die Ausfall-Nummer weitergeleitet. Du kannst die Telefonassistenz
-          jederzeit wieder aktivieren.
+          Anrufe werden an die Ausfall-Nummer +49 170 987 65 43 weitergeleitet.
         </p>
       </Modal>
     </div>

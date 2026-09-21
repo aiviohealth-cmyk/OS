@@ -42,11 +42,12 @@ const maxBar = Math.max(...barData.map((b) => b.value));
 
 export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
   return (
-    <div className={`space-y-5 ${className ?? ""}`}>
-      {/* Hero Bilanz Panel */}
-      <div className="grid grid-cols-[1fr_1.15fr] gap-10 max-lg:grid-cols-1 max-lg:gap-6">
+    <div
+      className={`bg-white border border-[#E5E7EB] rounded-[10px] p-[28px_32px] shadow-[0_4px_12px_rgba(10,10,15,0.08)] max-md:p-5 ${className ?? ""}`}
+    >
+      <div className="grid grid-cols-[1fr_1.15fr] gap-10 max-lg:grid-cols-2 max-lg:gap-x-10 max-md:grid-cols-1 max-md:gap-6">
         {/* Left: Calls */}
-        <div className="rounded-[10px] border border-[#E5E7EB] bg-white p-7 max-md:p-5">
+        <div>
           <div className="flex items-center gap-2 mb-1">
             <PhoneCall size={16} className="text-[#6B7280]" />
             <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#6B7280]">
@@ -54,7 +55,7 @@ export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
             </span>
           </div>
 
-          <div className="text-[56px] font-bold tracking-[-0.03em] text-[#0A0A0F] leading-none mt-2">
+          <div className="text-[56px] font-bold tracking-[-0.03em] text-[#0A0A0F] leading-none mt-2 max-md:text-[48px]">
             <CountUp end={184} />
           </div>
 
@@ -95,7 +96,7 @@ export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
         </div>
 
         {/* Right: Savings */}
-        <div className="rounded-[10px] border border-[#E5E7EB] bg-white p-7 shadow-[0_4px_12px_rgba(10,10,15,0.08)] max-md:p-5">
+        <div className="border-l border-[#F3F4F6] pl-10 max-lg:pl-10 max-md:border-l-0 max-md:pl-0 max-md:pt-6">
           <div className="flex items-center gap-2 mb-1">
             <TrendingUp size={16} className="text-[#047857]" />
             <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#047857]">
@@ -104,7 +105,7 @@ export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
           </div>
 
           <div className="flex items-center gap-3 mt-2">
-            <span className="text-[56px] font-bold tracking-[-0.03em] text-[#047857] leading-none">
+            <span className="text-[56px] font-bold tracking-[-0.03em] text-[#047857] leading-none max-md:text-[48px]">
               +226,60 €
             </span>
             <span className="inline-flex items-center px-2 py-0.5 rounded-[4mm] text-[8pt] font-semibold bg-[#D1FAE5] text-[#047857]">
@@ -117,7 +118,7 @@ export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
           </p>
 
           {/* Secondary KPIs */}
-          <div className="grid grid-cols-3 gap-6 mt-6 pt-5 border-t border-[#F3F4F6]">
+          <div className="grid grid-cols-3 gap-6 pt-4 border-t border-[#F3F4F6] mt-6">
             <div>
               <div className="flex items-center gap-1.5">
                 <Clock size={14} className="text-[#6B7280]" />
