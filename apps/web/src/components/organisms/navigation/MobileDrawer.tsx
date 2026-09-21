@@ -28,7 +28,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { User, LogOut } from "lucide-react";
+import { Phone as PhoneIcon, User, LogOut } from "lucide-react";
 
 interface NavItem {
   href: string;
@@ -131,10 +131,32 @@ const NAV_GROUPS: NavGroup[] = [
       },
     ],
   },
+  {
+    label: "KI-AGENTS",
+    items: [
+      {
+        href: "/telefonassistenz",
+        label: "Telefonassistenz",
+        exact: false,
+        icon: <PhoneIcon className="w-5 h-5 flex-shrink-0" />,
+      },
+    ],
+  },
 ];
 
 const EXTENDED_NAV_GROUPS: NavGroup[] = [
   ...NAV_GROUPS.slice(0, 2),
+  {
+    label: "KI-AGENTS",
+    items: [
+      {
+        href: "/telefonassistenz",
+        label: "Telefonassistenz",
+        exact: false,
+        icon: <PhoneIcon className="w-5 h-5 flex-shrink-0" />,
+      },
+    ],
+  },
   {
     label: "VERWALTUNG",
     items: [

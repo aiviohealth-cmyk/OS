@@ -1,48 +1,70 @@
 "use client";
 
-import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import { UserMenu } from "@/components/organisms/UserMenu";
-import { SearchBar } from "@/components/organisms/SearchBar";
-import { useKIAssistant } from "@/components/ai/KIAssistantContext";
-import { Bell, Menu, MessageCircle, Users, Sparkles } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { Bell, Calendar, Menu, Wallet } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/hooks/useAuth";
+import { ROLES } from "@/lib/auth";
+import { resolveRoleShortcode, SHORTCODE_TO_LABEL } from "@/components/ui/RechteprofilBadge";
+import { NotificationPopover } from "@/components/telefonassistenz/NotificationPopover";
+import { useState } from "react";
 
 interface TopBarProps {
   onMenuOpen?: () => void;
 }
 
 export function TopBar({ onMenuOpen }: TopBarProps) {
-  const pathname = usePathname();
-  const { openAssistant } = useKIAssistant();
+  const { user } = useAuth();
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const isGeschaeftsfuehrung = user?.role === ROLES.GF;
+  const roleShortcode = user?.roleShortcode ?? resolveRoleShortcode(user?.role ?? "");
+  const roleLabel = user?.roleLabel ?? SHORTCODE_TO_LABEL[roleShortcode] ?? user?.role ?? "";
+  const initials = user
+    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
+    : "?";
 
   return (
     <>
-      {/* Mobile TopBar — 56px, Menu left / Bell right */}
-      <header className="h-14 px-4 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] shrink-0 flex items-center justify-between md:hidden">
+      {/* Mobile TopBar — 56px */}
+      <header className="h-14 px-4 bg-white border-b border-[#E5E7EB] shrink-0 flex items-center justify-between md:hidden">
         <button
           type="button"
           aria-label="Menü öffnen"
           onClick={onMenuOpen}
-          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
         >
-          <Menu className="w-6 h-6" aria-hidden="true" />
+          <Menu size={24} aria-hidden="true" />
         </button>
 
-        <button
-          type="button"
-          aria-label="Benachrichtigungen"
-          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[var(--surface-overlay)] transition-colors"
-        >
-          <Bell className="w-6 h-6" aria-hidden="true" />
-        </button>
+        <Link href="/dashboard">
+          <img
+            src="/logo/orai-care-horizontal-light.svg"
+            alt="Orai care"
+            className="h-[26px] w-auto"
+          />
+        </Link>
+
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Benachrichtigungen"
+            onClick={() => setNotifOpen(!notifOpen)}
+            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors relative"
+          >
+            <Bell className="w-6 h-6" aria-hidden="true" />
+            <span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-[5px] bg-[#0A0A0F] rounded-full text-[11px] font-semibold text-white flex items-center justify-center tabular-nums">
+              3
+            </span>
+          </button>
+          <NotificationPopover open={notifOpen} onClose={() => setNotifOpen(false)} />
+        </div>
       </header>
 
-      {/* Desktop TopBar — full viewport width, 56px height (Handoff-Baseline), fixed position */}
-      <header className="h-[56px] fixed top-0 left-0 right-0 bg-white dark:bg-[var(--surface-raised)] border-b border-gray-200 dark:border-[var(--surface-overlay)] z-[50] hidden md:flex items-center px-6 gap-4">
-        {/* Logo - left aligned, 30px height, inline SVG */}
-        <div className="flex-shrink-0 w-[calc(var(--sidebar-width)-24px)]">
-          <Link href="/dashboard" className="inline-flex items-center">
+      {/* Desktop TopBar — 56px, fixed */}
+      <header className="h-14 fixed top-0 left-0 right-0 bg-white border-b border-[#E5E7EB] z-[50] hidden md:flex items-center">
+        {/* Brand Column — 260px, none */}
+        <div className="w-[260px] flex-none flex items-center px-6">
+          <Link href="/dashboard">
             <img
               src="/logo/orai-care-horizontal-light.svg"
               alt="Orai care"
@@ -56,66 +78,72 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           </Link>
         </div>
 
-        {/* Main Content Area */}
-        <div className="flex-1 flex items-center gap-4">
-          {/* Full-width Search Input */}
-          <SearchBar />
-
-          {/* Action Cluster (right) — gap-3 = 12px per Handoff */}
-          <div className="flex items-center gap-3">
-            {/* Chats with badge (ink color, not danger) */}
+        {/* Search Column — centered, max-width 640px */}
+        <div className="flex-1 flex justify-center min-w-0 px-6">
+          <div className="w-full max-w-[640px]">
             <div className="relative">
-              <button
-                type="button"
-                aria-label="Chats"
-                className="w-11 h-11 flex items-center justify-center rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
-              >
-                <MessageCircle
-                  className="w-5 h-5 text-gray-600 dark:text-gray-400"
-                  aria-hidden="true"
-                />
-              </button>
-              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--brand-ink)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
-                5
-              </span>
+              <input
+                type="search"
+                placeholder="Suchen..."
+                className="w-full h-9 rounded-[6px] bg-[#F3F4F6] border border-transparent text-sm text-[#0A0A0F] placeholder-[#9CA3AF] px-3 outline-none transition-colors focus:bg-white focus:border-[#0A0A0F] focus:shadow-[0_0_0_3px_rgba(10,10,15,.12)]"
+                aria-label="Suchen"
+              />
             </div>
+          </div>
+        </div>
 
-            {/* Community */}
+        {/* Action Cluster */}
+        <div className="flex items-center gap-3 pr-6 flex-none">
+          {/* Bell with Badge */}
+          <div className="relative">
             <button
               type="button"
-              aria-label="Community"
-              className="w-11 h-11 flex items-center justify-center rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
+              aria-label="Benachrichtigungen"
+              onClick={() => setNotifOpen(!notifOpen)}
+              className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F7FA] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
             >
-              <Users className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
+              <Bell className="w-[18px] h-[18px] text-[#0A0A0F]" aria-hidden="true" />
             </button>
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-[5px] bg-[#0A0A0F] rounded-full text-[11px] font-semibold text-white flex items-center justify-center tabular-nums">
+              3
+            </span>
+            <NotificationPopover open={notifOpen} onClose={() => setNotifOpen(false)} />
+          </div>
 
-            {/* Notifications with badge */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-label="Benachrichtigungen"
-                className="w-11 h-11 flex items-center justify-center rounded-lg border border-gray-200 dark:border-[var(--surface-overlay)] hover:bg-gray-50 dark:hover:bg-[var(--surface-overlay)] transition-colors"
-              >
-                <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" aria-hidden="true" />
-              </button>
-              <span className="absolute top-1 right-1 min-w-[14px] h-4 px-1 bg-[var(--color-danger)] rounded-full text-[10px] font-bold text-white flex items-center justify-center">
-                3
-              </span>
+          {/* Mein Kalender */}
+          <button
+            type="button"
+            aria-label="Mein Kalender"
+            className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F7FA] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
+          >
+            <Calendar className="w-[18px] h-[18px] text-[#0A0A0F]" aria-hidden="true" />
+          </button>
+
+          {/* Wallet — ONLY for Geschäftsführung */}
+          {isGeschaeftsfuehrung && (
+            <button
+              type="button"
+              aria-label="Wallet"
+              className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F7FA] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
+            >
+              <Wallet className="w-[18px] h-[18px] text-[#0A0A0F]" aria-hidden="true" />
+            </button>
+          )}
+
+          {/* Divider */}
+          <div className="w-px h-6 bg-[#E5E7EB]" aria-hidden="true" />
+
+          {/* User Chip */}
+          <div className="flex items-center h-9 rounded-[8px] border border-[#E5E7EB] bg-white pl-1 pr-3 gap-2.5">
+            <div className="w-7 h-7 rounded-full bg-[#1A1A2E] text-white flex items-center justify-center text-[11px] font-semibold shrink-0">
+              {initials}
             </div>
-
-            {/* Atmender Ring (KI Trigger) */}
-            <div className="relative group">
-              <AtmenderRing size="md" onClick={openAssistant} />
-              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs font-medium text-white bg-brand-ink rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                KI-Assistent
+            <div className="flex flex-col text-left leading-tight">
+              <span className="text-[12px] font-semibold text-[#0A0A0F]">
+                {user?.firstName} {user?.lastName}
               </span>
+              <span className="text-[10px] text-[#6B7280]">{roleLabel}</span>
             </div>
-
-            {/* Divider between AI cluster and User menu */}
-            <div className="w-px h-6 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
-
-            {/* User Profile Dropdown */}
-            <UserMenu />
           </div>
         </div>
       </header>
