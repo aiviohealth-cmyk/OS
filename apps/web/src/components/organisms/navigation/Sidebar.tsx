@@ -137,8 +137,8 @@ const NAV_GROUPS: NavGroup[] = [
     label: "KI-AGENTS",
     items: [
       {
-        href: "#",
-        label: "Telefonzentrale",
+        href: "/telefonassistenz",
+        label: "Telefonassistenz",
         exact: false,
         icon: <Phone className="w-5 h-5" />,
         aiStatus: "active",
