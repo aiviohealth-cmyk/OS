@@ -50,9 +50,7 @@ export function SubNav({ segments, active, onSelect, role }: SubNavProps) {
             `}
           >
             {seg.icon && (
-              <span className="w-4 h-4 flex items-center justify-center shrink-0">
-                {seg.icon}
-              </span>
+              <span className="w-4 h-4 flex items-center justify-center shrink-0">{seg.icon}</span>
             )}
             <span>{seg.label}</span>
             {seg.count !== undefined && (

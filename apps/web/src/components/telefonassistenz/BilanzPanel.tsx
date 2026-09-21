@@ -38,7 +38,7 @@ function useCountUp(target: number, duration: number) {
     function animate(now: number) {
       const elapsed = now - start;
       const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const eased = 1 - (1 - progress) ** 3;
       setDisplayed(Math.round(target * eased));
       if (progress < 1) requestAnimationFrame(animate);
     }
@@ -48,15 +48,24 @@ function useCountUp(target: number, duration: number) {
   return { ref, displayed };
 }
 
-function CountUp({ value, duration = 600, prefix = "", suffix = "", className = "" }: { value: number; duration?: number; prefix?: string; suffix?: string; className?: string }) {
+function CountUp({
+  value,
+  duration = 600,
+  prefix = "",
+  suffix = "",
+  className = "",
+}: { value: number; duration?: number; prefix?: string; suffix?: string; className?: string }) {
   const { ref, displayed } = useCountUp(value, duration);
-  const formatted = value % 1 === 0
-    ? displayed.toLocaleString("de-DE")
-    : displayed.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formatted =
+    value % 1 === 0
+      ? displayed.toLocaleString("de-DE")
+      : displayed.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
     <div ref={ref} className={className}>
-      {prefix}{formatted}{suffix}
+      {prefix}
+      {formatted}
+      {suffix}
     </div>
   );
 }
@@ -65,14 +74,17 @@ function CallsColumn() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-[700] tracking-[.14em] uppercase text-[#6B7280]">Letzte 7 Tage · 5. – 11. Sept.</span>
+        <span className="text-[11px] font-[700] tracking-[.14em] uppercase text-[#6B7280]">
+          Letzte 7 Tage · 5. – 11. Sept.
+        </span>
       </div>
       <CountUp
         value={CALLS}
         className="text-[56px] mobile:text-[48px] font-[700] tracking-[-.03em] leading-[1] mt-[20px] text-[#0A0A0F]"
       />
       <div className="text-[15px] text-[#374151] mt-[8px]">
-        Anrufe entgegengenommen · <span className="text-[#047857] font-[600]">+12 %</span> vs. Vorwoche
+        Anrufe entgegengenommen · <span className="text-[#047857] font-[600]">+12 %</span> vs.
+        Vorwoche
       </div>
       <div className="flex items-end gap-[6px] h-[56px] mobile:h-[48px] mt-[24px]">
         {DAYS.map((day) => {
@@ -90,17 +102,23 @@ function CallsColumn() {
       </div>
       <div className="flex gap-[20px] mt-[16px] pt-[14px] border-t border-[#E5E7EB]">
         <div className="flex flex-col gap-[2px]">
-          <div className="text-[11px] font-[600] tracking-[.08em] uppercase text-[#6B7280]">Tickets</div>
+          <div className="text-[11px] font-[600] tracking-[.08em] uppercase text-[#6B7280]">
+            Tickets
+          </div>
           <div className="text-[20px] font-[600] text-[#0A0A0F] tracking-[-.01em]">{CALLS}</div>
           <div className="text-[12px] text-[#6B7280]">eins je Anruf · 26 mit Aufgabe</div>
         </div>
         <div className="flex flex-col gap-[2px]">
-          <div className="text-[11px] font-[600] tracking-[.08em] uppercase text-[#6B7280]">Erledigt</div>
+          <div className="text-[11px] font-[600] tracking-[.08em] uppercase text-[#6B7280]">
+            Erledigt
+          </div>
           <div className="text-[20px] font-[600] text-[#0A0A0F] tracking-[-.01em]">{DONE}</div>
           <div className="text-[12px] text-[#6B7280]">151 durch Mira · 21 im Team</div>
         </div>
         <div className="flex flex-col gap-[2px]">
-          <div className="text-[11px] font-[600] tracking-[.08em] uppercase text-[#6B7280]">Offen</div>
+          <div className="text-[11px] font-[600] tracking-[.08em] uppercase text-[#6B7280]">
+            Offen
+          </div>
           <div className="text-[20px] font-[600] text-[#D97706] tracking-[-.01em]">{OPEN}</div>
           <div className="text-[12px] text-[#6B7280]">Ø 1 Tg 9 h offen</div>
         </div>
@@ -114,8 +132,12 @@ function SavingsColumn() {
     <div className="border-l border-[#F3F4F6] pl-[40px] mobile:border-l-0 mobile:pl-0 flex flex-col justify-between">
       <div>
         <div className="flex items-center gap-[8px]">
-          <span className="text-[11px] font-[700] tracking-[.14em] uppercase text-[#047857]">Eingespart</span>
-          <span className="inline-flex items-center px-[6px] h-[20px] rounded-[6px] bg-[#D1FAE5] text-[11px] font-[600] text-[#047857]">Netto +{NETTO.toFixed(2).replace(".", ",")} €</span>
+          <span className="text-[11px] font-[700] tracking-[.14em] uppercase text-[#047857]">
+            Eingespart
+          </span>
+          <span className="inline-flex items-center px-[6px] h-[20px] rounded-[6px] bg-[#D1FAE5] text-[11px] font-[600] text-[#047857]">
+            Netto +{NETTO.toFixed(2).replace(".", ",")} €
+          </span>
         </div>
         <CountUp
           value={SAVINGS}
@@ -124,24 +146,46 @@ function SavingsColumn() {
           className="text-[56px] mobile:text-[48px] font-[700] tracking-[-.03em] leading-[1] mt-[20px] text-[#047857]"
         />
         <div className="text-[15px] text-[#374151] mt-[8px]">
-          {MINUTES} Gesprächsminuten × <span className="border-b border-dashed border-[#9CA3AF] cursor-help">{HOUR_RATE} €/h</span> Verwaltungszeit
+          {MINUTES} Gesprächsminuten ×{" "}
+          <span className="border-b border-dashed border-[#9CA3AF] cursor-help">
+            {HOUR_RATE} €/h
+          </span>{" "}
+          Verwaltungszeit
         </div>
       </div>
       <div className="grid grid-cols-3 gap-[24px] border-t border-[#F3F4F6] pt-[16px] mt-[20px]">
         <div>
-          <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">Gesprächsminuten</div>
-          <div className="text-[20px] font-[700] tracking-[-.02em] mt-[6px] text-[#0A0A0F]">{MINUTES} <span className="text-[13px] font-[500] text-[#6B7280]">min</span></div>
-          <div className="text-[12px] text-[#6B7280] mt-[2px]">386 eingehend · 26 ausgehend (Rückrufe)</div>
+          <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">
+            Gesprächsminuten
+          </div>
+          <div className="text-[20px] font-[700] tracking-[-.02em] mt-[6px] text-[#0A0A0F]">
+            {MINUTES} <span className="text-[13px] font-[500] text-[#6B7280]">min</span>
+          </div>
+          <div className="text-[12px] text-[#6B7280] mt-[2px]">
+            386 eingehend · 26 ausgehend (Rückrufe)
+          </div>
         </div>
         <div>
-          <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">KI-Kosten</div>
-          <div className="text-[20px] font-[700] tracking-[-.02em] mt-[6px] text-[#0A0A0F]">{AI_COST.toFixed(2).replace(".", ",")} €</div>
-          <div className="text-[12px] text-[#6B7280] mt-[2px]">Telefonie 49,44 € · Verarbeitung 3,66 €</div>
+          <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">
+            KI-Kosten
+          </div>
+          <div className="text-[20px] font-[700] tracking-[-.02em] mt-[6px] text-[#0A0A0F]">
+            {AI_COST.toFixed(2).replace(".", ",")} €
+          </div>
+          <div className="text-[12px] text-[#6B7280] mt-[2px]">
+            Telefonie 49,44 € · Verarbeitung 3,66 €
+          </div>
         </div>
         <div>
-          <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">Netto</div>
-          <div className="text-[20px] font-[700] tracking-[-.02em] mt-[6px] text-[#047857]">+{NETTO.toFixed(2).replace(".", ",")} €</div>
-          <div className="text-[12px] text-[#6B7280] mt-[2px]">Ersparnis abzüglich aller KI-Kosten</div>
+          <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">
+            Netto
+          </div>
+          <div className="text-[20px] font-[700] tracking-[-.02em] mt-[6px] text-[#047857]">
+            +{NETTO.toFixed(2).replace(".", ",")} €
+          </div>
+          <div className="text-[12px] text-[#6B7280] mt-[2px]">
+            Ersparnis abzüglich aller KI-Kosten
+          </div>
         </div>
       </div>
     </div>

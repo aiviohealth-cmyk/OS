@@ -18,10 +18,10 @@ export function showTelephoneToast(toast: Omit<TelephoneToastData, "id"> & { id?
   const duration = toast.action ? 6000 : 4000;
   const entry: TelephoneToastData = { ...toast, id };
   toastQueue = [...toastQueue, entry];
-  toastListeners.forEach((fn) => fn(toastQueue));
+  for (const fn of toastListeners) fn(toastQueue);
   setTimeout(() => {
     toastQueue = toastQueue.filter((t) => t.id !== id);
-    toastListeners.forEach((fn) => fn(toastQueue));
+    for (const fn of toastListeners) fn(toastQueue);
   }, duration);
 }
 

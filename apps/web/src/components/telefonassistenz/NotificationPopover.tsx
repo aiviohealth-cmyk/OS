@@ -48,7 +48,11 @@ const DEFAULT_ITEMS: NotificationItem[] = [
   },
 ];
 
-export function NotificationPopover({ open, onClose, items = DEFAULT_ITEMS }: NotificationPopoverProps) {
+export function NotificationPopover({
+  open,
+  onClose,
+  items = DEFAULT_ITEMS,
+}: NotificationPopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,7 +72,6 @@ export function NotificationPopover({ open, onClose, items = DEFAULT_ITEMS }: No
     <div
       ref={ref}
       className="fixed right-6 top-[72px] w-[420px] rounded-[12px] bg-white border border-[#E5E7EB] shadow-[0_12px_32px_rgba(10,10,15,.16)] z-50 overflow-hidden"
-      role="dialog"
       aria-label="Benachrichtigungen"
     >
       <div className="flex items-center justify-between px-4 py-[14px] border-b border-[#F3F4F6]">

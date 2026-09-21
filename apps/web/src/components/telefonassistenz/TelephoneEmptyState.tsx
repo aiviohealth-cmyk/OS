@@ -25,10 +25,7 @@ export function TelephoneEmptyState({
   secondaryAction,
 }: TelephoneEmptyStateProps) {
   return (
-    <div
-      className="max-w-[460px] mx-auto mt-12 p-6 rounded-[10px] border border-[#E5E7EB] bg-white text-center"
-      role="status"
-    >
+    <div className="max-w-[460px] mx-auto mt-12 p-6 rounded-[10px] border border-[#E5E7EB] bg-white text-center">
       <div className="flex justify-center mb-4">
         <div className="w-8 h-8 flex items-center justify-center">
           <Icon className="w-8 h-8 text-[#9CA3AF]" aria-hidden="true" />
