@@ -34,7 +34,7 @@ const PAPERCLIP_RUN_ID = process.env.PAPERCLIP_RUN_ID || '';
 const PAPERCLIP_API_URL =
   process.env.PAPERCLIP_INTERNAL_API_URL ||
   `http://localhost:${process.env.PAPERCLIP_LISTEN_PORT || 3100}`;
-const REPO_ID = '1221889692'; // Aivio-health/platform
+const REPO_ID = '1221889692'; // Orai Platform repo
 const DRY_RUN = process.env.DRY_RUN === '1';
 
 // ---------------------------------------------------------------------------

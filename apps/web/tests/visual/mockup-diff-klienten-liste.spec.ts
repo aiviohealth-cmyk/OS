@@ -52,8 +52,8 @@ import path from "node:path";
 const MOCKUP_PATH = path.resolve(__dirname, "fixtures", "mockup-klienten-liste.png");
 
 const TEST_USER = {
-  email: (process.env.VRT_TEST_EMAIL ?? "gf@aivio.test") as string,
-  password: (process.env.VRT_TEST_PASSWORD ?? "AivioDemo2026!") as string,
+  email: (process.env.VRT_TEST_EMAIL ?? "gf@orai.test") as string,
+  password: (process.env.VRT_TEST_PASSWORD ?? "OraiDemo2026!") as string,
 };
 
 const LOGIN_TIMEOUT = 120_000;

@@ -1,11 +1,11 @@
-# Aivio Health Platform
+# Orai Platform
 
 Ambulante Pflege – digitalisiert.
 
 ## Monorepo Structure
 
 ```
-aivio-platform/
+platform/
 ├── apps/
 │   ├── api/          # Fastify + TypeScript backend (Port 3001)
 │   └── web/          # Next.js 15 + React 19 frontend (Port 3000)
@@ -70,8 +70,8 @@ Example: `GRAAAAAA-15/dev-environment-setup`
 
 | Environment | Trigger           | URL                          |
 | ----------- | ----------------- | ---------------------------- |
-| Staging     | Push to `develop` | https://staging.aivio.health |
-| Production  | Git tag `v*.*.*`  | https://aivio.health         |
+| Staging     | Push to `develop` | https://staging.orai.care |
+| Production  | Git tag `v*.*.*`  | https://orai.care         |
 
 ## Infrastructure
 
@@ -82,7 +82,7 @@ Example: `GRAAAAAA-15/dev-environment-setup`
 DNS Records needed at your domain registrar:
 
 ```
-A   aivio.health          → 46.225.38.202
-A   staging.aivio.health  → 178.105.36.41
-A   api.aivio.health      → 46.225.38.202
+A   orai.care          → 46.225.38.202
+A   staging.orai.care  → 178.105.36.41
+A   api.orai.care      → 46.225.38.202
 ```

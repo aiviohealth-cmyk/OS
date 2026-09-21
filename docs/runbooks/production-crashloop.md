@@ -12,9 +12,9 @@ Three independent alerting paths will wake the CTO within 5 minutes:
 
 | Source | Trigger | Delay |
 |--------|---------|-------|
-| Prometheus `AivioPodCrashLoop` | Pod enters `CrashLoopBackOff` state | ≤ 3–4 min |
-| Prometheus `AivioAPIDown` | 0 available replicas for 5 min | ≤ 5 min |
-| GitHub Actions `monitor-production.yml` | `https://api.aivio.health/health` returns non-200 twice | ≤ 5 min |
+| Prometheus `OraiPodCrashLoop` | Pod enters `CrashLoopBackOff` state | ≤ 3–4 min |
+| Prometheus `OraiAPIDown` | 0 available replicas for 5 min | ≤ 5 min |
+| GitHub Actions `monitor-production.yml` | `https://api.orai.care/health` returns non-200 twice | ≤ 5 min |
 
 All three route to the Paperclip CTO CrashLoop routine → CTO receives a Paperclip issue automatically.
 
@@ -93,7 +93,7 @@ kubectl rollout status deployment/aivio-api -n aivio-production --timeout=5m
 
 **Verify:**
 ```bash
-curl -sf https://api.aivio.health/health && echo "✅ Healthy"
+curl -sf https://api.orai.care/health && echo "✅ Healthy"
 ```
 
 ---
@@ -131,7 +131,7 @@ If logs show migration errors after a deploy:
 kubectl get pods -n aivio-production -l app=aivio-api
 
 # External health check
-curl -sf https://api.aivio.health/health | jq .
+curl -sf https://api.orai.care/health | jq .
 
 # Check restart count is stable
 kubectl get pods -n aivio-production -l app=aivio-api \

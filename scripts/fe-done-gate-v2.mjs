@@ -624,7 +624,7 @@ async function main() {
         '',
         `**Ursache:** \`GITHUB_TOKEN\` im CI-Monitor-Environment hat keinen Zugriff auf das Repository (ID: ${REPO_ID}).`,
         '',
-        `**Aktion:** GitHub-Token für CI-Monitor prüfen und sicherstellen, dass es \`repo\`-Scope für \`Aivio-health/platform\` hat.`,
+        `**Aktion:** GitHub-Token für CI-Monitor prüfen und sicherstellen, dass es \`repo\`-Scope für \`Orai Platform repo\` hat.`,
         '',
         `Validation von Issue ${ISSUE_IDENTIFIER} wurde übersprungen — kein Rollback ausgeführt.`,
         '',

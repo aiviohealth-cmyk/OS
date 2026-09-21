@@ -363,7 +363,7 @@ className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounde
 
 **Gesamtstatus: ✅ PASS**
 
-Das aivio care UI erfüllt alle Anforderungen aus dem UX-Audit (GRAAAAAA-3771):
+Das Orai UI erfüllt alle Anforderungen aus dem UX-Audit (GRAAAAAA-3771):
 
 1. ✅ **Mobile Layout (375px Viewport)** — AppShell, TopBar, MobileDrawer korrekt implementiert
 2. ✅ **Touch Targets (≥44px)** — Alle Interaktionen erfüllen Minimum

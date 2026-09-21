@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-Das UI des aivio care Plattform zeigt eine **hohe Übereinstimmung** mit dem Brand Guide v1.0.11. Die meisten kritischen Anforderungen sind bereits implementiert.
+Das UI des Orai Plattform zeigt eine **hohe Übereinstimmung** mit dem Brand Guide v1.0.11. Die meisten kritischen Anforderungen sind bereits implementiert.
 
 ### Overall Compliance Score: ~85%
 
@@ -238,7 +238,7 @@ Das UI des aivio care Plattform zeigt eine **hohe Übereinstimmung** mit dem Bra
 
 ## 12. Fazit
 
-Das aivio care UI ist **bereits weitgehend Brand-Guide-konform (v1.0.11)**. Die wichtigsten Markenmerkmale (Logo, Navigation, Q-Palette, Touch-Targets) sind korrekt implementiert.
+Das Orai UI ist **bereits weitgehend Brand-Guide-konform (v1.0.11)**. Die wichtigsten Markenmerkmale (Logo, Navigation, Q-Palette, Touch-Targets) sind korrekt implementiert.
 
 **Nächste Schritte:**
 1. Visuelle Prüfung auf 375px Viewport (Mobile)

@@ -9,6 +9,6 @@ export default defineConfig({
     port: 5432,
     user: "postgres",
     password: "postgres",
-    database: "aivio_dev",
+    database: "orai_dev",
   },
 });

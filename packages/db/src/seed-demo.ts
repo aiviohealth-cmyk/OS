@@ -15,8 +15,8 @@ const client = postgres(connectionString, { max: 1 });
 const db = drizzle(client, { schema });
 
 const TENANT_ID = "sonnenschein-demo-001";
-const DEMO_EMAIL = "board@aivio.test";
-const DEMO_PASSWORD = "AivioDemo2026!";
+const DEMO_EMAIL = "board@orai.test";
+const DEMO_PASSWORD = "OraiDemo2026!";
 
 // DB connection retry logic — prevents ECONNREFUSED errors (GRAAAAAA-7457)
 async function connectWithRetry(maxRetries: number = 10, delayMs: number = 2000): Promise<void> {
@@ -314,8 +314,8 @@ console.log(`🔑 Seeding demo employees into tenant: ${effectiveTenantId}`);
 const demoEmployees = [
   {
     tenantId: effectiveTenantId,
-    email: "gf@aivio.test",
-    passwordHash: hashPassword("AivioDemo2026!"),
+    email: "gf@orai.test",
+    passwordHash: hashPassword("OraiDemo2026!"),
     firstName: "Andreas",
     lastName: "Zimmermann",
     role: "admin" as const,
@@ -323,8 +323,8 @@ const demoEmployees = [
   },
   {
     tenantId: effectiveTenantId,
-    email: "pdl@aivio.test",
-    passwordHash: hashPassword("AivioDemo2026!"),
+    email: "pdl@orai.test",
+    passwordHash: hashPassword("OraiDemo2026!"),
     firstName: "Petra",
     lastName: "Hoffmann",
     role: "coordinator" as const,
@@ -332,8 +332,8 @@ const demoEmployees = [
   },
   {
     tenantId: effectiveTenantId,
-    email: "pflege@aivio.test",
-    passwordHash: hashPassword("AivioDemo2026!"),
+    email: "pflege@orai.test",
+    passwordHash: hashPassword("OraiDemo2026!"),
     firstName: "Julia",
     lastName: "Schmidt",
     role: "caregiver" as const,
@@ -1031,19 +1031,19 @@ const [mercedesVito] = await db
   )
   .limit(1);
 
-// Resolve seeded user IDs by email (pflege@aivio.test for Maria Schmidt, gf@aivio.test for Andreas Müller)
+// Resolve seeded user IDs by email (pflege@orai.test for Maria Schmidt, gf@orai.test for Andreas Müller)
 const [pflegeUser] = await db
   .select({ id: schema.users.id })
   .from(schema.users)
   .where(
-    and(eq(schema.users.tenantId, effectiveTenantId), eq(schema.users.email, "pflege@aivio.test"))
+    and(eq(schema.users.tenantId, effectiveTenantId), eq(schema.users.email, "pflege@orai.test"))
   )
   .limit(1);
 
 const [gfUser] = await db
   .select({ id: schema.users.id })
   .from(schema.users)
-  .where(and(eq(schema.users.tenantId, effectiveTenantId), eq(schema.users.email, "gf@aivio.test")))
+  .where(and(eq(schema.users.tenantId, effectiveTenantId), eq(schema.users.email, "gf@orai.test")))
   .limit(1);
 
 if (vwCaddy && pflegeUser) {

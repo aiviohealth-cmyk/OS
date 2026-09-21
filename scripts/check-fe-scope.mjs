@@ -12,7 +12,7 @@
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const PR_NUMBER = process.env.PR_NUMBER;
 const HEAD_BRANCH = process.env.HEAD_BRANCH || '';
-const REPO_ID = '1221889692'; // Aivio-health/platform
+const REPO_ID = '1221889692'; // Orai Platform
 
 const FE_BRANCH_PATTERN = /^GRAAAAAA-\d+\//;
 

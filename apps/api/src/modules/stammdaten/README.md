@@ -1,6 +1,6 @@
 # Stammdaten Module
 
-Core module for managing patient, staff, and contract master data for the Aivio Platform.
+Core module for managing patient, staff, and contract master data for the Orai Platform.
 
 ## Architecture
 
@@ -243,7 +243,7 @@ pnpm --filter db seed
 
 ```env
 # Database connection
-DATABASE_URL=postgresql://user:password@localhost:5432/aivio
+DATABASE_URL=postgresql://user:password@localhost:5432/orai
 
 # JWT
 JWT_SECRET=your-secret-key

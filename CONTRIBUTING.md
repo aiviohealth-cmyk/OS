@@ -1,4 +1,4 @@
-# Contributing to Aivio Platform
+# Contributing to Orai Platform
 
 ## Database Migrations
 
