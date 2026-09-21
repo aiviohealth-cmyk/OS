@@ -78,6 +78,8 @@ Alle diese Routen teilen `apps/web/src/app/(core)/layout.tsx` — diese Datei is
 | `/settings/mein-pflegedienst` | `apps/web/src/app/(core)/settings/mein-pflegedienst/` | — |
 | `/docs` | `apps/web/src/app/(core)/docs/` | — |
 | `/einstellungen` | `apps/web/src/app/einstellungen/` | — |
+| `/telefonassistenz` | `apps/web/src/app/(core)/telefonassistenz/` | `apps/web/src/components/telefonassistenz/` |
+| `/telefonassistenz/tickets` | `apps/web/src/app/(core)/telefonassistenz/tickets/` | `apps/web/src/components/tickets/` |
 | `/kim` | `apps/web/src/app/(core)/kim/` | `apps/web/src/components/kim/` |
 | `/telefonassistenz` | `apps/web/src/app/(core)/telefonassistenz/` | `apps/web/src/components/telefonassistenz/` |
 | `/telefonassistenz/tickets` | `apps/web/src/app/(core)/telefonassistenz/tickets/` | `apps/web/src/components/tickets/` |
