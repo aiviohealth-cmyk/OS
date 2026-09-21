@@ -79,6 +79,8 @@
 /apps/web/src/app/(core)/fahrtenbuch/**         @aiviohealth-cmyk/frontend
 /apps/web/src/components/fahrtenbuch/**         @aiviohealth-cmyk/frontend
 /apps/web/src/app/(core)/fuhrpark/**            @aiviohealth-cmyk/frontend
+/apps/web/src/app/(core)/telefonassistenz/**     @aiviohealth-cmyk/frontend
+/apps/web/src/components/telefonassistenz/**     @aiviohealth-cmyk/frontend
 /apps/web/src/app/(core)/reporting/**           @aiviohealth-cmyk/frontend
 /apps/web/src/components/reporting/**           @aiviohealth-cmyk/frontend
 /apps/web/src/app/(core)/planning/**            @aiviohealth-cmyk/frontend

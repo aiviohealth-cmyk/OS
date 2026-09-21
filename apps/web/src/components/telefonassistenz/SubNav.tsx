@@ -2,6 +2,7 @@
 
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
+import { ROLES } from "@/lib/auth";
 
 export interface SubNavSegment {
   id: string;
@@ -20,7 +21,8 @@ interface SubNavProps {
 }
 
 export function SubNav({ segments, active, onSelect, role }: SubNavProps) {
-  const isPFK = role === "PFK";
+  const isPFK = role === ROLES.VERSORGUNG;
+  const PFK_LOCKED_IDS = new Set(["overview", "knowledge", "settings"]);
 
   return (
     <div
@@ -30,7 +32,8 @@ export function SubNav({ segments, active, onSelect, role }: SubNavProps) {
     >
       {segments.map((seg) => {
         const isActive = seg.id === active;
-        const isDisabled = seg.disabled || (isPFK && seg.id === "tickets" ? false : seg.disabled);
+        const isLockedForPFK = isPFK && PFK_LOCKED_IDS.has(seg.id);
+        const isDisabled = seg.disabled || isLockedForPFK;
 
         return (
           <button
@@ -58,8 +61,11 @@ export function SubNav({ segments, active, onSelect, role }: SubNavProps) {
                 {seg.count}
               </span>
             )}
-            {seg.disabled && (
-              <span className="w-3 h-3 text-[#9CA3AF] shrink-0" title={seg.disabledTooltip}>
+            {(seg.disabled || isLockedForPFK) && (
+              <span
+                className="w-3 h-3 text-[#9CA3AF] shrink-0"
+                title={seg.disabledTooltip ?? "Nur Geschäftsführung und Pflegedienstleitung"}
+              >
                 <Lock className="w-3 h-3" aria-hidden="true" />
               </span>
             )}

@@ -17,6 +17,8 @@ import { BilanzPanel } from "@/components/telefonassistenz/BilanzPanel";
 import { OffeneTickets } from "@/components/telefonassistenz/OffeneTickets";
 import { Aktivitaetslog } from "@/components/telefonassistenz/Aktivitaetslog";
 import type { SubNavSegment } from "@/components/telefonassistenz/SubNav";
+import { useAuth } from "@/hooks/useAuth";
+import { resolveRoleShortcode } from "@/components/ui/RechteprofilBadge";
 
 const SEGMENTS: SubNavSegment[] = [
   { id: "overview", label: "Übersicht" },
@@ -27,6 +29,8 @@ const SEGMENTS: SubNavSegment[] = [
 ];
 
 export default function TelefonassistenzPage() {
+  const { user } = useAuth();
+  const roleShortcode = user?.roleShortcode ?? (user ? resolveRoleShortcode(user.role) : undefined);
   const [activeTab, setActiveTab] = useState("overview");
   const [telephoneActive, setTelephoneActive] = useState(true);
   const hasStoerung = true;
@@ -41,7 +45,12 @@ export default function TelefonassistenzPage() {
           <StatusToggle checked={telephoneActive} onCheckedChange={setTelephoneActive} />
         </div>
 
-        <SubNav segments={SEGMENTS} active={activeTab} onSelect={setActiveTab} />
+        <SubNav
+          segments={SEGMENTS}
+          active={activeTab}
+          onSelect={setActiveTab}
+          role={roleShortcode}
+        />
 
         {activeTab === "overview" && (
           <>
