@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Calendar, Wallet } from "lucide-react";
+import { Bell, Calendar, Menu, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
@@ -33,11 +33,7 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           onClick={onMenuOpen}
           className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 12H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <path d="M3 6H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <path d="M3 18H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <Menu size={24} aria-hidden="true" />
         </button>
 
         <Link href="/dashboard">
