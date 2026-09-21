@@ -47,8 +47,33 @@ docker/data/
 .husky/
 .vercel/
 
-# Paperclip instance data (contains secrets, workspaces, agent config)
+# Paperclip instance data and runtime artifacts (contains secrets, workspaces, agent config)
 instances/
+.paperclip/
+.bashrc
+.bun/
+.cache/
+.claire/
+.claude.json
+.claude/
+.codex/
+.config/
+.gemini/
+.gh.json
+.git-credentials
+.gitconfig
+.local/
+.npm-global/
+.npm/
+.pki/
+.pnpm-store/
+.ssh/
+auth.json
+cli/
+opencode/
+run-scratch/
+scratch/
+screenshots/
 
 # Generated artifacts — never commit
 apps/api/openapi.json

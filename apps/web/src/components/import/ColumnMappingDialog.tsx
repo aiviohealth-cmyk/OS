@@ -86,9 +86,7 @@ export const ColumnMappingDialog: React.FC<ColumnMappingDialogProps> = ({
           <p className="text-caption font-semibold text-slate-700 dark:text-slate-300">
             Quell-Spalte
           </p>
-          <p className="text-caption font-semibold text-slate-700 dark:text-slate-300">
-            Orai-Feld
-          </p>
+          <p className="text-caption font-semibold text-slate-700 dark:text-slate-300">Orai-Feld</p>
         </div>
 
         {/* Rows */}
