@@ -174,8 +174,8 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
 
           <div className="flex items-center gap-3 mt-4">
             <button type="button" role="switch" aria-checked={miraCallBack} onClick={() => setMiraCallBack(!miraCallBack)}
-              className="relative flex-none rounded-full transition-colors" style={{ width: "20px", height: "36px", background: miraCallBack ? "#0A0A0F" : "#D1D5DB" }}>
-              <span className="absolute block rounded-full bg-white transition-transform" style={{ width: "16px", height: "16px", top: "2px", left: "2px", transform: miraCallBack ? "translateY(16px)" : "translateY(0)" }} />
+              className="relative flex-none rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] focus-visible:ring-offset-2" style={{ width: "36px", height: "20px", background: miraCallBack ? "#0A0A0F" : "#D1D5DB", transition: "background-color 200ms" }}>
+              <span className="absolute block rounded-full bg-white transition-transform" style={{ width: "16px", height: "16px", top: "2px", left: "2px", boxShadow: "0 1px 3px rgba(0,0,0,0.25)", transform: miraCallBack ? "translateX(16px)" : "translateX(0)", transition: "transform 200ms" }} />
             </button>
             <span className="text-[13px]" style={{ color: "#374151" }}>Mira ruft die {question.haeufigkeit} Anrufer:innen zurück</span>
           </div>
