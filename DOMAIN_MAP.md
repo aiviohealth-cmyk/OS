@@ -4,7 +4,7 @@
 > Bevor ein Agent eine neue Entität, einen neuen Endpunkt oder ein neues Datenbankschema implementiert,
 > MUSS er dieses Dokument konsultieren. Siehe [Agent-Discovery-Protokoll](#agent-discovery-protokoll).
 >
-> **Letzte Aktualisierung:** 2026-09-16
+> **Letzte Aktualisierung:** 2026-09-21
 > **Owner:** CTO
 
 ---
@@ -487,7 +487,13 @@ Prüfliste:
 3. **Neue Cross-Modul-Verbindungen** → Flussdiagramm in [Abschnitt 4](#4-cross-modul-datenflüsse) aktualisieren
 4. **Commit** der aktualisierten `DOMAIN_MAP.md` im selben PR wie das Feature
 
-**Enforcement:** Der CTO prüft bei jedem `in_review`-Issue: Wurde die Domain Map für neue Entitäten/Endpunkte aktualisiert? Fehlt die Aktualisierung → `in_progress` zurück mit Anforderung.
+5. **User-Story-Finalisierung (Board-Direktive GRAAAAAA-15474, 2026-09-21):** Sobald eine User-Story-Issue **final vom Board freigegeben** wurde (Status `done` oder Board-Kommentar bestätigt Freigabe), wird sie bereinigt zusammengefasst und in die passende Modul-Seite unter **Notion → Produkt & Entwicklung** überführt:
+   - **Konsolidieren, nicht kopieren:** Die finale Fassung wird überarbeitet — kein Copy-Paste der rohen Issue-Beschreibung/Kommentar-Historie. Ziel ist ein lesbares, prägnantes Ergebnis.
+   - **Struktur = Lösung, nicht Sprint:** Ablage nach Modul (Abschnitt 2), nicht nach Sprint/Release-Nummer.
+   - **Template pro Eintrag:** Titel, Beschreibung (2-5 Sätze), Akzeptanzkriterien (Liste), fachliche Anmerkungen, Paperclip-Referenz (GRAAAAAA-Nr.).
+   - **Ort:** Notion → Produkt & Entwicklung → `📋 Modul: [Name] – User Stories`
+
+**Enforcement:** Der CTO prüft bei jedem `in_review`-Issue: Wurde die Domain Map für neue Entitäten/Endpunkte aktualisiert? Fehlt die Aktualisierung → `in_progress` zurück mit Anforderung. Zusätzlich prüft der CTO bei board-freigegebenen User-Story-Issues die Notion-Finalisierung — fehlt diese, bleibt das Issue `in_progress`.
 
 ---
 
