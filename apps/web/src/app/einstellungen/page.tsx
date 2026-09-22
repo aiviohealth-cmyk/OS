@@ -5,6 +5,7 @@ import {
   X,
   Plus,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
   AlertTriangle,
   MoreHorizontal,
@@ -16,6 +17,7 @@ import { toast } from "@/components/ui/Toaster";
 import { TerminartModal } from "./TerminartModal";
 import { GruppenkalenderModal } from "./GruppenkalenderModal";
 import { AusfallNummerDialog } from "./AusfallNummerDialog";
+import { EskalationsstufeDialog } from "./EskalationsstufeDialog";
 
 type RailSection =
   | "identitaet"
@@ -484,6 +486,7 @@ export default function EinstellungenPage() {
   const [showTerminartModal, setShowTerminartModal] = useState(false);
   const [showGruppenkalenderModal, setShowGruppenkalenderModal] = useState(false);
   const [showAusfallDialog, setShowAusfallDialog] = useState(false);
+  const [showEskalationDialogIndex, setShowEskalationDialogIndex] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const [expandedAccordion, setExpandedAccordion] = useState<RailSection | null>("identitaet");
@@ -551,26 +554,41 @@ export default function EinstellungenPage() {
 
   const renderAccordion = () => (
     <div className="space-y-2 lg:hidden">
-      <select
-        value={activeSection}
-        onChange={(e) => scrollToSection(e.target.value as RailSection)}
-        className="w-full h-11 rounded-md border px-3 text-[15px] font-medium outline-none appearance-none bg-white mb-4 focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-        style={{
-          borderColor: "var(--gray-300)",
-          color: "var(--brand-ink)",
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\")",
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "right 12px center",
-          paddingRight: "32px",
-        }}
-      >
-        {RAIL_ITEMS.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </select>
+      <div className="space-y-1">
+        {RAIL_ITEMS.map((item) => {
+          const isExpanded = expandedAccordion === item.id;
+          return (
+            <div
+              key={item.id}
+              className="rounded-[10px] border overflow-hidden"
+              style={{ borderColor: "var(--gray-200)" }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setExpandedAccordion(isExpanded ? null : item.id);
+                  scrollToSection(item.id);
+                }}
+                className="w-full flex items-center justify-between h-11 px-4 text-[14px] font-medium text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+                style={{
+                  background: isExpanded ? "var(--brand-mist)" : "transparent",
+                  color: "var(--brand-ink)",
+                }}
+              >
+                {item.label}
+                <ChevronDown
+                  size={16}
+                  className="transition-transform duration-200"
+                  style={{
+                    color: "var(--gray-400)",
+                    transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                  }}
+                />
+              </button>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 
@@ -733,18 +751,31 @@ export default function EinstellungenPage() {
           {form.eskalationNummern.map((num, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static escalation chain
             <div key={i} className="flex items-center gap-2">
-              <span className="text-[12px] font-medium w-16" style={{ color: "var(--gray-500)" }}>
-                Stufe {i + 1}
-              </span>
-              <InputField
-                value={num}
-                onChange={(v) => {
-                  const updated = [...form.eskalationNummern];
-                  updated[i] = v;
+              <button
+                type="button"
+                onClick={() => setShowEskalationDialogIndex(i)}
+                className="flex items-center gap-2 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)] rounded-md"
+              >
+                <span className="text-[12px] font-medium w-16" style={{ color: "var(--gray-500)" }}>
+                  Stufe {i + 1}
+                </span>
+                <span className="text-[13px] py-1.5" style={{ color: "var(--brand-ink)" }}>
+                  {num}
+                </span>
+                <ChevronRight size={14} style={{ color: "var(--gray-400)" }} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = form.eskalationNummern.filter((_, idx) => idx !== i);
                   updateField("eskalationNummern", updated);
                 }}
-                placeholder="+49 ..."
-              />
+                className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+                style={{ color: "var(--gray-400)" }}
+                aria-label="Stufe entfernen"
+              >
+                <X size={14} />
+              </button>
             </div>
           ))}
         </div>
@@ -1166,8 +1197,11 @@ export default function EinstellungenPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB]">
-      <div className="mx-auto max-w-[1184px] px-8 max-md:px-4 pt-[80px] max-md:pt-5 pb-32">
+    <div
+      className="min-h-screen bg-[#F9FAFB]"
+      style={{ "--fab-bottom": isDirty ? "88px" : "24px" } as React.CSSProperties}
+    >
+      <div className="mx-auto max-w-[1184px] px-8 max-md:px-4 pt-[80px] pb-32">
         <div className="flex items-center justify-between mb-6">
           <h1
             className="text-[24px] font-semibold tracking-[-0.01em]"
@@ -1204,12 +1238,11 @@ export default function EinstellungenPage() {
       </div>
 
       <div
-        className="fixed bottom-0 right-0 h-16 bg-white border-t z-40 flex items-center justify-end gap-3 px-8 transition-transform duration-300"
+        className="fixed bottom-0 right-0 left-0 md:left-[var(--sidebar-width,260px)] h-16 bg-white border-t z-40 flex items-center justify-end gap-3 px-8 transition-transform duration-300"
         style={{
           borderColor: "var(--gray-200)",
           boxShadow: "0 -4px 12px rgba(10,10,15,.06)",
           transform: isDirty ? "translateY(0)" : "translateY(100%)",
-          left: "var(--sidebar-width, 260px)",
         }}
       >
         {showSavedCheckmark ? (
@@ -1272,6 +1305,27 @@ export default function EinstellungenPage() {
           onSave={(num) => {
             updateField("ausfallNum", num);
             setShowAusfallDialog(false);
+          }}
+        />
+      )}
+
+      {showEskalationDialogIndex !== null && (
+        <EskalationsstufeDialog
+          index={showEskalationDialogIndex}
+          number={form.eskalationNummern[showEskalationDialogIndex] ?? ""}
+          onClose={() => setShowEskalationDialogIndex(null)}
+          onSave={(num) => {
+            const updated = [...form.eskalationNummern];
+            updated[showEskalationDialogIndex] = num;
+            updateField("eskalationNummern", updated);
+            setShowEskalationDialogIndex(null);
+          }}
+          onRemove={() => {
+            const updated = form.eskalationNummern.filter(
+              (_, idx) => idx !== showEskalationDialogIndex
+            );
+            updateField("eskalationNummern", updated);
+            setShowEskalationDialogIndex(null);
           }}
         />
       )}
