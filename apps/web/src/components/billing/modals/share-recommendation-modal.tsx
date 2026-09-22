@@ -2,7 +2,19 @@
 
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { AiStrip } from "@/components/telefonassistenz/AiStrip";
-import { X, Mail, MessageSquare, Check, Copy, Shield, Repeat, Minus, Linkedin, Facebook, Instagram } from "lucide-react";
+import {
+  X,
+  Mail,
+  MessageSquare,
+  Check,
+  Copy,
+  Shield,
+  Repeat,
+  Minus,
+  Linkedin,
+  Facebook,
+  Instagram,
+} from "lucide-react";
 import { useState, useCallback } from "react";
 
 interface ShareRecommendationModalProps {
@@ -70,8 +82,7 @@ const IMAGE_LABELS = [
 ];
 
 const SHARE_LINK = "https://orai.care/empfehlen?ref=partner";
-const DEFAULT_MESSAGE =
-  `Ich nutze Orai Care und bin begeistert! Die Plattform macht die Pflegeorganisation deutlich einfacher. Schau doch mal rein: ${SHARE_LINK}`;
+const DEFAULT_MESSAGE = `Ich nutze Orai Care und bin begeistert! Die Plattform macht die Pflegeorganisation deutlich einfacher. Schau doch mal rein: ${SHARE_LINK}`;
 
 const PLACEHOLDER_IMAGES = [
   "https://placehold.co/200x200/e2e8f0/64748b?text=Bild+1",
@@ -115,10 +126,12 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
       <div className="flex gap-3 p-3 bg-[#F5F0FF] rounded-[10px]">
         <AiStrip />
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold text-brand-ink">Ich schreibe den Beitrag für dich.</p>
+          <p className="text-[13px] font-semibold text-brand-ink">
+            Ich schreibe den Beitrag für dich.
+          </p>
           <p className="text-[12px] text-gray-500 leading-[1.45] mt-0.5">
-            Wähle den Ton – ich nutze eure echten Zahlen aus der Telefonassistenz (184 Anrufe, +226 €
-            gespart letzte Woche). Du kannst jeden Satz ändern.
+            Wähle den Ton – ich nutze eure echten Zahlen aus der Telefonassistenz (184 Anrufe, +226
+            € gespart letzte Woche). Du kannst jeden Satz ändern.
           </p>
         </div>
       </div>
@@ -264,10 +277,12 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
       <div className="flex gap-3 p-3 bg-[#F5F0FF] rounded-[10px]">
         <AiStrip />
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold text-brand-ink">Ich schreibe den Beitrag für dich.</p>
+          <p className="text-[13px] font-semibold text-brand-ink">
+            Ich schreibe den Beitrag für dich.
+          </p>
           <p className="text-[12px] text-gray-500 leading-[1.45] mt-0.5">
-            Wähle den Ton – ich nutze eure echten Zahlen aus der Telefonassistenz (184 Anrufe, +226 €
-            gespart letzte Woche). Du kannst jeden Satz ändern.
+            Wähle den Ton – ich nutze eure echten Zahlen aus der Telefonassistenz (184 Anrufe, +226
+            € gespart letzte Woche). Du kannst jeden Satz ändern.
           </p>
         </div>
       </div>
@@ -417,7 +432,9 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
           aria-label="Empfehlung teilen"
         >
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-            <h2 className="text-[18px] font-semibold leading-[1.3] text-brand-ink">Empfehlung teilen</h2>
+            <h2 className="text-[18px] font-semibold leading-[1.3] text-brand-ink">
+              Empfehlung teilen
+            </h2>
             <button
               type="button"
               onClick={onClose}
@@ -428,9 +445,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
             </button>
           </div>
 
-          <div className="px-6 py-5 space-y-5">
-            {desktopContent}
-          </div>
+          <div className="px-6 py-5 space-y-5">{desktopContent}</div>
 
           {/* Footer */}
           <div className="flex items-center justify-between gap-3 border-t border-gray-200 px-6 py-4">
@@ -500,9 +515,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-            {mobileContent}
-          </div>
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">{mobileContent}</div>
 
           {/* Mobile Footer */}
           <div className="px-5 py-4 border-t border-gray-200 space-y-2">

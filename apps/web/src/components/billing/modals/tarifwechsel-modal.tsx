@@ -323,6 +323,7 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
         <BackdropOverlay onClick={onClose} className="bg-[rgba(10,10,15,.4)]" />
         <div
           className="relative z-10 w-full max-w-[560px] rounded-[16px] bg-white shadow-[0_12px_32px_rgba(10,10,15,.16)]"
+          // biome-ignore lint/a11y/useSemanticElements: div with role=dialog needed for flex layout
           role="dialog"
           aria-modal="true"
           aria-label="Tarifwechsel"
@@ -356,6 +357,7 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
         />
         <div
           className="relative bg-white rounded-t-[20px] shadow-[0_-8px_32px_rgba(10,10,15,.16)] flex flex-col max-h-[85vh]"
+          // biome-ignore lint/a11y/useSemanticElements: div with role=dialog needed for flex layout
           role="dialog"
           aria-modal="true"
           aria-label="Tarifwechsel"
