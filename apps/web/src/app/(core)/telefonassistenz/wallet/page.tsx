@@ -7,6 +7,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import { WalletUebersicht } from "@/components/telefonassistenz/WalletUebersicht";
 import { PageContainer } from "@/components/ui/PageContainer";
+import { TopUpDialog } from "@/components/billing/modals/TopUpDialog";
+import { AutoTopUpDialog } from "@/components/billing/modals/AutoTopUpDialog";
+import { PaymentMethodDialog } from "@/components/billing/modals/PaymentMethodDialog";
+import { PaymentErrorDialog } from "@/components/billing/modals/PaymentErrorDialog";
 
 export default function WalletPage() {
   const router = useRouter();
@@ -14,7 +18,9 @@ export default function WalletPage() {
   const isGeschaeftsfuehrung = user?.role === ROLES.GF;
 
   const [showAufladen, setShowAufladen] = useState(false);
+  const [showAutoAufladung, setShowAutoAufladung] = useState(false);
   const [showZahlungsmethode, setShowZahlungsmethode] = useState(false);
+  const [showPaymentError, setShowPaymentError] = useState(false);
   const [showVerlauf, setShowVerlauf] = useState(false);
   const [showRechnungen, setShowRechnungen] = useState(false);
   const [showTarifwechsel, setShowTarifwechsel] = useState(false);
@@ -58,6 +64,14 @@ export default function WalletPage() {
           onEmpfehlungTeilenOpen={() => setShowEmpfehlung(true)}
         />
       </div>
+
+      <TopUpDialog open={showAufladen} onClose={() => setShowAufladen(false)} />
+      <AutoTopUpDialog open={showAutoAufladung} onClose={() => setShowAutoAufladung(false)} />
+      <PaymentMethodDialog
+        open={showZahlungsmethode}
+        onClose={() => setShowZahlungsmethode(false)}
+      />
+      <PaymentErrorDialog open={showPaymentError} onClose={() => setShowPaymentError(false)} />
     </PageContainer>
   );
 }
