@@ -250,8 +250,6 @@ export function ContactsList({
           <div key={contact.id}>
             {/* Desktop row */}
             <div
-              role="button"
-              tabIndex={0}
               className="hidden lg:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
               onClick={() => onOpenContact?.(contact)}
               onKeyDown={(e) => {
@@ -296,8 +294,6 @@ export function ContactsList({
 
             {/* Tablet row */}
             <div
-              role="button"
-              tabIndex={0}
               className="hidden md:grid lg:hidden grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
               onClick={() => onOpenContact?.(contact)}
               onKeyDown={(e) => {
@@ -343,8 +339,6 @@ export function ContactsList({
 
             {/* Mobile row */}
             <div
-              role="button"
-              tabIndex={0}
               className="md:hidden flex items-center gap-3 min-h-[68px] px-[16px_8px_10px_16px] border-t border-[#F3F4F6] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
               onClick={() => onOpenContact?.(contact)}
               onKeyDown={(e) => {

@@ -20,13 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { showTelephoneToast } from "./TelephoneToast";
-import type {
-  Contact,
-  AuthLevel,
-  TreatmentMode,
-  PhoneNumber,
-  ContactNote,
-} from "./contacts-types";
+import type { Contact, AuthLevel, TreatmentMode, PhoneNumber, ContactNote } from "./contacts-types";
 import { CONTACT_TYPES, AUTH_OPTIONS, getContactTypeLabel } from "./contacts-types";
 
 interface ContactDetailsModalProps {
@@ -127,11 +121,7 @@ export function ContactDetailsModal({
 
   const saveEditNote = () => {
     if (!editingNoteId) return;
-    setNotes(
-      notes.map((n) =>
-        n.id === editingNoteId ? { ...n, text: editingNoteText } : n
-      )
-    );
+    setNotes(notes.map((n) => (n.id === editingNoteId ? { ...n, text: editingNoteText } : n)));
     setEditingNoteId(null);
   };
 
@@ -140,10 +130,7 @@ export function ContactDetailsModal({
   };
 
   const addPhoneNumber = () => {
-    setPhoneNumbers([
-      ...phoneNumbers,
-      { id: crypto.randomUUID(), value: "" },
-    ]);
+    setPhoneNumbers([...phoneNumbers, { id: crypto.randomUUID(), value: "" }]);
   };
 
   const removePhoneNumber = (id: string) => {
@@ -152,16 +139,10 @@ export function ContactDetailsModal({
   };
 
   const updatePhoneNumber = (id: string, value: string) => {
-    setPhoneNumbers(
-      phoneNumbers.map((p) => (p.id === id ? { ...p, value } : p))
-    );
+    setPhoneNumbers(phoneNumbers.map((p) => (p.id === id ? { ...p, value } : p)));
   };
 
-  const statusPill = (
-    tone: string,
-    label: string,
-    customClass?: string
-  ) => {
+  const statusPill = (tone: string, label: string, customClass?: string) => {
     const colorMap: Record<string, string> = {
       info: "bg-[#DBEAFE] text-[#1E40AF]",
       success: "bg-[#D1FAE5] text-[#047857]",
@@ -188,6 +169,13 @@ export function ContactDetailsModal({
           <div
             key={opt.value}
             onClick={() => setTreatmentMode(opt.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setTreatmentMode(opt.value);
+              }
+            }}
+            type="button"
             className={`flex items-start gap-[10px] p-[10px_12px] rounded-[8px] border cursor-pointer transition-colors ${
               selected
                 ? "border-[#0A0A0F] bg-[#F5F7FA]"
@@ -206,17 +194,13 @@ export function ContactDetailsModal({
                 <Icon className="w-[16px] h-[16px] text-[#6B7280] shrink-0" />
                 <span className="text-[14px] font-medium text-[#0A0A0F]">{opt.label}</span>
               </div>
-              <div className="text-[12px] text-[#6B7280] mt-[2px] leading-[1.4]">
-                {opt.sub}
-              </div>
+              <div className="text-[12px] text-[#6B7280] mt-[2px] leading-[1.4]">{opt.sub}</div>
               {selected && opt.value === "direct" && (
                 <div className="mt-[8px] flex items-center gap-[8px] p-[8px_10px] bg-white rounded-[6px] border border-[#E5E7EB]">
                   <div className="w-[22px] h-[22px] rounded-full bg-[#0A0A0F] flex items-center justify-center text-white text-[10px] font-semibold shrink-0">
                     A
                   </div>
-                  <span className="text-[13px] text-[#0A0A0F] flex-1">
-                    Anna Schmidt · PDL
-                  </span>
+                  <span className="text-[13px] text-[#0A0A0F] flex-1">Anna Schmidt · PDL</span>
                   <ChevronDown className="w-4 h-4 text-[#6B7280]" />
                 </div>
               )}
@@ -228,15 +212,14 @@ export function ContactDetailsModal({
   );
 
   const renderLeftColumn = (mobile: boolean) => (
-    <div
-      className={`${
-        mobile ? "flex flex-col gap-[16px]" : "flex flex-col gap-[16px]"
-      } min-w-0`}
-    >
+    <div className={`${mobile ? "flex flex-col gap-[16px]" : "flex flex-col gap-[16px]"} min-w-0`}>
       {/* Typ */}
       <div className="flex flex-col gap-[6px]">
-        <label className="text-[13px] font-medium text-[#374151]">Typ</label>
+        <label htmlFor="cdm-type" className="text-[13px] font-medium text-[#374151]">
+          Typ
+        </label>
         <select
+          id="cdm-type"
           defaultValue={contact.type}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
@@ -252,10 +235,11 @@ export function ContactDetailsModal({
 
       {/* Name */}
       <div className="flex flex-col gap-[6px]">
-        <label className="text-[13px] font-medium text-[#374151]">
+        <label htmlFor="cdm-name" className="text-[13px] font-medium text-[#374151]">
           Name <span className="text-[#B91C1C]">*</span>
         </label>
         <input
+          id="cdm-name"
           type="text"
           defaultValue={contact.name}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -266,8 +250,11 @@ export function ContactDetailsModal({
 
       {/* Organisation */}
       <div className="flex flex-col gap-[6px]">
-        <label className="text-[13px] font-medium text-[#374151]">Organisation</label>
+        <label htmlFor="cdm-org" className="text-[13px] font-medium text-[#374151]">
+          Organisation
+        </label>
         <input
+          id="cdm-org"
           type="text"
           defaultValue={contact.organization ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -278,9 +265,9 @@ export function ContactDetailsModal({
 
       {/* Telefonnummern */}
       <div className="flex flex-col gap-[8px]">
-        <label className="text-[13px] font-medium text-[#374151]">
+        <span className="text-[13px] font-medium text-[#374151]">
           Telefonnummern <span className="text-[#B91C1C]">*</span>
-        </label>
+        </span>
         {phoneNumbers.map((phone, idx) => (
           <div key={phone.id} className="flex items-center gap-[8px]">
             <input
@@ -318,8 +305,11 @@ export function ContactDetailsModal({
 
       {/* E-Mail & Adresse */}
       <div className="flex flex-col gap-[6px]">
-        <label className="text-[13px] font-medium text-[#374151]">E-Mail</label>
+        <label htmlFor="cdm-email" className="text-[13px] font-medium text-[#374151]">
+          E-Mail
+        </label>
         <input
+          id="cdm-email"
           type="email"
           defaultValue={contact.email ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -328,8 +318,11 @@ export function ContactDetailsModal({
         />
       </div>
       <div className="flex flex-col gap-[6px]">
-        <label className="text-[13px] font-medium text-[#374151]">Adresse</label>
+        <label htmlFor="cdm-address" className="text-[13px] font-medium text-[#374151]">
+          Adresse
+        </label>
         <input
+          id="cdm-address"
           type="text"
           defaultValue={contact.address ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -347,17 +340,14 @@ export function ContactDetailsModal({
           {contact.isVerified && statusPill("success", "Verifiziert")}
         </div>
         <div
-          className={
-            mobile
-              ? "flex flex-col gap-[12px]"
-              : "grid grid-cols-[1fr_1fr] gap-[12px]"
-          }
+          className={mobile ? "flex flex-col gap-[12px]" : "grid grid-cols-[1fr_1fr] gap-[12px]"}
         >
           <div className="flex flex-col gap-[6px]">
-            <label className="text-[13px] font-medium text-[#374151]">
+            <label htmlFor="cdm-customer" className="text-[13px] font-medium text-[#374151]">
               Kundennummer
             </label>
             <input
+              id="cdm-customer"
               type="text"
               defaultValue={contact.knowledgeAttributes.customerNumber ?? ""}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -366,10 +356,11 @@ export function ContactDetailsModal({
             />
           </div>
           <div className="flex flex-col gap-[6px]">
-            <label className="text-[13px] font-medium text-[#374151]">
+            <label htmlFor="cdm-pw" className="text-[13px] font-medium text-[#374151]">
               Individuelles Kennwort
             </label>
             <input
+              id="cdm-pw"
               type="text"
               defaultValue={contact.knowledgeAttributes.password ?? ""}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -378,10 +369,11 @@ export function ContactDetailsModal({
             />
           </div>
           <div className="flex flex-col gap-[6px]">
-            <label className="text-[13px] font-medium text-[#374151]">
+            <label htmlFor="cdm-birth" className="text-[13px] font-medium text-[#374151]">
               Geburtsdatum der Klient:in
             </label>
             <input
+              id="cdm-birth"
               type="text"
               defaultValue={contact.knowledgeAttributes.birthDate ?? ""}
               placeholder="TT.MM.JJJJ"
@@ -391,10 +383,11 @@ export function ContactDetailsModal({
             />
           </div>
           <div className="flex flex-col gap-[6px]">
-            <label className="text-[13px] font-medium text-[#374151]">
+            <label htmlFor="cdm-auth" className="text-[13px] font-medium text-[#374151]">
               Berechtigung
             </label>
             <select
+              id="cdm-auth"
               defaultValue={contact.knowledgeAttributes.authLevel}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
@@ -409,19 +402,19 @@ export function ContactDetailsModal({
           </div>
         </div>
         <div className="text-[12px] text-[#6B7280] leading-[1.4]">
-          Mira fragt eines der Merkmale ab, bevor sie Auskunft zu Einsätzen oder
-          Gesundheitsdaten gibt.
-          {contact.verifiedBy &&
-            ` Verifiziert von ${contact.verifiedBy} am ${contact.verifiedAt}.`}
+          Mira fragt eines der Merkmale ab, bevor sie Auskunft zu Einsätzen oder Gesundheitsdaten
+          gibt.
+          {contact.verifiedBy && ` Verifiziert von ${contact.verifiedBy} am ${contact.verifiedAt}.`}
         </div>
       </div>
 
       {/* Hinweis für Mira */}
       <div className="flex flex-col gap-[6px]">
-        <label className="text-[13px] font-medium text-[#374151]">
+        <label htmlFor="cdm-hint" className="text-[13px] font-medium text-[#374151]">
           Hinweis für Mira
         </label>
         <textarea
+          id="cdm-hint"
           rows={2}
           defaultValue={contact.note ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] resize-none p-[10px] ${
@@ -432,9 +425,7 @@ export function ContactDetailsModal({
 
       {/* Behandlung durch Mira */}
       <div className="flex flex-col gap-[8px]">
-        <label className="text-[13px] font-medium text-[#374151]">
-          Behandlung durch Mira
-        </label>
+        <span className="text-[13px] font-medium text-[#374151]">Behandlung durch Mira</span>
         {renderTreatmentCards(mobile)}
       </div>
     </div>
@@ -527,6 +518,12 @@ export function ContactDetailsModal({
             ) : (
               <div
                 onClick={() => startEditNote(note)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    startEditNote(note);
+                  }
+                }}
                 className="text-[13px] text-[#374151] leading-[1.5] p-[6px_8px] -m-[6px_-8px] rounded-[6px] border border-transparent hover:bg-[#F9FAFB] cursor-text"
               >
                 {note.text}
@@ -573,8 +570,18 @@ export function ContactDetailsModal({
       <div className="px-[24px] pt-[16px_24px_0]">
         <div className="inline-flex gap-[2px] p-[3px] bg-[#F3F4F6] rounded-[8px]">
           {[
-            { id: "calls" as const, label: "Anrufe", icon: Phone, count: contact.callHistory.length },
-            { id: "tickets" as const, label: "Tickets", icon: Ticket, count: contact.tickets.length },
+            {
+              id: "calls" as const,
+              label: "Anrufe",
+              icon: Phone,
+              count: contact.callHistory.length,
+            },
+            {
+              id: "tickets" as const,
+              label: "Tickets",
+              icon: Ticket,
+              count: contact.tickets.length,
+            },
           ].map((tab) => {
             const isActive = activeTab === tab.id;
             const Icon = tab.icon;
@@ -613,9 +620,7 @@ export function ContactDetailsModal({
                 <div className="flex items-center gap-[8px]">
                   <Ticket className="w-4 h-4 text-[#6B7280]" />
                   <div>
-                    <div className="text-[13px] font-medium text-[#0A0A0F]">
-                      {ticket.subject}
-                    </div>
+                    <div className="text-[13px] font-medium text-[#0A0A0F]">{ticket.subject}</div>
                     <div className="text-[12px] text-[#6B7280]">{ticket.number}</div>
                   </div>
                 </div>
@@ -666,9 +671,7 @@ export function ContactDetailsModal({
 
       {mobileTab === "data" && renderLeftColumn(true)}
 
-      {mobileTab === "calls" && (
-        <div className="flex flex-col">{renderCallHistory()}</div>
-      )}
+      {mobileTab === "calls" && <div className="flex flex-col">{renderCallHistory()}</div>}
 
       {mobileTab === "tickets" && (
         <div className="flex flex-col">
@@ -705,6 +708,9 @@ export function ContactDetailsModal({
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
+        }}
       >
         <div className="fixed inset-0 bg-[rgba(10,10,15,.4)]" />
         <div className="relative w-[1040px] bg-white rounded-[16px] shadow-[0_12px_32px_rgba(10,10,15,.16)] flex flex-col z-10 max-h-[90vh] overflow-hidden">
@@ -721,11 +727,7 @@ export function ContactDetailsModal({
                 {statusPill(contact.tone, getContactTypeLabel(contact.type))}
               </div>
             </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="h-[28px] text-[13px] gap-1.5"
-            >
+            <Button variant="secondary" size="sm" className="h-[28px] text-[13px] gap-1.5">
               <Ticket className="w-3.5 h-3.5" />
               Ticket
             </Button>
@@ -747,9 +749,7 @@ export function ContactDetailsModal({
             </div>
 
             {/* Right column */}
-            <div className="flex flex-col overflow-y-auto">
-              {renderRightColumn()}
-            </div>
+            <div className="flex flex-col overflow-y-auto">{renderRightColumn()}</div>
           </div>
 
           {/* Footer */}
@@ -780,6 +780,9 @@ export function ContactDetailsModal({
         className="md:hidden fixed inset-0 z-50"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
         }}
       >
         <div className="fixed inset-0 bg-[rgba(10,10,15,.4)]" />
@@ -824,13 +827,11 @@ export function ContactDetailsModal({
           <div className="relative w-[400px] bg-white rounded-[16px] shadow-[0_12px_32px_rgba(10,10,15,.16)] p-[24px] z-10">
             <div className="flex items-center gap-[8px] mb-[4px]">
               <AlertTriangle className="w-5 h-5 text-[#B91C1C]" />
-              <div className="text-[18px] font-semibold text-[#0A0A0F]">
-                Kontakt löschen?
-              </div>
+              <div className="text-[18px] font-semibold text-[#0A0A0F]">Kontakt löschen?</div>
             </div>
             <p className="text-[13px] text-[#6B7280] leading-[1.45] mt-[8px]">
-              Möchtest du „{contact.name}" wirklich löschen? Diese Aktion kann nicht
-              rückgängig gemacht werden.
+              Möchtest du „{contact.name}" wirklich löschen? Diese Aktion kann nicht rückgängig
+              gemacht werden.
             </p>
             <div className="flex justify-end gap-[8px] mt-[16px]">
               <Button variant="secondary" onClick={() => setShowDeleteConfirm(false)}>
