@@ -1,8 +1,8 @@
 "use client";
 
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
-import { useToast } from "@/components/ui/Toaster";
-import { X, Mail, MessageSquare, Link, Check } from "lucide-react";
+import { AiStrip } from "@/components/telefonassistenz/AiStrip";
+import { X, Mail, MessageSquare, Check, Copy, Shield, Repeat, Minus, Linkedin, Facebook, Instagram } from "lucide-react";
 import { useState, useCallback } from "react";
 
 interface ShareRecommendationModalProps {
@@ -10,9 +10,17 @@ interface ShareRecommendationModalProps {
   onClose: () => void;
 }
 
-type Tone = "formal" | "informal";
+type Tone = "begeistert" | "professionell" | "zahlenfokussiert" | "persoenlich";
+type ChannelId = "whatsapp" | "email" | "instagram" | "facebook" | "linkedin";
 
-const CHANNELS = [
+const TONES: { id: Tone; label: string }[] = [
+  { id: "begeistert", label: "Begeistert" },
+  { id: "professionell", label: "Professionell" },
+  { id: "zahlenfokussiert", label: "Zahlenfokussiert" },
+  { id: "persoenlich", label: "Persönlich" },
+];
+
+const CHANNELS: { id: ChannelId; label: string; icon: React.ReactNode }[] = [
   {
     id: "whatsapp",
     label: "WhatsApp",
@@ -38,20 +46,32 @@ const CHANNELS = [
     icon: <Mail size={20} aria-hidden="true" />,
   },
   {
-    id: "sms",
-    label: "SMS",
-    icon: <MessageSquare size={20} aria-hidden="true" />,
+    id: "instagram",
+    label: "Instagram",
+    icon: <Instagram size={20} aria-hidden="true" />,
   },
   {
-    id: "link",
-    label: "Link",
-    icon: <Link size={20} aria-hidden="true" />,
+    id: "facebook",
+    label: "Facebook",
+    icon: <Facebook size={20} aria-hidden="true" />,
   },
-] as const;
+  {
+    id: "linkedin",
+    label: "LinkedIn",
+    icon: <Linkedin size={20} aria-hidden="true" />,
+  },
+];
+
+const IMAGE_LABELS = [
+  "Wochenbilanz als Grafik",
+  "Mira nimmt ab – Illustration",
+  "Pflegekraft & Klientin",
+  "Orai care Wortmarke",
+];
 
 const SHARE_LINK = "https://orai.care/empfehlen?ref=partner";
 const DEFAULT_MESSAGE =
-  "Ich nutze Orai Care und bin begeistert! Die Plattform macht die Pflegeorganisation deutlich einfacher. Schau doch mal rein:";
+  "Ich nutze Orai Care und bin begeistert! Die Plattform macht die Pflegeorganisation deutlich einfacher. Schau doch mal rein: " + SHARE_LINK;
 
 const PLACEHOLDER_IMAGES = [
   "https://placehold.co/200x200/e2e8f0/64748b?text=Bild+1",
@@ -61,122 +81,115 @@ const PLACEHOLDER_IMAGES = [
 ];
 
 export function ShareRecommendationModal({ open, onClose }: ShareRecommendationModalProps) {
-  const [tone, setTone] = useState<Tone>("informal");
+  const [tone, setTone] = useState<Tone>("zahlenfokussiert");
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
   const [copied, setCopied] = useState(false);
-  const [selectedImages, setSelectedImages] = useState<string[]>([...PLACEHOLDER_IMAGES]);
-  const toast = useToast();
+  const [showCopiedChip, setShowCopiedChip] = useState(false);
 
-  const handleCopyLink = useCallback(async () => {
+  const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(SHARE_LINK);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(message);
     } catch {
       const input = document.createElement("input");
-      input.value = SHARE_LINK;
+      input.value = message;
       document.body.appendChild(input);
       input.select();
       document.execCommand("copy");
       document.body.removeChild(input);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     }
-  }, []);
-
-  const toggleImage = (url: string) => {
-    setSelectedImages((prev) =>
-      prev.includes(url) ? prev.filter((u) => u !== url) : [...prev, url]
-    );
-  };
+    setShowCopiedChip(true);
+    setTimeout(() => setShowCopiedChip(false), 1200);
+  }, [message]);
 
   const charCount = message.length;
   const maxChars = 3000;
 
-  const handleSend = () => {
-    toast.success("Empfehlung wurde gesendet");
-    onClose();
-  };
-
-  if (!open) return null;
-
   const focusRing =
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]";
 
-  const closeButton = `w-[36px] h-[36px] max-md:w-[44px] max-md:h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors ${focusRing}`;
+  if (!open) return null;
 
   const desktopContent = (
-    <div className="space-y-5">
-      <div>
-        <label className="block text-[13px] font-semibold text-brand-ink mb-2">
-          Dein persönlicher Empfehlungslink
-        </label>
-        <div className="flex gap-2">
-          <div className="flex-1 flex items-center px-3 h-[36px] max-md:h-[44px] border border-gray-300 rounded-[6px] bg-gray-50 text-[13px] text-gray-500 truncate select-all">
-            {SHARE_LINK}
-          </div>
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className={`shrink-0 px-4 h-[36px] max-md:h-[44px] text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors ${focusRing}`}
-            aria-label="Link kopieren"
-          >
-            {copied ? "Kopiert" : "Kopieren"}
-          </button>
+    <>
+      {/* KI-Hinweis-Banner */}
+      <div className="flex gap-3 p-3 bg-[#F5F0FF] rounded-[10px]">
+        <AiStrip />
+        <div className="flex-1 min-w-0">
+          <p className="text-[13px] font-semibold text-brand-ink">Ich schreibe den Beitrag für dich.</p>
+          <p className="text-[12px] text-gray-500 leading-[1.45] mt-0.5">
+            Wähle den Ton – ich nutze eure echten Zahlen aus der Telefonassistenz (184 Anrufe, +226 €
+            gespart letzte Woche). Du kannst jeden Satz ändern.
+          </p>
         </div>
-        {copied && (
-          <span className="inline-flex mt-2 items-center gap-1 px-2.5 py-1 bg-green-50 text-green-700 text-[12px] font-medium rounded-full border border-green-200">
-            <Check size={14} strokeWidth={2.5} aria-hidden="true" />
-            Link kopiert
-          </span>
-        )}
       </div>
 
+      {/* Kanäle */}
       <fieldset>
-        <legend className="block text-[13px] font-semibold text-brand-ink mb-2">Teilen über</legend>
+        <legend className="text-[13px] font-semibold text-brand-ink mb-2">Teilen über</legend>
         <div className="flex flex-wrap gap-2">
           {CHANNELS.map((channel) => (
             <button
               key={channel.id}
               type="button"
-              className={`inline-flex items-center gap-2 px-3 h-[36px] max-md:h-[44px] text-[13px] font-medium text-gray-700 border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors ${focusRing}`}
+              className={`inline-flex items-center gap-2 h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium rounded-[6px] transition-colors ${focusRing} border text-brand-ink border-gray-200 bg-white hover:bg-[#F5F7FA]`}
               aria-label={`Über ${channel.label} teilen`}
             >
-              <span className="text-gray-500 shrink-0">{channel.icon}</span>
+              <span className="shrink-0">{channel.icon}</span>
               {channel.label}
             </button>
           ))}
         </div>
       </fieldset>
 
+      {/* Tonalität */}
       <div>
-        <label className="block text-[13px] font-semibold text-brand-ink mb-2">Tonalität</label>
-        <div className="inline-flex rounded-[6px] border border-gray-200 p-0.5 gap-0.5">
-          <button
-            type="button"
-            onClick={() => setTone("informal")}
-            className={`rounded-[4px] h-[28px] px-3 text-[13px] font-medium transition-colors ${focusRing} ${
-              tone === "informal" ? "bg-brand-ink text-white" : "text-gray-500 hover:text-gray-700"
-            }`}
-          >
-            Informell
-          </button>
-          <button
-            type="button"
-            onClick={() => setTone("formal")}
-            className={`rounded-[4px] h-[28px] px-3 text-[13px] font-medium transition-colors ${focusRing} ${
-              tone === "formal" ? "bg-brand-ink text-white" : "text-gray-500 hover:text-gray-700"
-            }`}
-          >
-            Formell
-          </button>
+        <label className="text-[13px] font-semibold text-brand-ink mb-2 block">Tonalität</label>
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
+          {TONES.map((t) => {
+            const isActive = tone === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTone(t.id)}
+                className={`shrink-0 h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium rounded-[6px] transition-colors ${focusRing} ${
+                  isActive
+                    ? "bg-brand-ink text-white shadow-sm"
+                    : "bg-white text-gray-600 border border-gray-200 hover:bg-[#F5F7FA]"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
+      {/* Beitrags-Aktionen */}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className={`h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium text-gray-600 bg-white border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 ${focusRing}`}
+        >
+          <Repeat size={14} />
+          <span className="max-md:hidden">Neu formulieren</span>
+          <span className="md:hidden">Neu</span>
+        </button>
+        <button
+          type="button"
+          className={`h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium text-gray-600 bg-white border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 ${focusRing}`}
+        >
+          <Minus size={14} />
+          <span className="max-md:hidden">Kürzer</span>
+          <span className="md:hidden">Kürzer</span>
+        </button>
+      </div>
+
+      {/* Textarea */}
       <div>
         <label
           htmlFor="share-message"
-          className="block text-[13px] font-semibold text-brand-ink mb-2"
+          className="text-[13px] font-semibold text-brand-ink mb-2 block"
         >
           Nachricht
         </label>
@@ -189,7 +202,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
             }
           }}
           rows={4}
-          className="w-full min-h-[100px] rounded-[6px] border border-gray-300 bg-white px-3 py-2 text-[13px] text-brand-ink placeholder:text-gray-400 resize-none focus:outline-none focus:border-brand-ink focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)]"
+          className={`w-full h-[36px] max-md:h-[44px] min-h-[100px] px-3 py-2.5 border border-gray-300 rounded-[6px] text-[13px] text-brand-ink bg-white placeholder-gray-400 resize-none transition-colors ${focusRing} focus:border-brand-ink`}
           placeholder="Deine Nachricht..."
         />
         <div className="flex justify-end mt-1">
@@ -207,87 +220,188 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
         </div>
       </div>
 
+      {/* 2x2 Bildpool */}
       <div>
-        <label className="block text-[13px] font-semibold text-brand-ink mb-2">
+        <label className="text-[13px] font-semibold text-brand-ink mb-2 block">
           Bilder auswählen
         </label>
-        <div className="grid grid-cols-4 max-md:grid-cols-2 gap-2">
+        <div className="grid grid-cols-4 gap-2">
           {PLACEHOLDER_IMAGES.map((url, i) => {
-            const isSelected = selectedImages.includes(url);
+            const isSelected = true;
             return (
-              <button
-                key={url}
-                type="button"
-                onClick={() => toggleImage(url)}
-                className={`relative aspect-square rounded-[10px] overflow-hidden border-2 transition-all ${focusRing} ${
-                  isSelected
-                    ? "border-brand-ink ring-2 ring-brand-ink/20"
-                    : "border-gray-200 hover:border-gray-300"
-                }`}
-                aria-label={`Bild ${i + 1} ${isSelected ? "entfernen" : "hinzufügen"}`}
-                aria-pressed={isSelected}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={url}
-                  alt={`Bild ${i + 1}`}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-                {isSelected && (
+              <div key={url} className="flex flex-col gap-1">
+                <div className="relative aspect-square rounded-[10px] overflow-hidden border-2 border-brand-ink ring-2 ring-brand-ink/20">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={IMAGE_LABELS[i]}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
                   <div className="absolute inset-0 bg-brand-ink/10 flex items-center justify-center">
                     <div className="w-6 h-6 rounded-full bg-brand-ink text-white flex items-center justify-center">
                       <Check size={14} strokeWidth={3} aria-hidden="true" />
                     </div>
                   </div>
-                )}
-              </button>
+                </div>
+                <span className="text-[11px] text-gray-500 leading-tight text-center">
+                  {IMAGE_LABELS[i]}
+                </span>
+              </div>
             );
           })}
         </div>
         <p className="mt-1.5 text-[12px] text-gray-500">
-          {selectedImages.length} von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
+          4 von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
         </p>
       </div>
-    </div>
+    </>
   );
 
-  const desktopFooter = (
-    <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-6 py-4">
-      <button
-        type="button"
-        onClick={onClose}
-        className={`h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-gray-700 bg-white border border-gray-300 rounded-[6px] hover:bg-[#F5F7FA] transition-colors ${focusRing}`}
-      >
-        Schließen
-      </button>
-      <button
-        type="button"
-        onClick={handleSend}
-        className={`h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors ${focusRing}`}
-      >
-        Empfehlung senden
-      </button>
-    </div>
-  );
+  const mobileContent = (
+    <>
+      {/* KI-Hinweis-Banner */}
+      <div className="flex gap-3 p-3 bg-[#F5F0FF] rounded-[10px]">
+        <AiStrip />
+        <div className="flex-1 min-w-0">
+          <p className="text-[13px] font-semibold text-brand-ink">Ich schreibe den Beitrag für dich.</p>
+          <p className="text-[12px] text-gray-500 leading-[1.45] mt-0.5">
+            Wähle den Ton – ich nutze eure echten Zahlen aus der Telefonassistenz (184 Anrufe, +226 €
+            gespart letzte Woche). Du kannst jeden Satz ändern.
+          </p>
+        </div>
+      </div>
 
-  const mobileFooter = (
-    <div className="px-5 py-4 border-t border-gray-200 grid grid-cols-2 gap-2">
-      <button
-        type="button"
-        onClick={onClose}
-        className="h-[44px] text-[14px] font-medium bg-white border border-gray-300 text-gray-700 rounded-[6px]"
-      >
-        Schließen
-      </button>
-      <button
-        type="button"
-        onClick={handleSend}
-        className="h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px]"
-      >
-        Empfehlung senden
-      </button>
-    </div>
+      {/* Kanäle */}
+      <fieldset>
+        <legend className="text-[13px] font-semibold text-brand-ink mb-2">Teilen über</legend>
+        <div className="flex flex-wrap gap-2">
+          {CHANNELS.map((channel) => (
+            <button
+              key={channel.id}
+              type="button"
+              className="inline-flex items-center justify-center w-[44px] h-[44px] rounded-[6px] border border-gray-200 bg-white text-gray-600 hover:bg-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
+              aria-label={channel.label}
+            >
+              {channel.icon}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      {/* Tonalität */}
+      <div>
+        <label className="text-[13px] font-semibold text-brand-ink mb-2 block">Tonalität</label>
+        <div className="grid grid-cols-2 gap-1.5">
+          {TONES.map((t) => {
+            const isActive = tone === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTone(t.id)}
+                className={`h-[44px] text-[13px] font-medium rounded-[6px] transition-colors ${focusRing} ${
+                  isActive
+                    ? "bg-brand-ink text-white shadow-sm"
+                    : "bg-white text-gray-600 border border-gray-200 hover:bg-[#F5F7FA]"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Beitrags-Aktionen Mobile */}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className="h-[44px] px-3 text-[13px] font-medium text-gray-600 bg-white border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
+        >
+          <Repeat size={14} />
+          Neu
+        </button>
+        <button
+          type="button"
+          className="h-[44px] px-3 text-[13px] font-medium text-gray-600 bg-white border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
+        >
+          <Minus size={14} />
+          Kürzer
+        </button>
+      </div>
+
+      {/* Textarea */}
+      <div>
+        <label
+          htmlFor="share-message-mobile"
+          className="text-[13px] font-semibold text-brand-ink mb-2 block"
+        >
+          Nachricht
+        </label>
+        <textarea
+          id="share-message-mobile"
+          value={message}
+          onChange={(e) => {
+            if (e.target.value.length <= maxChars) {
+              setMessage(e.target.value);
+            }
+          }}
+          rows={4}
+          className="w-full h-[44px] min-h-[100px] px-3 py-2.5 border border-gray-300 rounded-[6px] text-[13px] text-brand-ink bg-white placeholder-gray-400 resize-none transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)] focus:border-brand-ink"
+          placeholder="Deine Nachricht..."
+        />
+        <div className="flex justify-end mt-1">
+          <span
+            className={`text-[12px] ${
+              charCount >= maxChars
+                ? "text-[var(--color-danger)]"
+                : charCount >= maxChars * 0.9
+                  ? "text-[var(--color-warning)]"
+                  : "text-gray-500"
+            }`}
+          >
+            {charCount} / {maxChars}
+          </span>
+        </div>
+      </div>
+
+      {/* 2x2 Bildpool Mobile */}
+      <div>
+        <label className="text-[13px] font-semibold text-brand-ink mb-2 block">
+          Bilder auswählen
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          {PLACEHOLDER_IMAGES.map((url, i) => {
+            const isSelected = true;
+            return (
+              <div key={url} className="flex flex-col gap-1">
+                <div className="relative aspect-square rounded-[10px] overflow-hidden border-2 border-brand-ink ring-2 ring-brand-ink/20">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={IMAGE_LABELS[i]}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-brand-ink/10 flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-full bg-brand-ink text-white flex items-center justify-center">
+                      <Check size={14} strokeWidth={3} aria-hidden="true" />
+                    </div>
+                  </div>
+                </div>
+                <span className="text-[11px] text-gray-500 leading-tight text-center">
+                  {IMAGE_LABELS[i]}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-1.5 text-[12px] text-gray-500">
+          4 von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
+        </p>
+      </div>
+    </>
   );
 
   return (
@@ -296,23 +410,57 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
       <div className="fixed inset-0 z-50 items-center justify-center p-4 max-md:hidden flex">
         <BackdropOverlay onClick={onClose} className="bg-[rgba(10,10,15,.4)]" />
         <div
-          className="relative z-10 w-full max-w-[640px] rounded-[16px] bg-white shadow-[0_12px_32px_rgba(10,10,15,.16)] max-h-[90vh] overflow-y-auto"
+          className="relative z-10 w-full max-w-[640px] rounded-[16px] bg-white shadow-[0_12px_32px_rgba(10,10,15,.16)]"
           role="dialog"
           aria-modal="true"
           aria-label="Empfehlung teilen"
         >
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-            <h2 className="text-[18px] font-semibold leading-[1.3] text-brand-ink">
-              Empfehlung teilen
-            </h2>
-            <button type="button" onClick={onClose} className={closeButton} aria-label="Schließen">
+            <h2 className="text-[18px] font-semibold leading-[1.3] text-brand-ink">Empfehlung teilen</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-[36px] h-[36px] max-md:w-[44px] max-md:h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
+              aria-label="Schließen"
+            >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="px-6 py-5">{desktopContent}</div>
+          <div className="px-6 py-5 space-y-5">
+            {desktopContent}
+          </div>
 
-          {desktopFooter}
+          {/* Footer */}
+          <div className="flex items-center justify-between gap-3 border-t border-gray-200 px-6 py-4">
+            <div className="flex items-center gap-1.5 text-[12px] text-gray-500">
+              <Shield size={14} className="shrink-0" />
+              <span>Ohne Klient:innen-Daten · Motive von Orai freigegeben</span>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="relative h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-gray-700 bg-white border border-gray-300 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
+              >
+                <Copy size={14} />
+                Kopieren
+                {showCopiedChip && (
+                  <span className="absolute -top-1 right-0 inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 text-[11px] font-medium rounded-full border border-green-200 whitespace-nowrap">
+                    <Check size={10} strokeWidth={3} />
+                    Kopiert
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                className="h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
+              >
+                <Linkedin size={14} />
+                Auf LinkedIn teilen
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -350,9 +498,33 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 py-4">{desktopContent}</div>
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+            {mobileContent}
+          </div>
 
-          {mobileFooter}
+          {/* Mobile Footer */}
+          <div className="px-5 py-4 border-t border-gray-200 space-y-2">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="relative w-full h-[44px] text-[14px] font-medium bg-white border border-gray-300 text-gray-700 rounded-[6px] flex items-center justify-center gap-1.5"
+            >
+              <Copy size={16} />
+              Kopieren
+              {showCopiedChip && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 text-[11px] font-medium rounded-full border border-green-200">
+                  <Check size={10} strokeWidth={3} />
+                  Kopiert
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              className="w-full h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px] flex items-center justify-center gap-1.5"
+            >
+              Teilen
+            </button>
+          </div>
         </div>
       </div>
     </>

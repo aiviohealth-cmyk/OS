@@ -4,7 +4,7 @@ import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { useToast } from "@/components/ui/Toaster";
-import { X, Clock, Calendar, Info } from "lucide-react";
+import { X, Clock, Calendar, Info, Check } from "lucide-react";
 import { useState } from "react";
 
 interface TarifwechselModalProps {
@@ -50,9 +50,13 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
 
   const canSubmit = timing === "now" || (timing === "date" && switchDate);
 
+  const tariffName = TARIFFS.find((t) => t.id === selectedTariff)?.name ?? "";
+
   const handleSubmit = () => {
     if (!canSubmit || !commit24Months) return;
-    toast.success("Tarifwechsel wurde eingeleitet");
+    toast.success(
+      `Wechsel zu ${tariffName} beauftragt. Ab sofort ${TARIFFS.find((t) => t.id === selectedTariff)?.priceLabel} Rabatt, Abrechnung zum 01. des Monats.`
+    );
     onClose();
   };
 
@@ -262,11 +266,8 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
         id="commit-24m"
         checked={commit24Months}
         onCheckedChange={(checked) => setCommit24Months(checked === true)}
-        label="Ich stimme der 24-monatigen Vertragsbindung zu"
+        label="Ich bestätige die Laufzeit von 24 Monaten (bis 30. Sept. 2028). Die Grundgebühr wird monatlich vom Guthaben abgebucht; ein Wechsel zu Pro ist jederzeit möglich, zurück zu Basis erst nach Laufzeitende."
       />
-      <p className="mt-1 ml-[52px] text-[12px] text-gray-500">
-        Profi-Tarif mit 24 Monaten Mindestvertragslaufzeit
-      </p>
     </div>
   );
 
@@ -285,9 +286,10 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
           type="button"
           onClick={handleSubmit}
           disabled={!canSubmit || !commit24Months}
-          className={`h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${focusRing}`}
+          className={`h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 ${focusRing}`}
         >
-          Tarif wechseln
+          <Check size={16} />
+          Wechsel beauftragen
         </button>
       </div>
     </div>
@@ -306,9 +308,10 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
         type="button"
         onClick={handleSubmit}
         disabled={!canSubmit || !commit24Months}
-        className="h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px] disabled:opacity-50 disabled:cursor-not-allowed"
+        className="h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
       >
-        Tarif wechseln
+        <Check size={16} />
+        Wechsel beauftragen
       </button>
     </div>
   );
