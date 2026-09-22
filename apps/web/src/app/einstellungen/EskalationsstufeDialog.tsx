@@ -63,62 +63,26 @@ export function EskalationsstufeDialog({
       </div>
 
       <div className="space-y-1.5">
-        <label
-          htmlFor={`eskalation-nummer-${index}`}
-          className="block text-[13px] font-medium"
-          style={{ color: "var(--gray-700)" }}
-        >
-          Telefonnummer
-        </label>
+        <label htmlFor={`eskalation-nummer-${index}`} className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>Telefonnummer</label>
         <div className="flex gap-2">
-          <select
-            value={nummerTyp}
-            onChange={(e) => setNummerTyp(e.target.value)}
+          <select value={nummerTyp} onChange={(e) => setNummerTyp(e.target.value)}
             className="h-9 rounded-md border px-2 text-[13px] outline-none appearance-none bg-white focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-            style={{
-              borderColor: "var(--gray-300)",
-              color: "var(--brand-ink)",
-              width: "100px",
-            }}
-          >
+            style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)", width: "100px" }}>
             <option value="mobil">Mobil</option>
             <option value="festnetz">Festnetz</option>
             <option value="zentrale">Zentrale</option>
           </select>
-          <input
-            id={`eskalation-nummer-${index}`}
-            value={nummer}
-            onChange={(e) => setNummer(e.target.value)}
-            placeholder="+49 ..."
+          <input id={`eskalation-nummer-${index}`} value={nummer} onChange={(e) => setNummer(e.target.value)} placeholder="+49 ..."
             className="flex-1 h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-            style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
-          />
+            style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }} />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <label
-          htmlFor={`eskalation-wartezeit-${index}`}
-          className="block text-[13px] font-medium"
-          style={{ color: "var(--gray-700)" }}
-        >
-          Wartezeit
-        </label>
-        <select
-          id={`eskalation-wartezeit-${index}`}
-          value={wartezeit}
-          onChange={(e) => setWartezeit(e.target.value)}
+        <label htmlFor={`eskalation-wartezeit-${index}`} className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>Wartezeit</label>
+        <select id={`eskalation-wartezeit-${index}`} value={wartezeit} onChange={(e) => setWartezeit(e.target.value)}
           className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-          style={{
-            borderColor: "var(--gray-300)",
-            color: "var(--brand-ink)",
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\")",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: "right 10px center",
-            paddingRight: "28px",
-          }}
-        >
+          style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)", backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 10px center", paddingRight: "28px" }}>
           <option value="15">15 Sekunden</option>
           <option value="30">30 Sekunden</option>
           <option value="60">60 Sekunden</option>
@@ -126,33 +90,24 @@ export function EskalationsstufeDialog({
         </select>
       </div>
 
-      <button
-        type="button"
-        onClick={onRemove}
+      <button type="button" onClick={onRemove}
         className="inline-flex items-center gap-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-        style={{ color: "var(--gray-500)" }}
-      >
+        style={{ color: "var(--gray-500)" }}>
         <Trash2 size={14} /> Stufe entfernen
       </button>
     </div>
   );
 
   const footer = (
-    <div className="flex items-center justify-end gap-3">
-      <button
-        type="button"
-        onClick={onClose}
-        className="h-9 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-        style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)", background: "#FFFFFF" }}
-      >
+    <div className="flex items-center justify-end gap-3 max-md:grid max-md:grid-cols-2 max-md:w-full">
+      <button type="button" onClick={onClose}
+        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)", background: "#FFFFFF" }}>
         Abbrechen
       </button>
-      <button
-        type="button"
-        onClick={() => onSave(nummer)}
-        className="h-9 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-        style={{ background: "var(--brand-ink)" }}
-      >
+      <button type="button" onClick={() => onSave(nummer)}
+        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        style={{ background: "var(--brand-ink)" }}>
         Speichern
       </button>
     </div>
@@ -161,39 +116,17 @@ export function EskalationsstufeDialog({
   if (isMobile) {
     return createPortal(
       <div className="fixed inset-0 z-50">
-        <div
-          className="absolute inset-0 bg-black/40"
-          onClick={onClose}
-          onKeyDown={handleBackdropKeyDown}
-          role="presentation"
-          tabIndex={-1}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 top-8 flex flex-col bg-white rounded-t-[20px]"
-          style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}
-        >
-          <div
-            className="flex items-center justify-between px-4 py-3 border-b shrink-0"
-            style={{ borderColor: "var(--gray-200)" }}
-          >
-            <div
-              className="w-9 h-1 rounded-full mx-auto absolute left-1/2 -translate-x-1/2 top-3"
-              style={{ background: "var(--gray-300)", width: "36px", height: "4px" }}
-            />
-            <h2 className="text-[16px] font-semibold" style={{ color: "var(--brand-ink)" }}>
-              Eskalationsstufe {index + 1}
-            </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-              aria-label="Schließen"
-            >
+        <div className="fixed inset-0 bg-black/40" onClick={onClose} onKeyDown={handleBackdropKeyDown} role="presentation" tabIndex={-1} />
+        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]">
+          <div className="flex items-center justify-between px-5 border-b shrink-0" style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}>
+            <div className="w-9 h-1 rounded-full mx-auto absolute left-1/2 -translate-x-1/2 top-3" style={{ background: "var(--gray-300)", width: "36px", height: "4px", borderRadius: "2px" }} />
+            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "var(--brand-ink)" }}>Eskalationsstufe {index + 1}</h2>
+            <button type="button" onClick={onClose} className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]" aria-label="Schließen">
               <X size={20} />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-4 py-4">{content}</div>
-          <div className="shrink-0 border-t px-4 py-3" style={{ borderColor: "var(--gray-200)" }}>
+          <div className="flex-1 overflow-y-auto px-5 py-4">{content}</div>
+          <div className="shrink-0 border-t px-5" style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}>
             {footer}
           </div>
         </div>
@@ -204,36 +137,17 @@ export function EskalationsstufeDialog({
 
   return createPortal(
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div
-        className="fixed inset-0 bg-black/40"
-        onClick={onClose}
-        onKeyDown={handleBackdropKeyDown}
-        role="presentation"
-        tabIndex={-1}
-      />
+      <div className="fixed inset-0 bg-black/40" onClick={onClose} onKeyDown={handleBackdropKeyDown} role="presentation" tabIndex={-1} />
       <div className="flex min-h-full items-center justify-center p-4">
-        <div
-          className="relative w-full max-w-[520px] bg-white rounded-[10px]"
-          style={{ boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)" }}
-        >
-          <div
-            className="flex items-center justify-between px-5 py-4 border-b"
-            style={{ borderColor: "var(--gray-200)" }}
-          >
-            <h2 className="text-[16px] font-semibold" style={{ color: "var(--brand-ink)" }}>
-              Eskalationsstufe {index + 1}
-            </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-              aria-label="Schließen"
-            >
+        <div className="relative w-full max-w-[520px] bg-white rounded-[16px]" style={{ boxShadow: "0 12px 32px rgba(10,10,15,.16)" }}>
+          <div className="flex items-center justify-between border-b" style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}>
+            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "var(--brand-ink)" }}>Eskalationsstufe {index + 1}</h2>
+            <button type="button" onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]" aria-label="Schließen">
               <X size={20} />
             </button>
           </div>
-          <div className="px-5 py-4">{content}</div>
-          <div className="px-5 py-4 border-t" style={{ borderColor: "var(--gray-200)" }}>
+          <div style={{ padding: "24px" }}>{content}</div>
+          <div className="border-t" style={{ borderColor: "var(--gray-200)", padding: "4px 24px 24px" }}>
             {footer}
           </div>
         </div>
