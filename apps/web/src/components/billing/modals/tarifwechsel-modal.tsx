@@ -319,23 +319,23 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
   return (
     <>
       {/* Desktop */}
-      <div className="fixed inset-0 z-50 items-center justify-center p-4 max-md:hidden flex">
+      <div className="fixed inset-0 z-[60] items-center justify-center p-4 max-md:hidden flex">
         <BackdropOverlay onClick={onClose} className="bg-[rgba(10,10,15,.4)]" />
         <div
-          className="relative z-10 w-full max-w-[560px] rounded-[16px] bg-white shadow-[0_12px_32px_rgba(10,10,15,.16)]"
+          className="relative z-10 w-full max-w-[560px] max-h-[90vh] rounded-[16px] bg-white shadow-[0_12px_32px_rgba(10,10,15,.16)] flex flex-col"
           // biome-ignore lint/a11y/useSemanticElements: div with role=dialog needed for flex layout
           role="dialog"
           aria-modal="true"
           aria-label="Tarifwechsel"
         >
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
             <h2 className="text-[18px] font-semibold leading-[1.3] text-brand-ink">Tarifwechsel</h2>
             <button type="button" onClick={onClose} className={closeButton} aria-label="Schließen">
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="px-6 py-5 space-y-6">
+          <div className="px-6 py-5 space-y-6 overflow-y-auto">
             {desktopContent}
             {infobox}
             {commitSection}
@@ -346,7 +346,7 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
       </div>
 
       {/* Mobile Bottom Sheet */}
-      <div className="fixed inset-0 z-50 max-md:flex md:hidden flex-col justify-end">
+      <div className="fixed inset-0 z-[60] max-md:flex md:hidden flex-col justify-end">
         <div
           className="fixed inset-0 bg-[rgba(10,10,15,.4)]"
           onClick={onClose}
