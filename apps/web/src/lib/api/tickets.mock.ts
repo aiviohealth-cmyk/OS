@@ -9,7 +9,13 @@ export const MOCK_TICKET_FILTERS: TicketFilter[] = [
 
 export const MOCK_STAFF: StaffMember[] = [
   { id: "mira", name: "KI Mira", shortName: "Mira", role: "KI-Assistentin", isMira: true },
-  { id: "michael", name: "Michael Wagner", shortName: "Michael W.", role: "GF", isCurrentUser: true },
+  {
+    id: "michael",
+    name: "Michael Wagner",
+    shortName: "Michael W.",
+    role: "GF",
+    isCurrentUser: true,
+  },
   { id: "anna", name: "Anna Schmidt", shortName: "Anna S.", role: "PDL" },
   { id: "julia", name: "Julia Braun", shortName: "Julia B.", role: "PFK" },
   { id: "sabine", name: "Sabine Hoffmann", shortName: "Sabine H.", role: "PFK" },
@@ -36,7 +42,8 @@ export const MOCK_TICKETS: Ticket[] = [
     callerPhone: "+49 221 123456",
     createdAt: hoursAgo(3),
     openedAt: hoursAgo(3),
-    summary: "Praxis Dr. Weber benötigt eine neue Verordnung für Frau Müller. Die bisherige Verordnung läuft in 3 Tagen aus. Bitte Rückruf zur Klärung der neuen Medikation.",
+    summary:
+      "Praxis Dr. Weber benötigt eine neue Verordnung für Frau Müller. Die bisherige Verordnung läuft in 3 Tagen aus. Bitte Rückruf zur Klärung der neuen Medikation.",
     nextStep: "Rückruf heute, 11:00 Uhr",
     contactId: "c1",
     contactName: "Praxis Dr. Weber",
@@ -59,7 +66,8 @@ export const MOCK_TICKETS: Ticket[] = [
     callerPhone: "+49 221 654321",
     createdAt: hoursAgo(5),
     openedAt: hoursAgo(5),
-    summary: "Mira hat mit Frau Meier telefoniert. Sie braucht eine neue Verordnung für ihre Pflegehilfsmittel. Die aktuelle läuft in 5 Tagen aus. Zuständig ist Herr Schmidt von der AOK.",
+    summary:
+      "Mira hat mit Frau Meier telefoniert. Sie braucht eine neue Verordnung für ihre Pflegehilfsmittel. Die aktuelle läuft in 5 Tagen aus. Zuständig ist Herr Schmidt von der AOK.",
     nextStep: "AOK kontaktieren · Frist: 2 Tage",
     contactName: "Margarete Meier",
     contactSubline: "Klientin · Ahornweg 12, Köln",
@@ -116,7 +124,8 @@ export const MOCK_TICKETS: Ticket[] = [
     callerPhone: "+49 221 901234",
     createdAt: hoursAgo(2),
     openedAt: hoursAgo(2),
-    summary: "Mira hat den Anruf von Maria Fischer entgegengenommen. Sie meldet sich für heute krank. Es wurde eine Vertretung für ihre Touren organisiert.",
+    summary:
+      "Mira hat den Anruf von Maria Fischer entgegengenommen. Sie meldet sich für heute krank. Es wurde eine Vertretung für ihre Touren organisiert.",
     nextStep: "Vertretung bestätigen lassen",
     contactName: "Maria Fischer",
     contactSubline: "Mitarbeiterin · Pflegefachkraft",
@@ -155,7 +164,8 @@ export const MOCK_TICKETS: Ticket[] = [
     callerPhone: "+49 221 567890",
     createdAt: hoursAgo(0.5),
     openedAt: hoursAgo(0.5),
-    summary: "Akuter Notfall: Klientin Frau Berger hat einen Blutdruck von 190/110. Dr. Wagner hat den Notarzt verständigt. Bitte Angehörige informieren und Folgetermin koordinieren.",
+    summary:
+      "Akuter Notfall: Klientin Frau Berger hat einen Blutdruck von 190/110. Dr. Wagner hat den Notarzt verständigt. Bitte Angehörige informieren und Folgetermin koordinieren.",
     nextStep: "Angehörige informieren · Folgetermin koordinieren",
     contactName: "Dr. Wagner",
     contactSubline: "Notarzt · Krankenhaus Köln-Mitte",
@@ -208,7 +218,8 @@ export const MOCK_TICKETS: Ticket[] = [
     callerPhone: "+49 221 445566",
     createdAt: hoursAgo(16),
     openedAt: hoursAgo(16),
-    summary: "Apotheke am Ring benötigt Rückruf wegen neuer Medikation für Frau Weber. Rezept liegt vor, bitte Rücksprache zur Dosierung.",
+    summary:
+      "Apotheke am Ring benötigt Rückruf wegen neuer Medikation für Frau Weber. Rezept liegt vor, bitte Rücksprache zur Dosierung.",
     nextStep: "Rückruf bis 14:00 Uhr",
     contactName: "Apotheke am Ring",
     contactSubline: "Apotheke · Hohenzollernring 89, Köln",
@@ -228,7 +239,8 @@ export const MOCK_TICKETS: Ticket[] = [
     callerPhone: "+49 221 556677",
     createdAt: hoursAgo(20),
     openedAt: hoursAgo(20),
-    summary: "Mira hat mit Renate Wolff telefoniert. Sie möchte den Physiotherapie-Termin von Donnerstag auf Freitag verschieben.",
+    summary:
+      "Mira hat mit Renate Wolff telefoniert. Sie möchte den Physiotherapie-Termin von Donnerstag auf Freitag verschieben.",
     nextStep: "Neuen Termin vorschlagen · Freitag 10:00 Uhr",
     contactName: "Renate Wolff",
     contactSubline: "Klientin · Lindenstr. 15, Köln",
@@ -266,7 +278,12 @@ export const MOCK_TICKET_HISTORIES: Record<string, TicketHistoryEntry[]> = {
       hasAudio: true,
       hasTranscript: true,
       resources: [
-        { id: "r1", icon: "file-text", label: "Bestehende Verordnung Müller.pdf", kind: "Dokument" },
+        {
+          id: "r1",
+          icon: "file-text",
+          label: "Bestehende Verordnung Müller.pdf",
+          kind: "Dokument",
+        },
         { id: "r2", icon: "phone", label: "Rückrufnotiz Dr. Weber.docx", kind: "Notiz" },
       ],
     },
