@@ -84,7 +84,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
           id="ccm-type"
           value={type}
           onChange={(e) => setType(e.target.value as ContactType)}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
         >
@@ -110,7 +110,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             placeholder="Vor- und Nachname"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className={`w-full rounded-[6px] border bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+            className={`w-full rounded-[6px] border bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
               errors.name ? "border-[#DC2626] border-2" : "border-[#D1D5DB]"
             } ${mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"}`}
           />
@@ -126,7 +126,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             placeholder="z. B. Praxis Dr. Meier, Apotheke, AOK"
             value={organization}
             onChange={(e) => setOrganization(e.target.value)}
-            className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+            className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
               mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
             }`}
           />
@@ -145,7 +145,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
               placeholder="+49 …"
               value={phone.value}
               onChange={(e) => updatePhoneNumber(phone.id, e.target.value)}
-              className={`flex-1 rounded-[6px] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`flex-1 rounded-[6px] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 errors.phone && phoneNumbers.length <= 1
                   ? "border-[#DC2626] border-2"
                   : "border-[#D1D5DB]"
@@ -191,7 +191,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             placeholder="name@beispiel.de"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={`w-full rounded-[6px] border bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+            className={`w-full rounded-[6px] border bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
               errors.email ? "border-[#DC2626] border-2" : "border-[#D1D5DB]"
             } ${mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"}`}
           />
@@ -207,7 +207,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             placeholder="Straße Hausnummer, PLZ Ort"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+            className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
               mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
             }`}
           />
@@ -238,7 +238,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
               placeholder="TT.MM.JJJJ"
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             />
@@ -253,7 +253,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
               placeholder="z. B. K-2041"
               value={customerNumber}
               onChange={(e) => setCustomerNumber(e.target.value)}
-              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             />
@@ -268,7 +268,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
               placeholder="Wird beim Anruf abgefragt"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             />
@@ -281,7 +281,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
               id="ccm-auth"
               value={authLevel}
               onChange={(e) => setAuthLevel(e.target.value as AuthLevel)}
-              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             >
@@ -306,7 +306,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
           placeholder="z. B. Ruft meist wegen Verordnungen an, immer Rückruf über die PDL."
           value={hintForMira}
           onChange={(e) => setHintForMira(e.target.value)}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] resize-none ${
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none resize-none ${
             mobile ? "h-auto min-h-[80px]" : "h-auto min-h-[60px]"
           } p-[10px]`}
         />
@@ -427,7 +427,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
           <div className="flex justify-center pt-[8px]">
             <span className="w-[36px] h-[4px] rounded-[2px] bg-[#D1D5DB]" />
           </div>
-          <div className="flex items-center gap-[12px] px-[20px] py-[12px_8px_12px_20px]">
+          <div className="flex items-center gap-[12px] px-[20px] py-[12px_8px]">
             <div className="flex-1 text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
               Kontakt anlegen
             </div>
@@ -445,7 +445,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             {renderForm(true)}
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px_20px_28px] border-t border-[#E5E7EB]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px] border-t border-[#E5E7EB]">
             <Button variant="secondary" onClick={onClose} fullWidth>
               Abbrechen
             </Button>

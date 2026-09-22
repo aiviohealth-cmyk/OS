@@ -154,7 +154,7 @@ export function ContactsList({
               placeholder="Name oder Nummer"
               value={searchValue}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-[240px] lg:w-[240px] md:w-[220px] h-[36px] pl-[34px] pr-[10px] rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F]"
+              className="w-[240px] lg:w-[240px] md:w-[220px] h-[36px] pl-[34px] pr-[10px] rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
             />
           </div>
           <Button
@@ -187,7 +187,7 @@ export function ContactsList({
           placeholder="Name oder Nummer"
           value={searchValue}
           onChange={(e) => handleSearchChange(e.target.value)}
-          className="w-full h-[44px] pl-[34px] pr-[10px] rounded-[6px] border border-[#D1D5DB] bg-white text-[15px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F]"
+          className="w-full h-[44px] pl-[34px] pr-[10px] rounded-[6px] border border-[#D1D5DB] bg-white text-[15px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
         />
       </div>
 
@@ -212,7 +212,7 @@ export function ContactsList({
         </Button>
       </div>
 
-      <div className="bg-white border border-[#E5E7EB] rounded-[10px] overflow-hidden relative">
+      <div className="bg-white border border-[#E5E7EB] rounded-[10px] relative">
         {showAiHint && <ContactAiHintCard onClose={() => setShowAiHint(false)} />}
 
         {/* Desktop header (lg+) */}

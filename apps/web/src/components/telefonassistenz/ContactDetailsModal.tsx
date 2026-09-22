@@ -225,7 +225,7 @@ export function ContactDetailsModal({
           id="cdm-type"
           ref={typeRef}
           defaultValue={contact.type}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
         >
@@ -247,7 +247,7 @@ export function ContactDetailsModal({
           ref={nameRef}
           type="text"
           defaultValue={contact.name}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
         />
@@ -263,7 +263,7 @@ export function ContactDetailsModal({
           ref={orgRef}
           type="text"
           defaultValue={contact.organization ?? ""}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
         />
@@ -280,7 +280,7 @@ export function ContactDetailsModal({
               type="tel"
               defaultValue={phone.value}
               onChange={(e) => updatePhoneNumber(phone.id, e.target.value)}
-              className={`flex-1 rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`flex-1 rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             />
@@ -319,7 +319,7 @@ export function ContactDetailsModal({
           ref={emailRef}
           type="email"
           defaultValue={contact.email ?? ""}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
         />
@@ -333,7 +333,7 @@ export function ContactDetailsModal({
           ref={addressRef}
           type="text"
           defaultValue={contact.address ?? ""}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
         />
@@ -359,7 +359,7 @@ export function ContactDetailsModal({
               ref={customerNumberRef}
               type="text"
               defaultValue={contact.knowledgeAttributes.customerNumber ?? ""}
-              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             />
@@ -373,7 +373,7 @@ export function ContactDetailsModal({
               ref={passwordRef}
               type="text"
               defaultValue={contact.knowledgeAttributes.password ?? ""}
-              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             />
@@ -388,7 +388,7 @@ export function ContactDetailsModal({
               type="text"
               defaultValue={contact.knowledgeAttributes.birthDate ?? ""}
               placeholder="TT.MM.JJJJ"
-              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             />
@@ -401,7 +401,7 @@ export function ContactDetailsModal({
               id="cdm-auth"
               ref={authRef}
               defaultValue={contact.knowledgeAttributes.authLevel}
-              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
             >
@@ -430,7 +430,7 @@ export function ContactDetailsModal({
           ref={hintRef}
           rows={2}
           defaultValue={contact.note ?? ""}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] resize-none p-[10px] ${
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none resize-none p-[10px] ${
             mobile ? "min-h-[80px]" : "min-h-[60px]"
           }`}
         />
@@ -575,7 +575,7 @@ export function ContactDetailsModal({
               addNote();
             }
           }}
-          className="flex-1 h-[36px] rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] px-[10px] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F]"
+          className="flex-1 h-[36px] rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] px-[10px] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
         />
       </div>
       <div className="text-[12px] text-[#9CA3AF] mt-[6px]">
@@ -587,7 +587,7 @@ export function ContactDetailsModal({
   const renderRightColumn = () => (
     <div className="flex flex-col min-w-0">
       {/* Tabs */}
-      <div className="px-[24px] pt-[16px_24px_0]">
+      <div className="px-[24px] pt-[16px]">
         <div className="inline-flex gap-[2px] p-[3px] bg-[#F3F4F6] rounded-[8px]">
           {[
             {
@@ -628,7 +628,7 @@ export function ContactDetailsModal({
       </div>
 
       {/* Tab content */}
-      <div className="px-[24px] pt-[8px_24px_0] flex-1 overflow-auto">
+      <div className="px-[24px] pt-[8px] flex-1 overflow-auto">
         {activeTab === "calls" && renderCallHistory()}
         {activeTab === "tickets" && (
           <div className="flex flex-col">
@@ -810,7 +810,7 @@ export function ContactDetailsModal({
           <div className="flex justify-center pt-[8px]">
             <span className="w-[36px] h-[4px] rounded-[2px] bg-[#D1D5DB]" />
           </div>
-          <div className="flex items-start gap-[12px] px-[20px] py-[12px_8px_12px_20px]">
+          <div className="flex items-start gap-[12px] px-[20px] py-[12px_8px]">
             <div className="flex-1 min-w-0">
               <div className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
                 {contact.name}
@@ -828,7 +828,7 @@ export function ContactDetailsModal({
 
           {renderMobileContent()}
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px_20px_28px] border-t border-[#E5E7EB]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px] border-t border-[#E5E7EB]">
             <Button variant="secondary" onClick={onClose} fullWidth>
               Verwerfen
             </Button>
