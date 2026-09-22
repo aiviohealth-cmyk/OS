@@ -175,7 +175,6 @@ export function ContactDetailsModal({
                 setTreatmentMode(opt.value);
               }
             }}
-            type="button"
             className={`flex items-start gap-[10px] p-[10px_12px] rounded-[8px] border cursor-pointer transition-colors ${
               selected
                 ? "border-[#0A0A0F] bg-[#F5F7FA]"
