@@ -1,6 +1,7 @@
 "use client";
 
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
+import { useToast } from "@/components/ui/Toaster";
 import { X, Mail, MessageSquare, Link, Check } from "lucide-react";
 import { useState, useCallback } from "react";
 
@@ -64,6 +65,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
   const [copied, setCopied] = useState(false);
   const [selectedImages, setSelectedImages] = useState<string[]>([...PLACEHOLDER_IMAGES]);
+  const toast = useToast();
 
   const handleCopyLink = useCallback(async () => {
     try {
@@ -71,7 +73,6 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // fallback
       const input = document.createElement("input");
       input.value = SHARE_LINK;
       document.body.appendChild(input);
@@ -92,204 +93,268 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
   const charCount = message.length;
   const maxChars = 3000;
 
+  const handleSend = () => {
+    toast.success("Empfehlung wurde gesendet");
+    onClose();
+  };
+
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <BackdropOverlay onClick={onClose} className="bg-black/40" />
-      <div className="relative z-10 w-full max-w-[640px] rounded-xl bg-white dark:bg-gray-800 shadow-2xl max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-6 py-4">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Empfehlung teilen</h2>
+  const focusRing =
+    "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]";
+
+  const closeButton = `w-[36px] h-[36px] max-md:w-[44px] max-md:h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors ${focusRing}`;
+
+  const desktopContent = (
+    <div className="space-y-5">
+      <div>
+        <label className="block text-[13px] font-semibold text-brand-ink mb-2">
+          Dein persönlicher Empfehlungslink
+        </label>
+        <div className="flex gap-2">
+          <div className="flex-1 flex items-center px-3 h-[36px] max-md:h-[44px] border border-gray-300 rounded-[6px] bg-gray-50 text-[13px] text-gray-500 truncate select-all">
+            {SHARE_LINK}
+          </div>
           <button
             type="button"
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors rounded-full p-1"
-            aria-label="Schließen"
+            onClick={handleCopyLink}
+            className={`shrink-0 px-4 h-[36px] max-md:h-[44px] text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors ${focusRing}`}
+            aria-label="Link kopieren"
           >
-            <X size={20} aria-hidden="true" />
+            {copied ? "Kopiert" : "Kopieren"}
           </button>
         </div>
+        {copied && (
+          <span className="inline-flex mt-2 items-center gap-1 px-2.5 py-1 bg-green-50 text-green-700 text-[12px] font-medium rounded-full border border-green-200">
+            <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+            Link kopiert
+          </span>
+        )}
+      </div>
 
-        {/* Body */}
-        <div className="px-6 py-5 space-y-5">
-          {/* Share Link */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Dein persönlicher Empfehlungslink
-            </label>
-            <div className="flex gap-2">
-              <div className="flex-1 flex items-center px-3 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-sm text-gray-600 dark:text-gray-300 truncate select-all">
-                {SHARE_LINK}
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="relative shrink-0 px-4 py-2.5 text-sm font-medium text-white bg-brand-ink rounded-lg hover:bg-brand-slate transition-colors min-h-[44px]"
-                aria-label="Link kopieren"
-              >
-                {copied ? "Kopiert" : "Kopieren"}
-              </button>
-            </div>
-            {copied && (
-              <span className="inline-flex mt-2 items-center gap-1 px-2.5 py-1 bg-green-50 text-green-700 text-xs font-medium rounded-full border border-green-200">
-                <Check size={14} strokeWidth={2.5} aria-hidden="true" />
-                Link kopiert
-              </span>
-            )}
-          </div>
-
-          {/* Channel Selection */}
-          <fieldset>
-            <legend className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Teilen über
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {CHANNELS.map((channel) => (
-                <button
-                  key={channel.id}
-                  type="button"
-                  className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors min-h-[44px]"
-                  aria-label={`Über ${channel.label} teilen`}
-                >
-                  <span className="text-gray-500 dark:text-gray-400 shrink-0">{channel.icon}</span>
-                  {channel.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          {/* Tonalität */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Tonalität
-            </label>
-            <div className="inline-flex rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-0.5 gap-0.5">
-              <button
-                type="button"
-                onClick={() => setTone("informal")}
-                className={[
-                  "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  tone === "informal"
-                    ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 shadow-sm"
-                    : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200",
-                ].join(" ")}
-              >
-                Informell
-              </button>
-              <button
-                type="button"
-                onClick={() => setTone("formal")}
-                className={[
-                  "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  tone === "formal"
-                    ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 shadow-sm"
-                    : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200",
-                ].join(" ")}
-              >
-                Formell
-              </button>
-            </div>
-          </div>
-
-          {/* Editable Text */}
-          <div>
-            <label
-              htmlFor="share-message"
-              className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      <fieldset>
+        <legend className="block text-[13px] font-semibold text-brand-ink mb-2">Teilen über</legend>
+        <div className="flex flex-wrap gap-2">
+          {CHANNELS.map((channel) => (
+            <button
+              key={channel.id}
+              type="button"
+              className={`inline-flex items-center gap-2 px-3 h-[36px] max-md:h-[44px] text-[13px] font-medium text-gray-700 border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors ${focusRing}`}
+              aria-label={`Über ${channel.label} teilen`}
             >
-              Nachricht
-            </label>
-            <textarea
-              id="share-message"
-              value={message}
-              onChange={(e) => {
-                if (e.target.value.length <= maxChars) {
-                  setMessage(e.target.value);
-                }
-              }}
-              rows={4}
-              className="w-full px-3 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white bg-white dark:bg-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-ink focus:border-brand-ink resize-none transition-colors"
-              placeholder="Deine Nachricht..."
-            />
-            <div className="flex justify-end mt-1">
-              <span
-                className={`text-xs ${
-                  charCount >= maxChars
-                    ? "text-[var(--color-danger)]"
-                    : charCount >= maxChars * 0.9
-                      ? "text-[var(--color-warning)]"
-                      : "text-gray-400"
-                }`}
-              >
-                {charCount} / {maxChars}
-              </span>
-            </div>
-          </div>
-
-          {/* 2x2 Image Pool */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Bilder auswählen
-            </label>
-            <div className="grid grid-cols-4 gap-2">
-              {PLACEHOLDER_IMAGES.map((url, i) => {
-                const isSelected = selectedImages.includes(url);
-                return (
-                  <button
-                    key={url}
-                    type="button"
-                    onClick={() => toggleImage(url)}
-                    className={[
-                      "relative aspect-square rounded-[10px] overflow-hidden border-2 transition-all",
-                      isSelected
-                        ? "border-brand-ink ring-2 ring-brand-ink/20"
-                        : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500",
-                    ].join(" ")}
-                    aria-label={`Bild ${i + 1} ${isSelected ? "entfernen" : "hinzufügen"}`}
-                    aria-pressed={isSelected}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={url}
-                      alt={`Bild ${i + 1}`}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                    {isSelected && (
-                      <div className="absolute inset-0 bg-brand-ink/10 flex items-center justify-center">
-                        <div className="w-6 h-6 rounded-full bg-brand-ink text-white flex items-center justify-center">
-                          <Check size={14} strokeWidth={3} aria-hidden="true" />
-                        </div>
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-1.5 text-xs text-gray-400">
-              {selectedImages.length} von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
-            </p>
-          </div>
+              <span className="text-gray-500 shrink-0">{channel.icon}</span>
+              {channel.label}
+            </button>
+          ))}
         </div>
+      </fieldset>
 
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-gray-200 dark:border-gray-700 px-6 py-4">
+      <div>
+        <label className="block text-[13px] font-semibold text-brand-ink mb-2">Tonalität</label>
+        <div className="inline-flex rounded-[6px] border border-gray-200 p-0.5 gap-0.5">
           <button
             type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+            onClick={() => setTone("informal")}
+            className={`rounded-[4px] h-[28px] px-3 text-[13px] font-medium transition-colors ${focusRing} ${
+              tone === "informal" ? "bg-brand-ink text-white" : "text-gray-500 hover:text-gray-700"
+            }`}
           >
-            Schließen
+            Informell
           </button>
           <button
             type="button"
-            className="px-5 py-2 text-sm font-medium text-white bg-brand-ink rounded-lg hover:bg-brand-slate transition-colors"
+            onClick={() => setTone("formal")}
+            className={`rounded-[4px] h-[28px] px-3 text-[13px] font-medium transition-colors ${focusRing} ${
+              tone === "formal" ? "bg-brand-ink text-white" : "text-gray-500 hover:text-gray-700"
+            }`}
           >
-            Empfehlung senden
+            Formell
           </button>
         </div>
       </div>
+
+      <div>
+        <label
+          htmlFor="share-message"
+          className="block text-[13px] font-semibold text-brand-ink mb-2"
+        >
+          Nachricht
+        </label>
+        <textarea
+          id="share-message"
+          value={message}
+          onChange={(e) => {
+            if (e.target.value.length <= maxChars) {
+              setMessage(e.target.value);
+            }
+          }}
+          rows={4}
+          className="w-full min-h-[100px] rounded-[6px] border border-gray-300 bg-white px-3 py-2 text-[13px] text-brand-ink placeholder:text-gray-400 resize-none focus:outline-none focus:border-brand-ink focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)]"
+          placeholder="Deine Nachricht..."
+        />
+        <div className="flex justify-end mt-1">
+          <span
+            className={`text-[12px] ${
+              charCount >= maxChars
+                ? "text-[var(--color-danger)]"
+                : charCount >= maxChars * 0.9
+                  ? "text-[var(--color-warning)]"
+                  : "text-gray-500"
+            }`}
+          >
+            {charCount} / {maxChars}
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-[13px] font-semibold text-brand-ink mb-2">
+          Bilder auswählen
+        </label>
+        <div className="grid grid-cols-4 max-md:grid-cols-2 gap-2">
+          {PLACEHOLDER_IMAGES.map((url, i) => {
+            const isSelected = selectedImages.includes(url);
+            return (
+              <button
+                key={url}
+                type="button"
+                onClick={() => toggleImage(url)}
+                className={`relative aspect-square rounded-[10px] overflow-hidden border-2 transition-all ${focusRing} ${
+                  isSelected
+                    ? "border-brand-ink ring-2 ring-brand-ink/20"
+                    : "border-gray-200 hover:border-gray-300"
+                }`}
+                aria-label={`Bild ${i + 1} ${isSelected ? "entfernen" : "hinzufügen"}`}
+                aria-pressed={isSelected}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={url}
+                  alt={`Bild ${i + 1}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                {isSelected && (
+                  <div className="absolute inset-0 bg-brand-ink/10 flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-full bg-brand-ink text-white flex items-center justify-center">
+                      <Check size={14} strokeWidth={3} aria-hidden="true" />
+                    </div>
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-1.5 text-[12px] text-gray-500">
+          {selectedImages.length} von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
+        </p>
+      </div>
     </div>
+  );
+
+  const desktopFooter = (
+    <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-6 py-4">
+      <button
+        type="button"
+        onClick={onClose}
+        className={`h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-gray-700 bg-white border border-gray-300 rounded-[6px] hover:bg-[#F5F7FA] transition-colors ${focusRing}`}
+      >
+        Schließen
+      </button>
+      <button
+        type="button"
+        onClick={handleSend}
+        className={`h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors ${focusRing}`}
+      >
+        Empfehlung senden
+      </button>
+    </div>
+  );
+
+  const mobileFooter = (
+    <div className="px-5 py-4 border-t border-gray-200 grid grid-cols-2 gap-2">
+      <button
+        type="button"
+        onClick={onClose}
+        className="h-[44px] text-[14px] font-medium bg-white border border-gray-300 text-gray-700 rounded-[6px]"
+      >
+        Schließen
+      </button>
+      <button
+        type="button"
+        onClick={handleSend}
+        className="h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px]"
+      >
+        Empfehlung senden
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop */}
+      <div className="fixed inset-0 z-50 items-center justify-center p-4 max-md:hidden flex">
+        <BackdropOverlay onClick={onClose} className="bg-[rgba(10,10,15,.4)]" />
+        <div
+          className="relative z-10 w-full max-w-[640px] rounded-[16px] bg-white shadow-[0_12px_32px_rgba(10,10,15,.16)] max-h-[90vh] overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Empfehlung teilen"
+        >
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+            <h2 className="text-[18px] font-semibold leading-[1.3] text-brand-ink">
+              Empfehlung teilen
+            </h2>
+            <button type="button" onClick={onClose} className={closeButton} aria-label="Schließen">
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="px-6 py-5">{desktopContent}</div>
+
+          {desktopFooter}
+        </div>
+      </div>
+
+      {/* Mobile Bottom Sheet */}
+      <div className="fixed inset-0 z-50 max-md:flex md:hidden flex-col justify-end">
+        <div
+          className="fixed inset-0 bg-[rgba(10,10,15,.4)]"
+          onClick={onClose}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onClose();
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="relative bg-white rounded-t-[20px] shadow-[0_-8px_32px_rgba(10,10,15,.16)] flex flex-col max-h-[85vh]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Empfehlung teilen"
+        >
+          <div className="flex justify-center pt-3 pb-2">
+            <div className="w-9 h-1 rounded-full bg-[#D1D5DB]" />
+          </div>
+
+          <div className="px-5 pb-3 border-b border-[#F3F4F6]">
+            <div className="flex items-start justify-between">
+              <h2 className="text-[18px] font-semibold text-brand-ink">Empfehlung teilen</h2>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-[44px] h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors"
+                aria-label="Schließen"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-5 py-4">{desktopContent}</div>
+
+          {mobileFooter}
+        </div>
+      </div>
+    </>
   );
 }
