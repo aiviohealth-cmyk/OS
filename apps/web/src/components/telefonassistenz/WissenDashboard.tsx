@@ -12,7 +12,11 @@ import {
   ChevronRight,
   ChevronDown,
   Plus,
+  Search,
 } from "lucide-react";
+import { StatusToggle } from "./StatusToggle";
+import { SubNav, type SubNavSegment } from "./SubNav";
+import { AiHintCard } from "./AiHintCard";
 import { WissenStatusPill } from "./WissenStatusPill";
 import type {
   OpenQuestion,
@@ -33,11 +37,28 @@ const CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
   Sonstiges: "Sonstiges",
 };
 
+const CATEGORY_OPTIONS: KnowledgeCategory[] = [
+  "Allgemein",
+  "Verordnung",
+  "Termin",
+  "Abrechnung",
+  "Krankmeldung",
+  "Sonstiges",
+];
+
 const STATUS_FILTER_OPTIONS: { label: string; value: KnowledgeEntryStatus | "all" }[] = [
   { label: "Alle", value: "all" },
   { label: "Aktiv", value: "aktiv" },
   { label: "Deaktiviert", value: "deaktiviert" },
   { label: "Abgelaufen", value: "abgelaufen" },
+];
+
+const SEGMENTS: SubNavSegment[] = [
+  { id: "overview", label: "\u00dcbersicht" },
+  { id: "tickets", label: "Tickets", count: 12 },
+  { id: "contacts", label: "Kontakte" },
+  { id: "knowledge", label: "Wissensdatenbank" },
+  { id: "settings", label: "Einstellungen" },
 ];
 
 function formatDate(d: string) {
@@ -56,14 +77,26 @@ export function WissenDashboard() {
   const [openQuestions, setOpenQuestions] = React.useState<OpenQuestion[]>(MOCK_OPEN_QUESTIONS);
   const [entries, setEntries] = React.useState<KnowledgeEntry[]>(MOCK_KNOWLEDGE_ENTRIES);
   const [statusFilter, setStatusFilter] = React.useState<KnowledgeEntryStatus | "all">("all");
+  const [categoryFilter, setCategoryFilter] = React.useState<KnowledgeCategory | "all">("all");
+  const [searchQuery, setSearchQuery] = React.useState("");
   const [showFilterDropdown, setShowFilterDropdown] = React.useState(false);
+  const [showCategoryDropdown, setShowCategoryDropdown] = React.useState(false);
   const [answerDialogQuestion, setAnswerDialogQuestion] = React.useState<OpenQuestion | null>(null);
   const [editEntry, setEditEntry] = React.useState<KnowledgeEntry | null>(null);
   const [showCreateEntry, setShowCreateEntry] = React.useState(false);
+  const [telephoneActive, setTelephoneActive] = React.useState(true);
+  const [activeTab, setActiveTab] = React.useState("knowledge");
 
-  const filteredEntries = entries.filter(
-    (e) => statusFilter === "all" || e.status === statusFilter
-  );
+  const filteredEntries = entries.filter((e) => {
+    if (statusFilter !== "all" && e.status !== statusFilter) return false;
+    if (categoryFilter !== "all" && e.kategorie !== categoryFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      if (!e.titel.toLowerCase().includes(q) && !e.wissenseintrag.toLowerCase().includes(q))
+        return false;
+    }
+    return true;
+  });
 
   const addEntry = (partial: Partial<KnowledgeEntry>) => {
     const entry: KnowledgeEntry = {
@@ -85,14 +118,25 @@ export function WissenDashboard() {
 
   return (
     <div className="mx-auto w-full max-w-[1184px] px-8 max-md:px-4 pb-8 pt-7 max-md:pt-5">
-      <h1
-        className="text-[24px] font-semibold tracking-[-0.01em] mb-5"
-        style={{ color: "#0A0A0F" }}
-      >
-        Wissensdatenbank
-      </h1>
+      <div className="flex items-center gap-[14px] mb-4">
+        <h1 className="text-[24px] font-semibold tracking-[-.01em] text-[#0A0A0F] m-0">
+          Telefonassistenz
+        </h1>
+        <StatusToggle checked={telephoneActive} onCheckedChange={setTelephoneActive} />
+      </div>
 
-      <div className="flex flex-col gap-4">
+      <SubNav segments={SEGMENTS} active={activeTab} onSelect={setActiveTab} />
+
+      <div className="mt-5 flex flex-col gap-4">
+        <AiHintCard
+          variant="questions"
+          title={`${openQuestions.length} Frage${openQuestions.length !== 1 ? "n" : ""} konnte Mira diese Woche nicht beantworten`}
+          ctaLabel="Jetzt beantworten"
+          onCta={() => {
+            if (openQuestions.length > 0) setAnswerDialogQuestion(openQuestions[0]);
+          }}
+          onDismiss={() => {}}
+        />
         {/* Offene Fragen */}
         <div
           className="border rounded-[10px] bg-white flex flex-col"
@@ -189,6 +233,90 @@ export function WissenDashboard() {
               Wissenseinträge
             </h3>
             <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowCreateEntry(true)}
+                className="inline-flex items-center gap-1.5 h-[36px] px-[12px] rounded-[6px] text-[13px] font-semibold"
+                style={{ background: "#0A0A0F", color: "#FFFFFF" }}
+              >
+                <Plus className="w-[14px] h-[14px]" strokeWidth={1.5} />+ Eintrag
+              </button>
+            </div>
+          </div>
+          {/* Toolbar: Search + Category/Status filter */}
+          <div
+            className="flex items-center gap-3 px-5 py-3 max-md:flex-col max-md:items-stretch"
+            style={{ borderBottom: "1px solid #F3F4F6" }}
+          >
+            <div className="relative flex-1 max-w-[280px] max-md:max-w-full">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+                style={{ color: "#9CA3AF" }}
+                strokeWidth={1.5}
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Suchen..."
+                className="w-full h-[36px] rounded-[6px] border pl-9 pr-3 text-[13px] outline-none"
+                style={{ borderColor: "#D1D5DB", color: "#0A0A0F" }}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
+                  className="inline-flex items-center gap-1.5 h-[36px] px-[10px] rounded-[6px] text-[13px] font-medium border bg-white hover:bg-[#F9FAFB]"
+                  style={{ borderColor: "#D1D5DB", color: "#374151" }}
+                >
+                  {categoryFilter === "all" ? "Kategorie" : CATEGORY_LABELS[categoryFilter]}
+                  <ChevronDown className="w-3 h-3" style={{ color: "#6B7280" }} strokeWidth={1.5} />
+                </button>
+                {showCategoryDropdown && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-10"
+                      onClick={() => setShowCategoryDropdown(false)}
+                      role="presentation"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") setShowCategoryDropdown(false);
+                      }}
+                    />
+                    <div
+                      className="absolute left-0 z-20 mt-1 border rounded-[8px] bg-white shadow-menu overflow-hidden"
+                      style={{ minWidth: "140px", borderColor: "#E5E7EB" }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCategoryFilter("all");
+                          setShowCategoryDropdown(false);
+                        }}
+                        className="w-full text-left h-[32px] px-[10px] text-[13px] font-medium hover:bg-[#F5F7FA]"
+                        style={{ color: categoryFilter === "all" ? "#0A0A0F" : "#374151" }}
+                      >
+                        Alle
+                      </button>
+                      {CATEGORY_OPTIONS.map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            setCategoryFilter(cat);
+                            setShowCategoryDropdown(false);
+                          }}
+                          className="w-full text-left h-[32px] px-[10px] text-[13px] font-medium hover:bg-[#F5F7FA]"
+                          style={{ color: categoryFilter === cat ? "#0A0A0F" : "#374151" }}
+                        >
+                          {CATEGORY_LABELS[cat]}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
               <div className="relative">
                 <button
                   type="button"
@@ -206,9 +334,7 @@ export function WissenDashboard() {
                       onClick={() => setShowFilterDropdown(false)}
                       role="presentation"
                       onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          setShowFilterDropdown(false);
-                        }
+                        if (e.key === "Enter" || e.key === " ") setShowFilterDropdown(false);
                       }}
                     />
                     <div
@@ -233,16 +359,9 @@ export function WissenDashboard() {
                   </>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => setShowCreateEntry(true)}
-                className="inline-flex items-center gap-1.5 h-[36px] px-[12px] rounded-[6px] text-[13px] font-semibold"
-                style={{ background: "#0A0A0F", color: "#FFFFFF" }}
-              >
-                <Plus className="w-[14px] h-[14px]" strokeWidth={1.5} />+ Eintrag
-              </button>
             </div>
           </div>
+
           {filteredEntries.length === 0 ? (
             <div className="p-6">
               <EmptyState
