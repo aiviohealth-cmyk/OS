@@ -82,7 +82,36 @@ const IMAGE_LABELS = [
 ];
 
 const SHARE_LINK = "https://orai.care/empfehlen?ref=partner";
-const DEFAULT_MESSAGE = `Ich nutze Orai Care und bin begeistert! Die Plattform macht die Pflegeorganisation deutlich einfacher. Schau doch mal rein: ${SHARE_LINK}`;
+const SHORT_LINK = "orai.care/r/7K2M-9QX4";
+
+const TONE_MESSAGES: Record<Tone, string> = {
+  zahlenfokussiert: `Seit März nimmt bei uns eine KI-Telefonassistenz die Anrufe an. Die Zahlen der letzten Woche: 184 Anrufe entgegengenommen, 131 Tickets automatisch erstellt, 412 Gesprächsminuten – das sind rund 226 € Verwaltungszeit, die zurück in die Pflege gehen.
+
+Wer als ambulanter Pflegedienst ähnliche Entlastung sucht: Über unseren Link gibt es 20 % Guthaben auf die erste Aufladung.
+${SHORT_LINK}
+
+#Pflege #ambulantePflege #Digitalisierung`,
+  begeistert: `Wir haben eine echte Game-Changer-Lösung gefunden! Seit März unterstützt uns eine KI-Telefonassistenz und ich bin total begeistert. 184 Anrufe letzte Woche, 131 Tickets automatisch – das spart uns jeden Tag wertvolle Zeit für die Pflege.
+
+Probiert es selbst aus und sichert euch 20 % extra Guthaben:
+${SHORT_LINK}
+
+#Pflege #ambulantePflege #Innovation`,
+  professionell: `Seit März 2026 setzen wir eine KI-gestützte Telefonassistenz ein. Die Ergebnisse nach der Einführungsphase: 184 Anrufe pro Woche, 131 automatisch erstellte Tickets, 412 Gesprächsminuten – das entspricht einer Entlastung von rund 226 € Verwaltungszeit pro Woche.
+
+Empfehlen Sie uns weiter – neue Pflegedienste erhalten 20 % Willkommensguthaben:
+${SHORT_LINK}
+
+#Pflegemanagement #ambulantePflege #Digitalisierung`,
+  persoenlich: `Kennt ihr das? Ständig klingelt das Telefon und die Verwaltung läuft heiß. Bei uns übernimmt das seit März eine KI – und ich könnte nicht zufriedener sein! 184 Anrufe, 131 Tickets, alles automatisch.
+
+Wenn ihr auch mal durchatmen wollt, probiert es aus – 20 % gibt's obendrauf:
+${SHORT_LINK}
+
+#Pflege #ambulantePflege`,
+};
+
+const DEFAULT_MESSAGE = TONE_MESSAGES.zahlenfokussiert;
 
 const PLACEHOLDER_IMAGES = [
   "https://placehold.co/200x200/e2e8f0/64748b?text=Bild+1",
@@ -94,8 +123,45 @@ const PLACEHOLDER_IMAGES = [
 export function ShareRecommendationModal({ open, onClose }: ShareRecommendationModalProps) {
   const [tone, setTone] = useState<Tone>("zahlenfokussiert");
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
-  const [copied, setCopied] = useState(false);
   const [showCopiedChip, setShowCopiedChip] = useState(false);
+  const [selectedChannel, setSelectedChannel] = useState<ChannelId>("linkedin");
+  const [selectedImages, setSelectedImages] = useState<Set<number>>(new Set([0, 1, 2, 3]));
+
+  const handleToneChange = useCallback((newTone: Tone) => {
+    setTone(newTone);
+    setMessage(TONE_MESSAGES[newTone]);
+  }, []);
+
+  const toggleImage = useCallback((index: number) => {
+    setSelectedImages((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleResetMessage = useCallback(() => {
+    setMessage(TONE_MESSAGES[tone]);
+  }, [tone]);
+
+  const shortenMessage = useCallback(() => {
+    const firstParagraph = message.split("\n\n")[0];
+    if (firstParagraph && firstParagraph.length < message.length) {
+      setMessage(firstParagraph);
+    }
+  }, [message]);
+
+  const channelLabel: Record<ChannelId, string> = {
+    whatsapp: "Auf WhatsApp teilen",
+    email: "Per E-Mail teilen",
+    instagram: "Auf Instagram teilen",
+    facebook: "Auf Facebook teilen",
+    linkedin: "Auf LinkedIn teilen",
+  };
 
   const handleCopy = useCallback(async () => {
     try {
@@ -140,17 +206,25 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
       <fieldset>
         <legend className="text-[13px] font-semibold text-brand-ink mb-2">Teilen über</legend>
         <div className="flex flex-wrap gap-2">
-          {CHANNELS.map((channel) => (
-            <button
-              key={channel.id}
-              type="button"
-              className={`inline-flex items-center gap-2 h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium rounded-[6px] transition-colors ${focusRing} border text-brand-ink border-gray-200 bg-white hover:bg-[#F5F7FA]`}
-              aria-label={`Über ${channel.label} teilen`}
-            >
-              <span className="shrink-0">{channel.icon}</span>
-              {channel.label}
-            </button>
-          ))}
+          {CHANNELS.map((channel) => {
+            const isChannelActive = selectedChannel === channel.id;
+            return (
+              <button
+                key={channel.id}
+                type="button"
+                onClick={() => setSelectedChannel(channel.id)}
+                className={`inline-flex items-center gap-2 h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium rounded-[6px] transition-colors ${focusRing} border ${
+                  isChannelActive
+                    ? "bg-brand-ink text-white border-brand-ink"
+                    : "text-brand-ink border-gray-200 bg-white hover:bg-[#F5F7FA]"
+                }`}
+                aria-label={`Über ${channel.label} teilen`}
+              >
+                <span className="shrink-0">{channel.icon}</span>
+                {channel.label}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
 
@@ -164,7 +238,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setTone(t.id)}
+                onClick={() => handleToneChange(t.id)}
                 className={`shrink-0 h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium rounded-[6px] transition-colors ${focusRing} ${
                   isActive
                     ? "bg-brand-ink text-white shadow-sm"
@@ -182,6 +256,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
       <div className="flex gap-2">
         <button
           type="button"
+          onClick={handleResetMessage}
           className={`h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium text-gray-600 bg-white border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 ${focusRing}`}
         >
           <Repeat size={14} />
@@ -190,6 +265,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
         </button>
         <button
           type="button"
+          onClick={shortenMessage}
           className={`h-[36px] max-md:h-[44px] px-3 text-[13px] font-medium text-gray-600 bg-white border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 ${focusRing}`}
         >
           <Minus size={14} />
@@ -240,10 +316,22 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
         </span>
         <div className="grid grid-cols-4 gap-2">
           {PLACEHOLDER_IMAGES.map((url, i) => {
-            const isSelected = true;
+            const imgSelected = selectedImages.has(i);
             return (
-              <div key={url} className="flex flex-col gap-1">
-                <div className="relative aspect-square rounded-[10px] overflow-hidden border-2 border-brand-ink ring-2 ring-brand-ink/20">
+              <button
+                key={url}
+                type="button"
+                onClick={() => toggleImage(i)}
+                className={`flex flex-col gap-1 text-left ${focusRing}`}
+                aria-label={`${IMAGE_LABELS[i]}${imgSelected ? " – ausgewählt" : " – nicht ausgewählt"}`}
+              >
+                <div
+                  className={`relative aspect-square rounded-[10px] overflow-hidden border-2 transition-all ${
+                    imgSelected
+                      ? "border-brand-ink ring-2 ring-brand-ink/20"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={url}
@@ -251,21 +339,23 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-brand-ink/10 flex items-center justify-center">
-                    <div className="w-6 h-6 rounded-full bg-brand-ink text-white flex items-center justify-center">
-                      <Check size={14} strokeWidth={3} aria-hidden="true" />
+                  {imgSelected && (
+                    <div className="absolute inset-0 bg-brand-ink/10 flex items-center justify-center">
+                      <div className="w-6 h-6 rounded-full bg-brand-ink text-white flex items-center justify-center">
+                        <Check size={14} strokeWidth={3} aria-hidden="true" />
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
                 <span className="text-[11px] text-gray-500 leading-tight text-center">
                   {IMAGE_LABELS[i]}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
         <p className="mt-1.5 text-[12px] text-gray-500">
-          4 von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
+          {selectedImages.size} von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
         </p>
       </div>
     </>
@@ -291,16 +381,24 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
       <fieldset>
         <legend className="text-[13px] font-semibold text-brand-ink mb-2">Teilen über</legend>
         <div className="flex flex-wrap gap-2">
-          {CHANNELS.map((channel) => (
-            <button
-              key={channel.id}
-              type="button"
-              className="inline-flex items-center justify-center w-[44px] h-[44px] rounded-[6px] border border-gray-200 bg-white text-gray-600 hover:bg-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
-              aria-label={channel.label}
-            >
-              {channel.icon}
-            </button>
-          ))}
+          {CHANNELS.map((channel) => {
+            const isChannelActive = selectedChannel === channel.id;
+            return (
+              <button
+                key={channel.id}
+                type="button"
+                onClick={() => setSelectedChannel(channel.id)}
+                className={`inline-flex items-center justify-center w-[44px] h-[44px] rounded-[6px] border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)] ${
+                  isChannelActive
+                    ? "bg-brand-ink text-white border-brand-ink"
+                    : "border-gray-200 bg-white text-gray-600 hover:bg-[#F5F7FA]"
+                }`}
+                aria-label={channel.label}
+              >
+                {channel.icon}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
 
@@ -314,7 +412,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setTone(t.id)}
+                onClick={() => handleToneChange(t.id)}
                 className={`h-[44px] text-[13px] font-medium rounded-[6px] transition-colors ${focusRing} ${
                   isActive
                     ? "bg-brand-ink text-white shadow-sm"
@@ -332,6 +430,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
       <div className="flex gap-2">
         <button
           type="button"
+          onClick={handleResetMessage}
           className="h-[44px] px-3 text-[13px] font-medium text-gray-600 bg-white border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
         >
           <Repeat size={14} />
@@ -339,6 +438,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
         </button>
         <button
           type="button"
+          onClick={shortenMessage}
           className="h-[44px] px-3 text-[13px] font-medium text-gray-600 bg-white border border-gray-200 rounded-[6px] hover:bg-[#F5F7FA] transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
         >
           <Minus size={14} />
@@ -388,10 +488,22 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
         </span>
         <div className="grid grid-cols-2 gap-2">
           {PLACEHOLDER_IMAGES.map((url, i) => {
-            const isSelected = true;
+            const imgSelected = selectedImages.has(i);
             return (
-              <div key={url} className="flex flex-col gap-1">
-                <div className="relative aspect-square rounded-[10px] overflow-hidden border-2 border-brand-ink ring-2 ring-brand-ink/20">
+              <button
+                key={url}
+                type="button"
+                onClick={() => toggleImage(i)}
+                className={`flex flex-col gap-1 text-left ${focusRing}`}
+                aria-label={`${IMAGE_LABELS[i]}${imgSelected ? " – ausgewählt" : " – nicht ausgewählt"}`}
+              >
+                <div
+                  className={`relative aspect-square rounded-[10px] overflow-hidden border-2 transition-all ${
+                    imgSelected
+                      ? "border-brand-ink ring-2 ring-brand-ink/20"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={url}
@@ -399,21 +511,23 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-brand-ink/10 flex items-center justify-center">
-                    <div className="w-6 h-6 rounded-full bg-brand-ink text-white flex items-center justify-center">
-                      <Check size={14} strokeWidth={3} aria-hidden="true" />
+                  {imgSelected && (
+                    <div className="absolute inset-0 bg-brand-ink/10 flex items-center justify-center">
+                      <div className="w-6 h-6 rounded-full bg-brand-ink text-white flex items-center justify-center">
+                        <Check size={14} strokeWidth={3} aria-hidden="true" />
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
                 <span className="text-[11px] text-gray-500 leading-tight text-center">
                   {IMAGE_LABELS[i]}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
         <p className="mt-1.5 text-[12px] text-gray-500">
-          4 von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
+          {selectedImages.size} von {PLACEHOLDER_IMAGES.length} Bildern ausgewählt
         </p>
       </div>
     </>
@@ -472,8 +586,8 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
                 type="button"
                 className="h-[36px] max-md:h-[44px] px-4 text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
               >
-                <Linkedin size={14} />
-                Auf LinkedIn teilen
+                {CHANNELS.find((c) => c.id === selectedChannel)?.icon ?? <Linkedin size={14} />}
+                {channelLabel[selectedChannel]}
               </button>
             </div>
           </div>
@@ -537,6 +651,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
               type="button"
               className={`w-full h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px] flex items-center justify-center gap-1.5 ${focusRing}`}
             >
+              {CHANNELS.find((c) => c.id === selectedChannel)?.icon}
               Teilen
             </button>
           </div>
