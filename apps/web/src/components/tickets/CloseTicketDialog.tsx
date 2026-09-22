@@ -3,6 +3,7 @@
 import type { Ticket } from "@/lib/types/tickets";
 import { X, Check, ThumbsUp, ThumbsDown } from "lucide-react";
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 
 interface CloseTicketDialogProps {
   open: boolean;
@@ -63,7 +64,7 @@ export function CloseTicketDialog({
     onClose();
   };
 
-  return (
+  return createPortal(
     <>
       {/* Scrim */}
       <div
@@ -324,6 +325,7 @@ export function CloseTicketDialog({
           </div>
         </div>
       )}
-    </>
+    </>,
+    document.body
   );
 }

@@ -3,6 +3,7 @@
 import type { Ticket, StaffMember } from "@/lib/types/tickets";
 import { X, Paperclip, MessageCircle, Check, UserRoundPlus } from "lucide-react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { AiStrip } from "@/components/telefonassistenz/AiStrip";
 
 interface AssignTicketDialogProps {
@@ -32,7 +33,7 @@ export function AssignTicketDialog({
   const team = staff.filter((s) => !s.isMira && !s.isCurrentUser);
   const selectedPerson = selectedId ? staff.find((s) => s.id === selectedId) : null;
 
-  return (
+  return createPortal(
     <>
       {/* Scrim */}
       <div
@@ -312,7 +313,8 @@ export function AssignTicketDialog({
           </div>
         </div>
       </div>
-    </>
+    </>,
+    document.body
   );
 }
 
@@ -337,9 +339,7 @@ function AssigneeItem({ name, sub, selected, isMira, onSelect, mobile }: Assigne
       }`}
     >
       {isMira ? (
-        <div className="flex gap-[2px] items-center h-[18px] shrink-0">
-          <AiStrip />
-          <AiStrip />
+        <div className="flex items-center h-[18px] shrink-0">
           <AiStrip />
         </div>
       ) : (

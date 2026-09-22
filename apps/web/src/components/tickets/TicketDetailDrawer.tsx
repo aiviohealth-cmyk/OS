@@ -12,7 +12,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useState } from "react";
-import { CategoryDot } from "./CategoryDot";
+import { createPortal } from "react-dom";
 
 interface TicketDetailDrawerProps {
   open: boolean;
@@ -38,22 +38,20 @@ export function TicketDetailDrawer({
       ? "KI Mira"
       : (ticket.assignee.shortName ?? ticket.assignee.name);
 
-  return (
+  if (!open) return null;
+
+  return createPortal(
     <>
       {/* Scrim */}
-      {open && (
-        <div
-          className="fixed inset-0 z-30 bg-[rgba(10,10,15,.4)]"
-          onClick={onClose}
-          aria-hidden="true"
-        />
-      )}
+      <div
+        className="fixed inset-0 z-30 bg-[rgba(10,10,15,.4)]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
 
       {/* Drawer */}
       <div
-        className={`fixed top-[56px] right-0 bottom-0 w-[520px] max-md:w-full z-40 bg-white border-l border-[#E5E7EB] shadow-[-8px_0_24px_rgba(10,10,15,.06)] transition-transform duration-[240ms] ease-out flex flex-col ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
+        className="fixed top-[56px] right-0 bottom-0 w-[520px] max-md:w-full z-40 bg-white border-l border-[#E5E7EB] shadow-[-8px_0_24px_rgba(10,10,15,.06)] transition-transform duration-[240ms] ease-out flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-label={`Ticket ${ticket.number}`}
@@ -303,7 +301,8 @@ export function TicketDetailDrawer({
           </button>
         </div>
       </div>
-    </>
+    </>,
+    document.body
   );
 }
 
