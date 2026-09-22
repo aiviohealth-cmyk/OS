@@ -7,6 +7,7 @@ export const MOCK_OPEN_QUESTIONS: OpenQuestion[] = [
     haeufigkeit: 4,
     zuletztGestellt: "2026-09-21",
     status: "offen",
+    vonTicket: "#T-2026-09-21",
   },
   {
     id: "oq2",
@@ -14,6 +15,7 @@ export const MOCK_OPEN_QUESTIONS: OpenQuestion[] = [
     haeufigkeit: 3,
     zuletztGestellt: "2026-09-20",
     status: "offen",
+    vonTicket: "#T-2026-09-20",
   },
   {
     id: "oq3",
@@ -21,6 +23,7 @@ export const MOCK_OPEN_QUESTIONS: OpenQuestion[] = [
     haeufigkeit: 2,
     zuletztGestellt: "2026-09-19",
     status: "offen",
+    vonTicket: "#T-2026-09-19",
   },
 ];
 
@@ -35,6 +38,10 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
       "Ein Hausbesuch beginnt mit der Vitalzeichenkontrolle, gefolgt von der pflegerischen Versorgung. Die Dokumentation erfolgt direkt in der Orai-App. Bei Auffälligkeiten bitte die PDL informieren.",
     quelle: "PDL Schulung 2026",
     createdAt: "2026-09-01",
+    genutzt: 268,
+    zuletztGenutzt: "2026-09-22T09:12:00",
+    geaendertVon: "Anna Schmidt",
+    geaendertAm: "2026-09-02",
   },
   {
     id: "ke2",
@@ -45,6 +52,10 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     wissenseintrag:
       "Außerhalb der Dienstzeiten (Mo–Fr 8–18 Uhr) ist der Bereitschaftsdienst unter +49 221 987 65 00 erreichbar.",
     createdAt: "2026-08-15",
+    genutzt: 142,
+    zuletztGenutzt: "2026-09-21T15:30:00",
+    geaendertVon: "Markus Weber",
+    geaendertAm: "2026-08-16",
   },
   {
     id: "ke3",
@@ -56,6 +67,10 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
       "Fahrkosten können mit 0,30 € pro Kilometer abgerechnet werden. Voraussetzung ist die Nutzung des eigenen PKWs.",
     quelle: "AOK-Richtlinie 2026",
     createdAt: "2026-07-01",
+    genutzt: 89,
+    zuletztGenutzt: "2026-09-18T11:05:00",
+    geaendertVon: "Anna Schmidt",
+    geaendertAm: "2026-07-15",
   },
   {
     id: "ke4",
@@ -66,6 +81,10 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     wissenseintrag:
       "Krankmeldung bitte bis spätestens 7:30 Uhr am ersten Krankheitstag an die PDL.",
     createdAt: "2026-06-01",
+    genutzt: 12,
+    zuletztGenutzt: "2026-09-10T08:45:00",
+    geaendertVon: "Markus Weber",
+    geaendertAm: "2026-06-15",
   },
   {
     id: "ke5",
@@ -75,5 +94,8 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     status: "deaktiviert",
     wissenseintrag: "Patientendaten dürfen nur auf verschlüsselten Geräten gespeichert werden.",
     createdAt: "2026-05-01",
+    genutzt: 0,
+    geaendertVon: "Admin",
+    geaendertAm: "2026-05-01",
   },
 ];
