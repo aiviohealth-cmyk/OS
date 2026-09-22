@@ -104,14 +104,14 @@ export function AusfallNummerDialog({ currentNumber, onClose, onSave }: AusfallN
       />
       <div className="flex min-h-full items-center justify-center p-4">
         <div
-          className="relative w-full max-w-[480px] bg-white rounded-[10px]"
-          style={{ boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)" }}
+          className="relative w-full max-w-[480px] bg-white rounded-[16px]"
+          style={{ boxShadow: "0 12px 32px rgba(10,10,15,.16)" }}
         >
           <div
-            className="flex items-center justify-between px-5 py-4 border-b"
-            style={{ borderColor: "var(--gray-200)" }}
+            className="flex items-center justify-between border-b"
+            style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}
           >
-            <h2 className="text-[16px] font-semibold" style={{ color: "var(--brand-ink)" }}>
+            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "var(--brand-ink)" }}>
               Ausfall-Nummer ändern
             </h2>
             <button
@@ -123,8 +123,8 @@ export function AusfallNummerDialog({ currentNumber, onClose, onSave }: AusfallN
               <X size={20} />
             </button>
           </div>
-          <div className="px-5 py-4">{content}</div>
-          <div className="px-5 py-4 border-t" style={{ borderColor: "var(--gray-200)" }}>
+          <div style={{ padding: "24px" }}>{content}</div>
+          <div className="border-t" style={{ borderColor: "var(--gray-200)", padding: "4px 24px 24px" }}>
             {footer}
           </div>
         </div>
