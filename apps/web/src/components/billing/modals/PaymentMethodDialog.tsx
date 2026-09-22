@@ -2,7 +2,7 @@
 
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { Lock, ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck, Check, X } from "lucide-react";
 import { useState } from "react";
 
 interface SavedMethod {
@@ -43,20 +43,7 @@ export function PaymentMethodDialog({ open, onClose }: PaymentMethodDialogProps)
             className="w-[36px] h-[36px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
             aria-label="Schließen"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -81,21 +68,7 @@ export function PaymentMethodDialog({ open, onClose }: PaymentMethodDialogProps)
                   }`}
                 >
                   <span>{m.label}</span>
-                  {selectedMethod === m.id && (
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
+                  {selectedMethod === m.id && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
                 </button>
               ))}
             </div>

@@ -3,7 +3,7 @@
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { Lock } from "lucide-react";
+import { Lock, X } from "lucide-react";
 import { useState } from "react";
 
 const THRESHOLD_OPTIONS = [20, 50, 100, 200];
@@ -38,20 +38,7 @@ export function AutoTopUpDialog({ open, onClose }: AutoTopUpDialogProps) {
             className="w-[36px] h-[36px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
             aria-label="Schließen"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

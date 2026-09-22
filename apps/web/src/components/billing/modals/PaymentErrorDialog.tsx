@@ -1,7 +1,7 @@
 "use client";
 
 import { BackdropOverlay } from "@/components/ui/BackdropOverlay";
-import { AlertTriangle, PhoneOff } from "lucide-react";
+import { AlertTriangle, PhoneOff, Check, Lock, X } from "lucide-react";
 import { useState } from "react";
 
 interface PaymentErrorDialogProps {
@@ -33,20 +33,7 @@ export function PaymentErrorDialog({
             className="w-[36px] h-[36px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,.12)]"
             aria-label="Schließen"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -97,21 +84,7 @@ export function PaymentErrorDialog({
                 }`}
               >
                 <span>Andere Zahlungsmethode verwenden</span>
-                {selectedOption === "other" && (
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                )}
+                {selectedOption === "other" && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
               </button>
               <button
                 type="button"
@@ -123,21 +96,7 @@ export function PaymentErrorDialog({
                 }`}
               >
                 <span>Erneut versuchen mit Visa .... 0921</span>
-                {selectedOption === "retry" && (
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                )}
+                {selectedOption === "retry" && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
               </button>
             </div>
           </section>
@@ -156,20 +115,7 @@ export function PaymentErrorDialog({
             onClick={onClose}
             className="h-[36px] px-4 text-[13px] font-medium text-white bg-brand-ink rounded-[6px] hover:bg-brand-slate transition-colors flex items-center gap-1.5"
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
+            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             Mit Visa .... 0921 aufladen
           </button>
         </div>
