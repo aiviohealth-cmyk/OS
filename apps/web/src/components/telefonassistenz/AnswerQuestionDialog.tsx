@@ -2,7 +2,15 @@
 
 import React from "react";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
-import { X, ChevronDown, FileText, Link as LinkIcon, AlignLeft, Upload } from "lucide-react";
+import {
+  X,
+  ChevronDown,
+  FileText,
+  Link as LinkIcon,
+  AlignLeft,
+  Upload,
+  HelpCircle,
+} from "lucide-react";
 import { showTelephoneToast } from "./TelephoneToast";
 import type { OpenQuestion, KnowledgeEntry, KnowledgeCategory } from "./wissen-types";
 
@@ -29,6 +37,14 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
   const [miraCallBack, setMiraCallBack] = React.useState(true);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [showKategorieDropdown, setShowKategorieDropdown] = React.useState(false);
+
+  const questionTicketChips: { label: string; variant: "default" | "warning" | "success" }[] = [
+    { label: `${question.haeufigkeit}x gestellt`, variant: "default" },
+    {
+      label: question.status === "offen" ? "Offen" : "Beantwortet",
+      variant: question.status === "offen" ? "warning" : "success",
+    },
+  ];
 
   const [showSourcePopover, setShowSourcePopover] = React.useState(false);
   const [sourceUrl, setSourceUrl] = React.useState("");
