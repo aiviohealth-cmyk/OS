@@ -1,4 +1,4 @@
-import type { OpenQuestion, KnowledgeEntry } from "./wissen-types"
+import type { OpenQuestion, KnowledgeEntry } from "./wissen-types";
 
 export const MOCK_OPEN_QUESTIONS: OpenQuestion[] = [
   {
@@ -22,7 +22,7 @@ export const MOCK_OPEN_QUESTIONS: OpenQuestion[] = [
     zuletztGestellt: "2026-09-19",
     status: "offen",
   },
-]
+];
 
 export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
   {
@@ -31,7 +31,8 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     kategorie: "Verordnung",
     gueltigBis: "2026-12-31",
     status: "aktiv",
-    wissenseintrag: "Ein Hausbesuch beginnt mit der Vitalzeichenkontrolle, gefolgt von der pflegerischen Versorgung. Die Dokumentation erfolgt direkt in der Orai-App. Bei Auffälligkeiten bitte die PDL informieren.",
+    wissenseintrag:
+      "Ein Hausbesuch beginnt mit der Vitalzeichenkontrolle, gefolgt von der pflegerischen Versorgung. Die Dokumentation erfolgt direkt in der Orai-App. Bei Auffälligkeiten bitte die PDL informieren.",
     quelle: "PDL Schulung 2026",
     createdAt: "2026-09-01",
   },
@@ -41,7 +42,8 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     kategorie: "Allgemein",
     gueltigBis: null,
     status: "aktiv",
-    wissenseintrag: "Außerhalb der Dienstzeiten (Mo–Fr 8–18 Uhr) ist der Bereitschaftsdienst unter +49 221 987 65 00 erreichbar.",
+    wissenseintrag:
+      "Außerhalb der Dienstzeiten (Mo–Fr 8–18 Uhr) ist der Bereitschaftsdienst unter +49 221 987 65 00 erreichbar.",
     createdAt: "2026-08-15",
   },
   {
@@ -50,7 +52,8 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     kategorie: "Abrechnung",
     gueltigBis: "2026-10-01",
     status: "aktiv",
-    wissenseintrag: "Fahrkosten können mit 0,30 € pro Kilometer abgerechnet werden. Voraussetzung ist die Nutzung des eigenen PKWs.",
+    wissenseintrag:
+      "Fahrkosten können mit 0,30 € pro Kilometer abgerechnet werden. Voraussetzung ist die Nutzung des eigenen PKWs.",
     quelle: "AOK-Richtlinie 2026",
     createdAt: "2026-07-01",
   },
@@ -60,7 +63,8 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     kategorie: "Krankmeldung",
     gueltigBis: "2026-09-15",
     status: "abgelaufen",
-    wissenseintrag: "Krankmeldung bitte bis spätestens 7:30 Uhr am ersten Krankheitstag an die PDL.",
+    wissenseintrag:
+      "Krankmeldung bitte bis spätestens 7:30 Uhr am ersten Krankheitstag an die PDL.",
     createdAt: "2026-06-01",
   },
   {
@@ -72,4 +76,4 @@ export const MOCK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     wissenseintrag: "Patientendaten dürfen nur auf verschlüsselten Geräten gespeichert werden.",
     createdAt: "2026-05-01",
   },
-]
+];

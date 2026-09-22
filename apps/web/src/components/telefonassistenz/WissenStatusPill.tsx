@@ -1,11 +1,10 @@
-import React from "react"
-import { cn } from "@/lib/utils"
+import React from "react";
 
-type WissenStatus = "aktiv" | "deaktiviert" | "abgelaufen" | "offen" | "beantwortet"
+type WissenStatus = "aktiv" | "deaktiviert" | "abgelaufen" | "offen" | "beantwortet";
 
 interface WissenStatusPillProps {
-  status: WissenStatus
-  className?: string
+  status: WissenStatus;
+  className?: string;
 }
 
 const pillStyles: Record<WissenStatus, { bg: string; text: string }> = {
@@ -14,7 +13,7 @@ const pillStyles: Record<WissenStatus, { bg: string; text: string }> = {
   abgelaufen: { bg: "#FEF3C7", text: "#92400E" },
   offen: { bg: "#FFFBEB", text: "#92400E" },
   beantwortet: { bg: "#D1FAE5", text: "#065F46" },
-}
+};
 
 const labels: Record<WissenStatus, string> = {
   aktiv: "Aktiv",
@@ -22,16 +21,16 @@ const labels: Record<WissenStatus, string> = {
   abgelaufen: "Abgelaufen",
   offen: "Offen",
   beantwortet: "Beantwortet",
-}
+};
 
 export function WissenStatusPill({ status, className }: WissenStatusPillProps) {
-  const s = pillStyles[status]
+  const s = pillStyles[status];
   return (
     <span
-      className={cn("inline-flex items-center h-[22px] px-[8px] rounded-full text-[11px] font-semibold tracking-wider", className)}
+      className={`inline-flex items-center h-[22px] px-[8px] rounded-full text-[11px] font-semibold tracking-wider${className ? ` ${className}` : ""}`}
       style={{ background: s.bg, color: s.text }}
     >
       {labels[status]}
     </span>
-  )
+  );
 }
