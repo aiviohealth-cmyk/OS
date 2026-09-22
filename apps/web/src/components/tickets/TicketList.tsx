@@ -61,7 +61,17 @@ export function TicketList({
             className="h-7 rounded-full px-2.5 text-[13px] font-medium bg-white border border-[#D1D5DB] text-[#374151] flex items-center gap-2"
           >
             {filters.find((f) => f.id === activeFilter)?.label ?? "Alle Tickets"}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="m6 9 6 6 6-6" />
             </svg>
           </button>
@@ -71,9 +81,14 @@ export function TicketList({
                 <button
                   key={f.id}
                   type="button"
-                  onClick={() => { onFilterChange(f.id); setFilterDropdownOpen(false); }}
+                  onClick={() => {
+                    onFilterChange(f.id);
+                    setFilterDropdownOpen(false);
+                  }}
                   className={`w-full text-left px-3 py-2 text-[13px] hover:bg-[#F5F7FA] ${
-                    activeFilter === f.id ? "bg-[#F5F7FA] font-semibold text-[#0A0A0F]" : "text-[#374151]"
+                    activeFilter === f.id
+                      ? "bg-[#F5F7FA] font-semibold text-[#0A0A0F]"
+                      : "text-[#374151]"
                   }`}
                 >
                   {f.label} ({f.count})
@@ -130,7 +145,9 @@ export function TicketList({
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <TicketIcon className="w-12 h-12 text-[#9CA3AF] mb-4" />
               <p className="text-[14px] font-medium text-[#374151]">Keine Tickets gefunden</p>
-              <p className="text-[13px] text-[#6B7280] mt-1">Passen Sie die Filter an oder legen Sie ein neues Ticket an.</p>
+              <p className="text-[13px] text-[#6B7280] mt-1">
+                Passen Sie die Filter an oder legen Sie ein neues Ticket an.
+              </p>
             </div>
           ) : (
             tickets.map((ticket) => (

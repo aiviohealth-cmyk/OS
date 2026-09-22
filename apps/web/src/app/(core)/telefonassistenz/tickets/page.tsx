@@ -58,7 +58,7 @@ export default function TicketsPage() {
   );
 
   const activeTicketHistory = useMemo(
-    () => (activeTicketId ? MOCK_TICKET_HISTORIES[activeTicketId] ?? [] : []),
+    () => (activeTicketId ? (MOCK_TICKET_HISTORIES[activeTicketId] ?? []) : []),
     [activeTicketId]
   );
 

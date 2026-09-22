@@ -35,7 +35,11 @@ export function AssignTicketDialog({
   return (
     <>
       {/* Scrim */}
-      <div className="fixed inset-0 z-50 bg-[rgba(10,10,15,.4)]" onClick={onClose} aria-hidden="true" />
+      <div
+        className="fixed inset-0 z-50 bg-[rgba(10,10,15,.4)]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
 
       {/* Desktop Dialog */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-md:hidden">
@@ -49,9 +53,12 @@ export function AssignTicketDialog({
           <div className="px-6 pt-6 pb-4 border-b border-[#F3F4F6]">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight">Ticket zuweisen</h2>
+                <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight">
+                  Ticket zuweisen
+                </h2>
                 <p className="text-[13px] text-[#6B7280] mt-1">
-                  {ticket.number} · {ticket.title} · aktuell bei {ticket.assignee.type === "ki_mira" ? "KI Mira" : ticket.assignee.shortName}
+                  {ticket.number} · {ticket.title} · aktuell bei{" "}
+                  {ticket.assignee.type === "ki_mira" ? "KI Mira" : ticket.assignee.shortName}
                 </p>
               </div>
               <button
@@ -127,7 +134,10 @@ export function AssignTicketDialog({
               {attachments.length > 0 && (
                 <div className="space-y-1.5 mb-2">
                   {attachments.map((name) => (
-                    <div key={name} className="h-7 px-3 text-[12px] text-[#374151] bg-[#F9FAFB] border border-[#E5E7EB] rounded-[6px] flex items-center gap-2">
+                    <div
+                      key={name}
+                      className="h-7 px-3 text-[12px] text-[#374151] bg-[#F9FAFB] border border-[#E5E7EB] rounded-[6px] flex items-center gap-2"
+                    >
                       <FileTextIcon />
                       <span className="truncate flex-1">{name}</span>
                       <button
@@ -144,7 +154,9 @@ export function AssignTicketDialog({
               )}
               <button
                 type="button"
-                onClick={() => setAttachments([...attachments, `Anlage_${attachments.length + 1}.pdf`])}
+                onClick={() =>
+                  setAttachments([...attachments, `Anlage_${attachments.length + 1}.pdf`])
+                }
                 className="h-7 px-2.5 text-[12px] font-medium text-[#374151] flex items-center gap-1.5 rounded hover:bg-[#F5F7FA] transition-colors"
               >
                 <Paperclip className="w-3.5 h-3.5" />
@@ -156,7 +168,8 @@ export function AssignTicketDialog({
             <div className="flex items-start gap-2 text-[12px] text-[#6B7280]">
               <MessageCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               <p>
-                {selectedPerson?.name ?? "Die Person"} wird über ihren bevorzugten Kanal benachrichtigt (WhatsApp, aus der Registrierung) – Titel, Notiz und Link zum Ticket.
+                {selectedPerson?.name ?? "Die Person"} wird über ihren bevorzugten Kanal
+                benachrichtigt (WhatsApp, aus der Registrierung) – Titel, Notiz und Link zum Ticket.
               </p>
             </div>
           </div>
@@ -185,7 +198,11 @@ export function AssignTicketDialog({
 
       {/* Mobile Bottom Sheet */}
       <div className="fixed inset-0 z-50 max-md:flex md:hidden flex-col justify-end">
-        <div className="fixed inset-0 bg-[rgba(10,10,15,.4)]" onClick={onClose} aria-hidden="true" />
+        <div
+          className="fixed inset-0 bg-[rgba(10,10,15,.4)]"
+          onClick={onClose}
+          aria-hidden="true"
+        />
         <div
           className="relative bg-white rounded-t-[20px] shadow-[0_-8px_32px_rgba(10,10,15,.16)] flex flex-col max-h-[85vh]"
           role="dialog"
@@ -202,7 +219,9 @@ export function AssignTicketDialog({
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-[18px] font-semibold text-[#0A0A0F]">Ticket zuweisen</h2>
-                <p className="text-[13px] text-[#6B7280] mt-1">{ticket.number} · {ticket.title}</p>
+                <p className="text-[13px] text-[#6B7280] mt-1">
+                  {ticket.number} · {ticket.title}
+                </p>
               </div>
               <button
                 type="button"
@@ -332,16 +351,24 @@ function AssigneeItem({ name, sub, selected, isMira, onSelect, mobile }: Assigne
         <div className="text-[13px] font-medium text-[#0A0A0F]">{name}</div>
         <div className="text-[11px] text-[#6B7280]">{sub}</div>
       </div>
-      {selected && (
-        <Check className="w-4 h-4 text-[#0A0A0F] shrink-0" />
-      )}
+      {selected && <Check className="w-4 h-4 text-[#0A0A0F] shrink-0" />}
     </button>
   );
 }
 
 function FileTextIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
       <polyline points="14 2 14 8 20 8" />
     </svg>
