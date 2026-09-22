@@ -16,7 +16,12 @@ import { EinrichtungsStepper } from "@/components/telefonassistenz/EinrichtungsS
 import { BilanzPanel } from "@/components/telefonassistenz/BilanzPanel";
 import { OffeneTickets } from "@/components/telefonassistenz/OffeneTickets";
 import { Aktivitaetslog } from "@/components/telefonassistenz/Aktivitaetslog";
+import { ContactsList } from "@/components/telefonassistenz/ContactsList";
+import { ContactCreateModal } from "@/components/telefonassistenz/ContactCreateModal";
+import { ContactDetailsModal } from "@/components/telefonassistenz/ContactDetailsModal";
+import { MOCK_CONTACTS } from "@/components/telefonassistenz/contacts-mock-data";
 import type { SubNavSegment } from "@/components/telefonassistenz/SubNav";
+import type { Contact } from "@/components/telefonassistenz/contacts-types";
 import { useAuth } from "@/hooks/useAuth";
 import { resolveRoleShortcode } from "@/components/ui/RechteprofilBadge";
 
@@ -34,6 +39,9 @@ export default function TelefonassistenzPage() {
   const [activeTab, setActiveTab] = useState("overview");
   const [telephoneActive, setTelephoneActive] = useState(true);
   const hasStoerung = true;
+  const [contacts, setContacts] = useState<Contact[]>(MOCK_CONTACTS);
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   return (
     <PageContainer>
@@ -116,28 +124,30 @@ export default function TelefonassistenzPage() {
         )}
 
         {activeTab === "contacts" && (
-          <div className="mt-6">
-            <TelephoneEmptyState
-              icon={Users}
-              title="Noch niemand angerufen"
-              description="Deine Kontakte erscheinen hier automatisch, sobald Mira den ersten Anruf annimmt."
-              primaryAction={{
-                label: "CSV importieren",
-                onClick: () => {},
-                variant: "secondary",
+          <>
+            <ContactsList
+              contacts={contacts}
+              totalCount={contacts.length}
+              hasMore={false}
+              onCreateContact={() => setShowCreateModal(true)}
+              onOpenContact={(contact) => setSelectedContact(contact)}
+            />
+            <ContactCreateModal
+              isOpen={showCreateModal}
+              onClose={() => setShowCreateModal(false)}
+            />
+            <ContactDetailsModal
+              isOpen={!!selectedContact}
+              contact={selectedContact}
+              onClose={() => setSelectedContact(null)}
+              onSaved={(updated) => {
+                setContacts((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
               }}
-              secondaryAction={{
-                label: "Mira einpflegen lassen",
-                onClick: () =>
-                  showTelephoneToast({
-                    message:
-                      "Mira pflegt die Kontakte ein. Du bekommst eine Benachrichtigung, sobald sie fertig ist.",
-                    type: "folgeschritt",
-                  }),
-                variant: "primary",
+              onDeleted={(id) => {
+                setContacts((prev) => prev.filter((c) => c.id !== id));
               }}
             />
-          </div>
+          </>
         )}
 
         {(activeTab === "knowledge" || activeTab === "settings") && (
