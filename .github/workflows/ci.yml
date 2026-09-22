@@ -112,6 +112,9 @@ jobs:
       - name: Validate Qualifikationskatalog SSoT & Anti-Pattern Guard (GRAAAAAA-15279)
         run: node --experimental-strip-types scripts/check-qualifikationskatalog.mjs
 
+      - name: Check spec literals (GRAAAAAA-15871, new occurrences only)
+        run: node scripts/check-spec-literals.mjs --pr
+
   test:
     name: Tests
     runs-on: ubuntu-latest
