@@ -20,15 +20,26 @@ export function TicketMobileRow({ ticket, onSelect }: TicketMobileRowProps) {
       onClick={onSelect}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(); } }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
     >
       <div className="flex-1 min-w-0">
-        <div className="text-[15px] font-semibold text-[#0A0A0F] truncate mb-0.5">{ticket.title}</div>
+        <div className="text-[15px] font-semibold text-[#0A0A0F] truncate mb-0.5">
+          {ticket.title}
+        </div>
         <div className="flex items-center gap-2 text-[13px] text-[#6B7280]">
           <CategoryDot category={ticket.category} />
-          <span className={`truncate ${
-            ticket.category === "notfall" ? "font-semibold text-[#B91C1C] flex items-center gap-1" : ""
-          }`}>
+          <span
+            className={`truncate ${
+              ticket.category === "notfall"
+                ? "font-semibold text-[#B91C1C] flex items-center gap-1"
+                : ""
+            }`}
+          >
             {ticket.category === "notfall" && <AlertTriangle className="w-3 h-3 shrink-0 inline" />}
             {categoryLabel(ticket.category)}
           </span>

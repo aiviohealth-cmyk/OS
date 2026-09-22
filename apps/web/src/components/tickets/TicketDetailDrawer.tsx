@@ -1,7 +1,16 @@
 "use client";
 
 import type { Ticket, TicketHistoryEntry } from "@/lib/types/tickets";
-import { X, Layers, EyeOff, Play, FileText, Paperclip, ChevronRight, MessageCircle } from "lucide-react";
+import {
+  X,
+  Layers,
+  EyeOff,
+  Play,
+  FileText,
+  Paperclip,
+  ChevronRight,
+  MessageCircle,
+} from "lucide-react";
 import { useState } from "react";
 import { CategoryDot } from "./CategoryDot";
 
@@ -24,7 +33,10 @@ export function TicketDetailDrawer({
 }: TicketDetailDrawerProps) {
   const [resourcesVisible, setResourcesVisible] = useState(false);
 
-  const assigneeName = ticket.assignee.type === "ki_mira" ? "KI Mira" : ticket.assignee.shortName ?? ticket.assignee.name;
+  const assigneeName =
+    ticket.assignee.type === "ki_mira"
+      ? "KI Mira"
+      : (ticket.assignee.shortName ?? ticket.assignee.name);
 
   return (
     <>
@@ -47,10 +59,12 @@ export function TicketDetailDrawer({
         aria-label={`Ticket ${ticket.number}`}
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-[#F3F4F6] flex items-start justify-between shrink-0">
+        <div className="pl-[20px] pr-[24px] py-5 border-b border-[#F3F4F6] flex items-start justify-between shrink-0">
           <div className="min-w-0 flex-1">
             <div className="text-[12px] text-[#6B7280] mb-0.5">{ticket.number}</div>
-            <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight truncate">{ticket.title}</h2>
+            <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight truncate">
+              {ticket.title}
+            </h2>
           </div>
           <button
             type="button"
@@ -64,7 +78,7 @@ export function TicketDetailDrawer({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
-          <div className="p-6 space-y-6">
+          <div className="pl-[20px] pr-[24px] py-6 space-y-6">
             {/* Meta Grid */}
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
               <MetaItem label="Zuständig" value={assigneeName} />
@@ -76,7 +90,9 @@ export function TicketDetailDrawer({
             {/* KI Summary */}
             {ticket.summary && (
               <div>
-                <div className="text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.14em] mb-2">KI-Zusammenfassung</div>
+                <div className="text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.14em] mb-2">
+                  KI-Zusammenfassung
+                </div>
                 <p className="text-[14px] text-[#374151] leading-[1.55]">{ticket.summary}</p>
               </div>
             )}
@@ -84,16 +100,24 @@ export function TicketDetailDrawer({
             {/* Verlauf */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <div className="text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.14em]">Verlauf</div>
+                <div className="text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.14em]">
+                  Verlauf
+                </div>
                 <button
                   type="button"
                   onClick={() => setResourcesVisible(!resourcesVisible)}
                   className="h-7 px-2 text-[12px] font-medium text-[#374151] flex items-center gap-1.5 rounded-[6px] hover:bg-[#F5F7FA] transition-colors"
                 >
                   {resourcesVisible ? (
-                    <><EyeOff className="w-3.5 h-3.5" /> Ressourcen ausblenden</>
+                    <>
+                      <EyeOff className="w-3.5 h-3.5" /> Ressourcen ausblenden
+                    </>
                   ) : (
-                    <><Layers className="w-3.5 h-3.5" /> {history.reduce((sum, h) => sum + (h.resources?.length ?? 0), 0)} Ressourcen anzeigen</>
+                    <>
+                      <Layers className="w-3.5 h-3.5" />{" "}
+                      {history.reduce((sum, h) => sum + (h.resources?.length ?? 0), 0)} Ressourcen
+                      anzeigen
+                    </>
                   )}
                 </button>
               </div>
@@ -163,7 +187,9 @@ export function TicketDetailDrawer({
 
                 {/* Internal Note at end */}
                 <div className="grid grid-cols-[96px_12px_1fr] gap-3">
-                  <div className="text-[12px] text-[#6B7280] tabular-nums pt-0.5 text-right">jetzt</div>
+                  <div className="text-[12px] text-[#6B7280] tabular-nums pt-0.5 text-right">
+                    jetzt
+                  </div>
                   <div className="flex flex-col items-center">
                     <div className="w-2 h-2 rounded-full border-2 border-[#D1D5DB] bg-white shrink-0" />
                   </div>
@@ -207,9 +233,13 @@ export function TicketDetailDrawer({
                     {(ticket.contactName ?? ticket.caller).charAt(0)}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[14px] font-semibold text-[#0A0A0F] truncate">{ticket.contactName ?? ticket.caller}</div>
+                    <div className="text-[14px] font-semibold text-[#0A0A0F] truncate">
+                      {ticket.contactName ?? ticket.caller}
+                    </div>
                     {ticket.contactSubline && (
-                      <div className="text-[12px] text-[#6B7280] truncate">{ticket.contactSubline}</div>
+                      <div className="text-[12px] text-[#6B7280] truncate">
+                        {ticket.contactSubline}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -226,13 +256,23 @@ export function TicketDetailDrawer({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#E5E7EB] flex items-center gap-2 shrink-0">
+        <div className="pl-[20px] pr-[24px] py-4 border-t border-[#E5E7EB] flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onAssign}
             className="flex-1 h-9 px-4 text-[13px] font-medium bg-white border border-[#D1D5DB] text-[#374151] rounded-[6px] flex items-center justify-center gap-1.5 hover:bg-[#F5F7FA] transition-colors"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
               <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
@@ -245,7 +285,17 @@ export function TicketDetailDrawer({
             onClick={onCloseTicket}
             className="flex-1 h-9 px-4 text-[13px] font-medium bg-[#0A0A0F] text-white rounded-[6px] flex items-center justify-center gap-1.5 hover:bg-[#1A1A2E] transition-colors"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
               <path d="m9 11 3 3L22 4" />
             </svg>
@@ -260,7 +310,9 @@ export function TicketDetailDrawer({
 function MetaItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[11px] font-bold text-[#9CA3AF] uppercase tracking-[0.14em] mb-0.5">{label}</div>
+      <div className="text-[11px] font-bold text-[#9CA3AF] uppercase tracking-[0.14em] mb-0.5">
+        {label}
+      </div>
       <div className="text-[13px] text-[#374151]">{value}</div>
     </div>
   );
@@ -281,7 +333,13 @@ function categoryLabel(category: string): string {
 
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr);
-  return d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleDateString("de-DE", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function formatTime(dateStr: string): string {

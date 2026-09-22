@@ -3,6 +3,7 @@
 import type { StaffMember } from "@/lib/types/tickets";
 import { X, Paperclip, TicketIcon, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { AiStrip } from "@/components/telefonassistenz/AiStrip";
 
 interface CreateTicketDialogProps {
   open: boolean;
@@ -61,7 +62,8 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
   };
 
   const filteredContacts = MOCK_CONTACTS.filter(
-    (c) => c.name.toLowerCase().includes(contactSearch.toLowerCase()) && !selectedContacts.includes(c.id)
+    (c) =>
+      c.name.toLowerCase().includes(contactSearch.toLowerCase()) && !selectedContacts.includes(c.id)
   );
 
   const mira = staff.find((s) => s.isMira);
@@ -69,7 +71,11 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
   return (
     <>
       {/* Scrim */}
-      <div className="fixed inset-0 z-50 bg-[rgba(10,10,15,.4)]" onClick={handleCancel} aria-hidden="true" />
+      <div
+        className="fixed inset-0 z-50 bg-[rgba(10,10,15,.4)]"
+        onClick={handleCancel}
+        aria-hidden="true"
+      />
 
       {/* Desktop Dialog */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-md:hidden">
@@ -83,7 +89,9 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
           <div className="px-6 pt-6 pb-4 border-b border-[#F3F4F6]">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight">Ticket anlegen</h2>
+                <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight">
+                  Ticket anlegen
+                </h2>
                 <p className="text-[13px] text-[#6B7280] mt-1">
                   Mira übernimmt die Aufgabe und dokumentiert alles im Verlauf.
                 </p>
@@ -107,10 +115,15 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
               <input
                 type="text"
                 value={title}
-                onChange={(e) => { setTitle(e.target.value); setErrors((prev) => ({ ...prev, title: undefined })); }}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setErrors((prev) => ({ ...prev, title: undefined }));
+                }}
                 placeholder="Titel des Tickets"
                 className={`w-full h-9 px-3 text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] rounded-[6px] border focus:outline-none focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)] ${
-                  errors.title ? "border-2 border-[#DC2626]" : "border border-[#D1D5DB] focus:border-[#0A0A0F]"
+                  errors.title
+                    ? "border-2 border-[#DC2626]"
+                    : "border border-[#D1D5DB] focus:border-[#0A0A0F]"
                 } ${shake && errors.title ? "animate-[shake_320ms_ease-in-out]" : ""}`}
                 aria-label="Titel"
                 aria-invalid={!!errors.title}
@@ -122,14 +135,21 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
 
             {/* Task */}
             <div>
-              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">Aufgabe für Mira *</label>
+              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
+                Aufgabe für Mira *
+              </label>
               <textarea
                 value={task}
-                onChange={(e) => { setTask(e.target.value); setErrors((prev) => ({ ...prev, task: undefined })); }}
+                onChange={(e) => {
+                  setTask(e.target.value);
+                  setErrors((prev) => ({ ...prev, task: undefined }));
+                }}
                 rows={3}
                 placeholder="Was soll Mira tun?"
                 className={`w-full px-3 py-2 text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] rounded-[6px] resize-none focus:outline-none focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)] ${
-                  errors.task ? "border-2 border-[#DC2626]" : "border border-[#D1D5DB] focus:border-[#0A0A0F]"
+                  errors.task
+                    ? "border-2 border-[#DC2626]"
+                    : "border border-[#D1D5DB] focus:border-[#0A0A0F]"
                 } ${shake && errors.task ? "animate-[shake_320ms_ease-in-out]" : ""}`}
                 aria-label="Aufgabe für Mira"
                 aria-invalid={!!errors.task}
@@ -141,7 +161,9 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
 
             {/* Contacts Chip Field */}
             <div>
-              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">Kontakte</label>
+              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
+                Kontakte
+              </label>
               <div className="min-h-[40px] p-[5px_8px] border border-[#D1D5DB] rounded-[6px] flex flex-wrap items-center gap-1.5 focus-within:ring-[3px] focus-within:ring-[rgba(10,10,15,.12)] focus-within:border-[#0A0A0F]">
                 {selectedContacts.map((id) => {
                   const contact = MOCK_CONTACTS.find((c) => c.id === id);
@@ -156,7 +178,9 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
                       <span className="text-[12px] text-[#374151]">{contact.name}</span>
                       <button
                         type="button"
-                        onClick={() => setSelectedContacts(selectedContacts.filter((c) => c !== id))}
+                        onClick={() =>
+                          setSelectedContacts(selectedContacts.filter((c) => c !== id))
+                        }
                         className="text-[#9CA3AF] hover:text-[#374151]"
                         aria-label={`${contact.name} entfernen`}
                       >
@@ -197,7 +221,10 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
               {attachments.length > 0 && (
                 <div className="space-y-1.5 mb-2">
                   {attachments.map((name) => (
-                    <div key={name} className="h-7 px-3 text-[12px] text-[#374151] bg-[#F9FAFB] border border-[#E5E7EB] rounded-[6px] flex items-center gap-2">
+                    <div
+                      key={name}
+                      className="h-7 px-3 text-[12px] text-[#374151] bg-[#F9FAFB] border border-[#E5E7EB] rounded-[6px] flex items-center gap-2"
+                    >
                       <FileTextIcon />
                       <span className="truncate flex-1">{name}</span>
                       <button
@@ -214,7 +241,9 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
               )}
               <button
                 type="button"
-                onClick={() => setAttachments([...attachments, `Anlage_${attachments.length + 1}.pdf`])}
+                onClick={() =>
+                  setAttachments([...attachments, `Anlage_${attachments.length + 1}.pdf`])
+                }
                 className="h-7 px-2.5 text-[12px] font-medium text-[#374151] flex items-center gap-1.5 rounded hover:bg-[#F5F7FA] transition-colors"
               >
                 <Paperclip className="w-3.5 h-3.5" />
@@ -224,14 +253,16 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
 
             {/* Zuständig */}
             <div>
-              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">Zuständig</label>
+              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
+                Zuständig
+              </label>
               <div className="flex items-center gap-2 h-9 px-3 border border-[#D1D5DB] rounded-[6px] bg-white cursor-pointer hover:bg-[#F9FAFB]">
                 {mira && (
                   <>
                     <div className="flex gap-[2px] items-center h-[18px]">
-                      <span className="w-[3px] h-[18px] rounded-full bg-[#FF0000] opacity-60" />
-                      <span className="w-[3px] h-[18px] rounded-full bg-[#00FF00] opacity-60" />
-                      <span className="w-[3px] h-[18px] rounded-full bg-[#0000FF] opacity-60" />
+                      <AiStrip />
+                      <AiStrip />
+                      <AiStrip />
                     </div>
                     <span className="text-[13px] text-[#0A0A0F] flex-1">KI Mira</span>
                   </>
@@ -244,14 +275,16 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
             <div className="p-3 bg-[#F5F7FA] border border-[#E5E7EB] rounded-[8px]">
               <div className="flex gap-3">
                 <div className="flex gap-[2px] items-center h-[18px] shrink-0 mt-0.5">
-                  <span className="w-[3px] h-[18px] rounded-full bg-[#FF0000] opacity-60" />
-                  <span className="w-[3px] h-[18px] rounded-full bg-[#00FF00] opacity-60" />
-                  <span className="w-[3px] h-[18px] rounded-full bg-[#0000FF] opacity-60" />
+                  <AiStrip />
+                  <AiStrip />
+                  <AiStrip />
                 </div>
                 <div>
                   <div className="text-[14px] font-semibold text-[#0A0A0F]">So gehe ich vor</div>
                   <p className="text-[13px] text-[#374151] leading-[1.45] mt-1">
-                    Ich rufe die Apotheke am Ring (+49 221 445 566) heute zwischen 09:00 und 17:00 Uhr an, bis zu 3 Versuche. Ergebnis kommt als Statusmeldung an Sabine Hoffmann per WhatsApp, das Ticket schließe ich nur nach deiner Freigabe.
+                    Ich rufe die Apotheke am Ring (+49 221 445 566) heute zwischen 09:00 und 17:00
+                    Uhr an, bis zu 3 Versuche. Ergebnis kommt als Statusmeldung an Sabine Hoffmann
+                    per WhatsApp, das Ticket schließe ich nur nach deiner Freigabe.
                   </p>
                 </div>
               </div>
@@ -281,7 +314,11 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
 
       {/* Mobile Bottom Sheet */}
       <div className="fixed inset-0 z-50 max-md:flex md:hidden flex-col justify-end">
-        <div className="fixed inset-0 bg-[rgba(10,10,15,.4)]" onClick={handleCancel} aria-hidden="true" />
+        <div
+          className="fixed inset-0 bg-[rgba(10,10,15,.4)]"
+          onClick={handleCancel}
+          aria-hidden="true"
+        />
         <div
           className="relative bg-white rounded-t-[20px] shadow-[0_-8px_32px_rgba(10,10,15,.16)] flex flex-col max-h-[85vh]"
           role="dialog"
@@ -365,7 +402,17 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
 
 function FileTextIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
       <polyline points="14 2 14 8 20 8" />
     </svg>

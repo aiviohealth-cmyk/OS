@@ -24,23 +24,36 @@ export function TicketTableRow({ ticket, selected, onSelect }: TicketTableRowPro
       onClick={onSelect}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(); } }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
       aria-selected={selected}
     >
       {/* Ticket Column */}
       <div className="min-w-0">
         <div className="text-[14px] font-semibold text-[#0A0A0F] truncate">{ticket.title}</div>
         <div className="text-[12px] text-[#6B7280] truncate">
-          {ticket.caller} · {new Date(ticket.createdAt).toLocaleString("de-DE", { hour: "2-digit", minute: "2-digit" })}
+          {ticket.caller} ·{" "}
+          {new Date(ticket.createdAt).toLocaleString("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
         </div>
       </div>
 
       {/* Category Column */}
       <div className="flex items-center gap-1.5 min-w-0">
         <CategoryDot category={ticket.category} />
-        <span className={`text-[13px] text-[#374151] truncate ${
-          ticket.category === "notfall" ? "font-semibold text-[#B91C1C] flex items-center gap-1" : ""
-        }`}>
+        <span
+          className={`text-[13px] text-[#374151] truncate ${
+            ticket.category === "notfall"
+              ? "font-semibold text-[#B91C1C] flex items-center gap-1"
+              : ""
+          }`}
+        >
           {ticket.category === "notfall" && <AlertTriangle className="w-3.5 h-3.5 shrink-0" />}
           {categoryLabel(ticket.category)}
         </span>
@@ -63,7 +76,10 @@ export function TicketTableRow({ ticket, selected, onSelect }: TicketTableRowPro
           type="button"
           className="w-9 h-9 flex items-center justify-center rounded-[6px] text-[#9CA3AF] hover:bg-[#F5F7FA] hover:text-[#374151] transition-colors"
           aria-label="Detail öffnen"
-          onClick={(e) => { e.stopPropagation(); onSelect(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect();
+          }}
         >
           <ChevronRight className="w-4 h-4" />
         </button>

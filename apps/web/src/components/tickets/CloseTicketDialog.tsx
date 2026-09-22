@@ -66,7 +66,11 @@ export function CloseTicketDialog({
   return (
     <>
       {/* Scrim */}
-      <div className="fixed inset-0 z-50 bg-[rgba(10,10,15,.4)]" onClick={handleCancel} aria-hidden="true" />
+      <div
+        className="fixed inset-0 z-50 bg-[rgba(10,10,15,.4)]"
+        onClick={handleCancel}
+        aria-hidden="true"
+      />
 
       {/* Desktop Dialog */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-md:hidden">
@@ -80,7 +84,9 @@ export function CloseTicketDialog({
           <div className="px-6 pt-6 pb-4 border-b border-[#F3F4F6]">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight">Ticket abschließen</h2>
+                <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight">
+                  Ticket abschließen
+                </h2>
                 <p className="text-[13px] text-[#6B7280] mt-1">
                   {ticket.number} · {ticket.title}
                 </p>
@@ -100,14 +106,21 @@ export function CloseTicketDialog({
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
             {/* Final Note */}
             <div>
-              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">Finale Notiz *</label>
+              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
+                Finale Notiz *
+              </label>
               <textarea
                 value={finalNote}
-                onChange={(e) => { setFinalNote(e.target.value); setErrors({}); }}
+                onChange={(e) => {
+                  setFinalNote(e.target.value);
+                  setErrors({});
+                }}
                 rows={3}
                 placeholder="Wie ist der finale Stand? Was war die Lösung? Aus dieser Notiz kann die KI Wissen generieren."
                 className={`w-full px-3 py-2 text-[13px] text-[#374151] placeholder:text-[#9CA3AF] border rounded-[6px] resize-none focus:outline-none focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)] ${
-                  errors.finalNote ? "border-2 border-[#DC2626]" : "border border-[#D1D5DB] focus:border-[#0A0A0F]"
+                  errors.finalNote
+                    ? "border-2 border-[#DC2626]"
+                    : "border border-[#D1D5DB] focus:border-[#0A0A0F]"
                 }`}
                 aria-label="Finale Notiz"
                 aria-invalid={!!errors.finalNote}
@@ -190,7 +203,11 @@ export function CloseTicketDialog({
 
       {/* Mobile Bottom Sheet */}
       <div className="fixed inset-0 z-50 max-md:flex md:hidden flex-col justify-end">
-        <div className="fixed inset-0 bg-[rgba(10,10,15,.4)]" onClick={handleCancel} aria-hidden="true" />
+        <div
+          className="fixed inset-0 bg-[rgba(10,10,15,.4)]"
+          onClick={handleCancel}
+          aria-hidden="true"
+        />
         <div
           className="relative bg-white rounded-t-[20px] shadow-[0_-8px_32px_rgba(10,10,15,.16)] flex flex-col max-h-[85vh]"
           role="dialog"
@@ -233,13 +250,17 @@ export function CloseTicketDialog({
               />
             </div>
             <div>
-              <div className="text-[13px] font-medium text-[#0A0A0F] mb-2">Hat Mira richtig verstanden?</div>
+              <div className="text-[13px] font-medium text-[#0A0A0F] mb-2">
+                Hat Mira richtig verstanden?
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setFeedback("positive")}
                   className={`h-11 text-[14px] font-medium rounded-[6px] flex items-center justify-center gap-2 ${
-                    feedback === "positive" ? "bg-[#0A0A0F] text-white" : "bg-white border border-[#D1D5DB] text-[#374151]"
+                    feedback === "positive"
+                      ? "bg-[#0A0A0F] text-white"
+                      : "bg-white border border-[#D1D5DB] text-[#374151]"
                   }`}
                 >
                   <ThumbsUp className="w-4 h-4" />
@@ -249,7 +270,9 @@ export function CloseTicketDialog({
                   type="button"
                   onClick={() => setFeedback("negative")}
                   className={`h-11 text-[14px] font-medium rounded-[6px] flex items-center justify-center gap-2 ${
-                    feedback === "negative" ? "bg-[#0A0A0F] text-white" : "bg-white border border-[#D1D5DB] text-[#374151]"
+                    feedback === "negative"
+                      ? "bg-[#0A0A0F] text-white"
+                      : "bg-white border border-[#D1D5DB] text-[#374151]"
                   }`}
                 >
                   <ThumbsDown className="w-4 h-4" />
@@ -287,12 +310,13 @@ export function CloseTicketDialog({
             <div className="flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
               <Check className="w-3 h-3 text-[#0A0A0F]" />
             </div>
-            <span className="text-[13px] font-medium flex-1">
-              {ticket.number} abgeschlossen
-            </span>
+            <span className="text-[13px] font-medium flex-1">{ticket.number} abgeschlossen</span>
             <button
               type="button"
-              onClick={() => { onRevert(ticket.id); setShowRevert(false); }}
+              onClick={() => {
+                onRevert(ticket.id);
+                setShowRevert(false);
+              }}
               className="text-[13px] font-medium underline hover:no-underline whitespace-nowrap"
             >
               Rückgängig

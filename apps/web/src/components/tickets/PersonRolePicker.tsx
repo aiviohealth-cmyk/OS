@@ -23,7 +23,9 @@ export function PersonRolePicker({ open, staff, onSelect, onClose }: PersonRoleP
   if (!open) return null;
 
   const filteredStaff = staff.filter(
-    (s) => s.name.toLowerCase().includes(search.toLowerCase()) || s.role.toLowerCase().includes(search.toLowerCase())
+    (s) =>
+      s.name.toLowerCase().includes(search.toLowerCase()) ||
+      s.role.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -55,7 +57,9 @@ export function PersonRolePicker({ open, staff, onSelect, onClose }: PersonRoleP
 
         {/* Roles Section */}
         <div className="mb-2">
-          <div className="text-[11px] font-bold text-[#9CA3AF] uppercase tracking-[0.14em] px-2 py-1">Rollen</div>
+          <div className="text-[11px] font-bold text-[#9CA3AF] uppercase tracking-[0.14em] px-2 py-1">
+            Rollen
+          </div>
           {ROLES.map((role) => (
             <button
               key={role.id}
@@ -75,12 +79,17 @@ export function PersonRolePicker({ open, staff, onSelect, onClose }: PersonRoleP
 
         {/* Staff Section */}
         <div>
-          <div className="text-[11px] font-bold text-[#9CA3AF] uppercase tracking-[0.14em] px-2 py-1">Mitarbeitende</div>
+          <div className="text-[11px] font-bold text-[#9CA3AF] uppercase tracking-[0.14em] px-2 py-1">
+            Mitarbeitende
+          </div>
           {filteredStaff.map((person) => (
             <button
               key={person.id}
               type="button"
-              onClick={() => { onSelect(person.id); onClose(); }}
+              onClick={() => {
+                onSelect(person.id);
+                onClose();
+              }}
               className="w-full flex items-center gap-3 px-2 h-11 rounded-[6px] hover:bg-[#F5F7FA] transition-colors text-left"
             >
               <div className="w-6 h-6 rounded-full bg-[#0A0A0F] flex items-center justify-center text-white text-[10px] font-medium shrink-0">
