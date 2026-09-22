@@ -3,7 +3,16 @@
 import React from "react";
 import { EmptyState, type EmptyStateProps } from "@/components/ui/EmptyState";
 import { ContextMenu } from "@/components/ui/ContextMenu";
-import { HelpCircle, Book, Pencil, RotateCcw, XCircle } from "lucide-react";
+import {
+  HelpCircle,
+  Book,
+  Pencil,
+  RotateCcw,
+  XCircle,
+  ChevronRight,
+  ChevronDown,
+  Plus,
+} from "lucide-react";
 import { WissenStatusPill } from "./WissenStatusPill";
 import type {
   OpenQuestion,
@@ -154,19 +163,11 @@ export function WissenDashboard() {
                       style={{ width: "36px", height: "36px" }}
                       aria-label="Frage beantworten"
                     >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        stroke="#9CA3AF"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <title>Beantworten</title>
-                        <path d="M6 4l4 4-4 4" />
-                      </svg>
+                      <ChevronRight
+                        className="w-4 h-4"
+                        style={{ color: "#9CA3AF" }}
+                        strokeWidth={1.5}
+                      />
                     </button>
                   </div>
                 </div>
@@ -196,19 +197,7 @@ export function WissenDashboard() {
                   style={{ borderColor: "#D1D5DB", color: "#374151" }}
                 >
                   {STATUS_FILTER_OPTIONS.find((o) => o.value === statusFilter)?.label}
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    stroke="#6B7280"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <title>Filter</title>
-                    <path d="M3 5l3 3 3-3" />
-                  </svg>
+                  <ChevronDown className="w-3 h-3" style={{ color: "#6B7280" }} strokeWidth={1.5} />
                 </button>
                 {showFilterDropdown && (
                   <>
@@ -250,19 +239,7 @@ export function WissenDashboard() {
                 className="inline-flex items-center gap-1.5 h-[36px] px-[12px] rounded-[6px] text-[13px] font-semibold"
                 style={{ background: "#0A0A0F", color: "#FFFFFF" }}
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                >
-                  <title>Hinzufügen</title>
-                  <path d="M7 1v12M1 7h12" />
-                </svg>
-                + Eintrag
+                <Plus className="w-[14px] h-[14px]" strokeWidth={1.5} />+ Eintrag
               </button>
             </div>
           </div>
