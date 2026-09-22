@@ -111,7 +111,10 @@ export function AusfallNummerDialog({ currentNumber, onClose, onSave }: AusfallN
             className="flex items-center justify-between border-b"
             style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}
           >
-            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "var(--brand-ink)" }}>
+            <h2
+              className="text-[18px] font-semibold leading-[1.3]"
+              style={{ color: "var(--brand-ink)" }}
+            >
               Ausfall-Nummer ändern
             </h2>
             <button
@@ -124,7 +127,10 @@ export function AusfallNummerDialog({ currentNumber, onClose, onSave }: AusfallN
             </button>
           </div>
           <div style={{ padding: "24px" }}>{content}</div>
-          <div className="border-t" style={{ borderColor: "var(--gray-200)", padding: "4px 24px 24px" }}>
+          <div
+            className="border-t"
+            style={{ borderColor: "var(--gray-200)", padding: "4px 24px 24px" }}
+          >
             {footer}
           </div>
         </div>

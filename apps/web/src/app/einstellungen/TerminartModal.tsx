@@ -80,7 +80,9 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
             />
-            <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>Minuten</span>
+            <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>
+              Minuten
+            </span>
           </div>
         </div>
         <div className="space-y-1.5">
@@ -100,9 +102,13 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
             />
-            <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>Tagen</span>
+            <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>
+              Tagen
+            </span>
           </div>
-          <p className="text-[12px]" style={{ color: "var(--gray-500)" }}>0 = noch am selben Tag</p>
+          <p className="text-[12px]" style={{ color: "var(--gray-500)" }}>
+            0 = noch am selben Tag
+          </p>
         </div>
       </div>
 
@@ -132,7 +138,12 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
           {[
             { value: "team", label: "Team-Kalender", sub: "Alle Teammitglieder", Icon: Users },
             { value: "persoenlich-mira", label: "Persönlich – Mira", sub: "Nur Mira", Icon: User },
-            { value: "persoenlich-anna", label: "Persönlich – Anna Schmidt", sub: "Nur Anna Schmidt", Icon: User },
+            {
+              value: "persoenlich-anna",
+              label: "Persönlich – Anna Schmidt",
+              sub: "Nur Anna Schmidt",
+              Icon: User,
+            },
           ].map((opt) => {
             const Icon = opt.Icon;
             return (
@@ -189,7 +200,9 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
             />
-            <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>Min.</span>
+            <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>
+              Min.
+            </span>
           </div>
         </div>
         <div className="space-y-1.5">
@@ -209,7 +222,9 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
             />
-            <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>Min.</span>
+            <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>
+              Min.
+            </span>
           </div>
         </div>
       </div>
@@ -285,9 +300,17 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
           >
             <div
               className="w-9 h-1 rounded-full mx-auto absolute left-1/2 -translate-x-1/2 top-3"
-              style={{ background: "var(--gray-300)", width: "36px", height: "4px", borderRadius: "2px" }}
+              style={{
+                background: "var(--gray-300)",
+                width: "36px",
+                height: "4px",
+                borderRadius: "2px",
+              }}
             />
-            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "var(--brand-ink)" }}>
+            <h2
+              className="text-[18px] font-semibold leading-[1.3]"
+              style={{ color: "var(--brand-ink)" }}
+            >
               Terminart anlegen
             </h2>
             <button
@@ -300,7 +323,10 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">{content}</div>
-          <div className="shrink-0 border-t px-5" style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}>
+          <div
+            className="shrink-0 border-t px-5"
+            style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}
+          >
             {footer}
           </div>
         </div>
@@ -327,7 +353,10 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             className="flex items-center justify-between border-b"
             style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}
           >
-            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "var(--brand-ink)" }}>
+            <h2
+              className="text-[18px] font-semibold leading-[1.3]"
+              style={{ color: "var(--brand-ink)" }}
+            >
               Terminart anlegen
             </h2>
             <button
@@ -340,7 +369,10 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             </button>
           </div>
           <div style={{ padding: "24px" }}>{content}</div>
-          <div className="border-t" style={{ borderColor: "var(--gray-200)", padding: "4px 24px 24px" }}>
+          <div
+            className="border-t"
+            style={{ borderColor: "var(--gray-200)", padding: "4px 24px 24px" }}
+          >
             {footer}
           </div>
         </div>
