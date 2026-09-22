@@ -300,7 +300,7 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
       <button
         type="button"
         onClick={onClose}
-        className="h-[44px] text-[14px] font-medium bg-white border border-gray-300 text-gray-700 rounded-[6px]"
+        className={`h-[44px] text-[14px] font-medium bg-white border border-gray-300 text-gray-700 rounded-[6px] ${focusRing}`}
       >
         Abbrechen
       </button>
@@ -308,7 +308,7 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
         type="button"
         onClick={handleSubmit}
         disabled={!canSubmit || !commit24Months}
-        className="h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+        className={`h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 ${focusRing}`}
       >
         <Check size={16} />
         Wechsel beauftragen
@@ -370,7 +370,7 @@ export function TarifwechselModal({ open, onClose }: TarifwechselModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="w-[44px] h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors"
+                className={`w-[44px] h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors ${focusRing}`}
                 aria-label="Schließen"
               >
                 <X className="w-4 h-4" />

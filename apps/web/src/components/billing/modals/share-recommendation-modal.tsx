@@ -71,7 +71,7 @@ const IMAGE_LABELS = [
 
 const SHARE_LINK = "https://orai.care/empfehlen?ref=partner";
 const DEFAULT_MESSAGE =
-  "Ich nutze Orai Care und bin begeistert! Die Plattform macht die Pflegeorganisation deutlich einfacher. Schau doch mal rein: " + SHARE_LINK;
+  `Ich nutze Orai Care und bin begeistert! Die Plattform macht die Pflegeorganisation deutlich einfacher. Schau doch mal rein: ${SHARE_LINK}`;
 
 const PLACEHOLDER_IMAGES = [
   "https://placehold.co/200x200/e2e8f0/64748b?text=Bild+1",
@@ -143,7 +143,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
 
       {/* Tonalität */}
       <div>
-        <label className="text-[13px] font-semibold text-brand-ink mb-2 block">Tonalität</label>
+        <span className="text-[13px] font-semibold text-brand-ink mb-2 block">Tonalität</span>
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           {TONES.map((t) => {
             const isActive = tone === t.id;
@@ -222,9 +222,9 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
 
       {/* 2x2 Bildpool */}
       <div>
-        <label className="text-[13px] font-semibold text-brand-ink mb-2 block">
+        <span className="text-[13px] font-semibold text-brand-ink mb-2 block">
           Bilder auswählen
-        </label>
+        </span>
         <div className="grid grid-cols-4 gap-2">
           {PLACEHOLDER_IMAGES.map((url, i) => {
             const isSelected = true;
@@ -291,7 +291,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
 
       {/* Tonalität */}
       <div>
-        <label className="text-[13px] font-semibold text-brand-ink mb-2 block">Tonalität</label>
+        <span className="text-[13px] font-semibold text-brand-ink mb-2 block">Tonalität</span>
         <div className="grid grid-cols-2 gap-1.5">
           {TONES.map((t) => {
             const isActive = tone === t.id;
@@ -368,9 +368,9 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
 
       {/* 2x2 Bildpool Mobile */}
       <div>
-        <label className="text-[13px] font-semibold text-brand-ink mb-2 block">
+        <span className="text-[13px] font-semibold text-brand-ink mb-2 block">
           Bilder auswählen
-        </label>
+        </span>
         <div className="grid grid-cols-2 gap-2">
           {PLACEHOLDER_IMAGES.map((url, i) => {
             const isSelected = true;
@@ -411,6 +411,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
         <BackdropOverlay onClick={onClose} className="bg-[rgba(10,10,15,.4)]" />
         <div
           className="relative z-10 w-full max-w-[640px] rounded-[16px] bg-white shadow-[0_12px_32px_rgba(10,10,15,.16)]"
+          // biome-ignore lint/a11y/useSemanticElements: div with role=dialog needed for flex layout
           role="dialog"
           aria-modal="true"
           aria-label="Empfehlung teilen"
@@ -476,6 +477,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
         />
         <div
           className="relative bg-white rounded-t-[20px] shadow-[0_-8px_32px_rgba(10,10,15,.16)] flex flex-col max-h-[85vh]"
+          // biome-ignore lint/a11y/useSemanticElements: div with role=dialog needed for flex layout
           role="dialog"
           aria-modal="true"
           aria-label="Empfehlung teilen"
@@ -490,7 +492,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
               <button
                 type="button"
                 onClick={onClose}
-                className="w-[44px] h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors"
+                className={`w-[44px] h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-[6px] hover:bg-[#F5F7FA] transition-colors ${focusRing}`}
                 aria-label="Schließen"
               >
                 <X className="w-4 h-4" />
@@ -507,7 +509,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
             <button
               type="button"
               onClick={handleCopy}
-              className="relative w-full h-[44px] text-[14px] font-medium bg-white border border-gray-300 text-gray-700 rounded-[6px] flex items-center justify-center gap-1.5"
+              className={`relative w-full h-[44px] text-[14px] font-medium bg-white border border-gray-300 text-gray-700 rounded-[6px] flex items-center justify-center gap-1.5 ${focusRing}`}
             >
               <Copy size={16} />
               Kopieren
@@ -520,7 +522,7 @@ export function ShareRecommendationModal({ open, onClose }: ShareRecommendationM
             </button>
             <button
               type="button"
-              className="w-full h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px] flex items-center justify-center gap-1.5"
+              className={`w-full h-[48px] text-[14px] font-medium bg-brand-ink text-white rounded-[6px] flex items-center justify-center gap-1.5 ${focusRing}`}
             >
               Teilen
             </button>
