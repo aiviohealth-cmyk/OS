@@ -47,7 +47,7 @@ export function TicketDetailDrawer({
         aria-label={`Ticket ${ticket.number}`}
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-[#F3F4F6] flex items-start justify-between shrink-0">
+        <div className="pl-[20px] pr-[24px] py-5 border-b border-[#F3F4F6] flex items-start justify-between shrink-0">
           <div className="min-w-0 flex-1">
             <div className="text-[12px] text-[#6B7280] mb-0.5">{ticket.number}</div>
             <h2 className="text-[18px] font-semibold text-[#0A0A0F] leading-tight truncate">{ticket.title}</h2>
@@ -64,7 +64,7 @@ export function TicketDetailDrawer({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
-          <div className="p-6 space-y-6">
+          <div className="pl-[20px] pr-[24px] py-6 space-y-6">
             {/* Meta Grid */}
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
               <MetaItem label="Zuständig" value={assigneeName} />
@@ -226,7 +226,7 @@ export function TicketDetailDrawer({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#E5E7EB] flex items-center gap-2 shrink-0">
+        <div className="pl-[20px] pr-[24px] py-4 border-t border-[#E5E7EB] flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onAssign}

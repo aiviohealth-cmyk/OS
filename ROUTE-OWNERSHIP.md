@@ -80,6 +80,7 @@ Alle diese Routen teilen `apps/web/src/app/(core)/layout.tsx` — diese Datei is
 | `/einstellungen` | `apps/web/src/app/einstellungen/` | — |
 | `/kim` | `apps/web/src/app/(core)/kim/` | `apps/web/src/components/kim/` |
 | `/telefonassistenz` | `apps/web/src/app/(core)/telefonassistenz/` | `apps/web/src/components/telefonassistenz/` |
+| `/telefonassistenz/tickets` | `apps/web/src/app/(core)/telefonassistenz/tickets/` | `apps/web/src/components/tickets/` |
 | `/abrechnung/einreichen` | `apps/web/src/app/(core)/abrechnung/einreichen/` | — |
 
 ---

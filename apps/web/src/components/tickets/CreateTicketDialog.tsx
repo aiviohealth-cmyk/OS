@@ -3,6 +3,7 @@
 import type { StaffMember } from "@/lib/types/tickets";
 import { X, Paperclip, TicketIcon, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { AiStrip } from "@/components/telefonassistenz/AiStrip";
 
 interface CreateTicketDialogProps {
   open: boolean;
@@ -229,9 +230,9 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
                 {mira && (
                   <>
                     <div className="flex gap-[2px] items-center h-[18px]">
-                      <span className="w-[3px] h-[18px] rounded-full bg-[#FF0000] opacity-60" />
-                      <span className="w-[3px] h-[18px] rounded-full bg-[#00FF00] opacity-60" />
-                      <span className="w-[3px] h-[18px] rounded-full bg-[#0000FF] opacity-60" />
+                      <AiStrip />
+                      <AiStrip />
+                      <AiStrip />
                     </div>
                     <span className="text-[13px] text-[#0A0A0F] flex-1">KI Mira</span>
                   </>
@@ -244,9 +245,9 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
             <div className="p-3 bg-[#F5F7FA] border border-[#E5E7EB] rounded-[8px]">
               <div className="flex gap-3">
                 <div className="flex gap-[2px] items-center h-[18px] shrink-0 mt-0.5">
-                  <span className="w-[3px] h-[18px] rounded-full bg-[#FF0000] opacity-60" />
-                  <span className="w-[3px] h-[18px] rounded-full bg-[#00FF00] opacity-60" />
-                  <span className="w-[3px] h-[18px] rounded-full bg-[#0000FF] opacity-60" />
+                  <AiStrip />
+                  <AiStrip />
+                  <AiStrip />
                 </div>
                 <div>
                   <div className="text-[14px] font-semibold text-[#0A0A0F]">So gehe ich vor</div>

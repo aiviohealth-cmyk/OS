@@ -3,6 +3,7 @@
 import type { Ticket, StaffMember } from "@/lib/types/tickets";
 import { X, Paperclip, MessageCircle, Check, UserRoundPlus } from "lucide-react";
 import { useState } from "react";
+import { AiStrip } from "@/components/telefonassistenz/AiStrip";
 
 interface AssignTicketDialogProps {
   open: boolean;
@@ -318,9 +319,9 @@ function AssigneeItem({ name, sub, selected, isMira, onSelect, mobile }: Assigne
     >
       {isMira ? (
         <div className="flex gap-[2px] items-center h-[18px] shrink-0">
-          <span className="w-[3px] h-[18px] rounded-full bg-[#FF0000] opacity-60" />
-          <span className="w-[3px] h-[18px] rounded-full bg-[#00FF00] opacity-60" />
-          <span className="w-[3px] h-[18px] rounded-full bg-[#0000FF] opacity-60" />
+          <AiStrip />
+          <AiStrip />
+          <AiStrip />
         </div>
       ) : (
         <div className="w-6 h-6 rounded-full bg-[#0A0A0F] flex items-center justify-center text-white text-[10px] font-medium shrink-0">
