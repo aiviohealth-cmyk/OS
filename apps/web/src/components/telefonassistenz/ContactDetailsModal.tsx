@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useCallback } from "react";
 import {
   X,
   Ticket,
@@ -55,16 +55,58 @@ export function ContactDetailsModal({
     contact?.phoneNumbers ?? [{ id: crypto.randomUUID(), value: "" }]
   );
 
-  const typeRef = useRef<HTMLSelectElement>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
-  const orgRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const addressRef = useRef<HTMLInputElement>(null);
-  const customerNumberRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
-  const birthDateRef = useRef<HTMLInputElement>(null);
-  const authRef = useRef<HTMLSelectElement>(null);
-  const hintRef = useRef<HTMLTextAreaElement>(null);
+  const [type, setType] = useState<Contact["type"]>(contact?.type ?? "practice");
+  const [name, setName] = useState(contact?.name ?? "");
+  const [organization, setOrganization] = useState(contact?.organization ?? "");
+  const [email, setEmail] = useState(contact?.email ?? "");
+  const [address, setAddress] = useState(contact?.address ?? "");
+  const [customerNumber, setCustomerNumber] = useState(
+    contact?.knowledgeAttributes.customerNumber ?? ""
+  );
+  const [password, setPassword] = useState(contact?.knowledgeAttributes.password ?? "");
+  const [birthDate, setBirthDate] = useState(contact?.knowledgeAttributes.birthDate ?? "");
+  const [authLevel, setAuthLevel] = useState<AuthLevel>(
+    contact?.knowledgeAttributes.authLevel ?? "none"
+  );
+  const [hintForMira, setHintForMira] = useState(contact?.note ?? "");
+
+  const collectFormData = useCallback((): Contact => {
+    if (!contact) return null as unknown as Contact;
+    return {
+      ...contact,
+      type,
+      name,
+      organization,
+      email,
+      address,
+      phoneNumbers,
+      knowledgeAttributes: {
+        ...contact.knowledgeAttributes,
+        customerNumber,
+        password,
+        birthDate,
+        authLevel,
+      },
+      note: hintForMira,
+      treatmentMode,
+      notes,
+    };
+  }, [
+    contact,
+    type,
+    name,
+    organization,
+    email,
+    address,
+    phoneNumbers,
+    customerNumber,
+    password,
+    birthDate,
+    authLevel,
+    hintForMira,
+    treatmentMode,
+    notes,
+  ]);
 
   if (!isOpen || !contact) return null;
 
@@ -76,29 +118,6 @@ export function ContactDetailsModal({
     });
     onClose();
   };
-
-  const collectFormData = useCallback((): Contact => {
-    return {
-      ...contact,
-      type: (typeRef.current?.value as Contact["type"]) ?? contact.type,
-      name: nameRef.current?.value ?? contact.name,
-      organization: orgRef.current?.value ?? contact.organization,
-      email: emailRef.current?.value ?? contact.email,
-      address: addressRef.current?.value ?? contact.address,
-      phoneNumbers,
-      knowledgeAttributes: {
-        ...contact.knowledgeAttributes,
-        customerNumber:
-          customerNumberRef.current?.value ?? contact.knowledgeAttributes.customerNumber,
-        password: passwordRef.current?.value ?? contact.knowledgeAttributes.password,
-        birthDate: birthDateRef.current?.value ?? contact.knowledgeAttributes.birthDate,
-        authLevel: (authRef.current?.value as AuthLevel) ?? contact.knowledgeAttributes.authLevel,
-      },
-      note: hintRef.current?.value ?? contact.note,
-      treatmentMode,
-      notes,
-    };
-  }, [contact, phoneNumbers, treatmentMode, notes]);
 
   const handleSave = () => {
     const updated = collectFormData();
@@ -223,8 +242,8 @@ export function ContactDetailsModal({
         </label>
         <select
           id="cdm-type"
-          ref={typeRef}
-          defaultValue={contact.type}
+          value={type}
+          onChange={(e) => setType(e.target.value as Contact["type"])}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
@@ -244,9 +263,9 @@ export function ContactDetailsModal({
         </label>
         <input
           id="cdm-name"
-          ref={nameRef}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           type="text"
-          defaultValue={contact.name}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
@@ -260,9 +279,9 @@ export function ContactDetailsModal({
         </label>
         <input
           id="cdm-org"
-          ref={orgRef}
+          value={organization}
+          onChange={(e) => setOrganization(e.target.value)}
           type="text"
-          defaultValue={contact.organization ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
@@ -278,7 +297,7 @@ export function ContactDetailsModal({
           <div key={phone.id} className="flex items-center gap-[8px]">
             <input
               type="tel"
-              defaultValue={phone.value}
+              value={phone.value}
               onChange={(e) => updatePhoneNumber(phone.id, e.target.value)}
               className={`flex-1 rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
@@ -316,9 +335,9 @@ export function ContactDetailsModal({
         </label>
         <input
           id="cdm-email"
-          ref={emailRef}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           type="email"
-          defaultValue={contact.email ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
@@ -330,9 +349,9 @@ export function ContactDetailsModal({
         </label>
         <input
           id="cdm-address"
-          ref={addressRef}
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
           type="text"
-          defaultValue={contact.address ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
           }`}
@@ -356,9 +375,9 @@ export function ContactDetailsModal({
             </label>
             <input
               id="cdm-customer"
-              ref={customerNumberRef}
+              value={customerNumber}
+              onChange={(e) => setCustomerNumber(e.target.value)}
               type="text"
-              defaultValue={contact.knowledgeAttributes.customerNumber ?? ""}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
@@ -370,9 +389,9 @@ export function ContactDetailsModal({
             </label>
             <input
               id="cdm-pw"
-              ref={passwordRef}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               type="text"
-              defaultValue={contact.knowledgeAttributes.password ?? ""}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
@@ -384,9 +403,9 @@ export function ContactDetailsModal({
             </label>
             <input
               id="cdm-birth"
-              ref={birthDateRef}
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
               type="text"
-              defaultValue={contact.knowledgeAttributes.birthDate ?? ""}
               placeholder="TT.MM.JJJJ"
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
@@ -399,8 +418,8 @@ export function ContactDetailsModal({
             </label>
             <select
               id="cdm-auth"
-              ref={authRef}
-              defaultValue={contact.knowledgeAttributes.authLevel}
+              value={authLevel}
+              onChange={(e) => setAuthLevel(e.target.value as AuthLevel)}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
               }`}
@@ -427,9 +446,9 @@ export function ContactDetailsModal({
         </label>
         <textarea
           id="cdm-hint"
-          ref={hintRef}
+          value={hintForMira}
+          onChange={(e) => setHintForMira(e.target.value)}
           rows={2}
-          defaultValue={contact.note ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none resize-none p-[10px] ${
             mobile ? "min-h-[80px]" : "min-h-[60px]"
           }`}
