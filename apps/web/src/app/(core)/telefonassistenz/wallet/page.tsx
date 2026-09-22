@@ -6,13 +6,6 @@ import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import { WalletUebersicht } from "@/components/telefonassistenz/WalletUebersicht";
-import { WalletAufladenDialog } from "@/components/telefonassistenz/WalletAufladenDialog";
-import { WalletZahlungsmethodeDialog } from "@/components/telefonassistenz/WalletZahlungsmethodeDialog";
-import { WalletAutoAufladungDialog } from "@/components/telefonassistenz/WalletAutoAufladungDialog";
-import { RechnungenDialog } from "@/components/telefonassistenz/RechnungenDialog";
-import { GuthabenVerlaufDialog } from "@/components/telefonassistenz/GuthabenVerlaufDialog";
-import { TarifwechselDialog } from "@/components/telefonassistenz/TarifwechselDialog";
-import { EmpfehlungTeilenDialog } from "@/components/telefonassistenz/EmpfehlungTeilenDialog";
 import { PageContainer } from "@/components/ui/PageContainer";
 
 export default function WalletPage() {
@@ -22,9 +15,8 @@ export default function WalletPage() {
 
   const [showAufladen, setShowAufladen] = useState(false);
   const [showZahlungsmethode, setShowZahlungsmethode] = useState(false);
-  const [showAutoAufladung, setShowAutoAufladung] = useState(false);
-  const [showRechnungen, setShowRechnungen] = useState(false);
   const [showVerlauf, setShowVerlauf] = useState(false);
+  const [showRechnungen, setShowRechnungen] = useState(false);
   const [showTarifwechsel, setShowTarifwechsel] = useState(false);
   const [showEmpfehlung, setShowEmpfehlung] = useState(false);
 
@@ -66,20 +58,6 @@ export default function WalletPage() {
           onEmpfehlungTeilenOpen={() => setShowEmpfehlung(true)}
         />
       </div>
-
-      <WalletAufladenDialog isOpen={showAufladen} onClose={() => setShowAufladen(false)} />
-      <WalletZahlungsmethodeDialog
-        isOpen={showZahlungsmethode}
-        onClose={() => setShowZahlungsmethode(false)}
-      />
-      <WalletAutoAufladungDialog
-        isOpen={showAutoAufladung}
-        onClose={() => setShowAutoAufladung(false)}
-      />
-      <RechnungenDialog isOpen={showRechnungen} onClose={() => setShowRechnungen(false)} />
-      <GuthabenVerlaufDialog isOpen={showVerlauf} onClose={() => setShowVerlauf(false)} />
-      <TarifwechselDialog isOpen={showTarifwechsel} onClose={() => setShowTarifwechsel(false)} />
-      <EmpfehlungTeilenDialog isOpen={showEmpfehlung} onClose={() => setShowEmpfehlung(false)} />
     </PageContainer>
   );
 }
