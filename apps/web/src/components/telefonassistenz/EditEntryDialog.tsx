@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { X, AlertTriangle, ChevronDown } from "lucide-react";
 import { showTelephoneToast } from "./TelephoneToast";
-import { WissenStatusPill } from "./WissenStatusPill";
 import type { KnowledgeEntry, KnowledgeCategory } from "./wissen-types";
 
 const CATEGORY_OPTIONS: KnowledgeCategory[] = [
@@ -39,6 +38,9 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
 
   const hasExpiryWarning = gueltigBis !== null;
 
+  const formatDate = (d: Date) =>
+    d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+
   const validate = () => {
     const errs: Record<string, string> = {};
     if (!titel.trim()) errs.titel = "Bitte gib einen Titel für die Wissensfrage ein.";
@@ -71,11 +73,6 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
     showTelephoneToast({ message: "Wissenseintrag deaktiviert.", type: "mechanical" });
   };
 
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
-
-  if (!mounted) return null;
-
   return createPortal(
     <div
       className="fixed inset-0 z-50 md:flex md:items-center md:justify-center bg-black/30 max-md:bg-black/50"
@@ -97,32 +94,16 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
         aria-label={isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
       >
         <div
-          className="flex items-start justify-between flex-none"
+          className="flex items-center justify-between flex-none"
           style={{ padding: "20px 24px 0" }}
         >
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-[18px] font-semibold" style={{ color: "#0A0A0F" }}>
-                {isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
-              </h2>
-              {isEdit && entry && <WissenStatusPill status={entry.status} />}
-            </div>
-            {isEdit && entry && (
-              <p className="text-[12px] mt-1" style={{ color: "#6B7280" }}>
-                {entry.genutzt != null ? `${entry.genutzt}× genutzt` : ""}
-                {entry.zuletztGenutzt
-                  ? ` · zuletzt ${new Date(entry.zuletztGenutzt).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
-                  : ""}
-                {entry.geaendertVon && entry.geaendertAm
-                  ? ` · geändert von ${entry.geaendertVon} am ${new Date(entry.geaendertAm).toLocaleDateString("de-DE", { day: "2-digit", month: "short" })}`
-                  : ""}
-              </p>
-            )}
-          </div>
+          <h2 className="text-[18px] font-semibold" style={{ color: "#0A0A0F" }}>
+            {isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center justify-center rounded-[6px] hover:bg-[#F3F4F6] flex-none"
+            className="flex items-center justify-center rounded-[6px] hover:bg-[#F3F4F6]"
             style={{ width: "36px", height: "36px" }}
             aria-label="Schließen"
           >
@@ -142,9 +123,9 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
                 strokeWidth={1.5}
               />
               <p className="text-[12px] leading-[1.4]" style={{ color: "#92400E" }}>
-                {gueltigBis
-                  ? `Läuft am ${gueltigBis.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })} ab – danach wird der Eintrag automatisch deaktiviert und Mira nutzt ihn nicht mehr.`
-                  : ""}
+                Läuft am {gueltigBis ? formatDate(gueltigBis) : ""} ab – danach wird der Eintrag
+                automatisch deaktiviert und Mira nutzt ihn nicht mehr. Du bekommst 4 Wochen vorher
+                eine Erinnerung.
               </p>
             </div>
           )}
@@ -165,7 +146,7 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
                 id="eed-titel"
                 value={titel}
                 onChange={(e) => setTitel(e.target.value)}
-                className="w-full rounded-[6px] border px-[10px] text-[13px] outline-none h-[36px]"
+                className="w-full rounded-[6px] border px-[10px] text-[13px] outline-none h-[36px] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
                 style={{
                   borderColor: errors.titel ? "#DC2626" : "#D1D5DB",
                   borderWidth: errors.titel ? "2px" : "1px",
@@ -287,7 +268,7 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
               value={wissenseintrag}
               onChange={(e) => setWissenseintrag(e.target.value)}
               rows={5}
-              className="w-full rounded-[6px] border px-[10px] py-[8px] text-[13px] outline-none resize-none"
+              className="w-full rounded-[6px] border px-[10px] py-[8px] text-[13px] outline-none resize-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
               style={{
                 borderColor: errors.wissenseintrag ? "#DC2626" : "#D1D5DB",
                 borderWidth: errors.wissenseintrag ? "2px" : "1px",
@@ -348,14 +329,14 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
         aria-modal="true"
         aria-label={isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
       >
-        <div className="flex items-start justify-between flex-none pt-5 px-4">
+        <div className="flex items-center justify-between flex-none pt-5 px-4">
           <div className="flex flex-col gap-1">
             <div className="mx-auto w-9 h-1 rounded-full bg-[#D1D5DB]" />
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center justify-center rounded-[6px] flex-none"
+            className="flex items-center justify-center rounded-[6px]"
             style={{ width: "44px", height: "44px" }}
             aria-label="Schließen"
           >
@@ -363,23 +344,9 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 pb-4">
-          <div className="flex items-center gap-2 mb-1">
-            <h2 className="text-[18px] font-semibold" style={{ color: "#0A0A0F" }}>
-              {isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
-            </h2>
-            {isEdit && entry && <WissenStatusPill status={entry.status} />}
-          </div>
-          {isEdit && entry && (
-            <p className="text-[12px] mb-4" style={{ color: "#6B7280" }}>
-              {entry.genutzt != null ? `${entry.genutzt}× genutzt` : ""}
-              {entry.zuletztGenutzt
-                ? ` · zuletzt ${new Date(entry.zuletztGenutzt).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
-                : ""}
-              {entry.geaendertVon && entry.geaendertAm
-                ? ` · geändert von ${entry.geaendertVon} am ${new Date(entry.geaendertAm).toLocaleDateString("de-DE", { day: "2-digit", month: "short" })}`
-                : ""}
-            </p>
-          )}
+          <h2 className="text-[18px] font-semibold mb-4" style={{ color: "#0A0A0F" }}>
+            {isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
+          </h2>
           {hasExpiryWarning && (
             <div
               className="flex items-start gap-2.5 rounded-[6px] p-[10px_14px] mb-4 border"
@@ -391,9 +358,9 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
                 strokeWidth={1.5}
               />
               <p className="text-[12px] leading-[1.4]" style={{ color: "#92400E" }}>
-                {gueltigBis
-                  ? `Läuft am ${gueltigBis.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })} ab – danach wird der Eintrag automatisch deaktiviert und Mira nutzt ihn nicht mehr.`
-                  : ""}
+                Läuft am {gueltigBis ? formatDate(gueltigBis) : ""} ab – danach wird der Eintrag
+                automatisch deaktiviert und Mira nutzt ihn nicht mehr. Du bekommst 4 Wochen vorher
+                eine Erinnerung.
               </p>
             </div>
           )}
@@ -413,7 +380,7 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
                 id="eed-titel-mobile"
                 value={titel}
                 onChange={(e) => setTitel(e.target.value)}
-                className="w-full rounded-[6px] border px-[10px] text-[13px] outline-none max-md:h-[44px] h-[36px]"
+                className="w-full rounded-[6px] border px-[10px] text-[13px] outline-none max-md:h-[44px] h-[36px] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
                 style={{
                   borderColor: errors.titel ? "#DC2626" : "#D1D5DB",
                   borderWidth: errors.titel ? "2px" : "1px",
@@ -533,7 +500,7 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
               value={wissenseintrag}
               onChange={(e) => setWissenseintrag(e.target.value)}
               rows={5}
-              className="w-full rounded-[6px] border px-[10px] py-[8px] text-[13px] outline-none resize-none"
+              className="w-full rounded-[6px] border px-[10px] py-[8px] text-[13px] outline-none resize-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
               style={{
                 borderColor: errors.wissenseintrag ? "#DC2626" : "#D1D5DB",
                 borderWidth: errors.wissenseintrag ? "2px" : "1px",
