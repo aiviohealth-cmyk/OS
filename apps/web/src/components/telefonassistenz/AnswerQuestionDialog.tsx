@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { useToast } from "@/components/ui/Toaster";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
-import { X, ChevronDown, FileText, Link as LinkIcon, AlignLeft } from "lucide-react";
+import { X, ChevronDown, FileText, Link as LinkIcon, AlignLeft, Upload } from "lucide-react";
+import { showTelephoneToast } from "./TelephoneToast";
 import type { OpenQuestion, KnowledgeEntry, KnowledgeCategory } from "./wissen-types";
 
 const CATEGORY_OPTIONS: KnowledgeCategory[] = [
@@ -33,9 +33,10 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
   const [showSourcePopover, setShowSourcePopover] = React.useState(false);
   const [sourceUrl, setSourceUrl] = React.useState("");
   const [sourceText, setSourceText] = React.useState("");
-  const [activeSourceType, setActiveSourceType] = React.useState<"url" | "text" | null>(null);
-
-  const toast = useToast();
+  const [sourceFile, setSourceFile] = React.useState<File | null>(null);
+  const [activeSourceType, setActiveSourceType] = React.useState<"file" | "url" | "text" | null>(
+    null
+  );
 
   const validate = () => {
     const errs: Record<string, string> = {};
@@ -59,9 +60,12 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
       kategorie,
       gueltigBis: gueltigBis ? gueltigBis.toISOString().slice(0, 10) : null,
       wissenseintrag: wissenseintrag.trim(),
-      quelle: sourceUrl || sourceText || undefined,
+      quelle: sourceFile?.name || sourceUrl || sourceText || undefined,
     });
-    toast.success("Wissenseintrag aus offener Frage erstellt. Frage archiviert.");
+    showTelephoneToast({
+      message: `Wissenseintrag "${titel.trim()}" gespeichert. Mira ruft die ${question.haeufigkeit} Anrufer:innen zurück.`,
+      type: miraCallBack ? "folgeschritt" : "mechanical",
+    });
   };
 
   return (
@@ -250,13 +254,14 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                       {!activeSourceType ? (
                         <div className="flex flex-col gap-1">
                           {[
+                            { key: "file", label: "Datei hochladen", icon: <InlineUploadIcon /> },
                             { key: "url", label: "URL eingeben", icon: <InlineLinkIcon /> },
                             { key: "text", label: "Text einfügen", icon: <InlineTextIcon /> },
                           ].map(({ key, label, icon }) => (
                             <button
                               key={key}
                               type="button"
-                              onClick={() => setActiveSourceType(key as "url" | "text")}
+                              onClick={() => setActiveSourceType(key as "file" | "url" | "text")}
                               className="flex items-center gap-2 w-full h-[32px] px-[8px] rounded-[4px] text-[13px] font-medium hover:bg-[#F5F7FA]"
                               style={{ color: "#0A0A0F" }}
                             >
@@ -267,11 +272,46 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                         </div>
                       ) : (
                         <div>
+                          {activeSourceType === "file" && (
+                            <div className="flex flex-col gap-2">
+                              <label
+                                className="flex items-center justify-center gap-2 h-[60px] rounded-[6px] border-2 border-dashed cursor-pointer hover:bg-[#F9FAFB]"
+                                style={{ borderColor: "#D1D5DB" }}
+                              >
+                                <Upload
+                                  className="w-4 h-4"
+                                  style={{ color: "#6B7280" }}
+                                  strokeWidth={1.5}
+                                />
+                                <span className="text-[12px]" style={{ color: "#6B7280" }}>
+                                  {sourceFile
+                                    ? sourceFile.name
+                                    : "Datei auswählen oder hierher ziehen"}
+                                </span>
+                                <input
+                                  type="file"
+                                  className="sr-only"
+                                  accept=".pdf,.doc,.docx,.txt"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      setSourceFile(file);
+                                      setShowSourcePopover(false);
+                                      setActiveSourceType(null);
+                                    }
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          )}
                           {activeSourceType === "url" && (
                             <div className="flex gap-2">
                               <input
                                 value={sourceUrl}
-                                onChange={(e) => setSourceUrl(e.target.value)}
+                                onChange={(e) => {
+                                  setSourceUrl(e.target.value);
+                                  setSourceFile(null);
+                                }}
                                 className="flex-1 rounded-[4px] border px-[8px] text-[12px] h-[28px]"
                                 style={{ borderColor: "#D1D5DB" }}
                                 placeholder="https://..."
@@ -293,7 +333,10 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                             <div className="flex gap-2">
                               <input
                                 value={sourceText}
-                                onChange={(e) => setSourceText(e.target.value)}
+                                onChange={(e) => {
+                                  setSourceText(e.target.value);
+                                  setSourceFile(null);
+                                }}
                                 className="flex-1 rounded-[4px] border px-[8px] text-[12px] h-[28px]"
                                 style={{ borderColor: "#D1D5DB" }}
                                 placeholder="Text..."
@@ -578,13 +621,14 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                       {!activeSourceType ? (
                         <div className="flex flex-col gap-1">
                           {[
+                            { key: "file", label: "Datei hochladen", icon: <InlineUploadIcon /> },
                             { key: "url", label: "URL eingeben", icon: <InlineLinkIcon /> },
                             { key: "text", label: "Text einfügen", icon: <InlineTextIcon /> },
                           ].map(({ key, label, icon }) => (
                             <button
                               key={key}
                               type="button"
-                              onClick={() => setActiveSourceType(key as "url" | "text")}
+                              onClick={() => setActiveSourceType(key as "file" | "url" | "text")}
                               className="flex items-center gap-2 w-full h-[44px] px-[8px] rounded-[4px] text-[13px] font-medium hover:bg-[#F5F7FA]"
                               style={{ color: "#0A0A0F" }}
                             >
@@ -595,11 +639,46 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                         </div>
                       ) : (
                         <div>
+                          {activeSourceType === "file" && (
+                            <div className="flex flex-col gap-2">
+                              <label
+                                className="flex items-center justify-center gap-2 h-[60px] rounded-[6px] border-2 border-dashed cursor-pointer hover:bg-[#F9FAFB]"
+                                style={{ borderColor: "#D1D5DB" }}
+                              >
+                                <Upload
+                                  className="w-4 h-4"
+                                  style={{ color: "#6B7280" }}
+                                  strokeWidth={1.5}
+                                />
+                                <span className="text-[12px]" style={{ color: "#6B7280" }}>
+                                  {sourceFile
+                                    ? sourceFile.name
+                                    : "Datei auswählen oder hierher ziehen"}
+                                </span>
+                                <input
+                                  type="file"
+                                  className="sr-only"
+                                  accept=".pdf,.doc,.docx,.txt"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      setSourceFile(file);
+                                      setShowSourcePopover(false);
+                                      setActiveSourceType(null);
+                                    }
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          )}
                           {activeSourceType === "url" && (
                             <div className="flex gap-2">
                               <input
                                 value={sourceUrl}
-                                onChange={(e) => setSourceUrl(e.target.value)}
+                                onChange={(e) => {
+                                  setSourceUrl(e.target.value);
+                                  setSourceFile(null);
+                                }}
                                 className="flex-1 rounded-[4px] border px-[8px] text-[12px] h-[44px]"
                                 style={{ borderColor: "#D1D5DB" }}
                                 placeholder="https://..."
@@ -621,7 +700,10 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                             <div className="flex gap-2">
                               <input
                                 value={sourceText}
-                                onChange={(e) => setSourceText(e.target.value)}
+                                onChange={(e) => {
+                                  setSourceText(e.target.value);
+                                  setSourceFile(null);
+                                }}
                                 className="flex-1 rounded-[4px] border px-[8px] text-[12px] h-[44px]"
                                 style={{ borderColor: "#D1D5DB" }}
                                 placeholder="Text..."
@@ -741,4 +823,8 @@ function InlineLinkIcon() {
 
 function InlineTextIcon() {
   return <AlignLeft className="w-[14px] h-[14px]" strokeWidth={1.5} />;
+}
+
+function InlineUploadIcon() {
+  return <Upload className="w-[14px] h-[14px]" strokeWidth={1.5} />;
 }

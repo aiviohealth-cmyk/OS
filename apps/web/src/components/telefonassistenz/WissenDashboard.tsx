@@ -346,7 +346,11 @@ export function WissenDashboard() {
           onSaved={(entry) => {
             addEntry(entry);
             setAnswerDialogQuestion(null);
-            setOpenQuestions([]);
+            setOpenQuestions((prev) =>
+              prev.map((q) =>
+                q.id === answerDialogQuestion.id ? { ...q, status: "beantwortet" as const } : q
+              )
+            );
           }}
         />
       )}

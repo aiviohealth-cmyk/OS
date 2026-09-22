@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { useToast } from "@/components/ui/Toaster";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { X, AlertTriangle, ChevronDown } from "lucide-react";
+import { showTelephoneToast } from "./TelephoneToast";
 import type { KnowledgeEntry, KnowledgeCategory } from "./wissen-types";
 
 const CATEGORY_OPTIONS: KnowledgeCategory[] = [
@@ -34,7 +34,6 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
   const [quelle, setQuelle] = React.useState(entry?.quelle ?? "");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [showKategorieDropdown, setShowKategorieDropdown] = React.useState(false);
-  const toast = useToast();
 
   const hasExpiryWarning = gueltigBis !== null;
 
@@ -62,12 +61,12 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
       wissenseintrag: wissenseintrag.trim(),
       quelle: quelle.trim() || undefined,
     });
-    toast.success("Wissenseintrag gespeichert.");
+    showTelephoneToast({ message: "Wissenseintrag gespeichert.", type: "mechanical" });
   };
 
   const handleDeactivate = () => {
     onSaved({ status: "deaktiviert" });
-    toast.success("Wissenseintrag deaktiviert.");
+    showTelephoneToast({ message: "Wissenseintrag deaktiviert.", type: "mechanical" });
   };
 
   return (
