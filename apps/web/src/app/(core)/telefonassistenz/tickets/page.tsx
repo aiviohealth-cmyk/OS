@@ -81,6 +81,7 @@ export default function TicketsPage() {
     (_data: { finalNote: string }) => {
       const ticket = MOCK_TICKETS.find((t) => t.id === activeTicketId);
       setCloseOpen(false);
+      setActiveTicketId(null);
       if (ticket) {
         showCloseToast(ticket.number, () => handleRevertClose(ticket.id));
       }

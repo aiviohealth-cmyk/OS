@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
 
 interface TelephoneToastData {
@@ -27,17 +28,19 @@ export function showTelephoneToast(toast: Omit<TelephoneToastData, "id"> & { id?
 
 export function TelephoneToastContainer() {
   const [toasts, setToasts] = useState<TelephoneToastData[]>([]);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     toastListeners.push(setToasts);
     return () => {
       toastListeners = toastListeners.filter((fn) => fn !== setToasts);
     };
   }, []);
 
-  if (toasts.length === 0) return null;
+  if (!mounted || toasts.length === 0) return null;
 
-  return (
+  return createPortal(
     <div className="fixed right-6 bottom-[104px] max-sm:left-2 max-sm:right-2 max-sm:bottom-24 z-[100] flex flex-col gap-2 pointer-events-none">
       {toasts.map((toast) => (
         <div
@@ -69,7 +72,8 @@ export function TelephoneToastContainer() {
           )}
         </div>
       ))}
-    </div>
+    </div>,
+    document.body
   );
 }
 
