@@ -29,19 +29,25 @@ export const ticketAPI = {
     return apiClient.post<Ticket>("/v1/tickets", data);
   },
 
-  assignTicket: async (ticketId: string, data: {
-    assigneeId: string;
-    note?: string;
-    attachments?: File[];
-  }) => {
+  assignTicket: async (
+    ticketId: string,
+    data: {
+      assigneeId: string;
+      note?: string;
+      attachments?: File[];
+    }
+  ) => {
     return apiClient.post<Ticket>(`/v1/tickets/${ticketId}/assign`, data);
   },
 
-  closeTicket: async (ticketId: string, data: {
-    finalNote: string;
-    feedbackRating?: "positive" | "negative";
-    feedbackText?: string;
-  }) => {
+  closeTicket: async (
+    ticketId: string,
+    data: {
+      finalNote: string;
+      feedbackRating?: "positive" | "negative";
+      feedbackText?: string;
+    }
+  ) => {
     return apiClient.post<Ticket>(`/v1/tickets/${ticketId}/close`, data);
   },
 

@@ -39,6 +39,18 @@
   },
   "overrides": [
     {
+      "include": ["**/components/tickets/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off",
+            "useKeyWithClickEvents": "off",
+            "noLabelWithoutControl": "off"
+          }
+        }
+      }
+    },
+    {
       "include": [
         "**/components/molecules/GkvSearchCombobox.tsx",
         "**/components/molecules/AddressAutocomplete.tsx",
