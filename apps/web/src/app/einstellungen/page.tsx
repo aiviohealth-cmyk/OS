@@ -5,6 +5,7 @@ import {
   X,
   Plus,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
   AlertTriangle,
   MoreHorizontal,
@@ -553,26 +554,42 @@ export default function EinstellungenPage() {
 
   const renderAccordion = () => (
     <div className="space-y-2 lg:hidden">
-      <select
-        value={activeSection}
-        onChange={(e) => scrollToSection(e.target.value as RailSection)}
-        className="w-full h-11 rounded-md border px-3 text-[15px] font-medium outline-none appearance-none bg-white mb-4 focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-        style={{
-          borderColor: "var(--gray-300)",
-          color: "var(--brand-ink)",
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\")",
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "right 12px center",
-          paddingRight: "32px",
-        }}
-      >
-        {RAIL_ITEMS.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </select>
+      <div className="space-y-1">
+        {RAIL_ITEMS.map((item) => {
+          const isExpanded = expandedAccordion === item.id;
+          const sectionEl = document.getElementById(`section-${item.id}`);
+          return (
+            <div
+              key={item.id}
+              className="rounded-[10px] border overflow-hidden"
+              style={{ borderColor: "var(--gray-200)" }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setExpandedAccordion(isExpanded ? null : item.id);
+                  scrollToSection(item.id);
+                }}
+                className="w-full flex items-center justify-between h-11 px-4 text-[14px] font-medium text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+                style={{
+                  background: isExpanded ? "var(--brand-mist)" : "transparent",
+                  color: "var(--brand-ink)",
+                }}
+              >
+                {item.label}
+                <ChevronDown
+                  size={16}
+                  className="transition-transform duration-200"
+                  style={{
+                    color: "var(--gray-400)",
+                    transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                  }}
+                />
+              </button>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 
