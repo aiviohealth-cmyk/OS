@@ -114,9 +114,8 @@ export function WissenDashboard() {
             </div>
           ) : (
             <>
-              {/* Desktop header */}
               <div
-                className="hidden lg:grid items-center text-[11px] font-semibold uppercase tracking-[0.06em] px-5"
+                className="hidden md:grid items-center text-[11px] font-semibold uppercase tracking-[0.06em] px-5"
                 style={{
                   padding: "8px 20px 6px",
                   color: "#9CA3AF",
@@ -130,152 +129,48 @@ export function WissenDashboard() {
                 <div>STATUS</div>
                 <div />
               </div>
-              {/* Tablet header */}
-              <div
-                className="hidden md:grid lg:hidden items-center text-[11px] font-semibold uppercase tracking-[0.06em] px-5"
-                style={{
-                  padding: "8px 20px 6px",
-                  color: "#9CA3AF",
-                  gridTemplateColumns: "1fr 60px 76px",
-                  gap: "16px",
-                }}
-              >
-                <div>FRAGE</div>
-                <div>HÄUFIGKEIT</div>
-                <div />
-              </div>
               {openQuestions.map((q) => (
-                <React.Fragment key={q.id}>
-                  {/* Desktop row */}
-                  <div
-                    className="hidden lg:grid items-center h-[60px] cursor-pointer hover:bg-[#F9FAFB] transition-colors px-5 focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
-                    style={{
-                      borderTop: "1px solid #F3F4F6",
-                      gridTemplateColumns: "1fr 130px 150px 80px 76px",
-                      gap: "16px",
-                    }}
-                    onClick={() => setAnswerDialogQuestion(q)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        setAnswerDialogQuestion(q);
-                        e.preventDefault();
-                      }
-                    }}
-                    // biome-ignore lint/a11y/useSemanticElements: interactive row with role=button for grid layout
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Frage: ${q.frage}, ${q.haeufigkeit}x gestellt, zuletzt ${q.zuletztGestellt}`}
-                  >
-                    <p className="text-[14px] font-semibold truncate" style={{ color: "#0A0A0F" }}>
-                      {q.frage}
-                    </p>
-                    <span className="text-[13px]" style={{ color: "#374151" }}>
-                      {q.haeufigkeit}x gestellt
-                    </span>
-                    <span className="text-[13px]" style={{ color: "#374151" }}>
-                      {formatDateShort(q.zuletztGestellt)}
-                    </span>
-                    <WissenStatusPill status={q.status} />
-                    <div className="flex items-center justify-center">
-                      <button
-                        type="button"
-                        className="flex items-center justify-center rounded-[6px] hover:bg-[#F3F4F6] focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
-                        style={{ width: "44px", height: "44px" }}
-                        aria-label="Frage beantworten"
-                      >
-                        <ChevronRight
-                          className="w-4 h-4"
-                          style={{ color: "#9CA3AF" }}
-                          strokeWidth={1.5}
-                        />
-                      </button>
-                    </div>
+                <div
+                  key={q.id}
+                  className="grid items-center h-[60px] cursor-pointer hover:bg-[#F9FAFB] transition-colors px-5"
+                  style={{
+                    borderTop: "1px solid #F3F4F6",
+                    gridTemplateColumns: "1fr 130px 150px 80px 76px",
+                    gap: "16px",
+                  }}
+                  onClick={() => setAnswerDialogQuestion(q)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      setAnswerDialogQuestion(q);
+                      e.preventDefault();
+                    }
+                  }}
+                >
+                  <p className="text-[14px] font-semibold truncate" style={{ color: "#0A0A0F" }}>
+                    {q.frage}
+                  </p>
+                  <span className="text-[13px]" style={{ color: "#374151" }}>
+                    {q.haeufigkeit}x gestellt
+                  </span>
+                  <span className="text-[13px]" style={{ color: "#374151" }}>
+                    {formatDateShort(q.zuletztGestellt)}
+                  </span>
+                  <WissenStatusPill status={q.status} />
+                  <div className="flex items-center justify-center">
+                    <button
+                      type="button"
+                      className="flex items-center justify-center rounded-[6px] hover:bg-[#F3F4F6]"
+                      style={{ width: "36px", height: "36px" }}
+                      aria-label="Frage beantworten"
+                    >
+                      <ChevronRight
+                        className="w-4 h-4"
+                        style={{ color: "#9CA3AF" }}
+                        strokeWidth={1.5}
+                      />
+                    </button>
                   </div>
-                  {/* Tablet row */}
-                  <div
-                    className="hidden md:grid lg:hidden items-center h-[60px] cursor-pointer hover:bg-[#F9FAFB] transition-colors px-5 focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
-                    style={{
-                      borderTop: "1px solid #F3F4F6",
-                      gridTemplateColumns: "1fr 60px 76px",
-                      gap: "16px",
-                    }}
-                    onClick={() => setAnswerDialogQuestion(q)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        setAnswerDialogQuestion(q);
-                        e.preventDefault();
-                      }
-                    }}
-                    // biome-ignore lint/a11y/useSemanticElements: interactive row with role=button for grid layout
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Frage: ${q.frage}, ${q.haeufigkeit}x gestellt`}
-                  >
-                    <p className="text-[14px] font-semibold truncate" style={{ color: "#0A0A0F" }}>
-                      {q.frage}
-                    </p>
-                    <span className="text-[13px]" style={{ color: "#374151" }}>
-                      {q.haeufigkeit}x
-                    </span>
-                    <div className="flex items-center justify-center">
-                      <button
-                        type="button"
-                        className="flex items-center justify-center rounded-[6px] hover:bg-[#F3F4F6] focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
-                        style={{ width: "44px", height: "44px" }}
-                        aria-label="Frage beantworten"
-                      >
-                        <ChevronRight
-                          className="w-4 h-4"
-                          style={{ color: "#9CA3AF" }}
-                          strokeWidth={1.5}
-                        />
-                      </button>
-                    </div>
-                  </div>
-                  {/* Mobile card */}
-                  <div
-                    className="md:hidden flex flex-col gap-2 px-4 py-3 cursor-pointer hover:bg-[#F9FAFB] transition-colors focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
-                    style={{ borderTop: "1px solid #F3F4F6" }}
-                    onClick={() => setAnswerDialogQuestion(q)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        setAnswerDialogQuestion(q);
-                        e.preventDefault();
-                      }
-                    }}
-                    // biome-ignore lint/a11y/useSemanticElements: interactive card with role=button for mobile layout
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Frage: ${q.frage}, ${q.haeufigkeit}x gestellt, zuletzt ${q.zuletztGestellt}`}
-                  >
-                    <p className="text-[15px] font-semibold" style={{ color: "#0A0A0F" }}>
-                      {q.frage}
-                    </p>
-                    <p className="text-[13px]" style={{ color: "#6B7280" }}>
-                      {q.haeufigkeit}x · {formatDate(q.zuletztGestellt)}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <button
-                        type="button"
-                        className="h-[36px] px-[12px] rounded-[6px] text-[13px] font-semibold"
-                        style={{ background: "#0A0A0F", color: "#FFFFFF" }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setAnswerDialogQuestion(q);
-                        }}
-                      >
-                        Beantworten
-                      </button>
-                      <button
-                        type="button"
-                        className="h-[36px] px-[12px] rounded-[6px] text-[13px] font-medium border"
-                        style={{ borderColor: "#D1D5DB", color: "#374151" }}
-                      >
-                        Archivieren
-                      </button>
-                    </div>
-                  </div>
-                </React.Fragment>
+                </div>
               ))}
             </>
           )}
@@ -287,16 +182,13 @@ export function WissenDashboard() {
           style={{ borderColor: "#E5E7EB" }}
         >
           <div
-            className="flex items-center justify-between max-md:flex-wrap max-md:gap-2"
+            className="flex items-center justify-between"
             style={{ padding: "16px 20px", borderBottom: "1px solid #F3F4F6" }}
           >
-            <h3
-              className="text-[16px] font-semibold whitespace-nowrap"
-              style={{ color: "#0A0A0F" }}
-            >
+            <h3 className="text-[16px] font-semibold" style={{ color: "#0A0A0F" }}>
               Wissenseinträge
             </h3>
-            <div className="flex items-center gap-3 max-md:flex-wrap">
+            <div className="flex items-center gap-3">
               <div className="relative">
                 <button
                   type="button"
@@ -370,9 +262,8 @@ export function WissenDashboard() {
             </div>
           ) : (
             <>
-              {/* Desktop header */}
               <div
-                className="hidden lg:grid items-center text-[11px] font-semibold uppercase tracking-[0.06em] px-5"
+                className="hidden md:grid items-center text-[11px] font-semibold uppercase tracking-[0.06em] px-5"
                 style={{
                   padding: "8px 20px 6px",
                   color: "#9CA3AF",
@@ -387,186 +278,61 @@ export function WissenDashboard() {
                 <div />
                 <div />
               </div>
-              {/* Tablet header */}
-              <div
-                className="hidden md:grid lg:hidden items-center text-[11px] font-semibold uppercase tracking-[0.06em] px-5"
-                style={{
-                  padding: "8px 20px 6px",
-                  color: "#9CA3AF",
-                  gridTemplateColumns: "1.4fr 120px 170px 70px 36px",
-                  gap: "16px",
-                }}
-              >
-                <div>TITEL</div>
-                <div>KATEGORIE</div>
-                <div>GÜLTIG BIS</div>
-                <div>STATUS</div>
-                <div />
-              </div>
               {filteredEntries.map((entry) => (
-                <React.Fragment key={entry.id}>
-                  {/* Desktop row */}
-                  <div
-                    className="hidden lg:grid items-center h-[60px] px-5"
-                    style={{
-                      borderTop: "1px solid #F3F4F6",
-                      gridTemplateColumns: "1.3fr 130px 120px 200px 80px 36px",
-                      gap: "16px",
-                    }}
-                  >
-                    <p className="text-[14px] font-semibold truncate" style={{ color: "#0A0A0F" }}>
-                      {entry.titel}
-                    </p>
-                    <span className="text-[13px]" style={{ color: "#374151" }}>
-                      {CATEGORY_LABELS[entry.kategorie]}
-                    </span>
-                    <span className="text-[13px] tabular-nums" style={{ color: "#6B7280" }}>
-                      {entry.gueltigBis ? formatDate(entry.gueltigBis) : "—"}
-                    </span>
-                    <WissenStatusPill status={entry.status} />
-                    <div />
-                    <div className="flex items-center justify-center">
-                      <ContextMenu
-                        items={[
-                          ...(entry.status === "aktiv" || entry.status === "abgelaufen"
-                            ? [
-                                {
-                                  id: "edit",
-                                  label: "Bearbeiten",
-                                  icon: <Pencil className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => setEditEntry(entry),
-                                },
-                              ]
-                            : [
-                                {
-                                  id: "reactivate",
-                                  label: "Wieder aktivieren",
-                                  icon: <RotateCcw className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => updateEntry(entry.id, { status: "aktiv" }),
-                                },
-                              ]),
-                          ...(entry.status === "aktiv"
-                            ? [
-                                {
-                                  id: "deactivate",
-                                  label: "Deaktivieren",
-                                  icon: <XCircle className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => updateEntry(entry.id, { status: "deaktiviert" }),
-                                },
-                              ]
-                            : []),
-                        ]}
-                      />
-                    </div>
+                <div
+                  key={entry.id}
+                  className="grid items-center h-[60px] px-5"
+                  style={{
+                    borderTop: "1px solid #F3F4F6",
+                    gridTemplateColumns: "1.3fr 130px 120px 200px 80px 36px",
+                    gap: "16px",
+                  }}
+                >
+                  <p className="text-[14px] font-semibold truncate" style={{ color: "#0A0A0F" }}>
+                    {entry.titel}
+                  </p>
+                  <span className="text-[13px]" style={{ color: "#374151" }}>
+                    {CATEGORY_LABELS[entry.kategorie]}
+                  </span>
+                  <span className="text-[13px] tabular-nums" style={{ color: "#6B7280" }}>
+                    {entry.gueltigBis ? formatDate(entry.gueltigBis) : "—"}
+                  </span>
+                  <WissenStatusPill status={entry.status} />
+                  <div />
+                  <div className="flex items-center justify-center">
+                    <ContextMenu
+                      items={[
+                        ...(entry.status === "aktiv" || entry.status === "abgelaufen"
+                          ? [
+                              {
+                                id: "edit",
+                                label: "Bearbeiten",
+                                icon: <Pencil className="w-5 h-5" strokeWidth={2} />,
+                                onClick: () => setEditEntry(entry),
+                              },
+                            ]
+                          : [
+                              {
+                                id: "reactivate",
+                                label: "Wieder aktivieren",
+                                icon: <RotateCcw className="w-5 h-5" strokeWidth={2} />,
+                                onClick: () => updateEntry(entry.id, { status: "aktiv" }),
+                              },
+                            ]),
+                        ...(entry.status === "aktiv"
+                          ? [
+                              {
+                                id: "deactivate",
+                                label: "Deaktivieren",
+                                icon: <XCircle className="w-5 h-5" strokeWidth={2} />,
+                                onClick: () => updateEntry(entry.id, { status: "deaktiviert" }),
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
                   </div>
-                  {/* Tablet row */}
-                  <div
-                    className="hidden md:grid lg:hidden items-center h-[60px] px-5"
-                    style={{
-                      borderTop: "1px solid #F3F4F6",
-                      gridTemplateColumns: "1.4fr 120px 170px 70px 36px",
-                      gap: "16px",
-                    }}
-                  >
-                    <p className="text-[14px] font-semibold truncate" style={{ color: "#0A0A0F" }}>
-                      {entry.titel}
-                    </p>
-                    <span className="text-[13px]" style={{ color: "#374151" }}>
-                      {CATEGORY_LABELS[entry.kategorie]}
-                    </span>
-                    <span className="text-[13px] tabular-nums" style={{ color: "#6B7280" }}>
-                      {entry.gueltigBis ? formatDate(entry.gueltigBis) : "—"}
-                    </span>
-                    <WissenStatusPill status={entry.status} />
-                    <div className="flex items-center justify-center">
-                      <ContextMenu
-                        items={[
-                          ...(entry.status === "aktiv" || entry.status === "abgelaufen"
-                            ? [
-                                {
-                                  id: "edit",
-                                  label: "Bearbeiten",
-                                  icon: <Pencil className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => setEditEntry(entry),
-                                },
-                              ]
-                            : [
-                                {
-                                  id: "reactivate",
-                                  label: "Wieder aktivieren",
-                                  icon: <RotateCcw className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => updateEntry(entry.id, { status: "aktiv" }),
-                                },
-                              ]),
-                          ...(entry.status === "aktiv"
-                            ? [
-                                {
-                                  id: "deactivate",
-                                  label: "Deaktivieren",
-                                  icon: <XCircle className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => updateEntry(entry.id, { status: "deaktiviert" }),
-                                },
-                              ]
-                            : []),
-                        ]}
-                      />
-                    </div>
-                  </div>
-                  {/* Mobile row */}
-                  <div
-                    className="md:hidden flex items-center px-4 py-3"
-                    style={{ borderTop: "1px solid #F3F4F6" }}
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="text-[15px] font-semibold truncate"
-                        style={{ color: "#0A0A0F" }}
-                      >
-                        {entry.titel}
-                      </p>
-                      <p className="text-[13px] truncate mt-0.5" style={{ color: "#9CA3AF" }}>
-                        {CATEGORY_LABELS[entry.kategorie]}
-                        {entry.gueltigBis ? ` · Gültig bis ${formatDate(entry.gueltigBis)}` : ""}
-                        {entry.status === "aktiv"
-                          ? ` · ${entry.id === "ke1" ? "42× genutzt" : "18× genutzt"}`
-                          : ""}
-                      </p>
-                    </div>
-                    <div className="flex-none ml-2">
-                      <ContextMenu
-                        items={[
-                          ...(entry.status === "aktiv" || entry.status === "abgelaufen"
-                            ? [
-                                {
-                                  id: "edit",
-                                  label: "Bearbeiten",
-                                  icon: <Pencil className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => setEditEntry(entry),
-                                },
-                              ]
-                            : [
-                                {
-                                  id: "reactivate",
-                                  label: "Wieder aktivieren",
-                                  icon: <RotateCcw className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => updateEntry(entry.id, { status: "aktiv" }),
-                                },
-                              ]),
-                          ...(entry.status === "aktiv"
-                            ? [
-                                {
-                                  id: "deactivate",
-                                  label: "Deaktivieren",
-                                  icon: <XCircle className="w-5 h-5" strokeWidth={2} />,
-                                  onClick: () => updateEntry(entry.id, { status: "deaktiviert" }),
-                                },
-                              ]
-                            : []),
-                        ]}
-                      />
-                    </div>
-                  </div>
-                </React.Fragment>
+                </div>
               ))}
             </>
           )}

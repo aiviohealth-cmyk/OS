@@ -1,11 +1,9 @@
 "use client";
 
 import React from "react";
-import { createPortal } from "react-dom";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { X, ChevronDown, FileText, Link as LinkIcon, AlignLeft, Upload } from "lucide-react";
 import { showTelephoneToast } from "./TelephoneToast";
-import { AiStrip } from "./AiStrip";
 import type { OpenQuestion, KnowledgeEntry, KnowledgeCategory } from "./wissen-types";
 
 const CATEGORY_OPTIONS: KnowledgeCategory[] = [
@@ -70,7 +68,7 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
     });
   };
 
-  return createPortal(
+  return (
     <div
       className="fixed inset-0 z-50 md:flex md:items-center md:justify-center bg-black/30 max-md:bg-black/50"
       onClick={(e) => {
@@ -109,35 +107,43 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
         </div>
 
         <div className="flex-1 overflow-y-auto" style={{ padding: "16px 24px 20px" }}>
-          {/* Context block — open question info */}
+          {/* Question context block (4g) */}
           <div
-            className="flex items-start gap-3 rounded-[8px] p-3 mb-4 border"
-            style={{ background: "#F9FAFB", borderColor: "#E5E7EB" }}
+            className="flex items-start gap-3 p-4 mb-4 rounded-[8px]"
+            style={{ background: "#F9FAFB", border: "1px solid #F3F4F6" }}
           >
-            <AiStrip />
+            <HelpCircle
+              className="w-5 h-5 flex-none mt-0.5"
+              style={{ color: "#6B7280" }}
+              strokeWidth={1.5}
+            />
             <div className="flex-1 min-w-0">
-              <p
-                className="text-[11px] font-semibold uppercase tracking-[0.06em] mb-1"
-                style={{ color: "#6B7280" }}
-              >
-                Offene Frage · {question.haeufigkeit}× gestellt
-              </p>
-              <p className="text-[15px] font-semibold mb-2" style={{ color: "#0A0A0F" }}>
+              <p className="text-[14px] font-semibold mb-2" style={{ color: "#0A0A0F" }}>
                 {question.frage}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <span
-                  className="inline-flex items-center h-[22px] px-[6px] rounded-[4px] text-[11px] font-medium"
-                  style={{ background: "#E8F5E9", color: "#2E7D32" }}
-                >
-                  #2049 Petra Lindner
-                </span>
-                <span
-                  className="inline-flex items-center h-[22px] px-[6px] rounded-[4px] text-[11px] font-medium"
-                  style={{ background: "#E3F2FD", color: "#1565C0" }}
-                >
-                  #2050 Klaus Weber
-                </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                {questionTicketChips.map((chip) => (
+                  <span
+                    key={chip.label}
+                    className="inline-flex items-center h-[22px] px-[8px] rounded-full text-[11px] font-semibold"
+                    style={{
+                      background:
+                        chip.variant === "success"
+                          ? "#D1FAE5"
+                          : chip.variant === "warning"
+                            ? "#FFFBEB"
+                            : "#F3F4F6",
+                      color:
+                        chip.variant === "success"
+                          ? "#065F46"
+                          : chip.variant === "warning"
+                            ? "#92400E"
+                            : "#374151",
+                    }}
+                  >
+                    {chip.label}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
@@ -158,7 +164,7 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                 id="aqd-titel"
                 value={titel}
                 onChange={(e) => setTitel(e.target.value)}
-                className="w-full rounded-[6px] border px-[10px] text-[13px] outline-none h-[36px] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
+                className="w-full rounded-[6px] border px-[10px] text-[13px] outline-none h-[36px]"
                 style={{
                   borderColor: errors.titel ? "#DC2626" : "#D1D5DB",
                   borderWidth: errors.titel ? "2px" : "1px",
@@ -247,9 +253,6 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                   error={errors.gueltigBis}
                 />
               </div>
-              <p className="text-[11px] mt-1" style={{ color: "#9CA3AF" }}>
-                Leer = unbegrenzt. Danach wird der Eintrag automatisch deaktiviert.
-              </p>
             </div>
             <div>
               <label
@@ -417,14 +420,13 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
               value={wissenseintrag}
               onChange={(e) => setWissenseintrag(e.target.value)}
               rows={5}
-              className="w-full rounded-[6px] border px-[10px] py-[8px] text-[13px] outline-none resize-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
+              className="w-full rounded-[6px] border px-[10px] py-[8px] text-[13px] outline-none resize-none"
               style={{
                 borderColor: errors.wissenseintrag ? "#DC2626" : "#D1D5DB",
                 borderWidth: errors.wissenseintrag ? "2px" : "1px",
                 color: "#0A0A0F",
               }}
               placeholder="Grundlage für Miras Antwort am Telefon – kurz, in ganzen Sätzen."
-              // desktop textarea
             />
             {errors.wissenseintrag && (
               <p className="text-[12px] mt-1" style={{ color: "#DC2626" }}>
@@ -464,10 +466,6 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
               Mira ruft die {question.haeufigkeit} Anrufer:innen zurück
             </span>
           </div>
-          <p className="text-[11px] mt-1 ml-[39px]" style={{ color: "#9CA3AF" }}>
-            {question.haeufigkeit} Anrufer:innen · innerhalb des Rückruf-Zeitfensters (09–17 Uhr,
-            werktags). Die Tickets werden danach abgeschlossen.
-          </p>
         </div>
 
         <div
@@ -518,6 +516,48 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
           <h2 className="text-[18px] font-semibold mb-4" style={{ color: "#0A0A0F" }}>
             Frage beantworten
           </h2>
+
+          {/* Question context block (4g) — mobile */}
+          <div
+            className="flex items-start gap-3 p-4 mb-4 rounded-[8px]"
+            style={{ background: "#F9FAFB", border: "1px solid #F3F4F6" }}
+          >
+            <HelpCircle
+              className="w-5 h-5 flex-none mt-0.5"
+              style={{ color: "#6B7280" }}
+              strokeWidth={1.5}
+            />
+            <div className="flex-1 min-w-0">
+              <p className="text-[14px] font-semibold mb-2" style={{ color: "#0A0A0F" }}>
+                {question.frage}
+              </p>
+              <div className="flex items-center gap-2 flex-wrap">
+                {questionTicketChips.map((chip) => (
+                  <span
+                    key={chip.label}
+                    className="inline-flex items-center h-[22px] px-[8px] rounded-full text-[11px] font-semibold"
+                    style={{
+                      background:
+                        chip.variant === "success"
+                          ? "#D1FAE5"
+                          : chip.variant === "warning"
+                            ? "#FFFBEB"
+                            : "#F3F4F6",
+                      color:
+                        chip.variant === "success"
+                          ? "#065F46"
+                          : chip.variant === "warning"
+                            ? "#92400E"
+                            : "#374151",
+                    }}
+                  >
+                    {chip.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div
             className="grid max-md:grid-cols-1"
             style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "16px" }}
@@ -534,7 +574,7 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                 id="aqd-titel-mobile"
                 value={titel}
                 onChange={(e) => setTitel(e.target.value)}
-                className="w-full rounded-[6px] border px-[10px] text-[13px] outline-none max-md:h-[44px] h-[36px] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
+                className="w-full rounded-[6px] border px-[10px] text-[13px] outline-none max-md:h-[44px] h-[36px]"
                 style={{
                   borderColor: errors.titel ? "#DC2626" : "#D1D5DB",
                   borderWidth: errors.titel ? "2px" : "1px",
@@ -622,9 +662,6 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                   error={errors.gueltigBis}
                 />
               </div>
-              <p className="text-[11px] mt-1" style={{ color: "#9CA3AF" }}>
-                Leer = unbegrenzt. Danach wird der Eintrag automatisch deaktiviert.
-              </p>
             </div>
             <div>
               <label
@@ -791,7 +828,7 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
               value={wissenseintrag}
               onChange={(e) => setWissenseintrag(e.target.value)}
               rows={5}
-              className="w-full rounded-[6px] border px-[10px] py-[8px] text-[13px] outline-none resize-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]"
+              className="w-full rounded-[6px] border px-[10px] py-[8px] text-[13px] outline-none resize-none"
               style={{
                 borderColor: errors.wissenseintrag ? "#DC2626" : "#D1D5DB",
                 borderWidth: errors.wissenseintrag ? "2px" : "1px",
@@ -836,10 +873,6 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
               Mira ruft die {question.haeufigkeit} Anrufer:innen zurück
             </span>
           </div>
-          <p className="text-[11px] ml-[39px]" style={{ color: "#9CA3AF" }}>
-            {question.haeufigkeit} Anrufer:innen · innerhalb des Rückruf-Zeitfensters (09–17 Uhr,
-            werktags). Die Tickets werden danach abgeschlossen.
-          </p>
         </div>
         <div
           className="flex-none grid grid-cols-2 gap-3 px-4 py-3"
@@ -863,8 +896,7 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
           </button>
         </div>
       </div>
-    </div>,
-    document.body
+    </div>
   );
 }
 
