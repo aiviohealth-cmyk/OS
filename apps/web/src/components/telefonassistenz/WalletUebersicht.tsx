@@ -1,12 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { History, FileText, Copy, Share2, Wallet } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
-import { resolveRoleShortcode } from "@/components/ui/RechteprofilBadge";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { Dialog } from "@/components/ui/Dialog";
 
 const GUTHABEN = 1248.5;
 const AUTO_AUF_DATUM = "15.09.2026";
@@ -45,21 +41,21 @@ export function WalletUebersicht({
   return (
     <div className="flex flex-col gap-[16px]">
       {/* Guthaben Header */}
-      <div className="bg-white border border-[#E5E7EB] rounded-[10px] p-[28px] mobile:p-[20px]">
-        <div className="grid grid-cols-[1fr_1.45fr] mobile:grid-cols-1 gap-[16px]">
+      <div className="bg-white border border-[#E5E7EB] rounded-[10px] p-[20px] md:p-[28px]">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_1.45fr] gap-[16px]">
           {/* Guthaben Hero */}
           <div>
             <div className="flex items-center gap-[10px] flex-wrap">
-              <span className="text-[56px] tablet:text-[48px] mobile:text-[44px] font-[700] tracking-[-.03em] tabular-nums text-[#0A0A0F] leading-none">
+              <span className="text-[44px] md:text-[48px] lg:text-[56px] font-[700] tracking-[-.03em] tabular-nums text-[#0A0A0F] leading-none">
                 {GUTHABEN.toLocaleString("de-DE", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}
                 <span className="text-[20px] font-[500] text-[#6B7280] ml-[4px]">€</span>
               </span>
-              <StatusPill status="active" className="!bg-[#D1FAE5] !text-[#065F46] pr-3">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[4mm] font-semibold text-[8pt] bg-[#D1FAE5] text-[#065F46]">
                 Auto-Aufladung aktiv
-              </StatusPill>
+              </span>
             </div>
             <p className="text-[14px] text-[#6B7280] mt-[8px]">
               Auto-Aufladung ab 100 € · Nächste: {AUTO_AUF_BETRAG} € am {AUTO_AUF_DATUM}
@@ -84,7 +80,7 @@ export function WalletUebersicht({
           </div>
 
           {/* Action Icons */}
-          <div className="flex items-start justify-end gap-[8px] mobile:justify-start">
+          <div className="flex items-start justify-end max-md:justify-start gap-[8px]">
             <IconButton icon={History} label="Verlauf" onClick={onVerlaufOpen} />
             <IconButton icon={FileText} label="Rechnungen" onClick={onRechnungenOpen} />
           </div>
@@ -92,9 +88,9 @@ export function WalletUebersicht({
       </div>
 
       {/* Tarif-Karte */}
-      <div className="bg-white border border-[#E5E7EB] rounded-[10px] p-[28px] mobile:p-[20px]">
+      <div className="bg-white border border-[#E5E7EB] rounded-[10px] p-[20px] md:p-[28px]">
         <h3 className="text-[14px] font-[600] text-[#0A0A0F] mb-[16px]">Dein Tarif</h3>
-        <div className="grid grid-cols-[minmax(0,1.1fr)_repeat(3,minmax(0,1fr))] mobile:grid-cols-1 gap-[12px]">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_repeat(3,minmax(0,1fr))] gap-[12px]">
           <div /> {/* Spacer for label column */}
           {TARIFE.map((tarif) => (
             <div
@@ -126,8 +122,8 @@ export function WalletUebersicht({
       </div>
 
       {/* Empfehlungskarte */}
-      <div className="bg-[#0A0A0F] rounded-[10px] p-[24px] mobile:p-[20px] text-white">
-        <div className="flex items-center justify-between">
+      <div className="bg-[#0A0A0F] rounded-[10px] p-[20px] md:p-[24px] text-white">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-[16px] font-[600]">Empfehlen & Guthaben sichern</h3>
             <p className="text-[13px] text-[#9CA3AF] mt-[4px]">
