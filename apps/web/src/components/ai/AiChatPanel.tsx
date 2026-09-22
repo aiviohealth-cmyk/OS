@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useAiChat } from "./AiChatContext";
-import { X, Sparkles, ChevronLeft, Waves, ListChecks, Check, Edit, RotateCcw } from "lucide-react";
+import { X, Sparkles, ChevronLeft, Waves, History, Check, Edit, RotateCcw } from "lucide-react";
 import { AiStrip } from "@/components/telefonassistenz/AiStrip";
 
 type Turn = { id: string; role: "user" | "assistant"; text: string; timestamp: Date };
@@ -47,6 +47,7 @@ export function AiChatPanel() {
   ]);
   const [tasks, setTasks] = useState<TaskCard[]>(SUGGESTED_TASKS);
   const [showHistory, setShowHistory] = useState(false);
+  const [activeTab, setActiveTab] = useState<"assistant" | "support">("assistant");
 
   const handleSend = useCallback(() => {
     if (!input.trim()) return;
@@ -93,16 +94,36 @@ export function AiChatPanel() {
               aria-label="Verlauf"
               className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <History className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-gradient-to-br from-[#ff006e] via-[#ff9900] via-[#00dd44] via-[#00bbff] to-[#7b2fff] flex items-center justify-center">
-                <Sparkles className="w-3 h-3 text-white" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-[#0A0A0F]">Assistent</h2>
-                <p className="text-[11px] text-[#6B7280]">Support</p>
-              </div>
+            <div className="flex items-center gap-0 bg-gray-100 rounded-lg p-0.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab("assistant")}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === "assistant"
+                    ? "bg-white text-[#0A0A0F] shadow-sm"
+                    : "text-[#6B7280] hover:text-[#0A0A0F]"
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <div className="w-4 h-4 rounded-full bg-gradient-to-br from-[#ff006e] via-[#ff9900] via-[#00dd44] via-[#00bbff] to-[#7b2fff] flex items-center justify-center">
+                    <Sparkles className="w-2.5 h-2.5 text-white" />
+                  </div>
+                  Assistent
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("support")}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === "support"
+                    ? "bg-white text-[#0A0A0F] shadow-sm"
+                    : "text-[#6B7280] hover:text-[#0A0A0F]"
+                }`}
+              >
+                Support
+              </button>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -269,16 +290,36 @@ export function AiChatPanel() {
                 aria-label="Verlauf"
                 className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
               >
-                <ListChecks className="w-4 h-4" />
+                <History className="w-4 h-4" />
               </button>
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#ff006e] via-[#ff9900] via-[#00dd44] via-[#00bbff] to-[#7b2fff] flex items-center justify-center">
-                  <Sparkles className="w-3.5 h-3.5 text-white" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-[#0A0A0F]">Assistent</h2>
-                  <p className="text-[10px] text-[#6B7280]">Support</p>
-                </div>
+              <div className="flex items-center gap-0 bg-gray-100 rounded-lg p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("assistant")}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    activeTab === "assistant"
+                      ? "bg-white text-[#0A0A0F] shadow-sm"
+                      : "text-[#6B7280] hover:text-[#0A0A0F]"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-4 h-4 rounded-full bg-gradient-to-br from-[#ff006e] via-[#ff9900] via-[#00dd44] via-[#00bbff] to-[#7b2fff] flex items-center justify-center">
+                      <Sparkles className="w-2.5 h-2.5 text-white" />
+                    </div>
+                    Assistent
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("support")}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    activeTab === "support"
+                      ? "bg-white text-[#0A0A0F] shadow-sm"
+                      : "text-[#6B7280] hover:text-[#0A0A0F]"
+                  }`}
+                >
+                  Support
+                </button>
               </div>
             </div>
             <div className="flex items-center gap-1">
