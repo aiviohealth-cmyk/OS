@@ -133,7 +133,7 @@ export function WissenDashboard() {
           title={`${openQuestions.length} Frage${openQuestions.length !== 1 ? "n" : ""} konnte Mira diese Woche nicht beantworten`}
           ctaLabel="Jetzt beantworten"
           onCta={() => {
-            if (openQuestions.length > 0) setAnswerDialogQuestion(openQuestions[0]);
+            if (openQuestions.length > 0) setAnswerDialogQuestion(openQuestions[0] ?? null);
           }}
           onDismiss={() => {}}
         />
