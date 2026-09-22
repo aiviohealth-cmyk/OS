@@ -400,56 +400,63 @@ export function WissenDashboard() {
               {filteredEntries.map((entry) => (
                 <div
                   key={entry.id}
-                  className="grid items-center h-[60px] px-5"
+                  className="md:grid items-center md:h-[60px] max-md:flex max-md:flex-col max-md:min-h-[64px] max-md:gap-1 max-md:p-4 md:px-5"
                   style={{
                     borderTop: "1px solid #F3F4F6",
                     gridTemplateColumns: "1.3fr 130px 120px 200px 80px 36px",
                     gap: "16px",
                   }}
                 >
-                  <p className="text-[14px] font-semibold truncate" style={{ color: "#0A0A0F" }}>
+                  <p
+                    className="text-[14px] font-semibold truncate max-md:mb-0"
+                    style={{ color: "#0A0A0F" }}
+                  >
                     {entry.titel}
                   </p>
-                  <span className="text-[13px]" style={{ color: "#374151" }}>
-                    {CATEGORY_LABELS[entry.kategorie]}
-                  </span>
-                  <span className="text-[13px] tabular-nums" style={{ color: "#6B7280" }}>
-                    {entry.gueltigBis ? formatDate(entry.gueltigBis) : "—"}
-                  </span>
-                  <WissenStatusPill status={entry.status} />
-                  <div />
-                  <div className="flex items-center justify-center">
-                    <ContextMenu
-                      items={[
-                        ...(entry.status === "aktiv" || entry.status === "abgelaufen"
-                          ? [
-                              {
-                                id: "edit",
-                                label: "Bearbeiten",
-                                icon: <Pencil className="w-5 h-5" strokeWidth={2} />,
-                                onClick: () => setEditEntry(entry),
-                              },
-                            ]
-                          : [
-                              {
-                                id: "reactivate",
-                                label: "Wieder aktivieren",
-                                icon: <RotateCcw className="w-5 h-5" strokeWidth={2} />,
-                                onClick: () => updateEntry(entry.id, { status: "aktiv" }),
-                              },
-                            ]),
-                        ...(entry.status === "aktiv"
-                          ? [
-                              {
-                                id: "deactivate",
-                                label: "Deaktivieren",
-                                icon: <XCircle className="w-5 h-5" strokeWidth={2} />,
-                                onClick: () => updateEntry(entry.id, { status: "deaktiviert" }),
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
+                  <div className="max-md:flex max-md:items-center max-md:gap-2 max-md:flex-wrap md:contents">
+                    <span className="text-[13px] max-md:text-[12px]" style={{ color: "#374151" }}>
+                      {CATEGORY_LABELS[entry.kategorie]}
+                    </span>
+                    <span
+                      className="text-[13px] max-md:text-[12px] tabular-nums"
+                      style={{ color: "#6B7280" }}
+                    >
+                      {entry.gueltigBis ? formatDate(entry.gueltigBis) : "—"}
+                    </span>
+                    <WissenStatusPill status={entry.status} />
+                    <div className="flex items-center justify-center max-md:ml-auto">
+                      <ContextMenu
+                        items={[
+                          ...(entry.status === "aktiv" || entry.status === "abgelaufen"
+                            ? [
+                                {
+                                  id: "edit",
+                                  label: "Bearbeiten",
+                                  icon: <Pencil className="w-5 h-5" strokeWidth={2} />,
+                                  onClick: () => setEditEntry(entry),
+                                },
+                              ]
+                            : [
+                                {
+                                  id: "reactivate",
+                                  label: "Wieder aktivieren",
+                                  icon: <RotateCcw className="w-5 h-5" strokeWidth={2} />,
+                                  onClick: () => updateEntry(entry.id, { status: "aktiv" }),
+                                },
+                              ]),
+                          ...(entry.status === "aktiv"
+                            ? [
+                                {
+                                  id: "deactivate",
+                                  label: "Deaktivieren",
+                                  icon: <XCircle className="w-5 h-5" strokeWidth={2} />,
+                                  onClick: () => updateEntry(entry.id, { status: "deaktiviert" }),
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
+                    </div>
                   </div>
                 </div>
               ))}
