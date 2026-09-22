@@ -187,74 +187,83 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
           Buchbare Zeiten
         </span>
         <div className="space-y-2">
-          {WOCHTAGE.map((tag, i) => {
-            // biome-ignore lint/suspicious/noArrayIndexKey: static weekdays array
-            return (
-              <div key={i} className="grid grid-cols-[1fr_96px_16px_96px_32px] gap-2 items-center">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={buchbareZeiten[i]?.aktiv ?? false}
-                    onClick={() => updBz(i, { aktiv: !buchbareZeiten[i]?.aktiv })}
-                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)] focus-visible:ring-offset-2 rounded-full"
+          {WOCHTAGE.map((tag, i) => (
+            <div key={tag} className="grid grid-cols-[1fr_96px_16px_96px_32px] gap-2 items-center">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={buchbareZeiten[i]?.aktiv ?? false}
+                  onClick={() => updBz(i, { aktiv: !buchbareZeiten[i]?.aktiv })}
+                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)] focus-visible:ring-offset-2 rounded-full"
+                  style={{
+                    position: "relative",
+                    display: "inline-flex",
+                    flexShrink: 0,
+                    width: "36px",
+                    height: "20px",
+                    borderRadius: "9999px",
+                    border: "none",
+                    cursor: "pointer",
+                    background: buchbareZeiten[i]?.aktiv
+                      ? "var(--toggle-track-on)"
+                      : "var(--toggle-track-off)",
+                    transition: "background-color 200ms",
+                  }}
+                >
+                  <span
                     style={{
-                      position: "relative",
-                      display: "inline-flex",
-                      flexShrink: 0,
-                      width: "36px",
-                      height: "20px",
+                      display: "block",
+                      position: "absolute",
+                      top: "2px",
+                      left: "2px",
+                      width: "16px",
+                      height: "16px",
                       borderRadius: "9999px",
-                      border: "none",
-                      cursor: "pointer",
-                      background: buchbareZeiten[i]?.aktiv
-                        ? "var(--toggle-track-on)"
-                        : "var(--toggle-track-off)",
-                      transition: "background-color 200ms",
+                      background: "var(--toggle-thumb)",
+                      boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
+                      transform: buchbareZeiten[i]?.aktiv ? "translateX(16px)" : "translateX(0)",
+                      transition: "transform 200ms",
                     }}
-                  >
-                    <span
-                      style={{
-                        display: "block",
-                        position: "absolute",
-                        top: "2px",
-                        left: "2px",
-                        width: "16px",
-                        height: "16px",
-                        borderRadius: "9999px",
-                        background: "var(--toggle-thumb)",
-                        boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
-                        transform: buchbareZeiten[i]?.aktiv ? "translateX(16px)" : "translateX(0)",
-                        transition: "transform 200ms",
-                      }}
-                    />
-                  </button>
-                  <span className="text-[13px]" style={{ color: "var(--gray-700)" }}>
-                    {tag}
-                  </span>
-                </div>
-                {buchbareZeiten[i]?.aktiv ? (
-                  <input
-                    type="time"
-                    value={buchbareZeiten[i]?.von ?? "09:00"}
-                    onChange={(e) => updBz(i, { von: e.target.value })}
-                    className="h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
-                    style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)", width: "96px" }}
                   />
-                ) : (
-                  <span className="text-[13px]" style={{ color: "var(--gray-400)" }}>–</span>
-                )}
-                <span className="text-[13px] text-center" style={{ color: "var(--gray-500)" }}>bis</span>
+                </button>
+                <span className="text-[13px]" style={{ color: "var(--gray-700)" }}>
+                  {tag}
+                </span>
+              </div>
+              {buchbareZeiten[i]?.aktiv ? (
                 <input
                   type="time"
-                  value={buchbareZeiten[i]?.bis ?? "17:00"}
-                  onChange={(e) => updBz(i, { bis: e.target.value })}
-                  className={`h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)] ${buchbareZeiten[i]?.aktiv ? "" : "opacity-0 pointer-events-none"}`}
-                  style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)", width: "96px" }}
+                  value={buchbareZeiten[i]?.von ?? "09:00"}
+                  onChange={(e) => updBz(i, { von: e.target.value })}
+                  className="h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+                  style={{
+                    borderColor: "var(--gray-300)",
+                    color: "var(--brand-ink)",
+                    width: "96px",
+                  }}
                 />
-              </div>
-            );
-          })}
+              ) : (
+                <span className="text-[13px]" style={{ color: "var(--gray-400)" }}>
+                  –
+                </span>
+              )}
+              <span className="text-[13px] text-center" style={{ color: "var(--gray-500)" }}>
+                bis
+              </span>
+              <input
+                type="time"
+                value={buchbareZeiten[i]?.bis ?? "17:00"}
+                onChange={(e) => updBz(i, { bis: e.target.value })}
+                className={`h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)] ${buchbareZeiten[i]?.aktiv ? "" : "opacity-0 pointer-events-none"}`}
+                style={{
+                  borderColor: "var(--gray-300)",
+                  color: "var(--brand-ink)",
+                  width: "96px",
+                }}
+              />
+            </div>
+          ))}
         </div>
       </div>
 
@@ -318,9 +327,17 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
           >
             <div
               className="w-9 h-1 rounded-full mx-auto absolute left-1/2 -translate-x-1/2 top-3"
-              style={{ background: "var(--gray-300)", width: "36px", height: "4px", borderRadius: "2px" }}
+              style={{
+                background: "var(--gray-300)",
+                width: "36px",
+                height: "4px",
+                borderRadius: "2px",
+              }}
             />
-            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "var(--brand-ink)" }}>
+            <h2
+              className="text-[18px] font-semibold leading-[1.3]"
+              style={{ color: "var(--brand-ink)" }}
+            >
               Gruppenkalender
             </h2>
             <button
@@ -333,7 +350,10 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">{content}</div>
-          <div className="shrink-0 border-t px-5" style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}>
+          <div
+            className="shrink-0 border-t px-5"
+            style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}
+          >
             {footer}
           </div>
         </div>
@@ -360,7 +380,10 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
             className="flex items-center justify-between border-b"
             style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}
           >
-            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "var(--brand-ink)" }}>
+            <h2
+              className="text-[18px] font-semibold leading-[1.3]"
+              style={{ color: "var(--brand-ink)" }}
+            >
               Gruppenkalender anlegen
             </h2>
             <button
@@ -372,8 +395,13 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
               <X size={20} />
             </button>
           </div>
-          <div className="max-h-[60vh] overflow-y-auto" style={{ padding: "24px" }}>{content}</div>
-          <div className="border-t" style={{ borderColor: "var(--gray-200)", padding: "4px 24px 24px" }}>
+          <div className="max-h-[60vh] overflow-y-auto" style={{ padding: "24px" }}>
+            {content}
+          </div>
+          <div
+            className="border-t"
+            style={{ borderColor: "var(--gray-200)", padding: "4px 24px 24px" }}
+          >
             {footer}
           </div>
         </div>

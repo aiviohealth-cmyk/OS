@@ -557,7 +557,6 @@ export default function EinstellungenPage() {
       <div className="space-y-1">
         {RAIL_ITEMS.map((item) => {
           const isExpanded = expandedAccordion === item.id;
-          const sectionEl = document.getElementById(`section-${item.id}`);
           return (
             <div
               key={item.id}
@@ -1322,7 +1321,9 @@ export default function EinstellungenPage() {
             setShowEskalationDialogIndex(null);
           }}
           onRemove={() => {
-            const updated = form.eskalationNummern.filter((_, idx) => idx !== showEskalationDialogIndex);
+            const updated = form.eskalationNummern.filter(
+              (_, idx) => idx !== showEskalationDialogIndex
+            );
             updateField("eskalationNummern", updated);
             setShowEskalationDialogIndex(null);
           }}
