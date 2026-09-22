@@ -7,10 +7,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import { WalletUebersicht } from "@/components/telefonassistenz/WalletUebersicht";
 import { PageContainer } from "@/components/ui/PageContainer";
-import { TopUpDialog } from "@/components/billing/modals/TopUpDialog";
-import { AutoTopUpDialog } from "@/components/billing/modals/AutoTopUpDialog";
-import { PaymentMethodDialog } from "@/components/billing/modals/PaymentMethodDialog";
-import { PaymentErrorDialog } from "@/components/billing/modals/PaymentErrorDialog";
+import {
+  TopUpDialog,
+  AutoTopUpDialog,
+  PaymentMethodDialog,
+  PaymentErrorDialog,
+  TarifwechselModal,
+  ShareRecommendationModal,
+} from "@/components/billing/modals";
 
 export default function WalletPage() {
   const router = useRouter();
@@ -72,6 +76,8 @@ export default function WalletPage() {
         onClose={() => setShowZahlungsmethode(false)}
       />
       <PaymentErrorDialog open={showPaymentError} onClose={() => setShowPaymentError(false)} />
+      <TarifwechselModal open={showTarifwechsel} onClose={() => setShowTarifwechsel(false)} />
+      <ShareRecommendationModal open={showEmpfehlung} onClose={() => setShowEmpfehlung(false)} />
     </PageContainer>
   );
 }
