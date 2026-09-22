@@ -35,6 +35,9 @@
     },
     "openapi:check": {
       "cache": false
+    },
+    "check:spec-literals": {
+      "cache": false
     }
   }
 }
