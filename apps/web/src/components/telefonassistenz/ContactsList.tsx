@@ -37,7 +37,7 @@ interface ContactsListProps {
 function StatusPillContact({ tone, label }: { tone: string; label: string }) {
   return (
     <span
-      className={`inline-flex items-center h-[20px] px-[6px] rounded-[999px] text-[11px] font-semibold ${statusPillColor(tone)}`}
+      className={`inline-flex items-center h-[20px] px-[6px] rounded-[9999px] text-[11px] font-semibold ${statusPillColor(tone)}`}
     >
       {label}
     </span>
@@ -46,7 +46,7 @@ function StatusPillContact({ tone, label }: { tone: string; label: string }) {
 
 function ContactAiHintCard({ onClose }: { onClose: () => void }) {
   return (
-    <div className="hidden lg:block absolute right-6 bottom-[108px] w-[300px] bg-white border border-[#E5E7EB] rounded-[12px] shadow-[0_12px_32px_rgba(10,10,15,.16)] p-[16px_16px_12px] z-[2]">
+    <div className="hidden lg:block absolute right-6 bottom-[108px] w-[300px] bg-white border border-[#E5E7EB] rounded-[10px] shadow-[0_12px_32px_rgba(10,10,15,.16)] p-[16px_16px_12px] z-[2]">
       <div className="flex items-start gap-2">
         <div className="flex-1 text-[14px] text-[#0A0A0F] leading-[1.5]">
           Soll ich deine Kontakte einpflegen? Gib mir eine Quelle wie eine Datei, Webadresse oder
@@ -167,7 +167,11 @@ export function ContactsList({
             <span className="hidden sm:inline">CSV importieren</span>
             <span className="sm:hidden">CSV</span>
           </Button>
-          <Button size="sm" className="h-[28px] text-[13px] gap-1.5" onClick={onCreateContact}>
+          <Button
+            size="sm"
+            className="h-[28px] min-h-[44px] text-[13px] gap-1.5"
+            onClick={onCreateContact}
+          >
             <Plus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Kontakt anlegen</span>
             <span className="sm:hidden">Kontakt</span>
@@ -198,7 +202,11 @@ export function ContactsList({
           <Filter className="w-3.5 h-3.5" />
           {filterLabel} · {totalCount}
         </Button>
-        <Button size="sm" className="h-[36px] text-[13px] gap-1.5" onClick={onCreateContact}>
+        <Button
+          size="sm"
+          className="h-[36px] min-h-[44px] text-[13px] gap-1.5"
+          onClick={onCreateContact}
+        >
           <Plus className="w-3.5 h-3.5" />
           Kontakt
         </Button>
@@ -207,8 +215,8 @@ export function ContactsList({
       <div className="bg-white border border-[#E5E7EB] rounded-[10px] overflow-hidden relative">
         {showAiHint && <ContactAiHintCard onClose={() => setShowAiHint(false)} />}
 
-        {/* Desktop & Tablet: Table Header */}
-        <div className="hidden md:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 px-[20px] py-[10px_8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF]">
+        {/* Desktop header (lg+) */}
+        <div className="hidden lg:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 px-[20px] py-[10px_8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF]">
           <span>Kontakt</span>
           <span>Typ</span>
           <span>Telefon</span>
@@ -217,8 +225,8 @@ export function ContactsList({
           <span />
         </div>
 
-        {/* Tablet variant header */}
-        <div className="hidden lg:hidden md:grid grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 px-[20px] py-[10px_8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF]">
+        {/* Tablet header (md only) */}
+        <div className="hidden md:grid lg:hidden grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 px-[20px] py-[10px_8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF]">
           <span>Kontakt</span>
           <span>Typ</span>
           <span>Telefon · letzter Anruf</span>
@@ -320,7 +328,7 @@ export function ContactsList({
 
             {/* Mobile row */}
             <div
-              className="md:hidden flex items-center gap-3 min-h-[68px] px-[16px_8px_10px_16px] border-t border-[#F3F4F6] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
+              className="md:hidden flex items-center gap-3 min-h-[68px] px-[16px] py-[10px_8px] border-t border-[#F3F4F6] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
               onClick={() => onOpenContact?.(contact)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -367,7 +375,12 @@ export function ContactsList({
             {contacts.length} von {totalCount} Kontakten
           </span>
           {hasMore && (
-            <Button variant="ghost" size="sm" className="h-[28px] text-[13px]" onClick={onLoadMore}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-[28px] min-h-[44px] text-[13px]"
+              onClick={onLoadMore}
+            >
               Mehr laden
             </Button>
           )}

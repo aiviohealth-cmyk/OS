@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import {
   X,
   Ticket,
@@ -55,6 +55,17 @@ export function ContactDetailsModal({
     contact?.phoneNumbers ?? [{ id: crypto.randomUUID(), value: "" }]
   );
 
+  const typeRef = useRef<HTMLSelectElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const orgRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const addressRef = useRef<HTMLInputElement>(null);
+  const customerNumberRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const birthDateRef = useRef<HTMLInputElement>(null);
+  const authRef = useRef<HTMLSelectElement>(null);
+  const hintRef = useRef<HTMLTextAreaElement>(null);
+
   if (!isOpen || !contact) return null;
 
   const handleDelete = () => {
@@ -66,9 +77,35 @@ export function ContactDetailsModal({
     onClose();
   };
 
+  const collectFormData = useCallback((): Contact => {
+    return {
+      ...contact,
+      type: (typeRef.current?.value as Contact["type"]) ?? contact.type,
+      name: nameRef.current?.value ?? contact.name,
+      organization: orgRef.current?.value ?? contact.organization,
+      email: emailRef.current?.value ?? contact.email,
+      address: addressRef.current?.value ?? contact.address,
+      phoneNumbers,
+      knowledgeAttributes: {
+        ...contact.knowledgeAttributes,
+        customerNumber:
+          customerNumberRef.current?.value ?? contact.knowledgeAttributes.customerNumber,
+        password: passwordRef.current?.value ?? contact.knowledgeAttributes.password,
+        birthDate: birthDateRef.current?.value ?? contact.knowledgeAttributes.birthDate,
+        authLevel: (authRef.current?.value as AuthLevel) ?? contact.knowledgeAttributes.authLevel,
+      },
+      note: hintRef.current?.value ?? contact.note,
+      treatmentMode,
+      notes,
+    };
+  }, [contact, phoneNumbers, treatmentMode, notes]);
+
   const handleSave = () => {
+    const updated = collectFormData();
+    const savedName = updated.name;
+    onSaved?.(updated);
     showTelephoneToast({
-      message: `Kontakt „${contact.name}" gespeichert.`,
+      message: `Kontakt „${savedName}" gespeichert.`,
       type: "mechanical",
       action: { label: "Öffnen", onClick: () => {} },
     });
@@ -121,7 +158,7 @@ export function ContactDetailsModal({
 
   const statusPill = (tone: string, label: string, customClass?: string) => (
     <span
-      className={`inline-flex items-center h-[20px] px-[6px] rounded-[999px] text-[11px] font-semibold ${statusPillColor(tone)} ${customClass ?? ""}`}
+      className={`inline-flex items-center h-[20px] px-[6px] rounded-[9999px] text-[11px] font-semibold ${statusPillColor(tone)} ${customClass ?? ""}`}
     >
       {label}
     </span>
@@ -186,6 +223,7 @@ export function ContactDetailsModal({
         </label>
         <select
           id="cdm-type"
+          ref={typeRef}
           defaultValue={contact.type}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
             mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
@@ -206,6 +244,7 @@ export function ContactDetailsModal({
         </label>
         <input
           id="cdm-name"
+          ref={nameRef}
           type="text"
           defaultValue={contact.name}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -221,6 +260,7 @@ export function ContactDetailsModal({
         </label>
         <input
           id="cdm-org"
+          ref={orgRef}
           type="text"
           defaultValue={contact.organization ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -276,6 +316,7 @@ export function ContactDetailsModal({
         </label>
         <input
           id="cdm-email"
+          ref={emailRef}
           type="email"
           defaultValue={contact.email ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -289,6 +330,7 @@ export function ContactDetailsModal({
         </label>
         <input
           id="cdm-address"
+          ref={addressRef}
           type="text"
           defaultValue={contact.address ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -314,6 +356,7 @@ export function ContactDetailsModal({
             </label>
             <input
               id="cdm-customer"
+              ref={customerNumberRef}
               type="text"
               defaultValue={contact.knowledgeAttributes.customerNumber ?? ""}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -327,6 +370,7 @@ export function ContactDetailsModal({
             </label>
             <input
               id="cdm-pw"
+              ref={passwordRef}
               type="text"
               defaultValue={contact.knowledgeAttributes.password ?? ""}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
@@ -340,6 +384,7 @@ export function ContactDetailsModal({
             </label>
             <input
               id="cdm-birth"
+              ref={birthDateRef}
               type="text"
               defaultValue={contact.knowledgeAttributes.birthDate ?? ""}
               placeholder="TT.MM.JJJJ"
@@ -354,6 +399,7 @@ export function ContactDetailsModal({
             </label>
             <select
               id="cdm-auth"
+              ref={authRef}
               defaultValue={contact.knowledgeAttributes.authLevel}
               className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
@@ -381,6 +427,7 @@ export function ContactDetailsModal({
         </label>
         <textarea
           id="cdm-hint"
+          ref={hintRef}
           rows={2}
           defaultValue={contact.note ?? ""}
           className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] resize-none p-[10px] ${
@@ -471,13 +518,19 @@ export function ContactDetailsModal({
               <div
                 contentEditable
                 suppressContentEditableWarning
+                onInput={(e) => setEditingNoteText(e.currentTarget.textContent ?? "")}
                 onBlur={saveEditNote}
                 onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    saveEditNote();
+                  }
                   if (e.key === "Escape") {
                     setEditingNoteId(null);
                   }
                 }}
-                className="text-[13px] text-[#374151] leading-[1.5] -m-[6px_8px] p-[6px_8px] rounded-[6px] outline-none border border-[#0A0A0F] bg-white"
+                style={{ margin: "-6px -8px" }}
+                className="text-[13px] text-[#374151] leading-[1.5] p-[6px_8px] rounded-[6px] outline-none border border-[#0A0A0F] bg-white"
               >
                 {editingNoteText}
               </div>
@@ -490,7 +543,8 @@ export function ContactDetailsModal({
                     startEditNote(note);
                   }
                 }}
-                className="text-[13px] text-[#374151] leading-[1.5] p-[6px_8px] -m-[6px_-8px] rounded-[6px] border border-transparent hover:bg-[#F9FAFB] cursor-text"
+                style={{ margin: "-6px -8px" }}
+                className="text-[13px] text-[#374151] leading-[1.5] p-[6px_8px] rounded-[6px] border border-transparent hover:bg-[#F9FAFB] cursor-text"
               >
                 {note.text}
               </div>
@@ -590,7 +644,7 @@ export function ContactDetailsModal({
                     <div className="text-[12px] text-[#6B7280]">{ticket.number}</div>
                   </div>
                 </div>
-                <span className="inline-flex items-center h-[20px] px-[5px] rounded-[999px] text-[10px] font-semibold bg-[#F3F4F6] text-[#374151]">
+                <span className="inline-flex items-center h-[20px] px-[5px] rounded-[9999px] text-[10px] font-semibold bg-[#F3F4F6] text-[#374151]">
                   {ticket.status}
                 </span>
               </div>
@@ -653,7 +707,7 @@ export function ContactDetailsModal({
                   <div className="text-[12px] text-[#6B7280]">{ticket.number}</div>
                 </div>
               </div>
-              <span className="inline-flex items-center h-[20px] px-[5px] rounded-[999px] text-[10px] font-semibold bg-[#F3F4F6] text-[#374151]">
+              <span className="inline-flex items-center h-[20px] px-[5px] rounded-[9999px] text-[10px] font-semibold bg-[#F3F4F6] text-[#374151]">
                 {ticket.status}
               </span>
             </div>
