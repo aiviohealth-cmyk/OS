@@ -1,43 +1,17 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Plus, Trash2, X, Sparkles, PhoneForwarded, Ban, ChevronDown } from "lucide-react";
+import { Plus, Trash2, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { showTelephoneToast } from "./TelephoneToast";
 import type { ContactType, AuthLevel, TreatmentMode, PhoneNumber } from "./contacts-types";
-import { CONTACT_TYPES, AUTH_OPTIONS } from "./contacts-types";
+import { CONTACT_TYPES, AUTH_OPTIONS, TREATMENT_OPTIONS } from "./contacts-types";
 
 interface ContactCreateModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreated?: (name: string) => void;
 }
-
-const TREATMENT_OPTIONS: {
-  value: TreatmentMode;
-  label: string;
-  sub: string;
-  icon: typeof Sparkles;
-}[] = [
-  {
-    value: "standard",
-    label: "Standard",
-    sub: "Wird wie alle Anrufer:innen behandelt – Mira nimmt an, klärt, legt Tickets an",
-    icon: Sparkles,
-  },
-  {
-    value: "direct",
-    label: "Direkt durchstellen",
-    sub: "Ohne Identitätsprüfung an eine Mitarbeiter:in weiterleiten",
-    icon: PhoneForwarded,
-  },
-  {
-    value: "block",
-    label: "Blockieren",
-    sub: "Mira legt direkt auf – keine Bearbeitung, keine Weiterleitung, kein Ticket",
-    icon: Ban,
-  },
-];
 
 export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreateModalProps) {
   const [type, setType] = useState<ContactType>("practice");

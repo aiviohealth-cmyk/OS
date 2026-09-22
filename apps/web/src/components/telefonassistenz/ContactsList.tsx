@@ -18,7 +18,7 @@ import { TelephoneEmptyState } from "./TelephoneEmptyState";
 import { showTelephoneToast } from "./TelephoneToast";
 import { AiStrip } from "./AiStrip";
 import type { Contact } from "./contacts-types";
-import { getContactTypeLabel } from "./contacts-types";
+import { getContactTypeLabel, statusPillColor } from "./contacts-types";
 
 interface ContactsListProps {
   contacts: Contact[];
@@ -34,29 +34,10 @@ interface ContactsListProps {
   searchQuery?: string;
 }
 
-function StatusPillContact({
-  tone,
-  label,
-}: {
-  tone: string;
-  label: string;
-}) {
-  const colorMap: Record<string, string> = {
-    info: "bg-[#DBEAFE] text-[#1E40AF]",
-    success: "bg-[#D1FAE5] text-[#047857]",
-    danger: "bg-[#FEE2E2] text-[#B91C1C]",
-    neutral: "bg-[#F3F4F6] text-[#374151]",
-    sage: "bg-[#D1FAE5] text-[#065F46]",
-    sand: "bg-[#FEF3C7] text-[#92400E]",
-    slate: "bg-[#DBEAFE] text-[#1E40AF]",
-    plum: "bg-[#EDE9FE] text-[#5B21B6]",
-  };
-
+function StatusPillContact({ tone, label }: { tone: string; label: string }) {
   return (
     <span
-      className={`inline-flex items-center h-[20px] px-[6px] rounded-[999px] text-[11px] font-semibold ${
-        colorMap[tone] || colorMap.info
-      }`}
+      className={`inline-flex items-center h-[20px] px-[6px] rounded-[999px] text-[11px] font-semibold ${statusPillColor(tone)}`}
     >
       {label}
     </span>

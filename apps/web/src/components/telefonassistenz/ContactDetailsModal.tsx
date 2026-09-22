@@ -13,15 +13,18 @@ import {
   Play,
   FileText,
   Check,
-  Sparkles,
-  PhoneForwarded,
-  Ban,
   AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { showTelephoneToast } from "./TelephoneToast";
 import type { Contact, AuthLevel, TreatmentMode, PhoneNumber, ContactNote } from "./contacts-types";
-import { CONTACT_TYPES, AUTH_OPTIONS, getContactTypeLabel } from "./contacts-types";
+import {
+  CONTACT_TYPES,
+  AUTH_OPTIONS,
+  TREATMENT_OPTIONS,
+  getContactTypeLabel,
+  statusPillColor,
+} from "./contacts-types";
 
 interface ContactDetailsModalProps {
   isOpen: boolean;
@@ -30,32 +33,6 @@ interface ContactDetailsModalProps {
   onSaved?: (updated: Contact) => void;
   onDeleted?: (id: string) => void;
 }
-
-const TREATMENT_OPTIONS: {
-  value: TreatmentMode;
-  label: string;
-  sub: string;
-  icon: typeof Sparkles;
-}[] = [
-  {
-    value: "standard",
-    label: "Standard",
-    sub: "Wird wie alle Anrufer:innen behandelt – Mira nimmt an, klärt, legt Tickets an",
-    icon: Sparkles,
-  },
-  {
-    value: "direct",
-    label: "Direkt durchstellen",
-    sub: "Ohne Identitätsprüfung an eine Mitarbeiter:in weiterleiten",
-    icon: PhoneForwarded,
-  },
-  {
-    value: "block",
-    label: "Blockieren",
-    sub: "Mira legt direkt auf – keine Bearbeitung, keine Weiterleitung, kein Ticket",
-    icon: Ban,
-  },
-];
 
 export function ContactDetailsModal({
   isOpen,
@@ -142,23 +119,13 @@ export function ContactDetailsModal({
     setPhoneNumbers(phoneNumbers.map((p) => (p.id === id ? { ...p, value } : p)));
   };
 
-  const statusPill = (tone: string, label: string, customClass?: string) => {
-    const colorMap: Record<string, string> = {
-      info: "bg-[#DBEAFE] text-[#1E40AF]",
-      success: "bg-[#D1FAE5] text-[#047857]",
-      danger: "bg-[#FEE2E2] text-[#B91C1C]",
-      neutral: "bg-[#F3F4F6] text-[#374151]",
-    };
-    return (
-      <span
-        className={`inline-flex items-center h-[20px] px-[6px] rounded-[999px] text-[11px] font-semibold ${
-          colorMap[tone] || colorMap.info
-        } ${customClass ?? ""}`}
-      >
-        {label}
-      </span>
-    );
-  };
+  const statusPill = (tone: string, label: string, customClass?: string) => (
+    <span
+      className={`inline-flex items-center h-[20px] px-[6px] rounded-[999px] text-[11px] font-semibold ${statusPillColor(tone)} ${customClass ?? ""}`}
+    >
+      {label}
+    </span>
+  );
 
   const renderTreatmentCards = (mobile: boolean) => (
     <div className="flex flex-col gap-[6px]">
