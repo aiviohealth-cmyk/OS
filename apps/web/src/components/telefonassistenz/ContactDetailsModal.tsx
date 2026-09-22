@@ -70,18 +70,8 @@ export function ContactDetailsModal({
   );
   const [hintForMira, setHintForMira] = useState(contact?.note ?? "");
 
-  if (!isOpen || !contact) return null;
-
-  const handleDelete = () => {
-    onDeleted?.(contact.id);
-    showTelephoneToast({
-      message: `Kontakt „${contact.name}" gelöscht.`,
-      type: "mechanical",
-    });
-    onClose();
-  };
-
   const collectFormData = useCallback((): Contact => {
+    if (!contact) return null as unknown as Contact;
     return {
       ...contact,
       type,
@@ -117,6 +107,17 @@ export function ContactDetailsModal({
     treatmentMode,
     notes,
   ]);
+
+  if (!isOpen || !contact) return null;
+
+  const handleDelete = () => {
+    onDeleted?.(contact.id);
+    showTelephoneToast({
+      message: `Kontakt „${contact.name}" gelöscht.`,
+      type: "mechanical",
+    });
+    onClose();
+  };
 
   const handleSave = () => {
     const updated = collectFormData();
@@ -296,7 +297,7 @@ export function ContactDetailsModal({
           <div key={phone.id} className="flex items-center gap-[8px]">
             <input
               type="tel"
-              defaultValue={phone.value}
+              value={phone.value}
               onChange={(e) => updatePhoneNumber(phone.id, e.target.value)}
               className={`flex-1 rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
                 mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"

@@ -136,17 +136,20 @@ export default function TelefonassistenzPage() {
               isOpen={showCreateModal}
               onClose={() => setShowCreateModal(false)}
             />
-            <ContactDetailsModal
-              isOpen={!!selectedContact}
-              contact={selectedContact}
-              onClose={() => setSelectedContact(null)}
-              onSaved={(updated) => {
-                setContacts((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-              }}
-              onDeleted={(id) => {
-                setContacts((prev) => prev.filter((c) => c.id !== id));
-              }}
-            />
+            {selectedContact && (
+              <ContactDetailsModal
+                key={selectedContact.id}
+                isOpen={true}
+                contact={selectedContact}
+                onClose={() => setSelectedContact(null)}
+                onSaved={(updated) => {
+                  setContacts((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+                }}
+                onDeleted={(id) => {
+                  setContacts((prev) => prev.filter((c) => c.id !== id));
+                }}
+              />
+            )}
           </>
         )}
 
