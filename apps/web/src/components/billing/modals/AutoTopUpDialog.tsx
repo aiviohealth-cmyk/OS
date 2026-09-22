@@ -64,10 +64,14 @@ export function AutoTopUpDialog({ open, onClose }: AutoTopUpDialogProps) {
           {enabled && (
             <>
               <div>
-                <label className="text-[13px] font-medium text-brand-ink mb-1 block">
+                <label
+                  htmlFor="autotopup-threshold"
+                  className="text-[13px] font-medium text-brand-ink mb-1 block"
+                >
                   Aufladen bei Guthaben unter
                 </label>
                 <select
+                  id="autotopup-threshold"
                   value={threshold}
                   onChange={(e) => setThreshold(Number(e.target.value))}
                   className="w-full h-[36px] rounded-[6px] border border-gray-300 bg-white px-3 text-[13px] text-brand-ink focus:outline-none focus:border-brand-ink focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)]"
@@ -81,10 +85,14 @@ export function AutoTopUpDialog({ open, onClose }: AutoTopUpDialogProps) {
               </div>
 
               <div>
-                <label className="text-[13px] font-medium text-brand-ink mb-1 block">
+                <label
+                  htmlFor="autotopup-amount"
+                  className="text-[13px] font-medium text-brand-ink mb-1 block"
+                >
                   Aufladebetrag
                 </label>
                 <select
+                  id="autotopup-amount"
                   value={topUpAmount}
                   onChange={(e) => setTopUpAmount(Number(e.target.value))}
                   className="w-full h-[36px] rounded-[6px] border border-gray-300 bg-white px-3 text-[13px] text-brand-ink focus:outline-none focus:border-brand-ink focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)]"
@@ -98,7 +106,10 @@ export function AutoTopUpDialog({ open, onClose }: AutoTopUpDialogProps) {
               </div>
 
               <div>
-                <label className="text-[13px] font-medium text-brand-ink mb-1 block">
+                <label
+                  htmlFor="autotopup-method"
+                  className="text-[13px] font-medium text-brand-ink mb-1 block"
+                >
                   Zahlungsmethode
                 </label>
                 <div className="h-[36px] rounded-[6px] border border-gray-200 bg-gray-50 flex items-center px-3 text-[13px] text-gray-500">

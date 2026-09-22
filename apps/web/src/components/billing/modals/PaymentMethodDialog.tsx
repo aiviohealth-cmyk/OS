@@ -62,7 +62,10 @@ export function PaymentMethodDialog({ open, onClose }: PaymentMethodDialogProps)
 
         <div className="space-y-5">
           <section>
-            <label className="text-[13px] font-medium text-brand-ink mb-1 block">
+            <label
+              htmlFor="payment-methods"
+              className="text-[13px] font-medium text-brand-ink mb-1 block"
+            >
               Gespeicherte Zahlungsmethoden
             </label>
             <div className="space-y-2">
@@ -100,8 +103,14 @@ export function PaymentMethodDialog({ open, onClose }: PaymentMethodDialogProps)
 
           <section className="space-y-3">
             <div>
-              <label className="text-[13px] font-medium text-brand-ink mb-1 block">IBAN</label>
+              <label
+                htmlFor="payment-iban"
+                className="text-[13px] font-medium text-brand-ink mb-1 block"
+              >
+                IBAN
+              </label>
               <input
+                id="payment-iban"
                 type="text"
                 value={iban}
                 onChange={(e) => setIban(e.target.value)}
@@ -110,10 +119,14 @@ export function PaymentMethodDialog({ open, onClose }: PaymentMethodDialogProps)
               />
             </div>
             <div>
-              <label className="text-[13px] font-medium text-brand-ink mb-1 block">
+              <label
+                htmlFor="payment-holder"
+                className="text-[13px] font-medium text-brand-ink mb-1 block"
+              >
                 Kontoinhaber:in
               </label>
               <input
+                id="payment-holder"
                 type="text"
                 value={accountHolder}
                 onChange={(e) => setAccountHolder(e.target.value)}
@@ -122,10 +135,14 @@ export function PaymentMethodDialog({ open, onClose }: PaymentMethodDialogProps)
               />
             </div>
             <div>
-              <label className="text-[13px] font-medium text-brand-ink mb-1 block">
+              <label
+                htmlFor="payment-email"
+                className="text-[13px] font-medium text-brand-ink mb-1 block"
+              >
                 E-Mail für Belege
               </label>
               <input
+                id="payment-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

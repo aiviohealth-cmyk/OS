@@ -112,7 +112,12 @@ export function TopUpDialog({ open, onClose }: TopUpDialogProps) {
 
         <div className="space-y-5">
           <section>
-            <label className="text-[13px] font-medium text-brand-ink mb-1 block">Betrag</label>
+            <label
+              htmlFor="topup-amount"
+              className="text-[13px] font-medium text-brand-ink mb-1 block"
+            >
+              Betrag
+            </label>
             <div className="grid grid-cols-4 gap-2">
               {PRESETS.map((p) => (
                 <button
@@ -133,8 +138,14 @@ export function TopUpDialog({ open, onClose }: TopUpDialogProps) {
 
           <section className="space-y-3">
             <div>
-              <label className="text-[13px] font-medium text-brand-ink mb-1 block">IBAN</label>
+              <label
+                htmlFor="topup-iban"
+                className="text-[13px] font-medium text-brand-ink mb-1 block"
+              >
+                IBAN
+              </label>
               <input
+                id="topup-iban"
                 type="text"
                 value={iban}
                 onChange={(e) => setIban(e.target.value)}
@@ -143,10 +154,14 @@ export function TopUpDialog({ open, onClose }: TopUpDialogProps) {
               />
             </div>
             <div>
-              <label className="text-[13px] font-medium text-brand-ink mb-1 block">
+              <label
+                htmlFor="topup-holder"
+                className="text-[13px] font-medium text-brand-ink mb-1 block"
+              >
                 Kontoinhaber:in
               </label>
               <input
+                id="topup-holder"
                 type="text"
                 value={accountHolder}
                 onChange={(e) => setAccountHolder(e.target.value)}
@@ -155,10 +170,14 @@ export function TopUpDialog({ open, onClose }: TopUpDialogProps) {
               />
             </div>
             <div>
-              <label className="text-[13px] font-medium text-brand-ink mb-1 block">
+              <label
+                htmlFor="topup-email"
+                className="text-[13px] font-medium text-brand-ink mb-1 block"
+              >
                 E-Mail für Belege
               </label>
               <input
+                id="topup-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

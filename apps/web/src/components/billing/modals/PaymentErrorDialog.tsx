@@ -80,7 +80,10 @@ export function PaymentErrorDialog({
           </div>
 
           <section>
-            <label className="text-[13px] font-medium text-brand-ink mb-2 block">
+            <label
+              htmlFor="error-options"
+              className="text-[13px] font-medium text-brand-ink mb-2 block"
+            >
               Wie möchtest du fortfahren?
             </label>
             <div className="space-y-2">
