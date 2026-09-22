@@ -27,4 +27,8 @@ export interface KnowledgeEntry {
   wissenseintrag: string;
   quelle?: string;
   createdAt: string;
+  genutzt?: number;
+  zuletztGenutzt?: string;
+  geaendertVon?: string;
+  geaendertAm?: string;
 }
