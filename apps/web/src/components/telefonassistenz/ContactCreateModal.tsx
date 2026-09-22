@@ -1,0 +1,504 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import {
+  Plus,
+  Trash2,
+  X,
+  Sparkles,
+  PhoneForwarded,
+  Ban,
+  ChevronDown,
+} from "lucide-react";
+import { Button } from "@/components/atoms/Button";
+import { showTelephoneToast } from "./TelephoneToast";
+import type {
+  ContactType,
+  AuthLevel,
+  TreatmentMode,
+  PhoneNumber,
+} from "./contacts-types";
+import { CONTACT_TYPES, AUTH_OPTIONS } from "./contacts-types";
+
+interface ContactCreateModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onCreated?: (name: string) => void;
+}
+
+const TREATMENT_OPTIONS: {
+  value: TreatmentMode;
+  label: string;
+  sub: string;
+  icon: typeof Sparkles;
+}[] = [
+  {
+    value: "standard",
+    label: "Standard",
+    sub: "Wird wie alle Anrufer:innen behandelt – Mira nimmt an, klärt, legt Tickets an",
+    icon: Sparkles,
+  },
+  {
+    value: "direct",
+    label: "Direkt durchstellen",
+    sub: "Ohne Identitätsprüfung an eine Mitarbeiter:in weiterleiten",
+    icon: PhoneForwarded,
+  },
+  {
+    value: "block",
+    label: "Blockieren",
+    sub: "Mira legt direkt auf – keine Bearbeitung, keine Weiterleitung, kein Ticket",
+    icon: Ban,
+  },
+];
+
+export function ContactCreateModal({
+  isOpen,
+  onClose,
+  onCreated,
+}: ContactCreateModalProps) {
+  const [type, setType] = useState<ContactType>("practice");
+  const [name, setName] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [phoneNumbers, setPhoneNumbers] = useState<PhoneNumber[]>([
+    { id: crypto.randomUUID(), value: "" },
+  ]);
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [customerNumber, setCustomerNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [authLevel, setAuthLevel] = useState<AuthLevel>("none");
+  const [hintForMira, setHintForMira] = useState("");
+  const [treatmentMode, setTreatmentMode] = useState<TreatmentMode>("standard");
+  const [directPerson, setDirectPerson] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validate = useCallback((): boolean => {
+    const newErrors: Record<string, string> = {};
+    if (!name.trim()) newErrors.name = "Bitte gib Vor- und Nachnamen ein.";
+    if (phoneNumbers.length === 0 || phoneNumbers.every((p) => !p.value.trim()))
+      newErrors.phone = "Mindestens eine Telefonnummer ist erforderlich.";
+    for (const p of phoneNumbers) {
+      if (p.value.trim() && !/^[\d\s+\-()/]{6,}$/.test(p.value.trim())) {
+        newErrors.phone = "Bitte gib eine gültige Telefonnummer ein (z. B. +49 170 1234567).";
+      }
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      newErrors.email = "Bitte gib eine gültige E-Mail-Adresse ein.";
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }, [name, phoneNumbers, email]);
+
+  const handleSubmit = useCallback(() => {
+    if (!validate()) return;
+    onCreated?.(name);
+    showTelephoneToast({
+      message: `Kontakt „${name}" angelegt.`,
+      type: "mechanical",
+      action: { label: "Öffnen", onClick: () => {} },
+    });
+    onClose();
+  }, [validate, name, onCreated, onClose]);
+
+  const addPhoneNumber = () => {
+    setPhoneNumbers([...phoneNumbers, { id: crypto.randomUUID(), value: "" }]);
+  };
+
+  const removePhoneNumber = (id: string) => {
+    if (phoneNumbers.length <= 1) return;
+    setPhoneNumbers(phoneNumbers.filter((p) => p.id !== id));
+  };
+
+  const updatePhoneNumber = (id: string, value: string) => {
+    setPhoneNumbers(
+      phoneNumbers.map((p) => (p.id === id ? { ...p, value } : p))
+    );
+  };
+
+  if (!isOpen) return null;
+
+  const renderForm = (mobile: boolean) => (
+    <>
+      {/* Typ */}
+      <div className="flex flex-col gap-[6px]">
+        <label className="text-[13px] font-medium text-[#374151]">Typ</label>
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value as ContactType)}
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+            mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
+          }`}
+        >
+          {CONTACT_TYPES.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Name + Organisation (Desktop 2-col) */}
+      <div
+        className={`${mobile ? "flex flex-col gap-[16px]" : "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[16px]"}`}
+      >
+        <div className="flex flex-col gap-[6px]">
+          <label className="text-[13px] font-medium text-[#374151]">
+            Name <span className="text-[#B91C1C]">*</span>
+          </label>
+          <input
+            type="text"
+            placeholder="Vor- und Nachname"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={`w-full rounded-[6px] border bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              errors.name
+                ? "border-[#DC2626] border-2"
+                : "border-[#D1D5DB]"
+            } ${mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"}`}
+          />
+          {errors.name && (
+            <span className="text-[12px] text-[#DC2626]">{errors.name}</span>
+          )}
+        </div>
+        <div className="flex flex-col gap-[6px]">
+          <label className="text-[13px] font-medium text-[#374151]">
+            Organisation
+          </label>
+          <input
+            type="text"
+            placeholder="z. B. Praxis Dr. Meier, Apotheke, AOK"
+            value={organization}
+            onChange={(e) => setOrganization(e.target.value)}
+            className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
+            }`}
+          />
+        </div>
+      </div>
+
+      {/* Telefonnummern */}
+      <div className="flex flex-col gap-[8px]">
+        <label className="text-[13px] font-medium text-[#374151]">
+          Telefonnummern <span className="text-[#B91C1C]">*</span>
+        </label>
+        {phoneNumbers.map((phone, idx) => (
+          <div key={phone.id} className="flex items-center gap-[8px]">
+            <input
+              type="tel"
+              placeholder="+49 …"
+              value={phone.value}
+              onChange={(e) => updatePhoneNumber(phone.id, e.target.value)}
+              className={`flex-1 rounded-[6px] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+                errors.phone && phoneNumbers.length <= 1
+                  ? "border-[#DC2626] border-2"
+                  : "border-[#D1D5DB]"
+              } ${
+                mobile
+                  ? "h-[44px] px-[10px]"
+                  : "h-[36px] px-[10px]"
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => removePhoneNumber(phone.id)}
+              className={`flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors text-[#6B7280] ${
+                mobile ? "w-[44px] h-[44px]" : "w-[32px] h-[32px]"
+              }`}
+              aria-label="Nummer entfernen"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ))}
+        {errors.phone && (
+          <span className="text-[12px] text-[#DC2626]">{errors.phone}</span>
+        )}
+        <div className="flex">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-[28px] text-[13px] gap-1"
+            onClick={addPhoneNumber}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Nummer hinzufügen
+          </Button>
+        </div>
+      </div>
+
+      {/* E-Mail + Adresse */}
+      <div
+        className={
+          mobile ? "flex flex-col gap-[16px]" : "grid grid-cols-[1fr_1.3fr] gap-[16px]"
+        }
+      >
+        <div className="flex flex-col gap-[6px]">
+          <label className="text-[13px] font-medium text-[#374151]">E-Mail</label>
+          <input
+            type="email"
+            placeholder="name@beispiel.de"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={`w-full rounded-[6px] border bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              errors.email ? "border-[#DC2626] border-2" : "border-[#D1D5DB]"
+            } ${mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"}`}
+          />
+          {errors.email && <span className="text-[12px] text-[#DC2626]">{errors.email}</span>}
+        </div>
+        <div className="flex flex-col gap-[6px]">
+          <label className="text-[13px] font-medium text-[#374151]">Adresse</label>
+          <input
+            type="text"
+            placeholder="Straße Hausnummer, PLZ Ort"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+              mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
+            }`}
+          />
+        </div>
+      </div>
+
+      {/* Wissensmerkmale */}
+      <div className="flex flex-col gap-[8px]">
+        <div>
+          <div className="text-[13px] font-medium text-[#374151]">
+            Wissensmerkmale zur Identitätsprüfung
+          </div>
+          <div className="text-[12px] text-[#6B7280] mt-[2px] leading-[1.4]">
+            Mira fragt eines davon ab, bevor sie Auskunft zu Einsätzen oder
+            Gesundheitsdaten gibt. Mindestens eines für „verifiziert".
+          </div>
+        </div>
+        <div
+          className={
+            mobile
+              ? "flex flex-col gap-[12px]"
+              : "grid grid-cols-[1fr_1fr] gap-[16px]"
+          }
+        >
+          <div className="flex flex-col gap-[6px]">
+            <label className="text-[13px] font-medium text-[#374151]">
+              Geburtsdatum der Klient:in
+            </label>
+            <input
+              type="text"
+              placeholder="TT.MM.JJJJ"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+                mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
+              }`}
+            />
+          </div>
+          <div className="flex flex-col gap-[6px]">
+            <label className="text-[13px] font-medium text-[#374151]">
+              Kundennummer
+            </label>
+            <input
+              type="text"
+              placeholder="z. B. K-2041"
+              value={customerNumber}
+              onChange={(e) => setCustomerNumber(e.target.value)}
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+                mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
+              }`}
+            />
+          </div>
+          <div className="flex flex-col gap-[6px]">
+            <label className="text-[13px] font-medium text-[#374151]">
+              Individuelles Kennwort
+            </label>
+            <input
+              type="text"
+              placeholder="Wird beim Anruf abgefragt"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+                mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
+              }`}
+            />
+          </div>
+          <div className="flex flex-col gap-[6px]">
+            <label className="text-[13px] font-medium text-[#374151]">
+              Berechtigung
+            </label>
+            <select
+              value={authLevel}
+              onChange={(e) => setAuthLevel(e.target.value as AuthLevel)}
+              className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] ${
+                mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
+              }`}
+            >
+              {AUTH_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Hinweis für Mira */}
+      <div className="flex flex-col gap-[6px]">
+        <label className="text-[13px] font-medium text-[#374151]">
+          Hinweis für Mira
+        </label>
+        <textarea
+          rows={2}
+          placeholder="z. B. Ruft meist wegen Verordnungen an, immer Rückruf über die PDL."
+          value={hintForMira}
+          onChange={(e) => setHintForMira(e.target.value)}
+          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0A0A0F] resize-none ${
+            mobile ? "h-auto min-h-[80px]" : "h-auto min-h-[60px]"
+          } p-[10px]`}
+        />
+      </div>
+
+      {/* Behandlung durch Mira */}
+      <div className="flex flex-col gap-[8px]">
+        <label className="text-[13px] font-medium text-[#374151]">
+          Behandlung durch Mira
+        </label>
+        <div className="flex flex-col gap-[6px]">
+          {TREATMENT_OPTIONS.map((opt) => {
+            const selected = treatmentMode === opt.value;
+            const Icon = opt.icon;
+            return (
+              <div
+                key={opt.value}
+                onClick={() => setTreatmentMode(opt.value)}
+                className={`flex items-start gap-[10px] p-[10px_12px] rounded-[8px] border cursor-pointer transition-colors ${
+                  selected
+                    ? "border-[#0A0A0F] bg-[#F5F7FA]"
+                    : "border-[#E5E7EB] bg-white hover:border-[#D1D5DB]"
+                }`}
+              >
+                <div
+                  className={`w-[16px] h-[16px] rounded-full border-2 shrink-0 mt-[2px] flex items-center justify-center ${
+                    selected
+                      ? "border-[#0A0A0F]"
+                      : "border-[#D1D5DB]"
+                  }`}
+                >
+                  {selected && (
+                    <div className="w-[8px] h-[8px] rounded-full bg-[#0A0A0F]" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-[8px]">
+                    <Icon className="w-[16px] h-[16px] text-[#6B7280] shrink-0" />
+                    <span className="text-[14px] font-medium text-[#0A0A0F]">
+                      {opt.label}
+                    </span>
+                  </div>
+                  <div className="text-[12px] text-[#6B7280] mt-[2px] leading-[1.4]">
+                    {opt.sub}
+                  </div>
+                  {selected && opt.value === "direct" && (
+                    <div className="mt-[8px] flex items-center gap-[8px] p-[8px_10px] bg-white rounded-[6px] border border-[#E5E7EB]">
+                      <div className="w-[22px] h-[22px] rounded-full bg-[#0A0A0F] flex items-center justify-center text-white text-[10px] font-semibold shrink-0">
+                        A
+                      </div>
+                      <span className="text-[13px] text-[#0A0A0F] flex-1">
+                        {directPerson || "Anna Schmidt · PDL"}
+                      </span>
+                      <ChevronDown className="w-4 h-4 text-[#6B7280]" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Dialog */}
+      <div
+        className="hidden md:flex fixed inset-0 z-50 items-center justify-center"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div className="fixed inset-0 bg-[rgba(10,10,15,.4)]" />
+        <div className="relative w-[560px] bg-white rounded-[16px] shadow-[0_12px_32px_rgba(10,10,15,.16)] p-[24px] flex flex-col gap-[20px] z-10 max-h-[90vh] overflow-y-auto">
+          <div className="flex items-center gap-[12px]">
+            <div className="flex-1">
+              <div className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+                Kontakt anlegen
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
+              aria-label="Abbrechen"
+            >
+              <X className="w-5 h-5 text-[#6B7280]" />
+            </button>
+          </div>
+
+          {renderForm(false)}
+
+          <div className="flex justify-end gap-[8px] pt-[4px] border-t border-[#F3F4F6] mt-[4px]">
+            <Button variant="secondary" onClick={onClose}>
+              Abbrechen
+            </Button>
+            <Button onClick={handleSubmit}>
+              <Plus className="w-4 h-4 mr-1.5" />
+              Kontakt anlegen
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Bottom Sheet */}
+      <div
+        className="md:hidden fixed inset-0 z-50"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div className="fixed inset-0 bg-[rgba(10,10,15,.4)]" />
+        <div className="absolute left-0 right-0 bottom-0 top-[32px] bg-white rounded-[20px_20px_0_0] shadow-[0_-8px_32px_rgba(10,10,15,.16)] flex flex-col overflow-hidden">
+          <div className="flex justify-center pt-[8px]">
+            <span className="w-[36px] h-[4px] rounded-[2px] bg-[#D1D5DB]" />
+          </div>
+          <div className="flex items-center gap-[12px] px-[20px] py-[12px_8px_12px_20px]">
+            <div className="flex-1 text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+              Kontakt anlegen
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-[44px] h-[44px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors shrink-0"
+              aria-label="Abbrechen"
+            >
+              <X className="w-5 h-5 text-[#6B7280]" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-auto px-[20px] pb-[12px] flex flex-col gap-[16px]">
+            {renderForm(true)}
+          </div>
+
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px_20px_28px] border-t border-[#E5E7EB]">
+            <Button variant="secondary" onClick={onClose} fullWidth>
+              Abbrechen
+            </Button>
+            <Button onClick={handleSubmit} fullWidth>
+              <Plus className="w-4 h-4 mr-1.5" />
+              Anlegen
+            </Button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
