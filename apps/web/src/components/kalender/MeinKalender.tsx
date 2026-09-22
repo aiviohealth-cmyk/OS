@@ -139,7 +139,7 @@ function weekDayLabel(dateObj: Date): string {
 }
 
 export function MeinKalender() {
-  const [currentDate, setCurrentDate] = useState(new Date(2026, 8, 22));
+  const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>("week");
   const { start: weekStart, end: weekEnd } = useMemo(
     () => getWeekRange(currentDate),
@@ -171,7 +171,7 @@ export function MeinKalender() {
     return map;
   }, [weekDays]);
 
-  const goToToday = () => setCurrentDate(new Date(2026, 8, 22));
+  const goToToday = () => setCurrentDate(new Date());
   const goToPreviousWeek = () => {
     const prev = new Date(currentDate);
     prev.setDate(prev.getDate() - 7);
@@ -326,8 +326,9 @@ export function MeinKalender() {
             <div className="space-y-3">
               {weekDays.map((day) => {
                 const dayEvents: Event[] = eventsByDay[getDateKey(day.dateObj)] || [];
+                const dateKey = getDateKey(day.dateObj);
                 return (
-                  <div key={getDateKey(day.dateObj)}>
+                  <div key={dateKey}>
                     <div className="flex items-center gap-2 mb-2">
                       <div
                         className={`text-sm font-semibold ${day.isToday ? "text-[#0A0A0F]" : "text-[#374151]"}`}
@@ -346,44 +347,36 @@ export function MeinKalender() {
                         Keine Termine
                       </div>
                     ) : (
-                      <div className="space-y-2">
+                      <div>
                         {dayEvents.map((event) => (
                           <div
                             key={event.id}
-                            className="bg-white rounded-lg border border-gray-200 p-3"
+                            className="grid gap-3 py-2.5"
+                            style={{ gridTemplateColumns: "56px 1fr", gap: "12px" }}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <span
-                                    className={`inline-block w-2 h-2 rounded-full ${event.status === "completed" ? "bg-gray-400" : event.status === "in-progress" ? "bg-green-500" : event.status === "missed" ? "bg-red-500" : "bg-blue-500"}`}
-                                  />
-                                  <p className="text-sm font-semibold text-[#0A0A0F] truncate">
-                                    {event.title}
-                                  </p>
-                                </div>
-                                <div className="flex items-center gap-1 mt-1.5 text-xs text-[#6B7280]">
-                                  <Clock className="w-3 h-3" />{" "}
-                                  <span>
-                                    {event.time} \u2013 {event.endTime}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-1 mt-1 text-xs text-[#6B7280]">
-                                  <MapPin className="w-3 h-3" />{" "}
-                                  <span className="truncate">{event.location}</span>
-                                </div>
-                                <div className="flex items-center gap-1 mt-1 text-xs text-[#6B7280]">
-                                  <User className="w-3 h-3" />{" "}
-                                  <span className="truncate">{event.client}</span>
-                                </div>
+                            <div className="text-right shrink-0">
+                              <div className="text-xs font-semibold text-[#0A0A0F]">
+                                {event.time}
                               </div>
-                              <button
-                                type="button"
-                                aria-label="Mehr Optionen"
-                                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 shrink-0"
-                              >
-                                <MoreHorizontal className="w-4 h-4" />
-                              </button>
+                              <div className="text-[10px] text-[#9CA3AF]">{event.endTime}</div>
+                            </div>
+                            <div className="bg-white rounded-lg border border-gray-200 p-3">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`inline-block w-2 h-2 rounded-full ${event.status === "completed" ? "bg-gray-400" : event.status === "in-progress" ? "bg-green-500" : event.status === "missed" ? "bg-red-500" : "bg-blue-500"}`}
+                                />
+                                <p className="text-sm font-semibold text-[#0A0A0F] truncate">
+                                  {event.title}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1 mt-1.5 text-xs text-[#6B7280]">
+                                <Clock className="w-3 h-3" />{" "}
+                                <span className="truncate">{event.location}</span>
+                              </div>
+                              <div className="flex items-center gap-1 mt-1 text-xs text-[#6B7280]">
+                                <User className="w-3 h-3" />{" "}
+                                <span className="truncate">{event.client}</span>
+                              </div>
                             </div>
                           </div>
                         ))}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useKIAssistant } from "./KIAssistantContext";
+import { useAiChat } from "./AiChatContext";
 import { X, Sparkles, ChevronLeft, Waves, ListChecks, Check, Edit, RotateCcw } from "lucide-react";
+import { AiStrip } from "@/components/telefonassistenz/AiStrip";
 
 type Turn = { id: string; role: "user" | "assistant"; text: string; timestamp: Date };
 type TaskCard = {
@@ -34,7 +35,7 @@ const SUGGESTED_TASKS: TaskCard[] = [
 ];
 
 export function AiChatPanel() {
-  const { isOpen, closeAssistant } = useKIAssistant();
+  const { isOpen, closeChat } = useAiChat();
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([
     {
@@ -82,6 +83,7 @@ export function AiChatPanel() {
 
   return (
     <>
+      {/* Mobile: Fullscreen Sheet */}
       <div className="md:hidden fixed inset-0 z-50 flex flex-col bg-white">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
           <div className="flex items-center gap-2">
@@ -113,7 +115,7 @@ export function AiChatPanel() {
             </button>
             <button
               type="button"
-              onClick={closeAssistant}
+              onClick={closeChat}
               aria-label="Schließen"
               className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
             >
@@ -122,24 +124,46 @@ export function AiChatPanel() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
           {turns.map((turn) => (
             <div
               key={turn.id}
-              className={`flex ${turn.role === "user" ? "justify-end" : "justify-start"}`}
+              className="grid"
+              style={{ gridTemplateColumns: "48px minmax(0,1fr)", gap: "12px" }}
             >
-              <div
-                className={`max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed ${turn.role === "user" ? "bg-[#0A0A0F] text-white rounded-br-sm" : "bg-[#F3F4F6] text-[#0A0A0F] rounded-bl-sm"}`}
-              >
-                {turn.role === "assistant" && (
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <div className="w-[3px] h-4 rounded-full bg-gradient-to-b from-[#ff006e] via-[#ff9900] to-[#00bbff]" />
-                    <span className="text-[10px] font-semibold text-[#6B7280] uppercase tracking-wider">
-                      Orai
-                    </span>
-                  </div>
-                )}
-                <p>{turn.text}</p>
+              {turn.role === "assistant" ? (
+                <div className="flex items-start pt-1">
+                  <AiStrip className="mt-1" />
+                </div>
+              ) : (
+                <div />
+              )}
+              <div>
+                <div className="flex items-center gap-1.5 mb-1">
+                  <span
+                    className="text-[11px] font-bold uppercase"
+                    style={{ letterSpacing: "0.12em" }}
+                  >
+                    {turn.role === "assistant" ? (
+                      <span className="text-[#6B7280] flex items-center gap-1.5">
+                        <AiStrip />
+                        Orai
+                      </span>
+                    ) : (
+                      <span className="text-[#0A0A0F]">Du</span>
+                    )}
+                  </span>
+                </div>
+                <div
+                  className={`rounded-xl px-4 py-3 text-sm leading-relaxed ${
+                    turn.role === "user"
+                      ? "bg-[#0A0A0F] text-white rounded-br-sm"
+                      : "bg-[#F3F4F6] text-[#0A0A0F] rounded-bl-sm"
+                  }`}
+                  style={{ fontSize: "15px", lineHeight: "1.45" }}
+                >
+                  <p>{turn.text}</p>
+                </div>
               </div>
             </div>
           ))}
@@ -150,14 +174,21 @@ export function AiChatPanel() {
             {pendingTasks.map((task) => (
               <div
                 key={task.id}
-                className="border border-gray-200 rounded-xl p-3 bg-white shadow-sm"
+                className="border border-[#E5E7EB] bg-white shadow-sm"
+                style={{ padding: "12px 14px", borderRadius: "12px" }}
               >
-                <div className="flex items-start gap-2">
-                  <div className="mt-0.5">
-                    <div className="w-[3px] h-8 rounded-full bg-gradient-to-b from-[#ff006e] via-[#ff9900] to-[#00bbff]" />
+                <div className="flex items-start gap-3">
+                  <div
+                    className="flex items-center justify-center shrink-0 bg-[#F3F4F6]"
+                    style={{ width: "36px", height: "36px", borderRadius: "8px" }}
+                  >
+                    <Sparkles className="w-4 h-4 text-[#6B7280]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#0A0A0F]">{task.title}</p>
+                    <span className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">
+                      Vorgeschlagene Aktion
+                    </span>
+                    <p className="text-sm font-semibold text-[#0A0A0F] mt-0.5">{task.title}</p>
                     <p className="text-xs text-[#6B7280] mt-0.5">{task.description}</p>
                     <div className="flex items-center gap-2 mt-2">
                       <button
@@ -190,20 +221,31 @@ export function AiChatPanel() {
         )}
 
         <div className="px-4 py-3 border-t border-gray-200 shrink-0 bg-white">
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
+          <div className="flex items-end gap-2">
+            <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
               placeholder="Nachricht eingeben..."
-              className="flex-1 h-10 px-3 rounded-lg border border-gray-300 text-sm text-[#0A0A0F] placeholder-[#9CA3AF] outline-none focus:border-[#0A0A0F] focus:ring-1 focus:ring-[#0A0A0F]"
+              rows={1}
+              className="flex-1 resize-none outline-none text-sm text-[#0A0A0F] placeholder-[#9CA3AF] leading-5"
+              style={{
+                padding: "6px 0",
+                borderRadius: "12px",
+                minHeight: "32px",
+                maxHeight: "160px",
+              }}
             />
             <button
               type="button"
               onClick={handleSend}
               disabled={!input.trim()}
-              className="h-10 px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50"
+              className="h-10 px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50 shrink-0"
             >
               Senden
             </button>
@@ -211,6 +253,7 @@ export function AiChatPanel() {
         </div>
       </div>
 
+      {/* Desktop: 760px docked panel */}
       <div className="hidden md:block">
         <div
           className="fixed top-14 right-0 bottom-0 z-40 bg-white border-l border-gray-200 shadow-2xl flex flex-col"
@@ -248,7 +291,7 @@ export function AiChatPanel() {
               </button>
               <button
                 type="button"
-                onClick={closeAssistant}
+                onClick={closeChat}
                 aria-label="Schließen"
                 className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
               >
@@ -257,24 +300,46 @@ export function AiChatPanel() {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
             {turns.map((turn) => (
               <div
                 key={turn.id}
-                className={`flex ${turn.role === "user" ? "justify-end" : "justify-start"}`}
+                className="grid"
+                style={{ gridTemplateColumns: "48px minmax(0,1fr)", gap: "12px" }}
               >
-                <div
-                  className={`max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed ${turn.role === "user" ? "bg-[#0A0A0F] text-white rounded-br-sm" : "bg-[#F3F4F6] text-[#0A0A0F] rounded-bl-sm"}`}
-                >
-                  {turn.role === "assistant" && (
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <div className="w-[3px] h-4 rounded-full bg-gradient-to-b from-[#ff006e] via-[#ff9900] to-[#00bbff]" />
-                      <span className="text-[10px] font-semibold text-[#6B7280] uppercase tracking-wider">
-                        Orai
-                      </span>
-                    </div>
-                  )}
-                  <p>{turn.text}</p>
+                {turn.role === "assistant" ? (
+                  <div className="flex items-start pt-1">
+                    <AiStrip />
+                  </div>
+                ) : (
+                  <div />
+                )}
+                <div>
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span
+                      className="text-[11px] font-bold uppercase"
+                      style={{ letterSpacing: "0.12em" }}
+                    >
+                      {turn.role === "assistant" ? (
+                        <span className="text-[#6B7280] flex items-center gap-1.5">
+                          <AiStrip />
+                          Orai
+                        </span>
+                      ) : (
+                        <span className="text-[#0A0A0F]">Du</span>
+                      )}
+                    </span>
+                  </div>
+                  <div
+                    className={`rounded-xl px-4 py-3 text-sm leading-relaxed ${
+                      turn.role === "user"
+                        ? "bg-[#0A0A0F] text-white rounded-br-sm"
+                        : "bg-[#F3F4F6] text-[#0A0A0F] rounded-bl-sm"
+                    }`}
+                    style={{ fontSize: "15px", lineHeight: "1.45" }}
+                  >
+                    <p>{turn.text}</p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -285,14 +350,21 @@ export function AiChatPanel() {
               {pendingTasks.map((task) => (
                 <div
                   key={task.id}
-                  className="border border-gray-200 rounded-xl p-3 bg-[#FAFAFA] shadow-sm"
+                  className="border border-[#E5E7EB] bg-white shadow-sm"
+                  style={{ padding: "12px 14px", borderRadius: "12px" }}
                 >
-                  <div className="flex items-start gap-2">
-                    <div className="mt-0.5">
-                      <div className="w-[3px] h-8 rounded-full bg-gradient-to-b from-[#ff006e] via-[#ff9900] to-[#00bbff]" />
+                  <div className="flex items-start gap-3">
+                    <div
+                      className="flex items-center justify-center shrink-0 bg-[#F3F4F6]"
+                      style={{ width: "36px", height: "36px", borderRadius: "8px" }}
+                    >
+                      <Sparkles className="w-4 h-4 text-[#6B7280]" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-[#0A0A0F]">{task.title}</p>
+                      <span className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">
+                        Vorgeschlagene Aktion
+                      </span>
+                      <p className="text-sm font-semibold text-[#0A0A0F] mt-0.5">{task.title}</p>
                       <p className="text-xs text-[#6B7280] mt-0.5">{task.description}</p>
                       <div className="flex items-center gap-2 mt-2">
                         <button
@@ -340,20 +412,31 @@ export function AiChatPanel() {
           </div>
 
           <div className="px-5 py-3 border-t border-gray-200 shrink-0 bg-white">
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
+            <div className="flex items-end gap-2">
+              <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
                 placeholder="Nachricht eingeben..."
-                className="flex-1 h-10 px-3 rounded-lg border border-gray-300 text-sm text-[#0A0A0F] placeholder-[#9CA3AF] outline-none focus:border-[#0A0A0F] focus:ring-1 focus:ring-[#0A0A0F]"
+                rows={1}
+                className="flex-1 resize-none outline-none text-sm text-[#0A0A0F] placeholder-[#9CA3AF] leading-5"
+                style={{
+                  padding: "6px 0",
+                  borderRadius: "12px",
+                  minHeight: "32px",
+                  maxHeight: "160px",
+                }}
               />
               <button
                 type="button"
                 onClick={handleSend}
                 disabled={!input.trim()}
-                className="h-10 px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50"
+                className="h-10 px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50 shrink-0"
               >
                 Senden
               </button>
