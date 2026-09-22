@@ -1312,7 +1312,7 @@ export default function EinstellungenPage() {
       {showEskalationDialogIndex !== null && (
         <EskalationsstufeDialog
           index={showEskalationDialogIndex}
-          number={form.eskalationNummern[showEskalationDialogIndex]}
+          number={form.eskalationNummern[showEskalationDialogIndex] ?? ""}
           onClose={() => setShowEskalationDialogIndex(null)}
           onSave={(num) => {
             const updated = [...form.eskalationNummern];
