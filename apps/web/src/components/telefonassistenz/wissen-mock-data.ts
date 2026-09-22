@@ -7,6 +7,7 @@ export const MOCK_OPEN_QUESTIONS: OpenQuestion[] = [
     haeufigkeit: 4,
     zuletztGestellt: "2026-09-21",
     status: "offen",
+    vonTicket: "#T-2026-09-21",
   },
   {
     id: "oq2",
@@ -14,6 +15,7 @@ export const MOCK_OPEN_QUESTIONS: OpenQuestion[] = [
     haeufigkeit: 3,
     zuletztGestellt: "2026-09-20",
     status: "offen",
+    vonTicket: "#T-2026-09-20",
   },
   {
     id: "oq3",
@@ -21,6 +23,7 @@ export const MOCK_OPEN_QUESTIONS: OpenQuestion[] = [
     haeufigkeit: 2,
     zuletztGestellt: "2026-09-19",
     status: "offen",
+    vonTicket: "#T-2026-09-19",
   },
 ];
 
