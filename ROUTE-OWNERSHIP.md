@@ -43,6 +43,7 @@ Alle diese Routen teilen `apps/web/src/app/(core)/layout.tsx` — diese Datei is
 | `/dashboard/tours` | `apps/web/src/app/(core)/dashboard/tours/` | — |
 | `/klienten` | `apps/web/src/app/(core)/klienten/` | `apps/web/src/components/organisms/klienten/` |
 | `/klienten/neu` | `apps/web/src/app/(core)/klienten/neu/` | — |
+| `/mein-kalender` | `apps/web/src/app/(core)/mein-kalender/` | — |
 | `/mitarbeitende` | `apps/web/src/app/(core)/mitarbeitende/` | `apps/web/src/components/mitarbeitende/` |
 | `/mitarbeitende/import` | `apps/web/src/app/(core)/mitarbeitende/import/` | `apps/web/src/components/import/` |
 | `/dienstplanung` | `apps/web/src/app/(core)/dienstplanung/` | `apps/web/src/components/dienstplanung/` |
@@ -81,8 +82,7 @@ Alle diese Routen teilen `apps/web/src/app/(core)/layout.tsx` — diese Datei is
 | `/telefonassistenz` | `apps/web/src/app/(core)/telefonassistenz/` | `apps/web/src/components/telefonassistenz/` |
 | `/telefonassistenz/tickets` | `apps/web/src/app/(core)/telefonassistenz/tickets/` | `apps/web/src/components/tickets/` |
 | `/kim` | `apps/web/src/app/(core)/kim/` | `apps/web/src/components/kim/` |
-| `/telefonassistenz` | `apps/web/src/app/(core)/telefonassistenz/` | `apps/web/src/components/telefonassistenz/` |
-| `/telefonassistenz/tickets` | `apps/web/src/app/(core)/telefonassistenz/tickets/` | `apps/web/src/components/tickets/` |
+
 | `/abrechnung/einreichen` | `apps/web/src/app/(core)/abrechnung/einreichen/` | — |
 
 ---

@@ -1,39 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-
-function XIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    >
-      <path d="M4 4l12 12M16 4L4 16" />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    >
-      <path d="M7 2v10M2 7h10" />
-    </svg>
-  );
-}
+import { X, Plus } from "lucide-react";
 
 interface TerminartModalProps {
   onClose: () => void;
@@ -59,70 +28,93 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
     onCreated();
   };
 
+  const handleBackdropKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    },
+    [onClose]
+  );
+
   const content = (
     <div className="space-y-4">
-      {/* Bezeichnung */}
       <div className="space-y-1.5">
-        <label className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
+        <label
+          htmlFor="terminart-bezeichnung"
+          className="block text-[13px] font-medium"
+          style={{ color: "var(--gray-700)" }}
+        >
           Bezeichnung
         </label>
         <input
+          id="terminart-bezeichnung"
           value={bezeichnung}
           onChange={(e) => setBezeichnung(e.target.value)}
           placeholder="z. B. Erstgespräch Neuaufnahme"
-          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none"
+          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           required
         />
       </div>
 
-      {/* Dauer + Buchbar ab */}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
         <div className="space-y-1.5">
-          <label className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
+          <label
+            htmlFor="terminart-dauer"
+            className="block text-[13px] font-medium"
+            style={{ color: "var(--gray-700)" }}
+          >
             Dauer in Minuten
           </label>
           <input
+            id="terminart-dauer"
             type="number"
             value={dauer}
             onChange={(e) => setDauer(Number(e.target.value))}
-            className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none"
+            className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           />
         </div>
         <div className="space-y-1.5">
-          <label className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
+          <label
+            htmlFor="terminart-buchbar"
+            className="block text-[13px] font-medium"
+            style={{ color: "var(--gray-700)" }}
+          >
             Buchbar ab Tagen
           </label>
           <input
+            id="terminart-buchbar"
             type="number"
             value={buchbarAb}
             onChange={(e) => setBuchbarAb(Number(e.target.value))}
-            className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none"
+            className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           />
         </div>
       </div>
 
-      {/* Beschreibung für Mira */}
       <div className="space-y-1.5">
-        <label className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
+        <label
+          htmlFor="terminart-beschreibung"
+          className="block text-[13px] font-medium"
+          style={{ color: "var(--gray-700)" }}
+        >
           Beschreibung für Mira
         </label>
         <textarea
+          id="terminart-beschreibung"
           value={beschreibung}
           onChange={(e) => setBeschreibung(e.target.value)}
           placeholder="Wann ist diese Terminart passend? Was soll Mira vorher fragen?"
-          className="w-full rounded-md border p-3 text-[13px] outline-none resize-y min-h-[80px]"
+          className="w-full rounded-md border p-3 text-[13px] outline-none resize-y min-h-[80px] focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)", borderRadius: "6px" }}
         />
       </div>
 
-      {/* Kalenderauswahl */}
       <div className="space-y-1.5">
-        <label className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
+        <span className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
           Kalender
-        </label>
+        </span>
         <div className="space-y-2">
           {[
             { value: "team", label: "Team-Kalender" },
@@ -146,43 +138,56 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
         </div>
       </div>
 
-      {/* Pufferzeiten */}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
         <div className="space-y-1.5">
-          <label className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
+          <label
+            htmlFor="terminart-puffer-vor"
+            className="block text-[13px] font-medium"
+            style={{ color: "var(--gray-700)" }}
+          >
             Puffer vor Termin (Min.)
           </label>
           <input
+            id="terminart-puffer-vor"
             type="number"
             value={pufferVor}
             onChange={(e) => setPufferVor(Number(e.target.value))}
-            className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none"
+            className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           />
         </div>
         <div className="space-y-1.5">
-          <label className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
+          <label
+            htmlFor="terminart-puffer-nach"
+            className="block text-[13px] font-medium"
+            style={{ color: "var(--gray-700)" }}
+          >
             Puffer nach Termin (Min.)
           </label>
           <input
+            id="terminart-puffer-nach"
             type="number"
             value={pufferNach}
             onChange={(e) => setPufferNach(Number(e.target.value))}
-            className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none"
+            className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           />
         </div>
       </div>
 
-      {/* Ort */}
       <div className="space-y-1.5">
-        <label className="block text-[13px] font-medium" style={{ color: "var(--gray-700)" }}>
+        <label
+          htmlFor="terminart-ort"
+          className="block text-[13px] font-medium"
+          style={{ color: "var(--gray-700)" }}
+        >
           Ort
         </label>
         <select
+          id="terminart-ort"
           value={ort}
           onChange={(e) => setOrt(e.target.value)}
-          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white"
+          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{
             borderColor: "var(--gray-300)",
             color: "var(--brand-ink)",
@@ -206,18 +211,20 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
   const footer = (
     <div className="flex items-center justify-end gap-3">
       <button
+        type="button"
         onClick={onClose}
-        className="h-9 rounded-md px-4 text-[13px] font-medium border transition-colors"
+        className="h-9 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)", background: "#FFFFFF" }}
       >
         Abbrechen
       </button>
       <button
+        type="button"
         onClick={handleCreate}
-        className="inline-flex items-center gap-1.5 h-9 rounded-md px-4 text-[13px] font-semibold text-white transition-colors"
+        className="inline-flex items-center gap-1.5 h-9 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ background: "var(--brand-ink)" }}
       >
-        <PlusIcon /> Anlegen
+        <Plus size={14} /> Anlegen
       </button>
     </div>
   );
@@ -237,11 +244,12 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             Terminart anlegen
           </h2>
           <button
+            type="button"
             onClick={onClose}
-            className="w-11 h-11 flex items-center justify-center -mr-2"
+            className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
             aria-label="Schließen"
           >
-            <XIcon />
+            <X size={20} />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">{content}</div>
@@ -255,13 +263,18 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="fixed inset-0 bg-black/40" onClick={onClose} />
+      <div
+        className="fixed inset-0 bg-black/40"
+        onClick={onClose}
+        onKeyDown={handleBackdropKeyDown}
+        role="presentation"
+        tabIndex={-1}
+      />
       <div className="flex min-h-full items-center justify-center p-4">
         <div
           className="relative w-full max-w-[520px] bg-white rounded-[10px]"
           style={{ boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)" }}
         >
-          {/* Header */}
           <div
             className="flex items-center justify-between px-5 py-4 border-b"
             style={{ borderColor: "var(--gray-200)" }}
@@ -270,16 +283,15 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               Terminart anlegen
             </h2>
             <button
+              type="button"
               onClick={onClose}
-              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA]"
+              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
-              <XIcon />
+              <X size={20} />
             </button>
           </div>
-          {/* Body */}
           <div className="px-5 py-4">{content}</div>
-          {/* Footer */}
           <div className="px-5 py-4 border-t" style={{ borderColor: "var(--gray-200)" }}>
             {footer}
           </div>
