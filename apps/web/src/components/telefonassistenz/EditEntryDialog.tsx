@@ -4,7 +4,6 @@ import React from "react";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
 import { X, AlertTriangle, ChevronDown } from "lucide-react";
 import { showTelephoneToast } from "./TelephoneToast";
-import { WissenStatusPill } from "./WissenStatusPill";
 import type { KnowledgeEntry, KnowledgeCategory } from "./wissen-types";
 
 const CATEGORY_OPTIONS: KnowledgeCategory[] = [
@@ -109,24 +108,6 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
         </div>
 
         <div className="flex-1 overflow-y-auto" style={{ padding: "16px 24px 20px" }}>
-          {/* Status + Metadata (6h) */}
-          {isEdit && entry && (
-            <div
-              className="flex items-center gap-3 mb-4 px-[14px] py-[10px] rounded-[8px]"
-              style={{ background: "#F9FAFB", border: "1px solid #F3F4F6" }}
-            >
-              <WissenStatusPill status={entry.status} />
-              <span className="text-[12px]" style={{ color: "#6B7280" }}>
-                Erstellt am {new Date(entry.createdAt).toLocaleDateString("de-DE")}
-              </span>
-              {entry.gueltigBis && (
-                <span className="text-[12px] tabular-nums" style={{ color: "#6B7280" }}>
-                  G&uuml;ltig bis {new Date(entry.gueltigBis).toLocaleDateString("de-DE")}
-                </span>
-              )}
-            </div>
-          )}
-
           {hasExpiryWarning && (
             <div
               className="flex items-start gap-2.5 rounded-[6px] p-[10px_14px] mb-4 border"
@@ -137,23 +118,10 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
                 style={{ color: "#D97706" }}
                 strokeWidth={1.5}
               />
-              <div className="flex-1">
-                <p className="text-[12px] leading-[1.4]" style={{ color: "#92400E" }}>
-                  F&uuml;r diesen Eintrag wurde ein Ablaufdatum gesetzt. Nach Ablauf wird er
-                  automatisch deaktiviert.
-                </p>
-                {entry?.gueltigBis &&
-                  (() => {
-                    const daysLeft = Math.ceil(
-                      (new Date(entry.gueltigBis).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-                    );
-                    return daysLeft > 0 && daysLeft <= 30 ? (
-                      <p className="text-[12px] font-semibold mt-1" style={{ color: "#92400E" }}>
-                        Noch {daysLeft} Tag{daysLeft !== 1 ? "e" : ""} verbleibend.
-                      </p>
-                    ) : null;
-                  })()}
-              </div>
+              <p className="text-[12px] leading-[1.4]" style={{ color: "#92400E" }}>
+                Für diesen Eintrag wurde ein Ablaufdatum gesetzt. Nach Ablauf wird er automatisch
+                deaktiviert.
+              </p>
             </div>
           )}
 
@@ -374,25 +342,6 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
           <h2 className="text-[18px] font-semibold mb-4" style={{ color: "#0A0A0F" }}>
             {isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
           </h2>
-
-          {/* Status + Metadata (6h) — mobile */}
-          {isEdit && entry && (
-            <div
-              className="flex items-center gap-3 mb-4 px-[14px] py-[10px] rounded-[8px]"
-              style={{ background: "#F9FAFB", border: "1px solid #F3F4F6" }}
-            >
-              <WissenStatusPill status={entry.status} />
-              <span className="text-[12px]" style={{ color: "#6B7280" }}>
-                Erstellt am {new Date(entry.createdAt).toLocaleDateString("de-DE")}
-              </span>
-              {entry.gueltigBis && (
-                <span className="text-[12px] tabular-nums" style={{ color: "#6B7280" }}>
-                  G&uuml;ltig bis {new Date(entry.gueltigBis).toLocaleDateString("de-DE")}
-                </span>
-              )}
-            </div>
-          )}
-
           {hasExpiryWarning && (
             <div
               className="flex items-start gap-2.5 rounded-[6px] p-[10px_14px] mb-4 border"
@@ -403,23 +352,10 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
                 style={{ color: "#D97706" }}
                 strokeWidth={1.5}
               />
-              <div className="flex-1">
-                <p className="text-[12px] leading-[1.4]" style={{ color: "#92400E" }}>
-                  F&uuml;r diesen Eintrag wurde ein Ablaufdatum gesetzt. Nach Ablauf wird er
-                  automatisch deaktiviert.
-                </p>
-                {entry?.gueltigBis &&
-                  (() => {
-                    const daysLeft = Math.ceil(
-                      (new Date(entry.gueltigBis).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-                    );
-                    return daysLeft > 0 && daysLeft <= 30 ? (
-                      <p className="text-[12px] font-semibold mt-1" style={{ color: "#92400E" }}>
-                        Noch {daysLeft} Tag{daysLeft !== 1 ? "e" : ""} verbleibend.
-                      </p>
-                    ) : null;
-                  })()}
-              </div>
+              <p className="text-[12px] leading-[1.4]" style={{ color: "#92400E" }}>
+                Für diesen Eintrag wurde ein Ablaufdatum gesetzt. Nach Ablauf wird er automatisch
+                deaktiviert.
+              </p>
             </div>
           )}
           <div

@@ -107,47 +107,6 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
         </div>
 
         <div className="flex-1 overflow-y-auto" style={{ padding: "16px 24px 20px" }}>
-          {/* Question context block (4g) */}
-          <div
-            className="flex items-start gap-3 p-4 mb-4 rounded-[8px]"
-            style={{ background: "#F9FAFB", border: "1px solid #F3F4F6" }}
-          >
-            <HelpCircle
-              className="w-5 h-5 flex-none mt-0.5"
-              style={{ color: "#6B7280" }}
-              strokeWidth={1.5}
-            />
-            <div className="flex-1 min-w-0">
-              <p className="text-[14px] font-semibold mb-2" style={{ color: "#0A0A0F" }}>
-                {question.frage}
-              </p>
-              <div className="flex items-center gap-2 flex-wrap">
-                {questionTicketChips.map((chip) => (
-                  <span
-                    key={chip.label}
-                    className="inline-flex items-center h-[22px] px-[8px] rounded-full text-[11px] font-semibold"
-                    style={{
-                      background:
-                        chip.variant === "success"
-                          ? "#D1FAE5"
-                          : chip.variant === "warning"
-                            ? "#FFFBEB"
-                            : "#F3F4F6",
-                      color:
-                        chip.variant === "success"
-                          ? "#065F46"
-                          : chip.variant === "warning"
-                            ? "#92400E"
-                            : "#374151",
-                    }}
-                  >
-                    {chip.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
           <div
             className="grid"
             style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "16px" }}
@@ -516,48 +475,6 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
           <h2 className="text-[18px] font-semibold mb-4" style={{ color: "#0A0A0F" }}>
             Frage beantworten
           </h2>
-
-          {/* Question context block (4g) — mobile */}
-          <div
-            className="flex items-start gap-3 p-4 mb-4 rounded-[8px]"
-            style={{ background: "#F9FAFB", border: "1px solid #F3F4F6" }}
-          >
-            <HelpCircle
-              className="w-5 h-5 flex-none mt-0.5"
-              style={{ color: "#6B7280" }}
-              strokeWidth={1.5}
-            />
-            <div className="flex-1 min-w-0">
-              <p className="text-[14px] font-semibold mb-2" style={{ color: "#0A0A0F" }}>
-                {question.frage}
-              </p>
-              <div className="flex items-center gap-2 flex-wrap">
-                {questionTicketChips.map((chip) => (
-                  <span
-                    key={chip.label}
-                    className="inline-flex items-center h-[22px] px-[8px] rounded-full text-[11px] font-semibold"
-                    style={{
-                      background:
-                        chip.variant === "success"
-                          ? "#D1FAE5"
-                          : chip.variant === "warning"
-                            ? "#FFFBEB"
-                            : "#F3F4F6",
-                      color:
-                        chip.variant === "success"
-                          ? "#065F46"
-                          : chip.variant === "warning"
-                            ? "#92400E"
-                            : "#374151",
-                    }}
-                  >
-                    {chip.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
           <div
             className="grid max-md:grid-cols-1"
             style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "16px" }}
