@@ -3,7 +3,9 @@
 import type { StaffMember } from "@/lib/types/tickets";
 import { X, Paperclip, TicketIcon, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { AiStrip } from "@/components/telefonassistenz/AiStrip";
+import { PersonRolePicker } from "./PersonRolePicker";
 
 interface CreateTicketDialogProps {
   open: boolean;
@@ -27,6 +29,10 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
   const [attachments, setAttachments] = useState<string[]>([]);
   const [errors, setErrors] = useState<{ title?: string; task?: string }>({});
   const [shake, setShake] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [selectedAssigneeId, setSelectedAssigneeId] = useState<string | null>(
+    staff.find((s) => s.isMira)?.id ?? null
+  );
 
   if (!open) return null;
 
@@ -58,8 +64,19 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
     setContactSearch("");
     setAttachments([]);
     setErrors({});
+    setSelectedAssigneeId(staff.find((s) => s.isMira)?.id ?? null);
+    setPickerOpen(false);
     onClose();
   };
+
+  const handlePersonSelect = (personId: string) => {
+    setSelectedAssigneeId(personId);
+    setPickerOpen(false);
+  };
+
+  const selectedAssigneeName = selectedAssigneeId
+    ? (staff.find((s) => s.id === selectedAssigneeId)?.name ?? "KI Mira")
+    : "KI Mira";
 
   const filteredContacts = MOCK_CONTACTS.filter(
     (c) =>
@@ -68,7 +85,7 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
 
   const mira = staff.find((s) => s.isMira);
 
-  return (
+  return createPortal(
     <>
       {/* Scrim */}
       <div
@@ -256,27 +273,40 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
               <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
                 Zuständig
               </label>
-              <div className="flex items-center gap-2 h-9 px-3 border border-[#D1D5DB] rounded-[6px] bg-white cursor-pointer hover:bg-[#F9FAFB]">
-                {mira && (
-                  <>
-                    <div className="flex gap-[2px] items-center h-[18px]">
-                      <AiStrip />
-                      <AiStrip />
-                      <AiStrip />
-                    </div>
-                    <span className="text-[13px] text-[#0A0A0F] flex-1">KI Mira</span>
-                  </>
+              <div
+                className="flex items-center gap-2 h-9 px-3 border border-[#D1D5DB] rounded-[6px] bg-white cursor-pointer hover:bg-[#F9FAFB]"
+                onClick={() => setPickerOpen(true)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") setPickerOpen(true);
+                }}
+              >
+                {selectedAssigneeId === staff.find((s) => s.isMira)?.id ? (
+                  <div className="flex items-center h-[18px]">
+                    <AiStrip />
+                  </div>
+                ) : (
+                  <div className="w-6 h-6 rounded-full bg-[#0A0A0F] flex items-center justify-center text-white text-[10px] font-medium shrink-0">
+                    {selectedAssigneeName.charAt(0)}
+                  </div>
                 )}
+                <span className="text-[13px] text-[#0A0A0F] flex-1">{selectedAssigneeName}</span>
                 <ChevronDown className="w-4 h-4 text-[#9CA3AF]" />
               </div>
             </div>
 
+            <PersonRolePicker
+              open={pickerOpen}
+              staff={staff}
+              onSelect={handlePersonSelect}
+              onClose={() => setPickerOpen(false)}
+            />
+
             {/* KI Hint Card */}
             <div className="p-3 bg-[#F5F7FA] border border-[#E5E7EB] rounded-[8px]">
               <div className="flex gap-3">
-                <div className="flex gap-[2px] items-center h-[18px] shrink-0 mt-0.5">
-                  <AiStrip />
-                  <AiStrip />
+                <div className="flex items-center h-[18px] shrink-0 mt-0.5">
                   <AiStrip />
                 </div>
                 <div>
@@ -396,7 +426,8 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
           </div>
         </div>
       </div>
-    </>
+    </>,
+    document.body
   );
 }
 

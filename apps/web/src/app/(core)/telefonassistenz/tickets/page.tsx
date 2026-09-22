@@ -6,7 +6,6 @@ import { TicketDetailDrawer } from "@/components/tickets/TicketDetailDrawer";
 import { AssignTicketDialog } from "@/components/tickets/AssignTicketDialog";
 import { CreateTicketDialog } from "@/components/tickets/CreateTicketDialog";
 import { CloseTicketDialog } from "@/components/tickets/CloseTicketDialog";
-import { PersonRolePicker } from "@/components/tickets/PersonRolePicker";
 import { TicketSubNav } from "@/components/tickets/TicketSubNav";
 import {
   MOCK_TICKETS,
@@ -19,6 +18,7 @@ import {
   showCreateToast,
   showCloseToast,
 } from "@/components/tickets/ticket-toasts";
+import { TelephoneToastContainer } from "@/components/telefonassistenz/TelephoneToast";
 
 export default function TicketsPage() {
   const [activeFilter, setActiveFilter] = useState("all");
@@ -27,8 +27,6 @@ export default function TicketsPage() {
   const [assignOpen, setAssignOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
-
   const filteredTickets = useMemo(() => {
     let tickets = MOCK_TICKETS;
     if (activeFilter === "ki_mira") {
@@ -91,10 +89,6 @@ export default function TicketsPage() {
   );
 
   const handleRevertClose = useCallback((_ticketId: string) => {}, []);
-
-  const handlePersonSelect = useCallback((_personId: string) => {
-    setPickerOpen(false);
-  }, []);
 
   const currentUser = MOCK_STAFF.find((s) => s.isCurrentUser);
 
@@ -160,12 +154,7 @@ export default function TicketsPage() {
           />
         )}
 
-        <PersonRolePicker
-          open={pickerOpen}
-          staff={MOCK_STAFF}
-          onSelect={handlePersonSelect}
-          onClose={() => setPickerOpen(false)}
-        />
+        <TelephoneToastContainer />
       </div>
     </div>
   );

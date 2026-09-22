@@ -11,9 +11,7 @@ export function AssigneeBadge({ assignee }: AssigneeBadgeProps) {
   if (assignee.type === "ki_mira") {
     return (
       <div className="flex items-center gap-1.5">
-        <div className="flex gap-[2px] items-center h-[18px]">
-          <AiStrip />
-          <AiStrip />
+        <div className="flex items-center h-[18px]">
           <AiStrip />
         </div>
         <span className="text-[13px] font-medium text-[#0A0A0F]">KI Mira</span>
