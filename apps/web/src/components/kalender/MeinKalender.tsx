@@ -217,7 +217,7 @@ export function MeinKalender() {
                 <button
                   type="button"
                   onClick={() => setViewMode("week")}
-                  className={`h-8 px-3 text-xs font-medium transition-colors ${viewMode === "week" ? "bg-[#0A0A0F] text-white" : "bg-white text-[#6B7280] hover:text-[#0A0A0F]"}`}
+                  className={`h-8 min-h-[44px] px-3 text-xs font-medium transition-colors ${viewMode === "week" ? "bg-[#0A0A0F] text-white" : "bg-white text-[#6B7280] hover:text-[#0A0A0F]"}`}
                 >
                   <CalendarDays className="w-3.5 h-3.5 inline-block mr-1.5" />
                   Woche
@@ -225,7 +225,7 @@ export function MeinKalender() {
                 <button
                   type="button"
                   onClick={() => setViewMode("agenda")}
-                  className={`h-8 px-3 text-xs font-medium transition-colors ${viewMode === "agenda" ? "bg-[#0A0A0F] text-white" : "bg-white text-[#6B7280] hover:text-[#0A0A0F]"}`}
+                  className={`h-8 min-h-[44px] px-3 text-xs font-medium transition-colors ${viewMode === "agenda" ? "bg-[#0A0A0F] text-white" : "bg-white text-[#6B7280] hover:text-[#0A0A0F]"}`}
                 >
                   <List className="w-3.5 h-3.5 inline-block mr-1.5" />
                   Agenda
@@ -236,14 +236,14 @@ export function MeinKalender() {
                   type="button"
                   onClick={goToPreviousWeek}
                   aria-label="Vorherige Woche"
-                  className="w-8 h-8 flex items-center justify-center rounded-l-lg hover:bg-gray-100 text-gray-600 transition-colors"
+                  className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-l-lg hover:bg-gray-100 text-gray-600 transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={goToToday}
-                  className="h-8 px-3 text-xs font-medium text-[#0A0A0F] hover:bg-gray-50 transition-colors border-x border-gray-300"
+                  className="h-8 min-h-[44px] px-3 text-xs font-medium text-[#0A0A0F] hover:bg-gray-50 transition-colors border-x border-gray-300"
                 >
                   Heute
                 </button>
@@ -251,7 +251,7 @@ export function MeinKalender() {
                   type="button"
                   onClick={goToNextWeek}
                   aria-label="Nächste Woche"
-                  className="w-8 h-8 flex items-center justify-center rounded-r-lg hover:bg-gray-100 text-gray-600 transition-colors"
+                  className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-r-lg hover:bg-gray-100 text-gray-600 transition-colors"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
