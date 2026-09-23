@@ -211,9 +211,6 @@ export function MeinKalender() {
 
   const selectDay = (day: DayData) => {
     setSelectedDay(day.dateObj);
-    if (window.innerWidth < 768) {
-      setViewMode("month");
-    }
   };
 
   const statusColors: Record<string, string> = {
@@ -333,9 +330,9 @@ export function MeinKalender() {
         </div>
       </div>
 
-      {/* Week View (Desktop) */}
+      {/* Week View (Desktop only) */}
       {viewMode === "week" && (
-        <div className="max-w-content-wide mx-auto px-6 py-4">
+        <div className="max-w-content-wide mx-auto px-6 py-4 hidden md:block">
           <div
             className="grid bg-white rounded-xl border border-gray-200 overflow-hidden"
             style={{ gridTemplateColumns: "56px repeat(7, 1fr)" }}
@@ -397,10 +394,10 @@ export function MeinKalender() {
         </div>
       )}
 
-      {/* Month View / Mobile Day List */}
-      {viewMode === "month" && (
+      {/* Mobile Day List (always visible on mobile, hidden on desktop) */}
+      <div className="md:hidden">
         <div className="max-w-content-wide mx-auto px-4 py-4">
-          {/* Week Picker (mobile — always visible in month view) */}
+          {/* Week Picker */}
           <div className="flex items-center gap-1 mb-4 overflow-x-auto pb-1">
             {weekDays.map((day) => {
               const isSelected = getDateKey(day.dateObj) === getDateKey(selectedDay);
@@ -491,7 +488,7 @@ export function MeinKalender() {
             )}
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
