@@ -132,8 +132,9 @@ async function checkColorTokens(page: Page): Promise<{
         const hasGray700 = hasToken(btn, "text-gray-700");
         const hasGray500 = hasToken(btn, "text-gray-500");
         const hasGray600 = hasToken(btn, "text-gray-600");
-        // Gray-600 is also valid for some icon buttons (TopBar uses it)
-        if (!hasGray700 && !hasGray500 && !hasGray600) {
+        const hasNearBlack = hasToken(btn, "text-[#0A0A0F]");
+        // #0A0A0F is the current design token; gray-* tokens are also valid fallbacks
+        if (!hasGray700 && !hasGray500 && !hasGray600 && !hasNearBlack) {
           violations.push(`Icon button lacks expected gray token: "${btn.className}"`);
         }
       }
