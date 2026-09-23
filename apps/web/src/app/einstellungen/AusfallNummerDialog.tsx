@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { X, Info, Lock } from "lucide-react";
+import { X, Info } from "lucide-react";
 
 interface AusfallNummerDialogProps {
   currentNumber: string;

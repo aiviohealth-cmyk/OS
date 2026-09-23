@@ -18,6 +18,7 @@ import {
   LayoutGrid,
   BookOpen,
   Settings,
+  Lock,
 } from "lucide-react";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { StatusToggle } from "@/components/telefonassistenz/StatusToggle";
@@ -713,7 +714,7 @@ function EinstellungenContent() {
           <p className="text-[13px] py-1.5" style={{ color: "var(--gray-500)" }}>
             {form.kiAgentNum}
           </p>
-          <StatusPill label="Gesperrt" tone="neutral" />
+          <Lock size={14} style={{ color: "var(--gray-400)" }} />
         </div>
       </FormField>
       <FormField
@@ -740,6 +741,17 @@ function EinstellungenContent() {
             }}
           >
             <Pencil size={14} /> Ändern
+          </button>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 h-9 rounded-md px-3 text-[13px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+            style={{
+              borderColor: "var(--gray-300)",
+              color: "var(--gray-700)",
+              width: "fit-content",
+            }}
+          >
+            <Plus size={14} /> Mitarbeiter:in
           </button>
         </div>
         <p className="text-[12px] mt-1" style={{ color: "var(--gray-500)" }}>

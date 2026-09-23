@@ -54,7 +54,7 @@ export function EskalationsstufeDialog({
           </span>
           <button
             type="button"
-            className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[12px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[12px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)" }}
           >
             <Plus size={14} /> Mitarbeiter:in
@@ -74,7 +74,7 @@ export function EskalationsstufeDialog({
           <select
             value={nummerTyp}
             onChange={(e) => setNummerTyp(e.target.value)}
-            className="h-9 rounded-md border px-2 text-[13px] outline-none appearance-none bg-white focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="h-9 rounded-md border px-2 text-[13px] outline-none appearance-none bg-white focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)", width: "100px" }}
           >
             <option value="mobil">Mobil</option>
@@ -86,7 +86,7 @@ export function EskalationsstufeDialog({
             value={nummer}
             onChange={(e) => setNummer(e.target.value)}
             placeholder="+49 ..."
-            className="flex-1 h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="flex-1 h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           />
         </div>
@@ -104,7 +104,7 @@ export function EskalationsstufeDialog({
           id={`eskalation-wartezeit-${index}`}
           value={wartezeit}
           onChange={(e) => setWartezeit(e.target.value)}
-          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{
             borderColor: "var(--gray-300)",
             color: "var(--brand-ink)",
@@ -125,7 +125,7 @@ export function EskalationsstufeDialog({
       <button
         type="button"
         onClick={onRemove}
-        className="inline-flex items-center gap-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="inline-flex items-center gap-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ color: "var(--gray-500)" }}
       >
         <Trash2 size={14} /> Stufe entfernen
@@ -138,7 +138,7 @@ export function EskalationsstufeDialog({
       <button
         type="button"
         onClick={onClose}
-        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)", background: "#FFFFFF" }}
       >
         Abbrechen
@@ -146,7 +146,7 @@ export function EskalationsstufeDialog({
       <button
         type="button"
         onClick={() => onSave(nummer)}
-        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ background: "var(--brand-ink)" }}
       >
         Speichern

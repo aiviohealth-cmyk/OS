@@ -56,7 +56,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
           value={bezeichnung}
           onChange={(e) => setBezeichnung(e.target.value)}
           placeholder="z. B. Erstgespräch Neuaufnahme"
-          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           required
         />
@@ -77,7 +77,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               type="number"
               value={dauer}
               onChange={(e) => setDauer(Number(e.target.value))}
-              className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
             />
             <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>
@@ -99,7 +99,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               type="number"
               value={buchbarAb}
               onChange={(e) => setBuchbarAb(Number(e.target.value))}
-              className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
             />
             <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>
@@ -125,7 +125,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
           value={beschreibung}
           onChange={(e) => setBeschreibung(e.target.value)}
           placeholder="Wann ist diese Terminart passend? Was soll Mira vorher fragen?"
-          className="w-full rounded-md border p-3 text-[13px] outline-none resize-y min-h-[80px] focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+          className="w-full rounded-md border p-3 text-[13px] outline-none resize-y min-h-[80px] focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)", borderRadius: "6px" }}
         />
       </div>
@@ -151,7 +151,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
                 key={opt.value}
                 type="button"
                 onClick={() => setKalender(opt.value)}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg border text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
                 style={{
                   borderColor: kalender === opt.value ? "var(--brand-ink)" : "var(--gray-200)",
                   background: kalender === opt.value ? "#F5F7FA" : "transparent",
@@ -198,7 +198,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               type="number"
               value={pufferVor}
               onChange={(e) => setPufferVor(Number(e.target.value))}
-              className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
             />
             <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>
@@ -220,7 +220,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               type="number"
               value={pufferNach}
               onChange={(e) => setPufferNach(Number(e.target.value))}
-              className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-24 h-9 max-md:h-11 rounded-md border px-3 text-[13px] tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
             />
             <span className="text-[13px]" style={{ color: "var(--gray-500)" }}>
@@ -242,7 +242,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
           id="terminart-ort"
           value={ort}
           onChange={(e) => setOrt(e.target.value)}
-          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{
             borderColor: "var(--gray-300)",
             color: "var(--brand-ink)",
@@ -268,7 +268,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
       <button
         type="button"
         onClick={onClose}
-        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)", background: "#FFFFFF" }}
       >
         Abbrechen
@@ -276,7 +276,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
       <button
         type="button"
         onClick={handleCreate}
-        className="inline-flex items-center justify-center gap-1.5 h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="inline-flex items-center justify-center gap-1.5 h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ background: "var(--brand-ink)" }}
       >
         <Plus size={14} /> Anlegen
