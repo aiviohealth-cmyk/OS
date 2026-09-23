@@ -92,7 +92,7 @@ export function AiChatPanel() {
               type="button"
               onClick={() => setShowHistory(!showHistory)}
               aria-label="Verlauf"
-              className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
+              className="w-9 h-9 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
             >
               <History className="w-5 h-5" />
             </button>
@@ -130,7 +130,7 @@ export function AiChatPanel() {
             <button
               type="button"
               aria-label="Wellenform anzeigen"
-              className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
+              className="w-9 h-9 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
             >
               <Waves className="w-5 h-5" />
             </button>
@@ -138,7 +138,7 @@ export function AiChatPanel() {
               type="button"
               onClick={closeChat}
               aria-label="Schließen"
-              className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
+              className="w-9 h-9 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
             >
               <X className="w-5 h-5" />
             </button>
@@ -215,21 +215,21 @@ export function AiChatPanel() {
                       <button
                         type="button"
                         onClick={() => handleTaskAction(task.id, "confirmed")}
-                        className="inline-flex items-center gap-1 h-7 px-3 rounded-md bg-[#0A0A0F] text-white text-xs font-medium hover:bg-[#1A1A2E] transition-colors"
+                        className="inline-flex items-center gap-1 h-7 min-h-[44px] px-3 rounded-md bg-[#0A0A0F] text-white text-xs font-medium hover:bg-[#1A1A2E] transition-colors"
                       >
                         <Check className="w-3.5 h-3.5" /> Bestätigen
                       </button>
                       <button
                         type="button"
                         onClick={() => handleTaskAction(task.id, "customized")}
-                        className="inline-flex items-center gap-1 h-7 px-3 rounded-md border border-gray-300 bg-white text-[#0A0A0F] text-xs font-medium hover:bg-gray-50 transition-colors"
+                        className="inline-flex items-center gap-1 h-7 min-h-[44px] px-3 rounded-md border border-gray-300 bg-white text-[#0A0A0F] text-xs font-medium hover:bg-gray-50 transition-colors"
                       >
                         <Edit className="w-3.5 h-3.5" /> Anpassen
                       </button>
                       <button
                         type="button"
                         onClick={() => handleTaskAction(task.id, "dismissed")}
-                        className="inline-flex items-center gap-1 h-7 px-3 rounded-md text-xs text-[#6B7280] hover:text-[#0A0A0F] transition-colors"
+                        className="inline-flex items-center gap-1 h-7 min-h-[44px] px-3 rounded-md text-xs text-[#6B7280] hover:text-[#0A0A0F] transition-colors"
                       >
                         <RotateCcw className="w-3.5 h-3.5" /> Verwerfen
                       </button>
@@ -266,7 +266,7 @@ export function AiChatPanel() {
               type="button"
               onClick={handleSend}
               disabled={!input.trim()}
-              className="h-10 px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50 shrink-0"
+              className="h-10 min-h-[44px] px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50 shrink-0"
             >
               Senden
             </button>
@@ -288,7 +288,7 @@ export function AiChatPanel() {
                 type="button"
                 onClick={() => setShowHistory(!showHistory)}
                 aria-label="Verlauf"
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
               >
                 <History className="w-4 h-4" />
               </button>
@@ -326,7 +326,7 @@ export function AiChatPanel() {
               <button
                 type="button"
                 aria-label="Wellenform anzeigen"
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
               >
                 <Waves className="w-4 h-4" />
               </button>
@@ -334,7 +334,7 @@ export function AiChatPanel() {
                 type="button"
                 onClick={closeChat}
                 aria-label="Schließen"
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -411,21 +411,21 @@ export function AiChatPanel() {
                         <button
                           type="button"
                           onClick={() => handleTaskAction(task.id, "confirmed")}
-                          className="inline-flex items-center gap-1 h-7 px-3 rounded-md bg-[#0A0A0F] text-white text-xs font-medium hover:bg-[#1A1A2E] transition-colors"
+                          className="inline-flex items-center gap-1 h-7 min-h-[44px] px-3 rounded-md bg-[#0A0A0F] text-white text-xs font-medium hover:bg-[#1A1A2E] transition-colors"
                         >
                           <Check className="w-3.5 h-3.5" /> Bestätigen
                         </button>
                         <button
                           type="button"
                           onClick={() => handleTaskAction(task.id, "customized")}
-                          className="inline-flex items-center gap-1 h-7 px-3 rounded-md border border-gray-300 bg-white text-[#0A0A0F] text-xs font-medium hover:bg-gray-50 transition-colors"
+                          className="inline-flex items-center gap-1 h-7 min-h-[44px] px-3 rounded-md border border-gray-300 bg-white text-[#0A0A0F] text-xs font-medium hover:bg-gray-50 transition-colors"
                         >
                           <Edit className="w-3.5 h-3.5" /> Anpassen
                         </button>
                         <button
                           type="button"
                           onClick={() => handleTaskAction(task.id, "dismissed")}
-                          className="inline-flex items-center gap-1 h-7 px-3 rounded-md text-xs text-[#6B7280] hover:text-[#0A0A0F] transition-colors"
+                          className="inline-flex items-center gap-1 h-7 min-h-[44px] px-3 rounded-md text-xs text-[#6B7280] hover:text-[#0A0A0F] transition-colors"
                         >
                           <RotateCcw className="w-3.5 h-3.5" /> Verwerfen
                         </button>
@@ -444,7 +444,7 @@ export function AiChatPanel() {
                   key={chip}
                   type="button"
                   onClick={() => setInput(chip)}
-                  className="h-7 px-3 rounded-full border border-gray-200 bg-white text-xs text-[#6B7280] hover:border-gray-400 hover:text-[#0A0A0F] transition-colors"
+                  className="h-7 min-h-[44px] px-3 rounded-full border border-gray-200 bg-white text-xs text-[#6B7280] hover:border-gray-400 hover:text-[#0A0A0F] transition-colors"
                 >
                   {chip}
                 </button>
@@ -477,7 +477,7 @@ export function AiChatPanel() {
                 type="button"
                 onClick={handleSend}
                 disabled={!input.trim()}
-                className="h-10 px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50 shrink-0"
+                className="h-10 min-h-[44px] px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50 shrink-0"
               >
                 Senden
               </button>
