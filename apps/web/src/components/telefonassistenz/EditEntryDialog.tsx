@@ -78,7 +78,8 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 md:flex md:items-center md:justify-center bg-black/30 max-md:bg-black/50"
+      className="fixed inset-0 z-50 md:flex md:items-center md:justify-center"
+      style={{ background: "rgba(10,10,15,.4)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -89,12 +90,17 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
     >
       {/* Desktop centered modal */}
       <div
-        className="hidden md:flex bg-white rounded-[10px] flex-col max-h-[90vh]"
-        style={{ width: "640px", maxWidth: "calc(100vw - 32px)" }}
+        className="hidden md:flex bg-white flex-col max-h-[90vh]"
+        style={{
+          width: "640px",
+          maxWidth: "calc(100vw - 32px)",
+          borderRadius: "16px",
+          boxShadow: "0 12px 32px rgba(10,10,15,.16)",
+        }}
         // biome-ignore lint/a11y/useSemanticElements: custom dialog needs div for flex layout
         role="dialog"
         aria-modal="true"
-        aria-label={isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
+        aria-label={isEdit ? "Eintrag bearbeiten" : "Wissenseintrag"}
       >
         <div
           className="flex items-start justify-between flex-none"
@@ -102,8 +108,8 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
         >
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-[18px] font-semibold" style={{ color: "#0A0A0F" }}>
-                {isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
+              <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "#0A0A0F" }}>
+                {isEdit ? "Eintrag bearbeiten" : "Wissenseintrag"}
               </h2>
               {isEdit && entry && <WissenStatusPill status={entry.status} />}
             </div>
@@ -143,7 +149,7 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
               />
               <p className="text-[12px] leading-[1.4]" style={{ color: "#92400E" }}>
                 {gueltigBis
-                  ? `Läuft am ${gueltigBis.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })} ab – danach wird der Eintrag automatisch deaktiviert und Mira nutzt ihn nicht mehr.`
+                  ? `Läuft am ${gueltigBis.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })} ab – danach wird der Eintrag automatisch deaktiviert und Mira nutzt ihn nicht mehr. Du bekommst 4 Wochen vorher eine Erinnerung.`
                   : ""}
               </p>
             </div>
@@ -304,39 +310,25 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
         </div>
 
         <div
-          className="flex items-center justify-between flex-none"
+          className="flex items-center justify-end gap-3 flex-none"
           style={{ padding: "16px 24px", borderTop: "1px solid #F3F4F6" }}
         >
-          {isEdit && entry?.status === "aktiv" ? (
-            <button
-              type="button"
-              onClick={handleDeactivate}
-              className="h-[36px] px-[16px] rounded-[6px] text-[13px] font-medium"
-              style={{ color: "#6B7280" }}
-            >
-              Deaktivieren
-            </button>
-          ) : (
-            <div />
-          )}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-[36px] px-[16px] rounded-[6px] text-[13px] font-semibold border bg-white"
-              style={{ borderColor: "#D1D5DB", color: "#374151" }}
-            >
-              Abbrechen
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="h-[36px] px-[16px] rounded-[6px] text-[13px] font-semibold"
-              style={{ background: "#0A0A0F", color: "#FFFFFF" }}
-            >
-              Speichern
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-[36px] px-[16px] rounded-[6px] text-[13px] font-semibold border bg-white"
+            style={{ borderColor: "#D1D5DB", color: "#374151" }}
+          >
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="h-[36px] px-[16px] rounded-[6px] text-[13px] font-semibold"
+            style={{ background: "#0A0A0F", color: "#FFFFFF" }}
+          >
+            Speichern
+          </button>
         </div>
       </div>
       {/* Mobile bottom sheet */}
@@ -346,7 +338,7 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
         // biome-ignore lint/a11y/useSemanticElements: bottom-sheet needs div for fixed pos + rounded top
         role="dialog"
         aria-modal="true"
-        aria-label={isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
+        aria-label={isEdit ? "Eintrag bearbeiten" : "Wissenseintrag"}
       >
         <div className="flex items-start justify-between flex-none pt-5 px-4">
           <div className="flex flex-col gap-1">
@@ -364,8 +356,8 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
         </div>
         <div className="flex-1 overflow-y-auto px-4 pb-4">
           <div className="flex items-center gap-2 mb-1">
-            <h2 className="text-[18px] font-semibold" style={{ color: "#0A0A0F" }}>
-              {isEdit ? "Eintrag bearbeiten" : "Eintrag anlegen"}
+            <h2 className="text-[18px] font-semibold leading-[1.3]" style={{ color: "#0A0A0F" }}>
+              {isEdit ? "Eintrag bearbeiten" : "Wissenseintrag"}
             </h2>
             {isEdit && entry && <WissenStatusPill status={entry.status} />}
           </div>
@@ -392,7 +384,7 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
               />
               <p className="text-[12px] leading-[1.4]" style={{ color: "#92400E" }}>
                 {gueltigBis
-                  ? `Läuft am ${gueltigBis.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })} ab – danach wird der Eintrag automatisch deaktiviert und Mira nutzt ihn nicht mehr.`
+                  ? `Läuft am ${gueltigBis.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })} ab – danach wird der Eintrag automatisch deaktiviert und Mira nutzt ihn nicht mehr. Du bekommst 4 Wochen vorher eine Erinnerung.`
                   : ""}
               </p>
             </div>
@@ -552,25 +544,14 @@ export function EditEntryDialog({ entry, onClose, onSaved }: EditEntryDialogProp
           className="flex-none grid grid-cols-2 gap-3 px-4 py-3"
           style={{ borderTop: "1px solid #F3F4F6" }}
         >
-          {isEdit && entry?.status === "aktiv" ? (
-            <button
-              type="button"
-              onClick={handleDeactivate}
-              className="h-[44px] px-[16px] rounded-[6px] text-[13px] font-medium border bg-white"
-              style={{ borderColor: "#D1D5DB", color: "#6B7280" }}
-            >
-              Deaktivieren
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-[44px] px-[16px] rounded-[6px] text-[13px] font-semibold border bg-white"
-              style={{ borderColor: "#D1D5DB", color: "#374151" }}
-            >
-              Abbrechen
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-[44px] px-[16px] rounded-[6px] text-[13px] font-semibold border bg-white"
+            style={{ borderColor: "#D1D5DB", color: "#374151" }}
+          >
+            Abbrechen
+          </button>
           <button
             type="button"
             onClick={handleSave}

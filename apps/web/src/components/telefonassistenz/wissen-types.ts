@@ -7,6 +7,7 @@ export interface OpenQuestion {
   zuletztGestellt: string;
   status: OpenQuestionStatus;
   vonTicket?: string;
+  vonName?: string;
 }
 
 export type KnowledgeEntryStatus = "aktiv" | "deaktiviert" | "abgelaufen";
