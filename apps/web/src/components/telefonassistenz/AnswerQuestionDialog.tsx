@@ -3,16 +3,8 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
-import {
-  X,
-  ChevronDown,
-  FileText,
-  Link as LinkIcon,
-  AlignLeft,
-  Upload,
-  HelpCircle,
-} from "lucide-react";
-import { showTelephoneToast } from "./TelephoneToast";
+import { X, ChevronDown, FileText, Link as LinkIcon, AlignLeft, Upload } from "lucide-react";
+import { showTelephoneToast, Check } from "./TelephoneToast";
 import type { OpenQuestion, KnowledgeEntry, KnowledgeCategory } from "./wissen-types";
 
 const CATEGORY_OPTIONS: KnowledgeCategory[] = [
@@ -92,7 +84,8 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 md:flex md:items-center md:justify-center bg-black/30 max-md:bg-black/50"
+      className="fixed inset-0 z-50 md:flex md:items-center md:justify-center"
+      style={{ background: "rgba(10,10,15,.4)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -103,8 +96,13 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
     >
       {/* Desktop centered modal */}
       <div
-        className="hidden md:flex bg-white rounded-[10px] flex-col max-h-[90vh]"
-        style={{ width: "960px", maxWidth: "calc(100vw - 32px)" }}
+        className="hidden md:flex bg-white flex-col max-h-[90vh]"
+        style={{
+          width: "960px",
+          maxWidth: "calc(100vw - 32px)",
+          borderRadius: "16px",
+          boxShadow: "0 12px 32px rgba(10,10,15,.16)",
+        }}
         // biome-ignore lint/a11y/useSemanticElements: custom dialog needs div for flex layout
         role="dialog"
         aria-modal="true"
@@ -131,36 +129,45 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
         <div className="flex-1 overflow-y-auto" style={{ padding: "16px 24px 20px" }}>
           {/* Question context box */}
           <div
-            className="flex items-center gap-2 rounded-[8px] p-[10px_14px] mb-4 border"
-            style={{ background: "#F9FAFB", borderColor: "#E5E7EB" }}
+            className="flex items-start gap-3 rounded-[8px] p-[12px_14px] mb-4 border"
+            style={{ background: "#F5F7FA", borderColor: "#E5E7EB" }}
           >
-            <HelpCircle
-              className="w-4 h-4 flex-none"
-              style={{ color: "#6B7280" }}
-              strokeWidth={1.5}
-            />
-            {questionTicketChips.map((chip) => (
+            <AiStripInline />
+            <div className="flex-1 min-w-0">
               <span
-                key={chip.label}
-                className="inline-flex items-center h-[22px] px-[6px] rounded-[4px] text-[11px] font-medium"
-                style={{
-                  background:
-                    chip.variant === "warning"
-                      ? "#FEF3C7"
-                      : chip.variant === "success"
-                        ? "#D1FAE5"
-                        : "#F3F4F6",
-                  color:
-                    chip.variant === "warning"
-                      ? "#92400E"
-                      : chip.variant === "success"
-                        ? "#065F46"
-                        : "#374151",
-                }}
+                className="text-[11px] font-semibold uppercase tracking-[0.14em]"
+                style={{ color: "#6B7280" }}
               >
-                {chip.label}
+                FRAGE AUS TICKET {question.vonTicket || ""}
               </span>
-            ))}
+              <p className="text-[14px] font-semibold mt-1" style={{ color: "#374151" }}>
+                {question.frage}
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                {questionTicketChips.map((chip) => (
+                  <span
+                    key={chip.label}
+                    className="inline-flex items-center h-[22px] px-[6px] rounded-[4px] text-[11px] font-medium"
+                    style={{
+                      background:
+                        chip.variant === "warning"
+                          ? "#FEF3C7"
+                          : chip.variant === "success"
+                            ? "#D1FAE5"
+                            : "#F3F4F6",
+                      color:
+                        chip.variant === "warning"
+                          ? "#92400E"
+                          : chip.variant === "success"
+                            ? "#065F46"
+                            : "#374151",
+                    }}
+                  >
+                    {chip.label}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
           <div
             className="grid"
@@ -267,157 +274,26 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
                   error={errors.gueltigBis}
                 />
               </div>
+              <p className="text-[12px] mt-1" style={{ color: "#6B7280" }}>
+                Leer = unbegrenzt. Danach wird der Eintrag automatisch deaktiviert.
+              </p>
             </div>
             <div>
               <label
-                htmlFor="aqd-source"
+                htmlFor="aqd-quelle"
                 className="block text-[13px] font-medium mb-1.5"
                 style={{ color: "#374151" }}
               >
-                KI-Quellen-Assistent
+                Quelle (optional)
               </label>
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowSourcePopover(!showSourcePopover)}
-                  className="flex items-center gap-2 w-full rounded-[6px] border px-[10px] text-[13px] h-[36px] bg-white hover:bg-[#F9FAFB]"
-                  style={{ borderColor: "#D1D5DB", color: "#6B7280" }}
-                >
-                  <FileText className="w-[14px] h-[14px]" strokeWidth={1.5} />
-                  {activeSourceType ? "Quelle hinzugefügt" : "Quelle hinzufügen"}
-                </button>
-                {showSourcePopover && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-10"
-                      onClick={() => {
-                        setShowSourcePopover(false);
-                        setActiveSourceType(null);
-                      }}
-                      role="presentation"
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          setShowSourcePopover(false);
-                          setActiveSourceType(null);
-                        }
-                      }}
-                    />
-                    <div
-                      className="absolute left-0 z-20 mt-1 border rounded-[8px] bg-white shadow-menu"
-                      style={{ width: "280px", borderColor: "#E5E7EB", padding: "8px" }}
-                    >
-                      {!activeSourceType ? (
-                        <div className="flex flex-col gap-1">
-                          {[
-                            { key: "file", label: "Datei hochladen", icon: <InlineUploadIcon /> },
-                            { key: "url", label: "URL eingeben", icon: <InlineLinkIcon /> },
-                            { key: "text", label: "Text einfügen", icon: <InlineTextIcon /> },
-                          ].map(({ key, label, icon }) => (
-                            <button
-                              key={key}
-                              type="button"
-                              onClick={() => setActiveSourceType(key as "file" | "url" | "text")}
-                              className="flex items-center gap-2 w-full h-[32px] px-[8px] rounded-[4px] text-[13px] font-medium hover:bg-[#F5F7FA]"
-                              style={{ color: "#0A0A0F" }}
-                            >
-                              <span style={{ color: "#6B7280" }}>{icon}</span>
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      ) : (
-                        <div>
-                          {activeSourceType === "file" && (
-                            <div className="flex flex-col gap-2">
-                              <label
-                                className="flex items-center justify-center gap-2 h-[60px] rounded-[6px] border-2 border-dashed cursor-pointer hover:bg-[#F9FAFB]"
-                                style={{ borderColor: "#D1D5DB" }}
-                              >
-                                <Upload
-                                  className="w-4 h-4"
-                                  style={{ color: "#6B7280" }}
-                                  strokeWidth={1.5}
-                                />
-                                <span className="text-[12px]" style={{ color: "#6B7280" }}>
-                                  {sourceFile
-                                    ? sourceFile.name
-                                    : "Datei auswählen oder hierher ziehen"}
-                                </span>
-                                <input
-                                  type="file"
-                                  className="sr-only"
-                                  accept=".pdf,.doc,.docx,.txt"
-                                  onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                      setSourceFile(file);
-                                      setShowSourcePopover(false);
-                                      setActiveSourceType(null);
-                                    }
-                                  }}
-                                />
-                              </label>
-                            </div>
-                          )}
-                          {activeSourceType === "url" && (
-                            <div className="flex gap-2">
-                              <input
-                                value={sourceUrl}
-                                onChange={(e) => {
-                                  setSourceUrl(e.target.value);
-                                  setSourceFile(null);
-                                }}
-                                className="flex-1 rounded-[4px] border px-[8px] text-[12px] h-[28px]"
-                                style={{ borderColor: "#D1D5DB" }}
-                                placeholder="https://..."
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setShowSourcePopover(false);
-                                  setActiveSourceType(null);
-                                }}
-                                className="h-[28px] px-2 rounded-[4px] text-[12px] font-medium"
-                                style={{ background: "#0A0A0F", color: "#FFFFFF" }}
-                              >
-                                Hinzufügen
-                              </button>
-                            </div>
-                          )}
-                          {activeSourceType === "text" && (
-                            <div className="flex gap-2">
-                              <input
-                                value={sourceText}
-                                onChange={(e) => {
-                                  setSourceText(e.target.value);
-                                  setSourceFile(null);
-                                }}
-                                className="flex-1 rounded-[4px] border px-[8px] text-[12px] h-[28px]"
-                                style={{ borderColor: "#D1D5DB" }}
-                                placeholder="Text..."
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setShowSourcePopover(false);
-                                  setActiveSourceType(null);
-                                }}
-                                className="h-[28px] px-2 rounded-[4px] text-[12px] font-medium"
-                                style={{ background: "#0A0A0F", color: "#FFFFFF" }}
-                              >
-                                Hinzufügen
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      <p className="text-[11px] mt-2" style={{ color: "#9CA3AF" }}>
-                        Quelle wird nicht gespeichert
-                      </p>
-                    </div>
-                  </>
-                )}
-              </div>
+              <input
+                id="aqd-quelle"
+                value={sourceUrl || sourceText || sourceFile?.name || ""}
+                onChange={(e) => setSourceUrl(e.target.value)}
+                className="w-full rounded-[6px] border px-[10px] text-[13px] h-[36px] outline-none"
+                style={{ borderColor: "#D1D5DB", color: "#0A0A0F" }}
+                placeholder="z. B. Kooperationsvertrag St. Anna"
+              />
             </div>
           </div>
 
@@ -449,7 +325,29 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
             )}
           </div>
 
-          <div className="flex items-center gap-3 mt-4">
+          {/* KI-Quellen-Assistent */}
+          <div className="mt-4">
+            <p className="text-[13px] font-medium mb-1.5" style={{ color: "#374151" }}>
+              KI-Quellen-Assistent
+            </p>
+            <AiAssistPopover
+              sourceFile={sourceFile}
+              sourceUrl={sourceUrl}
+              sourceText={sourceText}
+              activeSourceType={activeSourceType}
+              setActiveSourceType={setActiveSourceType}
+              setShowSourcePopover={setShowSourcePopover}
+              showSourcePopover={showSourcePopover}
+              setSourceFile={setSourceFile}
+              setSourceUrl={setSourceUrl}
+              setSourceText={setSourceText}
+            />
+          </div>
+
+          <div
+            className="flex items-center gap-3 mt-4 rounded-[8px] p-[10px_14px] border"
+            style={{ borderColor: "#E5E7EB" }}
+          >
             <button
               type="button"
               role="switch"
@@ -502,10 +400,11 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
           <button
             type="button"
             onClick={handleSubmit}
-            className="h-[36px] px-[16px] rounded-[6px] text-[13px] font-semibold"
+            className="inline-flex items-center gap-1.5 h-[36px] px-[16px] rounded-[6px] text-[13px] font-semibold"
             style={{ background: "#0A0A0F", color: "#FFFFFF" }}
           >
-            Speichern
+            <Check className="w-4 h-4" strokeWidth={2} />
+            Eintrag anlegen
           </button>
         </div>
       </div>
@@ -537,36 +436,45 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
           </h2>
           {/* Question context box mobile */}
           <div
-            className="flex items-center gap-2 rounded-[8px] p-[10px_14px] mb-4 border"
-            style={{ background: "#F9FAFB", borderColor: "#E5E7EB" }}
+            className="flex items-start gap-3 rounded-[8px] p-[12px_14px] mb-4 border"
+            style={{ background: "#F5F7FA", borderColor: "#E5E7EB" }}
           >
-            <HelpCircle
-              className="w-4 h-4 flex-none"
-              style={{ color: "#6B7280" }}
-              strokeWidth={1.5}
-            />
-            {questionTicketChips.map((chip) => (
+            <AiStripInline />
+            <div className="flex-1 min-w-0">
               <span
-                key={chip.label}
-                className="inline-flex items-center h-[22px] px-[6px] rounded-[4px] text-[11px] font-medium"
-                style={{
-                  background:
-                    chip.variant === "warning"
-                      ? "#FEF3C7"
-                      : chip.variant === "success"
-                        ? "#D1FAE5"
-                        : "#F3F4F6",
-                  color:
-                    chip.variant === "warning"
-                      ? "#92400E"
-                      : chip.variant === "success"
-                        ? "#065F46"
-                        : "#374151",
-                }}
+                className="text-[11px] font-semibold uppercase tracking-[0.14em]"
+                style={{ color: "#6B7280" }}
               >
-                {chip.label}
+                FRAGE AUS TICKET {question.vonTicket || ""}
               </span>
-            ))}
+              <p className="text-[14px] font-semibold mt-1" style={{ color: "#374151" }}>
+                {question.frage}
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                {questionTicketChips.map((chip) => (
+                  <span
+                    key={chip.label}
+                    className="inline-flex items-center h-[22px] px-[6px] rounded-[4px] text-[11px] font-medium"
+                    style={{
+                      background:
+                        chip.variant === "warning"
+                          ? "#FEF3C7"
+                          : chip.variant === "success"
+                            ? "#D1FAE5"
+                            : "#F3F4F6",
+                      color:
+                        chip.variant === "warning"
+                          ? "#92400E"
+                          : chip.variant === "success"
+                            ? "#065F46"
+                            : "#374151",
+                    }}
+                  >
+                    {chip.label}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
           <div
             className="grid max-md:grid-cols-1"
@@ -852,7 +760,10 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
               </p>
             )}
           </div>
-          <div className="flex items-center gap-3 mt-4">
+          <div
+            className="flex items-center gap-3 mt-4 rounded-[8px] p-[10px_14px] border"
+            style={{ borderColor: "#E5E7EB" }}
+          >
             <button
               type="button"
               role="switch"
@@ -904,15 +815,193 @@ export function AnswerQuestionDialog({ question, onClose, onSaved }: AnswerQuest
           <button
             type="button"
             onClick={handleSubmit}
-            className="h-[44px] px-[16px] rounded-[6px] text-[13px] font-semibold"
+            className="inline-flex items-center gap-1.5 h-[44px] px-[16px] rounded-[6px] text-[13px] font-semibold"
             style={{ background: "#0A0A0F", color: "#FFFFFF" }}
           >
-            Speichern
+            <Check className="w-4 h-4" strokeWidth={2} />
+            Anlegen
           </button>
         </div>
       </div>
     </div>,
     document.body
+  );
+}
+
+function AiStripInline() {
+  return (
+    <span
+      className="flex-none w-[3px] h-[18px] rounded-[2px]"
+      style={{
+        background:
+          "linear-gradient(180deg, #FF0000 0%, #FFFF00 17%, #00FF00 33%, #00FFFF 50%, #0000FF 67%, #FF00FF 83%, #FF0000 100%)",
+        opacity: 0.6,
+      }}
+      aria-hidden="true"
+    />
+  );
+}
+
+function AiAssistPopover({
+  sourceFile,
+  sourceUrl,
+  sourceText,
+  activeSourceType,
+  setActiveSourceType,
+  setShowSourcePopover,
+  showSourcePopover,
+  setSourceFile,
+  setSourceUrl,
+  setSourceText,
+}: {
+  sourceFile: File | null;
+  sourceUrl: string;
+  sourceText: string;
+  activeSourceType: "file" | "url" | "text" | null;
+  setActiveSourceType: (v: "file" | "url" | "text" | null) => void;
+  setShowSourcePopover: (v: boolean) => void;
+  showSourcePopover: boolean;
+  setSourceFile: (v: File | null) => void;
+  setSourceUrl: (v: string) => void;
+  setSourceText: (v: string) => void;
+}) {
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setShowSourcePopover(!showSourcePopover)}
+        className="flex items-center gap-2 w-full rounded-[6px] border px-[10px] text-[13px] h-[36px] bg-white hover:bg-[#F9FAFB]"
+        style={{ borderColor: "#D1D5DB", color: "#6B7280" }}
+      >
+        <FileText className="w-[14px] h-[14px]" strokeWidth={1.5} />
+        {activeSourceType ? "Quelle hinzugefügt" : "Quelle hinzufügen"}
+      </button>
+      {showSourcePopover && (
+        <>
+          <div
+            className="fixed inset-0 z-10"
+            onClick={() => {
+              setShowSourcePopover(false);
+              setActiveSourceType(null);
+            }}
+            role="presentation"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                setShowSourcePopover(false);
+                setActiveSourceType(null);
+              }
+            }}
+          />
+          <div
+            className="absolute left-0 z-20 mt-1 border rounded-[8px] bg-white shadow-menu"
+            style={{ width: "280px", borderColor: "#E5E7EB", padding: "8px" }}
+          >
+            {!activeSourceType ? (
+              <div className="flex flex-col gap-1">
+                {[
+                  { key: "file", label: "Datei hochladen", icon: <InlineUploadIcon /> },
+                  { key: "url", label: "URL eingeben", icon: <InlineLinkIcon /> },
+                  { key: "text", label: "Text einfügen", icon: <InlineTextIcon /> },
+                ].map(({ key, label, icon }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setActiveSourceType(key as "file" | "url" | "text")}
+                    className="flex items-center gap-2 w-full h-[32px] px-[8px] rounded-[4px] text-[13px] font-medium hover:bg-[#F5F7FA]"
+                    style={{ color: "#0A0A0F" }}
+                  >
+                    <span style={{ color: "#6B7280" }}>{icon}</span>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div>
+                {activeSourceType === "file" && (
+                  <div className="flex flex-col gap-2">
+                    <label
+                      className="flex items-center justify-center gap-2 h-[60px] rounded-[6px] border-2 border-dashed cursor-pointer hover:bg-[#F9FAFB]"
+                      style={{ borderColor: "#D1D5DB" }}
+                    >
+                      <Upload className="w-4 h-4" style={{ color: "#6B7280" }} strokeWidth={1.5} />
+                      <span className="text-[12px]" style={{ color: "#6B7280" }}>
+                        {sourceFile ? sourceFile.name : "Datei auswählen oder hierher ziehen"}
+                      </span>
+                      <input
+                        type="file"
+                        className="sr-only"
+                        accept=".pdf,.doc,.docx,.txt"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            setSourceFile(file);
+                            setShowSourcePopover(false);
+                            setActiveSourceType(null);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                )}
+                {activeSourceType === "url" && (
+                  <div className="flex gap-2">
+                    <input
+                      value={sourceUrl}
+                      onChange={(e) => {
+                        setSourceUrl(e.target.value);
+                        setSourceFile(null);
+                      }}
+                      className="flex-1 rounded-[4px] border px-[8px] text-[12px] h-[28px]"
+                      style={{ borderColor: "#D1D5DB" }}
+                      placeholder="https://..."
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSourcePopover(false);
+                        setActiveSourceType(null);
+                      }}
+                      className="h-[28px] px-2 rounded-[4px] text-[12px] font-medium"
+                      style={{ background: "#0A0A0F", color: "#FFFFFF" }}
+                    >
+                      Hinzufügen
+                    </button>
+                  </div>
+                )}
+                {activeSourceType === "text" && (
+                  <div className="flex gap-2">
+                    <input
+                      value={sourceText}
+                      onChange={(e) => {
+                        setSourceText(e.target.value);
+                        setSourceFile(null);
+                      }}
+                      className="flex-1 rounded-[4px] border px-[8px] text-[12px] h-[28px]"
+                      style={{ borderColor: "#D1D5DB" }}
+                      placeholder="Text..."
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSourcePopover(false);
+                        setActiveSourceType(null);
+                      }}
+                      className="h-[28px] px-2 rounded-[4px] text-[12px] font-medium"
+                      style={{ background: "#0A0A0F", color: "#FFFFFF" }}
+                    >
+                      Hinzufügen
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            <p className="text-[11px] mt-2" style={{ color: "#9CA3AF" }}>
+              Quelle wird nicht gespeichert
+            </p>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
