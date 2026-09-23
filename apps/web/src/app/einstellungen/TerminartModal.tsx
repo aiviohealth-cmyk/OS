@@ -69,7 +69,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             className="block text-[13px] font-medium"
             style={{ color: "var(--gray-700)" }}
           >
-            Dauer in Minuten
+            Dauer
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -157,14 +157,17 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
                   background: kalender === opt.value ? "#F5F7FA" : "transparent",
                 }}
               >
-                <input
-                  type="radio"
-                  name="kalender"
-                  value={opt.value}
-                  checked={kalender === opt.value}
-                  onChange={() => setKalender(opt.value)}
-                  className="w-4 h-4 accent-[var(--brand-ink)] flex-none"
-                />
+                <span
+                  className="flex-none flex items-center justify-center w-[36px] h-[36px] rounded-full"
+                  style={{
+                    background: kalender === opt.value ? "var(--brand-ink)" : "transparent",
+                    border: kalender === opt.value ? "none" : "2px solid var(--gray-300)",
+                  }}
+                >
+                  {kalender === opt.value && (
+                    <span className="w-3 h-3 rounded-full bg-white" />
+                  )}
+                </span>
                 <span className="flex-none" style={{ color: "var(--gray-400)" }}>
                   <Icon size={16} />
                 </span>
@@ -189,7 +192,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             className="block text-[13px] font-medium"
             style={{ color: "var(--gray-700)" }}
           >
-            Puffer vor Termin
+            Puffer davor
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -211,7 +214,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             className="block text-[13px] font-medium"
             style={{ color: "var(--gray-700)" }}
           >
-            Puffer nach Termin
+            Puffer danach
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -285,15 +288,15 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
 
   if (isMobile) {
     return createPortal(
-      <div className="fixed inset-0 z-50">
+              <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="terminart-dialog-title">
         <div
-          className="fixed inset-0 bg-black/40"
+          className="fixed inset-0 bg-[#0A0A0F]/40"
           onClick={onClose}
           onKeyDown={handleBackdropKeyDown}
           role="presentation"
           tabIndex={-1}
         />
-        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]">
+        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]" style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}>
           <div
             className="flex items-center justify-between px-5 border-b shrink-0"
             style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}
@@ -308,6 +311,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
               }}
             />
             <h2
+              id="terminart-dialog-title"
               className="text-[18px] font-semibold leading-[1.3]"
               style={{ color: "var(--brand-ink)" }}
             >
@@ -316,7 +320,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
               <X size={20} />
@@ -336,14 +340,14 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div
-        className="fixed inset-0 bg-black/40"
-        onClick={onClose}
-        onKeyDown={handleBackdropKeyDown}
-        role="presentation"
-        tabIndex={-1}
-      />
+    <div className="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="terminart-dialog-title-desktop">
+        <div
+          className="fixed inset-0 bg-[#0A0A0F]/40"
+          onClick={onClose}
+          onKeyDown={handleBackdropKeyDown}
+          role="presentation"
+          tabIndex={-1}
+        />
       <div className="flex min-h-full items-center justify-center p-4">
         <div
           className="relative w-full max-w-[520px] bg-white rounded-[16px]"
@@ -354,6 +358,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}
           >
             <h2
+              id="terminart-dialog-title-desktop"
               className="text-[18px] font-semibold leading-[1.3]"
               style={{ color: "var(--brand-ink)" }}
             >
@@ -362,7 +367,7 @@ export function TerminartModal({ onClose, onCreated }: TerminartModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
               <X size={20} />

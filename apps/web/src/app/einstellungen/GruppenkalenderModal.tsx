@@ -312,15 +312,15 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
 
   if (isMobile) {
     return createPortal(
-      <div className="fixed inset-0 z-50">
+      <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="gruppenkalender-dialog-title">
         <div
-          className="fixed inset-0 bg-black/40"
+          className="fixed inset-0 bg-[#0A0A0F]/40"
           onClick={onClose}
           onKeyDown={handleBackdropKeyDown}
           role="presentation"
           tabIndex={-1}
         />
-        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]">
+        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]" style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}>
           <div
             className="flex items-center justify-between px-5 border-b shrink-0"
             style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}
@@ -335,10 +335,11 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
               }}
             />
             <h2
+              id="gruppenkalender-dialog-title"
               className="text-[18px] font-semibold leading-[1.3]"
               style={{ color: "var(--brand-ink)" }}
             >
-              Gruppenkalender
+              Gruppenkalender hinzufügen
             </h2>
             <button
               type="button"
@@ -363,14 +364,14 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div
-        className="fixed inset-0 bg-black/40"
-        onClick={onClose}
-        onKeyDown={handleBackdropKeyDown}
-        role="presentation"
-        tabIndex={-1}
-      />
+      <div className="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="gruppenkalender-dialog-title-desktop">
+        <div
+          className="fixed inset-0 bg-[#0A0A0F]/40"
+          onClick={onClose}
+          onKeyDown={handleBackdropKeyDown}
+          role="presentation"
+          tabIndex={-1}
+        />
       <div className="flex min-h-full items-center justify-center p-4">
         <div
           className="relative w-full max-w-[600px] bg-white rounded-[16px]"
@@ -381,15 +382,16 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
             style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}
           >
             <h2
+              id="gruppenkalender-dialog-title-desktop"
               className="text-[18px] font-semibold leading-[1.3]"
               style={{ color: "var(--brand-ink)" }}
             >
-              Gruppenkalender anlegen
+              Gruppenkalender hinzufügen
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
               <X size={20} />
