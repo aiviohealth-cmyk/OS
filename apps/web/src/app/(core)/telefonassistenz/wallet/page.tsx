@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { ROLES } from "@/lib/auth";
 import { WalletUebersicht } from "@/components/telefonassistenz/WalletUebersicht";
@@ -17,7 +15,6 @@ import {
 } from "@/components/billing/modals";
 
 export default function WalletPage() {
-  const router = useRouter();
   const { user } = useAuth();
   const isGeschaeftsfuehrung = user?.role === ROLES.GF;
 
@@ -45,18 +42,8 @@ export default function WalletPage() {
   return (
     <PageContainer>
       <div className="pt-[28px] md:pt-[84px] pb-0 px-[32px] max-md:px-[24px] max-md:pb-[120px] max-sm:px-[16px] max-sm:pb-[100px]">
-        {/* Back */}
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="inline-flex items-center gap-[6px] text-[13px] text-[#6B7280] hover:text-[#0A0A0F] transition-colors mb-[20px]"
-        >
-          <ArrowLeft className="w-[14px] h-[14px]" aria-hidden="true" />
-          Zurück
-        </button>
-
         <h1 className="text-[24px] font-semibold tracking-[-.01em] text-[#0A0A0F] mb-[20px]">
-          Wallet & Guthaben
+          Wallet
         </h1>
 
         <WalletUebersicht
