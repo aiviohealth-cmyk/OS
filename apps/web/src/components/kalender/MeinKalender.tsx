@@ -292,14 +292,14 @@ export function MeinKalender() {
               </div>
               <button
                 type="button"
-                className="inline-flex items-center h-8 px-3 rounded-lg bg-[#0A0A0F] text-white text-xs font-semibold hover:bg-[#1A1A2E] transition-colors"
+                className="inline-flex items-center h-8 min-h-[44px] px-3 rounded-lg bg-[#0A0A0F] text-white text-xs font-semibold hover:bg-[#1A1A2E] transition-colors"
               >
                 <Plus className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
                 Termin
               </button>
               <button
                 type="button"
-                className="inline-flex items-center h-8 px-3 rounded-lg border border-gray-300 bg-white text-[#0A0A0F] text-xs font-semibold hover:bg-[#F5F7FA] transition-colors"
+                className="inline-flex items-center h-8 min-h-[44px] px-3 rounded-lg border border-gray-300 bg-white text-[#0A0A0F] text-xs font-semibold hover:bg-[#F5F7FA] transition-colors"
               >
                 <Calendar className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
                 Google Kalender verbunden
