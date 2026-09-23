@@ -18,13 +18,13 @@ interface BarDay {
 }
 
 const DAYS: BarDay[] = [
+  { label: "Sa", value: 18, max: 32 },
+  { label: "So", value: 30, max: 32 },
   { label: "Mo", value: 28, max: 32 },
   { label: "Di", value: 32, max: 32 },
   { label: "Mi", value: 24, max: 32 },
   { label: "Do", value: 30, max: 32 },
   { label: "Fr", value: 22, max: 32 },
-  { label: "Sa", value: 18, max: 32 },
-  { label: "So", value: 30, max: 32 },
 ];
 
 function useCountUp(target: number, duration: number) {
@@ -39,7 +39,7 @@ function useCountUp(target: number, duration: number) {
       const elapsed = now - start;
       const progress = Math.min(elapsed / duration, 1);
       const eased = 1 - (1 - progress) ** 3;
-      setDisplayed(Math.round(target * eased));
+      setDisplayed(+(target * eased).toFixed(2));
       if (progress < 1) requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
@@ -77,6 +77,21 @@ function CallsColumn() {
         <span className="text-[11px] font-[700] tracking-[.14em] uppercase text-[#6B7280]">
           Letzte 7 Tage · 5. – 11. Sept.
         </span>
+        <div className="flex items-center gap-[2px] max-sm:hidden">
+          {["7 Tage", "30 Tage", "Monat"].map((label) => (
+            <button
+              key={label}
+              type="button"
+              className={`h-[22px] px-[6px] text-[11px] font-[600] rounded-[4px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-ink)] ${
+                label === "7 Tage"
+                  ? "bg-[#0A0A0F] text-white"
+                  : "text-[#6B7280] hover:text-[#0A0A0F]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       <CountUp
         value={CALLS}
@@ -88,12 +103,17 @@ function CallsColumn() {
       </div>
       <div className="flex items-end gap-[6px] h-[56px] mobile:h-[48px] mt-[24px]">
         {DAYS.map((day) => {
-          const h = Math.max(4, (day.value / day.max) * 100);
           return (
-            <div key={day.label} className="flex-1 flex flex-col items-center gap-[6px]">
+            <div
+              key={day.label}
+              className="flex flex-col justify-end items-center gap-[6px] h-full min-h-0 flex-1"
+            >
               <div
                 className="w-full rounded-[3px_3px_0_0]"
-                style={{ height: `${h}%`, background: day.value > 0 ? "#0A0A0F" : "#E5E7EB" }}
+                style={{
+                  height: `${Math.max(4, (day.value / day.max) * 100)}%`,
+                  background: day.value > 0 ? "#0A0A0F" : "#E5E7EB",
+                }}
               />
               <span className="text-[11px] text-[#6B7280]">{day.label}</span>
             </div>
@@ -153,12 +173,12 @@ function SavingsColumn() {
           Verwaltungszeit
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-[24px] border-t border-[#F3F4F6] pt-[16px] mt-[20px]">
+      <div className="grid grid-cols-1 tablet:grid-cols-3 gap-[24px] border-t border-[#F3F4F6] pt-[16px] mt-[20px]">
         <div>
           <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">
             Gesprächsminuten
           </div>
-          <div className="text-[20px] font-[700] tracking-[-.02em] mt-[6px] text-[#0A0A0F]">
+          <div className="text-[20px] font-[600] tracking-[-.02em] mt-[6px] text-[#0A0A0F]">
             {MINUTES} <span className="text-[13px] font-[500] text-[#6B7280]">min</span>
           </div>
           <div className="text-[12px] text-[#6B7280] mt-[2px]">
@@ -169,7 +189,7 @@ function SavingsColumn() {
           <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">
             KI-Kosten
           </div>
-          <div className="text-[20px] font-[700] tracking-[-.02em] mt-[6px] text-[#0A0A0F]">
+          <div className="text-[20px] font-[600] tracking-[-.02em] mt-[6px] text-[#0A0A0F]">
             {AI_COST.toFixed(2).replace(".", ",")} €
           </div>
           <div className="text-[12px] text-[#6B7280] mt-[2px]">
@@ -194,7 +214,7 @@ function SavingsColumn() {
 
 export function BilanzPanel() {
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-[10px] p-[28px] mobile:p-[24px] mobile:gap-[20px] shadow-[0_4px_12px_rgba(10,10,15,.08)] grid grid-cols-[1fr_1.15fr] tablet:grid-cols-2 mobile:flex mobile:flex-col gap-[40px] tablet:gap-x-[40px] mobile:gap-y-[20px]">
+    <div className="bg-white border border-[#E5E7EB] rounded-[10px] p-[28px_32px] mobile:p-[24px] mobile:gap-[20px] shadow-[0_4px_12px_rgba(10,10,15,.08)] grid grid-cols-1 tablet:grid-cols-2 mobile:flex mobile:flex-col gap-[40px] tablet:gap-x-[40px] mobile:gap-y-[20px]">
       <CallsColumn />
       <SavingsColumn />
     </div>
