@@ -115,7 +115,7 @@ export function AssignTicketDialog({
             {/* Note */}
             <div>
               <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
-                Notiz für {selectedPerson?.name ?? "Empfänger:in"}
+                Notiz für {selectedPerson?.name?.split(' ')[0] ?? "Empfänger:in"}
               </label>
               <textarea
                 value={note}
@@ -239,6 +239,7 @@ export function AssignTicketDialog({
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
             {/* Assign List */}
             <div>
+              <div className="text-[13px] font-medium text-[#0A0A0F] mb-2">Zuweisen an</div>
               <div className="border border-[#E5E7EB] rounded-[8px] overflow-hidden">
                 {mira && (
                   <AssigneeItem
@@ -275,6 +276,9 @@ export function AssignTicketDialog({
 
             {/* Note */}
             <div>
+              <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
+                Notiz für {selectedPerson?.name?.split(' ')[0] ?? "Empfänger:in"}
+              </label>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -288,7 +292,10 @@ export function AssignTicketDialog({
             {/* Hinweis */}
             <div className="flex items-start gap-2 text-[12px] text-[#6B7280]">
               <MessageCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              <p>Wird per WhatsApp benachrichtigt.</p>
+              <p>
+                {selectedPerson?.name ?? "Die Person"} wird über ihren bevorzugten Kanal
+                benachrichtigt (WhatsApp, aus der Registrierung) – Titel, Notiz und Link zum Ticket.
+              </p>
             </div>
           </div>
 

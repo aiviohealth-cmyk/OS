@@ -69,6 +69,7 @@ aivio-platform/
 | **self-service**     | BackendEngineer + FrontendEngineer | `packages/db`  | `/api/v1/self-service/` | PIN-basierter Mitarbeiter-Zugang               |
 | **import**           | BackendEngineer                    | `packages/db`  | `/api/v1/`              | Datenimport-Jobs                               |
 | **stripe**           | BackendEngineer                    | `packages/db`  | `/api/v1/`              | SaaS-Abonnements, Webhooks                     |
+| **telefonassistenz** | FrontendEngineer                   | —              | —                       | KI-Rezeption: Wallet, Mein Kalender, AiChatPanel |
 
 ---
 
@@ -390,6 +391,13 @@ Alle Endpunkte unter `/api/v1/`. Basis-URL: Backend-Port 3001.
 | GET    | `/ti/evo`           | E-Verordnung       |
 | GET    | `/ti/smcb`          | SMC-B Karte        |
 | GET    | `/ti/status`        | TI-Systemstatus    |
+
+### telefonassistenz
+
+| Method | Route                     | Zweck                                     |
+| ------ | ------------------------- | ----------------------------------------- |
+| GET    | `/mein-kalender`          | Mein Kalender Wochen-/Agenda-Ansicht      |
+| POST   | `/mein-kalender/appointment/shift` | Termin verschieben-Auftrag im AiChatPanel |
 
 ---
 

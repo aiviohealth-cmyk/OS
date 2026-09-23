@@ -265,6 +265,47 @@ function checkTouchTargets(content, filePath) {
       });
     }
   }
+
+  // Multiline JSX detection: <button on line N, className on line N+1+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lineNum = i + 1;
+
+    if (!line.match(/^\s*<button\b/)) continue;
+    if (line.match(/className=/)) continue;
+
+    let depth = 0;
+    for (let j = i; j < lines.length; j++) {
+      for (const ch of lines[j]) {
+        if (ch === "<") depth++;
+        else if (ch === ">") depth--;
+      }
+      if (depth <= 0) break;
+
+      const clMatch = lines[j].match(/className="([^"]*)"/);
+      if (clMatch) {
+        const classStr = clMatch[1];
+        const hMatches = classStr.match(/h-\[(\d+)px\]|h-(\d+)(?:\b|$)/);
+        const minHMatches = classStr.match(/min-h-\[(\d+)px\]|min-h-(\d+)(?:\b|$)/);
+
+        if (hMatches) {
+          const hVal = Number.parseInt(hMatches[1] || hMatches[2], 10);
+          if (hVal < MIN_TOUCH_TARGET_PX) {
+            const minHVal = minHMatches ? Number.parseInt(minHMatches[1] || minHMatches[2], 10) : 0;
+            if (minHVal < MIN_TOUCH_TARGET_PX || !minHMatches) {
+              violations.push({
+                cat: "CAT-3",
+                desc: `Touch-Target <${MIN_TOUCH_TARGET_PX}px auf interaktivem Element (multiline). Mindestens min-h-[${MIN_TOUCH_TARGET_PX}px] erforderlich.`,
+                line: lineNum,
+              });
+            }
+          }
+        }
+        break;
+      }
+    }
+  }
+
   return violations;
 }
 

@@ -315,13 +315,15 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
       {/* Behandlung durch Mira */}
       <div className="flex flex-col gap-[8px]">
         <span className="text-[13px] font-medium text-[#374151]">Behandlung durch Mira</span>
-        <div className="flex flex-col gap-[6px]">
+        <div className="flex flex-col gap-[6px]" role="radiogroup" aria-label="Behandlung durch Mira">
           {TREATMENT_OPTIONS.map((opt) => {
             const selected = treatmentMode === opt.value;
-            const Icon = opt.icon;
             return (
               <div
                 key={opt.value}
+                role="radio"
+                aria-checked={selected}
+                tabIndex={0}
                 onClick={() => setTreatmentMode(opt.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -343,10 +345,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
                   {selected && <div className="w-[8px] h-[8px] rounded-full bg-[#0A0A0F]" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-[8px]">
-                    <Icon className="w-[16px] h-[16px] text-[#6B7280] shrink-0" />
-                    <span className="text-[14px] font-medium text-[#0A0A0F]">{opt.label}</span>
-                  </div>
+                  <span className="text-[14px] font-medium text-[#0A0A0F]">{opt.label}</span>
                   <div className="text-[12px] text-[#6B7280] mt-[2px] leading-[1.4]">{opt.sub}</div>
                   {selected && opt.value === "direct" && (
                     <div className="mt-[8px] flex items-center gap-[8px] p-[8px_10px] bg-white rounded-[6px] border border-[#E5E7EB]">
