@@ -173,7 +173,7 @@ function SavingsColumn() {
           Verwaltungszeit
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-[24px] border-t border-[#F3F4F6] pt-[16px] mt-[20px]">
+      <div className="grid grid-cols-1 tablet:grid-cols-3 gap-[24px] border-t border-[#F3F4F6] pt-[16px] mt-[20px]">
         <div>
           <div className="text-[11px] font-[700] tracking-[.12em] uppercase text-[#6B7280]">
             Gesprächsminuten
@@ -214,7 +214,7 @@ function SavingsColumn() {
 
 export function BilanzPanel() {
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-[10px] p-[28px_32px] mobile:p-[24px] mobile:gap-[20px] shadow-[0_4px_12px_rgba(10,10,15,.08)] grid grid-cols-[1fr_1.15fr] tablet:grid-cols-2 mobile:flex mobile:flex-col gap-[40px] tablet:gap-x-[40px] mobile:gap-y-[20px]">
+    <div className="bg-white border border-[#E5E7EB] rounded-[10px] p-[28px_32px] mobile:p-[24px] mobile:gap-[20px] shadow-[0_4px_12px_rgba(10,10,15,.08)] grid grid-cols-1 tablet:grid-cols-2 mobile:flex mobile:flex-col gap-[40px] tablet:gap-x-[40px] mobile:gap-y-[20px]">
       <CallsColumn />
       <SavingsColumn />
     </div>
