@@ -2,7 +2,17 @@
 
 import React from "react";
 import { EmptyState, type EmptyStateProps } from "@/components/ui/EmptyState";
-import { HelpCircle, Book, ChevronDown, Plus, Search, Archive } from "lucide-react";
+import {
+  HelpCircle,
+  Book,
+  ChevronDown,
+  Plus,
+  Search,
+  Archive,
+  TriangleAlert,
+  MessageSquare,
+  MoreHorizontal,
+} from "lucide-react";
 import { StatusToggle } from "./StatusToggle";
 import { SubNav, type SubNavSegment } from "./SubNav";
 import { AiHintCard } from "./AiHintCard";
@@ -107,23 +117,13 @@ function isExpiringSoon(dateStr: string): boolean {
 
 function AlertTriangleSmall() {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#D97706"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <TriangleAlert
+      size={14}
       className="shrink-0"
+      style={{ color: "#D97706" }}
+      strokeWidth={1.5}
       aria-hidden="true"
-    >
-      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-      <line x1="12" y1="9" x2="12" y2="13" />
-      <line x1="12" y1="17" x2="12.01" y2="17" />
-    </svg>
+    />
   );
 }
 
@@ -377,20 +377,12 @@ export function WissenDashboard() {
                           style={{ width: "36px", height: "36px" }}
                           aria-label="Frage beantworten"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="18"
-                            height="18"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="#6B7280"
+                          <MessageSquare
+                            size={18}
+                            style={{ color: "#6B7280" }}
                             strokeWidth={1.5}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
                             aria-hidden="true"
-                          >
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                          </svg>
+                          />
                         </button>
                         <button
                           type="button"
@@ -644,22 +636,12 @@ export function WissenDashboard() {
                         style={{ width: "36px", height: "36px" }}
                         aria-label={`${entry.titel} bearbeiten`}
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#6B7280"
+                        <MoreHorizontal
+                          size={18}
+                          style={{ color: "#6B7280" }}
                           strokeWidth={1.5}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
                           aria-hidden="true"
-                        >
-                          <circle cx="12" cy="12" r="1" />
-                          <circle cx="19" cy="12" r="1" />
-                          <circle cx="5" cy="12" r="1" />
-                        </svg>
+                        />
                       </button>
                     </div>
                   </div>
