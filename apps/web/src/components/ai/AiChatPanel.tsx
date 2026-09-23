@@ -196,7 +196,7 @@ export function AiChatPanel() {
               <div
                 key={task.id}
                 className="border border-[#E5E7EB] bg-white shadow-sm"
-                style={{ padding: "12px 14px", borderRadius: "12px" }}
+                style={{ padding: "12px 14px", borderRadius: "10px" }}
               >
                 <div className="flex items-start gap-3">
                   <div
@@ -257,7 +257,7 @@ export function AiChatPanel() {
               className="flex-1 resize-none outline-none text-sm text-[#0A0A0F] placeholder-[#9CA3AF] leading-5"
               style={{
                 padding: "6px 0",
-                borderRadius: "12px",
+                borderRadius: "10px",
                 minHeight: "32px",
                 maxHeight: "160px",
               }}
@@ -392,7 +392,7 @@ export function AiChatPanel() {
                 <div
                   key={task.id}
                   className="border border-[#E5E7EB] bg-white shadow-sm"
-                  style={{ padding: "12px 14px", borderRadius: "12px" }}
+                  style={{ padding: "12px 14px", borderRadius: "10px" }}
                 >
                   <div className="flex items-start gap-3">
                     <div
@@ -468,7 +468,7 @@ export function AiChatPanel() {
                 className="flex-1 resize-none outline-none text-sm text-[#0A0A0F] placeholder-[#9CA3AF] leading-5"
                 style={{
                   padding: "6px 0",
-                  borderRadius: "12px",
+                  borderRadius: "10px",
                   minHeight: "32px",
                   maxHeight: "160px",
                 }}
