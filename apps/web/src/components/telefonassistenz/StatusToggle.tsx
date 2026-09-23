@@ -59,7 +59,7 @@ export function StatusToggle({ checked, onCheckedChange }: StatusToggleProps) {
         onFocus={() => setShowTooltip(true)}
         onBlur={() => setShowTooltip(false)}
         className={`
-          inline-flex items-center h-[28px] rounded-[999px] px-[10px] pl-[4px] gap-[6px]
+          inline-flex items-center h-[28px] rounded-[999px] px-[10px] pl-[6px] gap-[8px]
           border-0 cursor-pointer transition-colors
           focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,0.12)]
           ${isActive ? "bg-[#D1FAE5]" : "bg-[#FEE2E2]"}
@@ -70,7 +70,7 @@ export function StatusToggle({ checked, onCheckedChange }: StatusToggleProps) {
         <span
           className={`
             relative inline-flex items-center w-[36px] h-[20px] rounded-[999px] transition-colors
-            ${isActive ? "bg-[#10B981]" : "bg-[#B91C1C]"}
+            ${isActive ? "bg-[#10B981] tablet:bg-[#047857]" : "bg-[#B91C1C]"}
           `}
         >
           <span
@@ -81,9 +81,9 @@ export function StatusToggle({ checked, onCheckedChange }: StatusToggleProps) {
             `}
           />
         </span>
-        {/* Label */}
+        {/* Label — F-1: 13/600, F-2: --status-success-fg, F-3: padding 0 10 0 6 */}
         <span
-          className={`text-[13px] font-semibold ${isActive ? "text-[#047857]" : "text-[#991B1B]"}`}
+          className={`text-[13px] font-semibold ${isActive ? "text-[var(--status-success-fg)]" : "text-[#991B1B]"}`}
         >
           {isActive ? "Aktiv" : "Gestört"}
         </span>
