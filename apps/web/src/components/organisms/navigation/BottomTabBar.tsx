@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import { Clock, Globe, MessageCircle, Users } from "@/components/icons/lucide-compat";
+import { Bell, Wallet, Calendar, Globe } from "@/components/icons/lucide-compat";
 
 interface BottomTabBarProps {
   onFabClick?: () => void;
@@ -16,25 +16,25 @@ type TabItem =
 
 const TAB_ITEMS: TabItem[] = [
   {
-    href: "/mein-tag",
-    label: "Mein Tag",
-    icon: <Clock className="w-6 h-6" aria-hidden="true" />,
+    href: "/meldungen",
+    label: "Meldungen",
+    icon: <Bell className="w-5 h-5" aria-hidden="true" />,
   },
   {
-    href: "/klienten",
-    label: "Klienten",
-    icon: <Users className="w-6 h-6" aria-hidden="true" />,
+    href: "/telefonassistenz/wallet",
+    label: "Wallet",
+    icon: <Wallet className="w-5 h-5" aria-hidden="true" />,
   },
   { href: "#", label: "Neu", isFab: true },
   {
-    href: "/chats",
-    label: "Chats",
-    icon: <MessageCircle className="w-6 h-6" aria-hidden="true" />,
+    href: "/mein-kalender",
+    label: "Kalender",
+    icon: <Calendar className="w-5 h-5" aria-hidden="true" />,
   },
   {
     href: "/community",
     label: "Community",
-    icon: <Globe className="w-6 h-6" aria-hidden="true" />,
+    icon: <Globe className="w-5 h-5" aria-hidden="true" />,
   },
 ];
 
