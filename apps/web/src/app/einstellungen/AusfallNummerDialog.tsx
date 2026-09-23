@@ -103,7 +103,12 @@ export function AusfallNummerDialog({ currentNumber, onClose, onSave }: AusfallN
 
   if (isMobile) {
     return createPortal(
-      <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="ausfall-dialog-title">
+      <div
+        className="fixed inset-0 z-50"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ausfall-dialog-title"
+      >
         <div
           className="fixed inset-0 bg-[#0A0A0F]/40"
           onClick={onClose}
@@ -111,7 +116,10 @@ export function AusfallNummerDialog({ currentNumber, onClose, onSave }: AusfallN
           role="presentation"
           tabIndex={-1}
         />
-        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]" style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}>
+        <div
+          className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]"
+          style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}
+        >
           <div
             className="flex items-center justify-between px-5 border-b shrink-0"
             style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}
@@ -155,7 +163,12 @@ export function AusfallNummerDialog({ currentNumber, onClose, onSave }: AusfallN
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ausfall-dialog-title-desktop">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ausfall-dialog-title-desktop"
+    >
       <div
         className="fixed inset-0 bg-[#0A0A0F]/40"
         onClick={onClose}

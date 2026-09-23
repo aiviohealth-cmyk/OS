@@ -733,13 +733,18 @@ function EinstellungenContent() {
             type="button"
             onClick={() => setShowAusfallDialog(true)}
             className="inline-flex items-center gap-1.5 h-9 rounded-md px-3 text-[13px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
-            style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)", width: "fit-content" }}
+            style={{
+              borderColor: "var(--gray-300)",
+              color: "var(--gray-700)",
+              width: "fit-content",
+            }}
           >
             <Pencil size={14} /> Ändern
           </button>
         </div>
         <p className="text-[12px] mt-1" style={{ color: "var(--gray-500)" }}>
-          Standard: Rufnummer des ersten Users. Stellen Sie sicher, dass diese Nummer rund um die Uhr erreichbar ist.
+          Standard: Rufnummer des ersten Users. Stellen Sie sicher, dass diese Nummer rund um die
+          Uhr erreichbar ist.
         </p>
       </FormField>
     </SectionCard>
@@ -783,7 +788,7 @@ function EinstellungenContent() {
       <FormField label="Eskalationskette" helper="Notfallnummern in der angegebenen Reihenfolge">
         <div className="space-y-2">
           {form.eskalationNummern.map((num, i) => (
-            <div key={i} className="flex items-center gap-2">
+            <div key={`esk-${i}-${num}`} className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowEskalationDialogIndex(i)}
@@ -1150,12 +1155,18 @@ function EinstellungenContent() {
               <span className="truncate">{row.kalender}</span>
             </div>
             <span className="tabular-nums">
-              <span className="inline-flex items-center h-[22px] px-2 rounded-full text-[11px] font-medium" style={{ background: "#F3F4F6", color: "#4B5563" }}>
+              <span
+                className="inline-flex items-center h-[22px] px-2 rounded-full text-[11px] font-medium"
+                style={{ background: "#F3F4F6", color: "#4B5563" }}
+              >
                 {row.pufferVor}
               </span>
             </span>
             <span className="tabular-nums">
-              <span className="inline-flex items-center h-[22px] px-2 rounded-full text-[11px] font-medium" style={{ background: "#F3F4F6", color: "#4B5563" }}>
+              <span
+                className="inline-flex items-center h-[22px] px-2 rounded-full text-[11px] font-medium"
+                style={{ background: "#F3F4F6", color: "#4B5563" }}
+              >
                 {row.pufferNach}
               </span>
             </span>
@@ -1497,13 +1508,13 @@ export default function TelefonassistenzPage() {
           </>
         )}
 
-          {activeTab === "knowledge" && (
-            <div className="mt-6 text-center text-[#6B7280] text-[13px]">
-              Wissensdatenbank — coming soon.
-            </div>
-          )}
+        {activeTab === "knowledge" && (
+          <div className="mt-6 text-center text-[#6B7280] text-[13px]">
+            Wissensdatenbank — coming soon.
+          </div>
+        )}
 
-          {activeTab === "settings" && <EinstellungenContent />}
+        {activeTab === "settings" && <EinstellungenContent />}
       </div>
 
       <TelephoneToastContainer />

@@ -312,7 +312,12 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
 
   if (isMobile) {
     return createPortal(
-      <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="gruppenkalender-dialog-title">
+      <div
+        className="fixed inset-0 z-50"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gruppenkalender-dialog-title"
+      >
         <div
           className="fixed inset-0 bg-[#0A0A0F]/40"
           onClick={onClose}
@@ -320,7 +325,10 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
           role="presentation"
           tabIndex={-1}
         />
-        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]" style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}>
+        <div
+          className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]"
+          style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}
+        >
           <div
             className="flex items-center justify-between px-5 border-b shrink-0"
             style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}
@@ -364,14 +372,19 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
   }
 
   return createPortal(
-      <div className="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="gruppenkalender-dialog-title-desktop">
-        <div
-          className="fixed inset-0 bg-[#0A0A0F]/40"
-          onClick={onClose}
-          onKeyDown={handleBackdropKeyDown}
-          role="presentation"
-          tabIndex={-1}
-        />
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gruppenkalender-dialog-title-desktop"
+    >
+      <div
+        className="fixed inset-0 bg-[#0A0A0F]/40"
+        onClick={onClose}
+        onKeyDown={handleBackdropKeyDown}
+        role="presentation"
+        tabIndex={-1}
+      />
       <div className="flex min-h-full items-center justify-center p-4">
         <div
           className="relative w-full max-w-[600px] bg-white rounded-[16px]"
