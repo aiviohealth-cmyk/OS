@@ -90,7 +90,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
               key={opt.value}
               type="button"
               onClick={() => setQuelle(opt.value)}
-              className="w-full flex items-center gap-3 px-3 py-3 rounded-lg border text-left transition-colors min-h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-full flex items-center gap-3 px-3 py-3 rounded-lg border text-left transition-colors min-h-[56px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{
                 borderColor: quelle === opt.value ? "var(--brand-ink)" : "var(--gray-200)",
                 background: quelle === opt.value ? "#F5F7FA" : "transparent",
@@ -140,7 +140,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="z. B. Team-Kalender"
-          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           required
         />
@@ -164,7 +164,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
               <button
                 type="button"
                 onClick={() => setMitglieder((prev) => prev.filter((x) => x.id !== m.id))}
-                className="w-4 h-4 flex items-center justify-center rounded-full hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+                className="w-4 h-4 flex items-center justify-center rounded-full hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
                 aria-label="Entfernen"
               >
                 <X size={8} />
@@ -174,7 +174,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
           <button
             type="button"
             onClick={handleAddMitglied}
-            className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[12px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[12px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)" }}
           >
             <Plus size={14} /> Mitarbeiter:in
@@ -195,7 +195,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
                   role="switch"
                   aria-checked={buchbareZeiten[i]?.aktiv ?? false}
                   onClick={() => updBz(i, { aktiv: !buchbareZeiten[i]?.aktiv })}
-                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)] focus-visible:ring-offset-2 rounded-full"
+                  className="focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)] focus-visible:ring-offset-2 rounded-full"
                   style={{
                     position: "relative",
                     display: "inline-flex",
@@ -236,7 +236,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
                   type="time"
                   value={buchbareZeiten[i]?.von ?? "09:00"}
                   onChange={(e) => updBz(i, { von: e.target.value })}
-                  className="h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+                  className="h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
                   style={{
                     borderColor: "var(--gray-300)",
                     color: "var(--brand-ink)",
@@ -255,7 +255,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
                 type="time"
                 value={buchbareZeiten[i]?.bis ?? "17:00"}
                 onChange={(e) => updBz(i, { bis: e.target.value })}
-                className={`h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)] ${buchbareZeiten[i]?.aktiv ? "" : "opacity-0 pointer-events-none"}`}
+                className={`h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)] ${buchbareZeiten[i]?.aktiv ? "" : "opacity-0 pointer-events-none"}`}
                 style={{
                   borderColor: "var(--gray-300)",
                   color: "var(--brand-ink)",
@@ -294,7 +294,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
       <button
         type="button"
         onClick={onClose}
-        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)", background: "#FFFFFF" }}
       >
         Abbrechen
@@ -302,7 +302,7 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
       <button
         type="button"
         onClick={handleCreate}
-        className="inline-flex items-center justify-center gap-1.5 h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="inline-flex items-center justify-center gap-1.5 h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ background: "var(--brand-ink)" }}
       >
         <Plus size={14} /> Kalender hinzufügen
@@ -312,15 +312,23 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
 
   if (isMobile) {
     return createPortal(
-      <div className="fixed inset-0 z-50">
+      <div
+        className="fixed inset-0 z-50"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gruppenkalender-dialog-title"
+      >
         <div
-          className="fixed inset-0 bg-black/40"
+          className="fixed inset-0 bg-[#0A0A0F]/40"
           onClick={onClose}
           onKeyDown={handleBackdropKeyDown}
           role="presentation"
           tabIndex={-1}
         />
-        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]">
+        <div
+          className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]"
+          style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}
+        >
           <div
             className="flex items-center justify-between px-5 border-b shrink-0"
             style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}
@@ -335,15 +343,16 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
               }}
             />
             <h2
+              id="gruppenkalender-dialog-title"
               className="text-[18px] font-semibold leading-[1.3]"
               style={{ color: "var(--brand-ink)" }}
             >
-              Gruppenkalender
+              Gruppenkalender hinzufügen
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
               <X size={20} />
@@ -363,9 +372,14 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gruppenkalender-dialog-title-desktop"
+    >
       <div
-        className="fixed inset-0 bg-black/40"
+        className="fixed inset-0 bg-[#0A0A0F]/40"
         onClick={onClose}
         onKeyDown={handleBackdropKeyDown}
         role="presentation"
@@ -381,15 +395,16 @@ export function GruppenkalenderModal({ onClose, onCreated }: GruppenkalenderModa
             style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}
           >
             <h2
+              id="gruppenkalender-dialog-title-desktop"
               className="text-[18px] font-semibold leading-[1.3]"
               style={{ color: "var(--brand-ink)" }}
             >
-              Gruppenkalender anlegen
+              Gruppenkalender hinzufügen
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
               <X size={20} />

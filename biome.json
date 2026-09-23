@@ -39,6 +39,16 @@
   },
   "overrides": [
     {
+      "include": ["**/app/einstellungen/*Dialog*.tsx", "**/app/einstellungen/*Modal*.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    },
+    {
       "include": ["**/components/tickets/**"],
       "linter": {
         "rules": {

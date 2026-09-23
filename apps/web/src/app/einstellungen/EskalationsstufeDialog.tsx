@@ -54,7 +54,7 @@ export function EskalationsstufeDialog({
           </span>
           <button
             type="button"
-            className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[12px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[12px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)" }}
           >
             <Plus size={14} /> Mitarbeiter:in
@@ -74,7 +74,7 @@ export function EskalationsstufeDialog({
           <select
             value={nummerTyp}
             onChange={(e) => setNummerTyp(e.target.value)}
-            className="h-9 rounded-md border px-2 text-[13px] outline-none appearance-none bg-white focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="h-9 rounded-md border px-2 text-[13px] outline-none appearance-none bg-white focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)", width: "100px" }}
           >
             <option value="mobil">Mobil</option>
@@ -86,7 +86,7 @@ export function EskalationsstufeDialog({
             value={nummer}
             onChange={(e) => setNummer(e.target.value)}
             placeholder="+49 ..."
-            className="flex-1 h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="flex-1 h-9 rounded-md border px-3 text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--brand-ink)" }}
           />
         </div>
@@ -104,7 +104,7 @@ export function EskalationsstufeDialog({
           id={`eskalation-wartezeit-${index}`}
           value={wartezeit}
           onChange={(e) => setWartezeit(e.target.value)}
-          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+          className="w-full h-9 max-md:h-11 rounded-md border px-3 text-[13px] outline-none appearance-none bg-white focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{
             borderColor: "var(--gray-300)",
             color: "var(--brand-ink)",
@@ -125,7 +125,7 @@ export function EskalationsstufeDialog({
       <button
         type="button"
         onClick={onRemove}
-        className="inline-flex items-center gap-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="inline-flex items-center gap-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ color: "var(--gray-500)" }}
       >
         <Trash2 size={14} /> Stufe entfernen
@@ -138,7 +138,7 @@ export function EskalationsstufeDialog({
       <button
         type="button"
         onClick={onClose}
-        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)", background: "#FFFFFF" }}
       >
         Abbrechen
@@ -146,7 +146,7 @@ export function EskalationsstufeDialog({
       <button
         type="button"
         onClick={() => onSave(nummer)}
-        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+        className="h-9 max-md:h-11 rounded-md px-4 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
         style={{ background: "var(--brand-ink)" }}
       >
         Speichern
@@ -156,15 +156,23 @@ export function EskalationsstufeDialog({
 
   if (isMobile) {
     return createPortal(
-      <div className="fixed inset-0 z-50">
+      <div
+        className="fixed inset-0 z-50"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="eskalation-dialog-title"
+      >
         <div
-          className="fixed inset-0 bg-black/40"
+          className="fixed inset-0 bg-[#0A0A0F]/40"
           onClick={onClose}
           onKeyDown={handleBackdropKeyDown}
           role="presentation"
           tabIndex={-1}
         />
-        <div className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]">
+        <div
+          className="fixed inset-0 z-10 flex flex-col bg-white top-8 rounded-t-[20px]"
+          style={{ boxShadow: "0 -8px 32px rgba(10,10,15,.16)" }}
+        >
           <div
             className="flex items-center justify-between px-5 border-b shrink-0"
             style={{ borderColor: "var(--gray-200)", padding: "12px 20px 28px" }}
@@ -179,6 +187,7 @@ export function EskalationsstufeDialog({
               }}
             />
             <h2
+              id="eskalation-dialog-title"
               className="text-[18px] font-semibold leading-[1.3]"
               style={{ color: "var(--brand-ink)" }}
             >
@@ -187,7 +196,7 @@ export function EskalationsstufeDialog({
             <button
               type="button"
               onClick={onClose}
-              className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
               <X size={20} />
@@ -207,9 +216,14 @@ export function EskalationsstufeDialog({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="eskalation-dialog-title-desktop"
+    >
       <div
-        className="fixed inset-0 bg-black/40"
+        className="fixed inset-0 bg-[#0A0A0F]/40"
         onClick={onClose}
         onKeyDown={handleBackdropKeyDown}
         role="presentation"
@@ -225,6 +239,7 @@ export function EskalationsstufeDialog({
             style={{ borderColor: "var(--gray-200)", padding: "24px 24px 0" }}
           >
             <h2
+              id="eskalation-dialog-title-desktop"
               className="text-[18px] font-semibold leading-[1.3]"
               style={{ color: "var(--brand-ink)" }}
             >
@@ -233,7 +248,7 @@ export function EskalationsstufeDialog({
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
               <X size={20} />
