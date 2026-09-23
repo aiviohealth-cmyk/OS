@@ -95,7 +95,7 @@ export default function TicketsPage() {
 
   return (
     <div className="bg-[#F9FAFB] min-h-full max-md:pb-[100px] md:pb-[120px] lg:pb-0">
-      <div className="max-w-[1184px] mx-auto px-8 max-md:px-4 md:px-6 lg:px-8 pt-7 max-md:pt-5">
+      <div className="max-w-[1184px] mx-auto px-8 max-md:px-4 md:px-6 lg:px-8 pt-[80px] max-md:pt-5">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-[24px] font-semibold text-[#0A0A0F] tracking-[-0.01em]">Tickets</h1>
         </div>

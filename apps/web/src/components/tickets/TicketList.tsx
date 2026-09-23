@@ -3,7 +3,7 @@
 import type { Ticket, TicketFilter } from "@/lib/types/tickets";
 import { TicketTableRow } from "./TicketTableRow";
 import { TicketMobileRow } from "./TicketMobileRow";
-import { Search, ArrowUpDown, Plus, TicketIcon } from "lucide-react";
+import { Search, ArrowUpDown, Plus, TicketIcon, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 interface TicketListProps {
@@ -61,19 +61,7 @@ export function TicketList({
             className="h-7 rounded-full px-2.5 text-[13px] font-medium bg-white border border-[#D1D5DB] text-[#374151] flex items-center gap-2"
           >
             {filters.find((f) => f.id === activeFilter)?.label ?? "Alle Tickets"}
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+            <ChevronDown className="w-3.5 h-3.5" />
           </button>
           {filterDropdownOpen && (
             <div className="absolute left-0 top-full mt-1 w-48 bg-white border border-[#E5E7EB] rounded-lg shadow-lg z-30 py-1">

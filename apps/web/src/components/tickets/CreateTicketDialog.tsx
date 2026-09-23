@@ -1,7 +1,7 @@
 "use client";
 
 import type { StaffMember } from "@/lib/types/tickets";
-import { X, Paperclip, TicketIcon, ChevronDown } from "lucide-react";
+import { X, Paperclip, TicketIcon, ChevronDown, FileText } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { AiStrip } from "@/components/telefonassistenz/AiStrip";
@@ -116,7 +116,7 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
               <button
                 type="button"
                 onClick={handleCancel}
-                className="w-9 h-9 flex items-center justify-center rounded text-[#6B7280] hover:bg-[#F5F7FA] transition-colors shrink-0"
+                className="w-9 h-9 flex items-center justify-center rounded-[6px] text-[#6B7280] hover:bg-[#F5F7FA] transition-colors shrink-0"
                 aria-label="Schließen"
               >
                 <X className="w-4 h-4" />
@@ -242,7 +242,7 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
                       key={name}
                       className="h-7 px-3 text-[12px] text-[#374151] bg-[#F9FAFB] border border-[#E5E7EB] rounded-[6px] flex items-center gap-2"
                     >
-                      <FileTextIcon />
+                      <FileText className="w-3.5 h-3.5 text-[#9CA3AF]" />
                       <span className="truncate flex-1">{name}</span>
                       <button
                         type="button"
@@ -370,7 +370,7 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
               <button
                 type="button"
                 onClick={handleCancel}
-                className="w-9 h-9 flex items-center justify-center rounded text-[#6B7280]"
+                className="w-9 h-9 flex items-center justify-center rounded-[6px] text-[#6B7280] hover:bg-[#F5F7FA] transition-colors"
                 aria-label="Schließen"
               >
                 <X className="w-4 h-4" />
@@ -388,7 +388,7 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
                 placeholder="Titel"
                 className={`w-full h-11 px-3 text-[14px] text-[#0A0A0F] placeholder:text-[#9CA3AF] rounded-[6px] border ${
                   errors.title ? "border-2 border-[#DC2626]" : "border border-[#D1D5DB]"
-                } focus:outline-none focus:border-[#0A0A0F]`}
+                } focus:outline-none focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)] focus:border-[#0A0A0F]`}
                 aria-label="Titel"
               />
             </div>
@@ -400,7 +400,7 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
                 placeholder="Aufgabe für Mira"
                 className={`w-full px-3 py-2.5 text-[14px] text-[#0A0A0F] placeholder:text-[#9CA3AF] rounded-[6px] resize-none border ${
                   errors.task ? "border-2 border-[#DC2626]" : "border border-[#D1D5DB]"
-                } focus:outline-none focus:border-[#0A0A0F]`}
+                } focus:outline-none focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)] focus:border-[#0A0A0F]`}
                 aria-label="Aufgabe für Mira"
               />
             </div>
@@ -411,14 +411,14 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
             <button
               type="button"
               onClick={handleCancel}
-              className="h-11 text-[14px] font-medium bg-white border border-[#D1D5DB] text-[#374151] rounded-[6px]"
+              className="h-11 text-[14px] font-medium bg-white border border-[#D1D5DB] text-[#374151] rounded-[6px] hover:bg-[#F5F7FA] transition-colors"
             >
               Abbrechen
             </button>
             <button
               type="button"
               onClick={handleSubmit}
-              className="h-11 text-[14px] font-medium bg-[#0A0A0F] text-white rounded-[6px] flex items-center justify-center gap-1.5"
+              className="h-11 text-[14px] font-medium bg-[#0A0A0F] text-white rounded-[6px] flex items-center justify-center gap-1.5 hover:bg-[#1A1A2E] transition-colors"
             >
               <TicketIcon className="w-4 h-4" />
               Ticket anlegen
@@ -428,24 +428,5 @@ export function CreateTicketDialog({ open, staff, onClose, onCreate }: CreateTic
       </div>
     </>,
     document.body
-  );
-}
-
-function FileTextIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-      <polyline points="14 2 14 8 20 8" />
-    </svg>
   );
 }

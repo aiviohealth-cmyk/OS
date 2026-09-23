@@ -46,13 +46,15 @@
     @apply outline-none;
   }
 
-  /* Touch target minimum size */
-  button:not([role="switch"]),
-  [role="button"],
-  input[type="checkbox"],
-  input[type="radio"] {
-    min-height: 44px;
-    min-width: 44px;
+  /* Touch target minimum size — Smartphone only (GD-Review Delta 5) */
+  @media (max-width: 767px) {
+    button:not([role="switch"]),
+    [role="button"],
+    input[type="checkbox"],
+    input[type="radio"] {
+      min-height: 44px;
+      min-width: 44px;
+    }
   }
 }
 

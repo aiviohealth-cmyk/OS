@@ -55,7 +55,7 @@ export function TicketMobileRow({ ticket, onSelect }: TicketMobileRowProps) {
       </div>
       <button
         type="button"
-        className="w-9 h-9 flex items-center justify-center shrink-0 text-[#9CA3AF]"
+        className="w-9 h-9 flex items-center justify-center shrink-0 text-[#9CA3AF] rounded-[6px] hover:bg-[#F5F7FA] transition-colors"
         aria-label="Detail öffnen"
       >
         <ChevronRight className="w-5 h-5" />
