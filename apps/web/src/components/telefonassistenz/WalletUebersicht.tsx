@@ -115,7 +115,7 @@ export function WalletUebersicht({
             <button
               type="button"
               onClick={onAufladenOpen}
-              className="inline-flex items-center h-[36px] px-[16px] rounded-[8px] bg-[#0A0A0F] text-white text-[13px] font-[600] hover:bg-[#1A1A2E] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
+              className="inline-flex items-center h-[36px] min-h-[44px] px-[16px] rounded-[8px] bg-[#0A0A0F] text-white text-[13px] font-[600] hover:bg-[#1A1A2E] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
             >
               <Wallet className="w-[16px] h-[16px] mr-[8px]" aria-hidden="true" />
               Jetzt aufladen
@@ -123,7 +123,7 @@ export function WalletUebersicht({
             <button
               type="button"
               onClick={onZahlungsmethodeOpen}
-              className="inline-flex items-center h-[36px] px-[16px] rounded-[8px] border border-[#D1D5DB] bg-white text-[#0A0A0F] text-[13px] font-[600] hover:bg-[#F5F7FA] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
+              className="inline-flex items-center h-[36px] min-h-[44px] px-[16px] rounded-[8px] border border-[#D1D5DB] bg-white text-[#0A0A0F] text-[13px] font-[600] hover:bg-[#F5F7FA] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
             >
               Zahlungsmethode
             </button>
@@ -231,7 +231,7 @@ export function WalletUebersicht({
           <button
             type="button"
             aria-label="WhatsApp"
-            className="flex items-center gap-[6px] h-[32px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
+            className="flex items-center gap-[6px] h-[32px] min-h-[44px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
           >
             <MessageCircle className="w-[14px] h-[14px]" aria-hidden="true" />
             WhatsApp
@@ -239,7 +239,7 @@ export function WalletUebersicht({
           <button
             type="button"
             aria-label="E-Mail"
-            className="flex items-center gap-[6px] h-[32px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
+            className="flex items-center gap-[6px] h-[32px] min-h-[44px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
           >
             <Mail className="w-[14px] h-[14px]" aria-hidden="true" />
             E-Mail
@@ -247,7 +247,7 @@ export function WalletUebersicht({
           <button
             type="button"
             aria-label="QR-Code"
-            className="flex items-center gap-[6px] h-[32px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
+            className="flex items-center gap-[6px] h-[32px] min-h-[44px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
           >
             <QrCode className="w-[14px] h-[14px]" aria-hidden="true" />
             QR-Code
@@ -255,7 +255,7 @@ export function WalletUebersicht({
           <button
             type="button"
             aria-label="Instagram"
-            className="flex items-center gap-[6px] h-[32px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
+            className="flex items-center gap-[6px] h-[32px] min-h-[44px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
           >
             <Instagram className="w-[14px] h-[14px]" aria-hidden="true" />
             Instagram
@@ -263,7 +263,7 @@ export function WalletUebersicht({
           <button
             type="button"
             aria-label="Facebook"
-            className="flex items-center gap-[6px] h-[32px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
+            className="flex items-center gap-[6px] h-[32px] min-h-[44px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
           >
             <Facebook className="w-[14px] h-[14px]" aria-hidden="true" />
             Facebook
@@ -271,7 +271,7 @@ export function WalletUebersicht({
           <button
             type="button"
             aria-label="LinkedIn"
-            className="flex items-center gap-[6px] h-[32px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
+            className="flex items-center gap-[6px] h-[32px] min-h-[44px] px-[12px] rounded-[6px] border border-[#E5E7EB] bg-white text-[#0A0A0F] text-[12px] font-[500] hover:bg-[#F5F7FA] transition-colors"
           >
             <Linkedin className="w-[14px] h-[14px]" aria-hidden="true" />
             LinkedIn
@@ -279,7 +279,7 @@ export function WalletUebersicht({
         </div>
 
         {/* Impact-Stats */}
-        <div className="grid grid-cols-3 gap-[12px] mb-[20px]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-[12px] mb-[20px]">
           <div className="bg-[#F0FDF4] rounded-[8px] p-[12px] text-center">
             <div className="text-[24px] font-[700] text-[#16A34A]">
               {IMPACT_CALLS.toLocaleString("de-DE")}
@@ -298,7 +298,7 @@ export function WalletUebersicht({
 
         {/* Mitgliedschafts-Milestones */}
         <h4 className="text-[13px] font-[600] text-[#0A0A0F] mb-[8px]">Empfehlungs-Meilensteine</h4>
-        <div className="grid grid-cols-4 gap-[8px] mb-[20px]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-[8px] mb-[20px]">
           {MILESTONES.map((m) => (
             <div
               key={m.calls}

@@ -115,7 +115,7 @@ export function AssignTicketDialog({
             {/* Note */}
             <div>
               <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
-                Notiz für {selectedPerson?.name?.split(' ')[0] ?? "Empfänger:in"}
+                Notiz für {selectedPerson?.name?.split(" ")[0] ?? "Empfänger:in"}
               </label>
               <textarea
                 value={note}
@@ -277,7 +277,7 @@ export function AssignTicketDialog({
             {/* Note */}
             <div>
               <label className="text-[13px] font-medium text-[#0A0A0F] block mb-1.5">
-                Notiz für {selectedPerson?.name?.split(' ')[0] ?? "Empfänger:in"}
+                Notiz für {selectedPerson?.name?.split(" ")[0] ?? "Empfänger:in"}
               </label>
               <textarea
                 value={note}

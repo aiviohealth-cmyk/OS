@@ -108,15 +108,6 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
             </span>
           </div>
 
-          {/* Mein Kalender */}
-          <button
-            type="button"
-            aria-label="Mein Kalender"
-            className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F7FA] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
-          >
-            <Calendar className="w-[18px] h-[18px] text-[#0A0A0F]" aria-hidden="true" />
-          </button>
-
           {/* Wallet — ONLY for Geschäftsführung */}
           {isGeschaeftsfuehrung && (
             <button
@@ -127,6 +118,15 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
               <Wallet className="w-[18px] h-[18px] text-[#0A0A0F]" aria-hidden="true" />
             </button>
           )}
+
+          {/* Mein Kalender */}
+          <button
+            type="button"
+            aria-label="Mein Kalender"
+            className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F7FA] transition-colors focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none"
+          >
+            <Calendar className="w-[18px] h-[18px] text-[#0A0A0F]" aria-hidden="true" />
+          </button>
 
           {/* Divider */}
           <div className="w-px h-6 bg-[#E5E7EB]" aria-hidden="true" />

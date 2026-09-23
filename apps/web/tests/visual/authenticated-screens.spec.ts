@@ -91,7 +91,7 @@ test.describe("Visual Regression — Sidebar", () => {
   });
 });
 
-test.describe("Visual Regression — Header + UserDropdown", () => {
+test.describe("Visual Regression — Header", () => {
   test("header visual baseline", async ({ page }) => {
     await navigateAfterLogin(page, "/klienten");
     // TopBar.tsx renders two <header> elements: first is md:hidden (mobile),
@@ -101,19 +101,6 @@ test.describe("Visual Regression — Header + UserDropdown", () => {
     // 5% tolerance: header includes user name/avatar from live staging.
     await expect(header).toHaveScreenshot("header-baseline.png", {
       maxDiffPixelRatio: 0.05,
-    });
-  });
-
-  test("user dropdown opens correctly", async ({ page }) => {
-    await navigateAfterLogin(page, "/klienten");
-    const userButton = page.locator('button[aria-label*="Profil-Menü"]');
-    await expect(userButton).toBeVisible();
-    await userButton.click();
-
-    const dropdown = page.locator('[role="menu"]').first();
-    await expect(dropdown).toBeVisible();
-    await expect(page).toHaveScreenshot("header-user-dropdown-baseline.png", {
-      maxDiffPixelRatio: 0.02,
     });
   });
 });

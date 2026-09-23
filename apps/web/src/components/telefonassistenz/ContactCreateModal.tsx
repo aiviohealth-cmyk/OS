@@ -315,12 +315,17 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
       {/* Behandlung durch Mira */}
       <div className="flex flex-col gap-[8px]">
         <span className="text-[13px] font-medium text-[#374151]">Behandlung durch Mira</span>
-        <div className="flex flex-col gap-[6px]" role="radiogroup" aria-label="Behandlung durch Mira">
+        <div
+          className="flex flex-col gap-[6px]"
+          role="radiogroup"
+          aria-label="Behandlung durch Mira"
+        >
           {TREATMENT_OPTIONS.map((opt) => {
             const selected = treatmentMode === opt.value;
             return (
               <div
                 key={opt.value}
+                // biome-ignore lint/a11y/useSemanticElements: styled radio div, cannot use native input
                 role="radio"
                 aria-checked={selected}
                 tabIndex={0}
