@@ -432,7 +432,7 @@ function KontextMenu({ items }: { items: { label: string; onClick: () => void }[
           key={item.label}
           type="button"
           onClick={item.onClick}
-          className="w-full text-left h-8 px-3 text-[13px] font-medium hover:bg-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+          className="w-full text-left h-8 max-md:min-h-[44px] px-3 text-[13px] font-medium hover:bg-[#F5F7FA] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{ color: "var(--gray-700)" }}
         >
           {item.label}
@@ -744,7 +744,7 @@ function EinstellungenContent() {
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 h-9 rounded-md px-3 text-[13px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="inline-flex items-center gap-1.5 h-9 max-md:min-h-[44px] rounded-md px-3 text-[13px] font-medium border transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{
               borderColor: "var(--gray-300)",
               color: "var(--gray-700)",
@@ -772,7 +772,7 @@ function EinstellungenContent() {
           placeholder="Bitte bleiben Sie am Apparat, ich verbinde Sie mit einem Teammitglied."
         />
       </FormField>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField label="Wartezeit je Stufe">
           <SelectField
             value={form.notfallWartezeit}
@@ -820,11 +820,11 @@ function EinstellungenContent() {
                   const updated = form.eskalationNummern.filter((_, idx) => idx !== i);
                   updateField("eskalationNummern", updated);
                 }}
-                className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+                className="w-9 h-9 max-md:min-h-[44px] max-md:min-w-[44px] flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
                 style={{ color: "var(--gray-400)" }}
-                aria-label="Stufe entfernen"
+                aria-label="Aktionen"
               >
-                <X size={14} />
+                <MoreHorizontal size={16} />
               </button>
             </div>
           ))}
@@ -835,7 +835,7 @@ function EinstellungenContent() {
 
   const renderRueckrufe = () => (
     <SectionCard title="Rückrufe">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField label="Versuche" htmlFor="rueckruf-versuche">
           <NumberField
             id="rueckruf-versuche"
@@ -968,7 +968,7 @@ function EinstellungenContent() {
 
   const renderTicketRegeln = () => (
     <SectionCard title="Ticket-Regeln">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField label="Gelb ab" helper="Benachrichtigung nach Stunden" htmlFor="ticket-gelb">
           <NumberField
             id="ticket-gelb"
@@ -1055,7 +1055,7 @@ function EinstellungenContent() {
         </div>
         <button
           type="button"
-          className="mt-3 inline-flex items-center gap-1.5 h-9 px-4 rounded-md text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+          className="mt-3 inline-flex items-center gap-1.5 h-9 max-md:min-h-[44px] px-4 rounded-md text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
           style={{ background: "var(--brand-ink)" }}
         >
           <Plus size={14} /> Kategorie
@@ -1070,7 +1070,7 @@ function EinstellungenContent() {
         <div className="mt-2">
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[12px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+            className="inline-flex items-center gap-1.5 h-8 max-md:min-h-[44px] px-3 rounded-md text-[12px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
             style={{ borderColor: "var(--gray-300)", color: "var(--gray-700)" }}
           >
             <Sparkles size={14} /> Tickets neu einsortieren
@@ -1094,7 +1094,7 @@ function EinstellungenContent() {
           ]}
         />
       </FormField>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField label="Maximale Anrufdauer" helper="In Minuten" htmlFor="gespraech-dauer">
           <NumberField
             id="gespraech-dauer"
@@ -1184,7 +1184,7 @@ function EinstellungenContent() {
             </span>
             <button
               type="button"
-              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-9 h-9 max-md:min-h-[44px] max-md:min-w-[44px] flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ color: "var(--gray-400)" }}
               aria-label="Aktionen"
             >
@@ -1244,7 +1244,7 @@ function EinstellungenContent() {
             </div>
             <button
               type="button"
-              className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-9 h-9 max-md:min-h-[44px] max-md:min-w-[44px] flex items-center justify-center rounded-md hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ color: "var(--gray-400)" }}
               aria-label="Aktionen"
             >
@@ -1311,7 +1311,7 @@ function EinstellungenContent() {
             <button
               type="button"
               onClick={handleDiscard}
-              className="h-9 px-4 rounded-md text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="h-9 max-md:min-h-[44px] px-4 rounded-md text-[13px] font-medium border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{
                 borderColor: "var(--gray-300)",
                 color: "var(--gray-700)",
@@ -1323,7 +1323,7 @@ function EinstellungenContent() {
             <button
               type="button"
               onClick={handleSave}
-              className="h-9 px-4 rounded-md text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="h-9 max-md:min-h-[44px] px-4 rounded-md text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               style={{ background: "var(--brand-ink)" }}
             >
               Speichern

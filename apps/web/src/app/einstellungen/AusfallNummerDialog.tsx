@@ -143,7 +143,7 @@ export function AusfallNummerDialog({ currentNumber, onClose, onSave }: AusfallN
             <button
               type="button"
               onClick={onClose}
-              className="w-11 h-11 flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
+              className="w-11 h-11 max-md:min-h-[44px] max-md:min-w-[44px] flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(10,10,15,0.12)]"
               aria-label="Schließen"
             >
               <X size={20} />
