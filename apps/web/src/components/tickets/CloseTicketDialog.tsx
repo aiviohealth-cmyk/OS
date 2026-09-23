@@ -95,7 +95,7 @@ export function CloseTicketDialog({
               <button
                 type="button"
                 onClick={handleCancel}
-                className="w-9 h-9 flex items-center justify-center rounded text-[#6B7280] hover:bg-[#F5F7FA] transition-colors shrink-0"
+                className="w-9 h-9 flex items-center justify-center rounded-[6px] text-[#6B7280] hover:bg-[#F5F7FA] transition-colors shrink-0"
                 aria-label="Schließen"
               >
                 <X className="w-4 h-4" />
@@ -230,7 +230,7 @@ export function CloseTicketDialog({
               <button
                 type="button"
                 onClick={handleCancel}
-                className="w-9 h-9 flex items-center justify-center rounded text-[#6B7280]"
+                className="w-9 h-9 flex items-center justify-center rounded-[6px] text-[#6B7280] hover:bg-[#F5F7FA] transition-colors"
                 aria-label="Schließen"
               >
                 <X className="w-4 h-4" />
@@ -246,7 +246,7 @@ export function CloseTicketDialog({
                 onChange={(e) => setFinalNote(e.target.value)}
                 rows={3}
                 placeholder="Wie ist der finale Stand?"
-                className="w-full px-3 py-2.5 text-[14px] text-[#374151] placeholder:text-[#9CA3AF] border border-[#D1D5DB] rounded-[6px] resize-none focus:outline-none"
+                className="w-full px-3 py-2.5 text-[14px] text-[#374151] placeholder:text-[#9CA3AF] border border-[#D1D5DB] rounded-[6px] resize-none focus:outline-none focus:ring-[3px] focus:ring-[rgba(10,10,15,.12)]"
                 aria-label="Finale Notiz"
               />
             </div>
@@ -288,14 +288,14 @@ export function CloseTicketDialog({
             <button
               type="button"
               onClick={handleCancel}
-              className="h-11 text-[14px] font-medium bg-white border border-[#D1D5DB] text-[#374151] rounded-[6px]"
+              className="h-11 text-[14px] font-medium bg-white border border-[#D1D5DB] text-[#374151] rounded-[6px] hover:bg-[#F5F7FA] transition-colors"
             >
               Abbrechen
             </button>
             <button
               type="button"
               onClick={handleSubmit}
-              className="h-11 text-[14px] font-medium bg-[#0A0A0F] text-white rounded-[6px] flex items-center justify-center gap-1.5"
+              className="h-11 text-[14px] font-medium bg-[#0A0A0F] text-white rounded-[6px] flex items-center justify-center gap-1.5 hover:bg-[#1A1A2E] transition-colors"
             >
               <Check className="w-4 h-4" />
               Abschließen
