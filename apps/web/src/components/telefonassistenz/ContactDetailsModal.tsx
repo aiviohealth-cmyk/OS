@@ -24,6 +24,7 @@ import {
   TREATMENT_OPTIONS,
   getContactTypeLabel,
   statusPillColor,
+  getContactInitials,
 } from "./contacts-types";
 
 interface ContactDetailsModalProps {
@@ -187,7 +188,6 @@ export function ContactDetailsModal({
     <div className="flex flex-col gap-[6px]">
       {TREATMENT_OPTIONS.map((opt) => {
         const selected = treatmentMode === opt.value;
-        const Icon = opt.icon;
         return (
           <div
             key={opt.value}
@@ -212,10 +212,7 @@ export function ContactDetailsModal({
               {selected && <div className="w-[8px] h-[8px] rounded-full bg-[#0A0A0F]" />}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-[8px]">
-                <Icon className="w-[16px] h-[16px] text-[#6B7280] shrink-0" />
-                <span className="text-[14px] font-medium text-[#0A0A0F]">{opt.label}</span>
-              </div>
+              <span className="text-[14px] font-medium text-[#0A0A0F]">{opt.label}</span>
               <div className="text-[12px] text-[#6B7280] mt-[2px] leading-[1.4]">{opt.sub}</div>
               {selected && opt.value === "direct" && (
                 <div className="mt-[8px] flex items-center gap-[8px] p-[8px_10px] bg-white rounded-[6px] border border-[#E5E7EB]">
@@ -679,33 +676,34 @@ export function ContactDetailsModal({
 
   const renderMobileContent = () => (
     <div className="flex-1 overflow-auto px-[20px] pb-[12px] flex flex-col gap-[16px]">
-      {/* Mobile Tabs */}
-      <div className="flex mt-[-4px]">
-        <Button variant="secondary" size="sm" className="h-[40px] text-[13px] gap-1.5">
-          <Ticket className="w-4 h-4" />
-          Ticket anlegen
-        </Button>
-      </div>
-
-      <div className="flex gap-[2px] p-[3px] bg-[#F3F4F6] rounded-[8px] overflow-x-auto">
-        {[
-          { id: "data" as const, label: "Daten" },
-          { id: "calls" as const, label: `Anrufe · ${contact.callHistory.length}` },
-          { id: "tickets" as const, label: `Tickets · ${contact.tickets.length}` },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setMobileTab(tab.id)}
-            className={`flex-1 inline-flex items-center justify-center h-[40px] px-[14px] rounded-[6px] text-[13px] font-medium transition-all ${
-              mobileTab === tab.id
-                ? "bg-white text-[#0A0A0F] shadow-[0_1px_2px_rgba(10,10,15,.08)] font-semibold"
-                : "text-[#6B7280]"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Mobile Tabs with labels + counters */}
+      <div className="flex flex-col gap-[8px]">
+        <div className="flex items-center justify-between">
+          <div className="flex gap-[2px] p-[3px] bg-[#F3F4F6] rounded-[8px] overflow-x-auto">
+            {[
+              { id: "data" as const, label: "Daten" },
+              { id: "calls" as const, label: `Anrufe · ${contact.callHistory.length}` },
+              { id: "tickets" as const, label: `Tickets · ${contact.tickets.length}` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setMobileTab(tab.id)}
+                className={`inline-flex items-center justify-center h-[40px] px-[14px] rounded-[6px] text-[13px] font-medium transition-all ${
+                  mobileTab === tab.id
+                    ? "bg-white text-[#0A0A0F] shadow-[0_1px_2px_rgba(10,10,15,.08)] font-semibold"
+                    : "text-[#6B7280]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <Button variant="secondary" size="sm" className="h-[40px] text-[13px] gap-1.5 shrink-0">
+            <Ticket className="w-4 h-4" />
+            Ticket anlegen
+          </Button>
+        </div>
       </div>
 
       {mobileTab === "data" && renderLeftColumn(true)}
@@ -744,6 +742,9 @@ export function ContactDetailsModal({
       {/* Desktop Dialog */}
       <div
         className="hidden md:flex fixed inset-0 z-50 items-start justify-center pt-[5vh] pb-[5vh]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cdm-title"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -756,11 +757,11 @@ export function ContactDetailsModal({
           {/* Header */}
           <div className="flex items-center gap-[14px] px-[24px] py-[20px_20px_16px] border-b border-[#F3F4F6]">
             <div className="w-[44px] h-[44px] rounded-full bg-[#0A0A0F] flex items-center justify-center text-white text-[16px] font-semibold shrink-0">
-              {contact.name.charAt(0)}
+              {getContactInitials(contact.name)}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-[10px]">
-                <span className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+                <span id="cdm-title" className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
                   {contact.name}
                 </span>
                 {statusPill(contact.tone, getContactTypeLabel(contact.type))}
@@ -817,6 +818,9 @@ export function ContactDetailsModal({
       {/* Mobile Bottom Sheet */}
       <div
         className="md:hidden fixed inset-0 z-50"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cdm-title-mobile"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -831,7 +835,7 @@ export function ContactDetailsModal({
           </div>
           <div className="flex items-start gap-[12px] px-[20px] py-[12px_8px]">
             <div className="flex-1 min-w-0">
-              <div className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+              <div id="cdm-title-mobile" className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
                 {contact.name}
               </div>
             </div>
@@ -847,7 +851,7 @@ export function ContactDetailsModal({
 
           {renderMobileContent()}
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px] border-t border-[#E5E7EB]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px_20px_28px] border-t border-[#E5E7EB]">
             <Button variant="secondary" onClick={onClose} fullWidth>
               Verwerfen
             </Button>

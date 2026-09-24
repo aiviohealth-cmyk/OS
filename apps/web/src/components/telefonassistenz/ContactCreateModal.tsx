@@ -75,25 +75,44 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
 
   const renderForm = (mobile: boolean) => (
     <>
-      {/* Typ */}
+      {/* Typ — Segmented Control on Desktop/Tablet, Select on Mobile */}
       <div className="flex flex-col gap-[6px]">
-        <label htmlFor="ccm-type" className="text-[13px] font-medium text-[#374151]">
-          Typ
-        </label>
-        <select
-          id="ccm-type"
-          value={type}
-          onChange={(e) => setType(e.target.value as ContactType)}
-          className={`w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
-            mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
-          }`}
-        >
-          {CONTACT_TYPES.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        <span className="text-[13px] font-medium text-[#374151]">Typ</span>
+        {mobile ? (
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value as ContactType)}
+            className="w-full rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none h-[44px] px-[10px]"
+          >
+            {CONTACT_TYPES.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <div className="flex flex-wrap gap-[2px] p-[3px] bg-[#F3F4F6] rounded-[8px]" role="radiogroup" aria-label="Typ">
+            {CONTACT_TYPES.map((opt) => {
+              const selected = type === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setType(opt.value)}
+                  className={`h-[34px] px-[14px] rounded-[6px] text-[13px] font-medium transition-all ${
+                    selected
+                      ? "bg-white text-[#0A0A0F] shadow-[0_1px_2px_rgba(10,10,15,.08)] font-semibold"
+                      : "text-[#374151] hover:text-[#0A0A0F]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Name + Organisation (Desktop 2-col) */}
@@ -145,11 +164,9 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
               placeholder="+49 …"
               value={phone.value}
               onChange={(e) => updatePhoneNumber(phone.id, e.target.value)}
-              className={`flex-1 rounded-[6px] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
-                errors.phone && phoneNumbers.length <= 1
-                  ? "border-[#DC2626] border-2"
-                  : "border-[#D1D5DB]"
-              } ${mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"}`}
+              className={`flex-1 rounded-[6px] border border-[#D1D5DB] bg-white text-[13px] text-[#0A0A0F] placeholder:text-[#9CA3AF] focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)] focus-visible:outline-none ${
+                mobile ? "h-[44px] px-[10px]" : "h-[36px] px-[10px]"
+              }`}
             />
             <button
               type="button"
@@ -377,6 +394,9 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
       {/* Desktop Dialog */}
       <div
         className="hidden md:flex fixed inset-0 z-50 items-center justify-center"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ccm-title"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -385,26 +405,30 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
         }}
       >
         <div className="fixed inset-0 bg-[rgba(10,10,15,.4)]" />
-        <div className="relative w-[560px] bg-white rounded-[16px] shadow-[0_12px_32px_rgba(10,10,15,.16)] p-[24px] flex flex-col gap-[20px] z-10 max-h-[90vh] overflow-y-auto">
-          <div className="flex items-center gap-[12px]">
-            <div className="flex-1">
-              <div className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
-                Kontakt anlegen
+        <div className="relative w-[560px] bg-white rounded-[16px] shadow-[0_12px_32px_rgba(10,10,15,.16)] flex flex-col z-10 max-h-[90vh]">
+          {/* Scrollable content */}
+          <div className="overflow-y-auto px-[24px] pt-[24px] flex flex-col gap-[20px]">
+            <div className="flex items-center gap-[12px]">
+              <div className="flex-1">
+                <div id="ccm-title" className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+                  Kontakt anlegen
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
+                aria-label="Schließen"
+              >
+                <X className="w-5 h-5 text-[#6B7280]" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
-              aria-label="Abbrechen"
-            >
-              <X className="w-5 h-5 text-[#6B7280]" />
-            </button>
+
+            {renderForm(false)}
           </div>
 
-          {renderForm(false)}
-
-          <div className="flex justify-end gap-[8px] pt-[4px] border-t border-[#F3F4F6] mt-[4px]">
+          {/* Footer — always visible */}
+          <div className="flex justify-end gap-[8px] px-[24px] py-[16px] border-t border-[#E5E7EB] mt-[20px]">
             <Button variant="secondary" onClick={onClose}>
               Abbrechen
             </Button>
@@ -419,6 +443,9 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
       {/* Mobile Bottom Sheet */}
       <div
         className="md:hidden fixed inset-0 z-50"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ccm-title-mobile"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -432,14 +459,16 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             <span className="w-[36px] h-[4px] rounded-[2px] bg-[#D1D5DB]" />
           </div>
           <div className="flex items-center gap-[12px] px-[20px] py-[12px_8px]">
-            <div className="flex-1 text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
-              Kontakt anlegen
+            <div className="flex-1">
+              <div id="ccm-title-mobile" className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+                Kontakt anlegen
+              </div>
             </div>
             <button
               type="button"
               onClick={onClose}
               className="w-[44px] h-[44px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors shrink-0"
-              aria-label="Abbrechen"
+              aria-label="Schließen"
             >
               <X className="w-5 h-5 text-[#6B7280]" />
             </button>
@@ -449,7 +478,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             {renderForm(true)}
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px] border-t border-[#E5E7EB]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px_20px_28px] border-t border-[#E5E7EB]">
             <Button variant="secondary" onClick={onClose} fullWidth>
               Abbrechen
             </Button>
