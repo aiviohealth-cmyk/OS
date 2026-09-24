@@ -27,8 +27,9 @@ export function SubNav({ segments, active, onSelect, role }: SubNavProps) {
 
   return (
     <div className="w-full overflow-x-auto no-scrollbar touch-pan-x">
+      {/* Desktop/Tablet: full labels */}
       <div
-        className="inline-flex p-[3px] rounded-[8px] bg-[#F3F4F6] gap-0"
+        className="hidden md:inline-flex p-[3px] rounded-[8px] bg-[#F3F4F6] gap-0"
         role="tablist"
         aria-label="Bereiche"
       >
@@ -73,6 +74,48 @@ export function SubNav({ segments, active, onSelect, role }: SubNavProps) {
                   <Lock className="w-3 h-3" aria-hidden="true" />
                 </span>
               )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mobile: icon-only */}
+      <div
+        className="md:hidden inline-flex p-[3px] rounded-[8px] bg-[#F3F4F6] gap-0"
+        role="tablist"
+        aria-label="Bereiche"
+      >
+        {segments.map((seg) => {
+          const isActive = seg.id === active;
+          const isLockedForPFK = isPFK && PFK_LOCKED_IDS.has(seg.id);
+          const isDisabled = seg.disabled || isLockedForPFK;
+
+          return (
+            <button
+              key={seg.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-disabled={isDisabled}
+              aria-label={seg.label}
+              disabled={isDisabled}
+              onClick={() => onSelect(seg.id)}
+              className={`
+              relative inline-flex items-center justify-center w-[44px] h-[44px] rounded-[6px]
+              transition-all duration-150
+              ${isActive ? "bg-white text-[#0A0A0F] shadow-sm" : "text-[#374151] hover:text-[#0A0A0F]"}
+              ${isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+              focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(10,10,15,.12)]
+            `}
+            >
+              <span className="relative w-5 h-5 flex items-center justify-center shrink-0">
+                {seg.icon}
+                {seg.count !== undefined && (
+                  <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[16px] h-[16px] px-[3px] rounded-full bg-[#0A0A0F] text-white text-[10px] font-semibold tabular-nums leading-none">
+                    {seg.count}
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}
