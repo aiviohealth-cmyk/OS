@@ -49,8 +49,8 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
         ),
       ];
       if (focusableEls.length === 0) return;
-      const first = focusableEls[0];
-      const last = focusableEls[focusableEls.length - 1];
+      const first = focusableEls[0]!;
+      const last = focusableEls[focusableEls.length - 1]!;
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
