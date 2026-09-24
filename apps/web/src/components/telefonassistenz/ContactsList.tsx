@@ -213,7 +213,7 @@ export function ContactsList({
           </div>
 
           {/* Tablet header (md–xl) */}
-          <div className="hidden md:grid xl:hidden grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
+          <div className="hidden md:grid xl:hidden grid-cols-[1.8fr_140px_1.2fr_70px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
             <span>Kontakt</span>
             <span>Typ</span>
             <span>Telefon · letzter Anruf</span>
@@ -277,7 +277,7 @@ export function ContactsList({
 
                 {/* Tablet row (md–xl) */}
                 <div
-                  className="hidden md:grid xl:hidden grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
+                  className="hidden md:grid xl:hidden grid-cols-[1.8fr_140px_1.2fr_70px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
                   onClick={() => onOpenContact?.(contact)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {

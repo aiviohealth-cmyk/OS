@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import {
   X,
   Ticket,
@@ -108,6 +108,43 @@ export function ContactDetailsModal({
     treatmentMode,
     notes,
   ]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const mobileDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dialog = dialogRef.current ?? mobileDialogRef.current;
+    if (!dialog) return;
+    const focusable = dialog.querySelector<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    focusable?.focus();
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const focusableEls = [
+        ...dialog.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        ),
+      ];
+      if (focusableEls.length === 0) return;
+      const first = focusableEls[0];
+      const last = focusableEls[focusableEls.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", trap);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", trap);
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
 
   if (!isOpen || !contact) return null;
 
@@ -432,7 +469,7 @@ export function ContactDetailsModal({
         <div className="text-[12px] text-[#6B7280] leading-[1.4]">
           Mira fragt eines der Merkmale ab, bevor sie Auskunft zu Einsätzen oder Gesundheitsdaten
           gibt.
-          {contact.verifiedBy && ` Verifiziert von ${contact.verifiedBy} am ${contact.verifiedAt}.`}
+          {contact.verifiedBy && ` Verifiziert von ${contact.verifiedBy} am ${contact.verifiedAt}`}
         </div>
       </div>
 
@@ -741,6 +778,7 @@ export function ContactDetailsModal({
     <>
       {/* Desktop Dialog */}
       <dialog
+        ref={dialogRef}
         className="hidden md:flex fixed inset-0 z-50 items-start justify-center pt-[5vh] pb-[5vh]"
         aria-modal="true"
         aria-labelledby="cdm-title"
@@ -776,10 +814,12 @@ export function ContactDetailsModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
+              className="w-[44px] h-[44px] flex items-center justify-center shrink-0"
               aria-label="Schließen"
             >
-              <X className="w-5 h-5 text-[#6B7280]" />
+              <span className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors">
+                <X className="w-5 h-5 text-[#6B7280]" />
+              </span>
             </button>
           </div>
 
@@ -819,6 +859,7 @@ export function ContactDetailsModal({
 
       {/* Mobile Bottom Sheet */}
       <dialog
+        ref={mobileDialogRef}
         className="md:hidden fixed inset-0 z-50"
         aria-modal="true"
         aria-labelledby="cdm-title-mobile"

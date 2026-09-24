@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Plus, Trash2, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { showTelephoneToast } from "./TelephoneToast";
@@ -30,6 +30,43 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
   const [treatmentMode, setTreatmentMode] = useState<TreatmentMode>("standard");
   const [directPerson, setDirectPerson] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const mobileDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dialog = dialogRef.current ?? mobileDialogRef.current;
+    if (!dialog) return;
+    const focusable = dialog.querySelector<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    focusable?.focus();
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const focusableEls = [
+        ...dialog.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        ),
+      ];
+      if (focusableEls.length === 0) return;
+      const first = focusableEls[0];
+      const last = focusableEls[focusableEls.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", trap);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", trap);
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
 
   const validate = useCallback((): boolean => {
     const newErrors: Record<string, string> = {};
@@ -398,6 +435,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
     <>
       {/* Desktop Dialog */}
       <dialog
+        ref={dialogRef}
         className="hidden md:flex fixed inset-0 z-50 items-center justify-center"
         aria-modal="true"
         aria-labelledby="ccm-title"
@@ -424,10 +462,12 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
               <button
                 type="button"
                 onClick={onClose}
-                className="min-w-[44px] min-h-[44px] w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
+                className="w-[44px] h-[44px] flex items-center justify-center shrink-0"
                 aria-label="Schließen"
               >
-                <X className="w-5 h-5 text-[#6B7280]" />
+                <span className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors">
+                  <X className="w-5 h-5 text-[#6B7280]" />
+                </span>
               </button>
             </div>
 
@@ -449,6 +489,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
 
       {/* Mobile Bottom Sheet */}
       <dialog
+        ref={mobileDialogRef}
         className="md:hidden fixed inset-0 z-50"
         aria-modal="true"
         aria-labelledby="ccm-title-mobile"
@@ -487,7 +528,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             {renderForm(true)}
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px_20px_28px] border-t border-[#E5E7EB]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] pt-[12px] pb-[132px] border-t border-[#E5E7EB]">
             <Button variant="secondary" onClick={onClose} fullWidth>
               Abbrechen
             </Button>
