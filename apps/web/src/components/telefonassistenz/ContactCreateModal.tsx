@@ -91,13 +91,18 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             ))}
           </select>
         ) : (
-          <div className="flex flex-wrap gap-[2px] p-[3px] bg-[#F3F4F6] rounded-[8px]" role="radiogroup" aria-label="Typ">
+          <div
+            className="flex flex-wrap gap-[2px] p-[3px] bg-[#F3F4F6] rounded-[8px]"
+            role="radiogroup"
+            aria-label="Typ"
+          >
             {CONTACT_TYPES.map((opt) => {
               const selected = type === opt.value;
               return (
                 <button
                   key={opt.value}
                   type="button"
+                  // biome-ignore lint/a11y/useSemanticElements: custom segmented control
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setType(opt.value)}
@@ -392,9 +397,8 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
   return (
     <>
       {/* Desktop Dialog */}
-      <div
+      <dialog
         className="hidden md:flex fixed inset-0 z-50 items-center justify-center"
-        role="dialog"
         aria-modal="true"
         aria-labelledby="ccm-title"
         onClick={(e) => {
@@ -410,7 +414,10 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
           <div className="overflow-y-auto px-[24px] pt-[24px] flex flex-col gap-[20px]">
             <div className="flex items-center gap-[12px]">
               <div className="flex-1">
-                <div id="ccm-title" className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+                <div
+                  id="ccm-title"
+                  className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]"
+                >
                   Kontakt anlegen
                 </div>
               </div>
@@ -438,12 +445,11 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             </Button>
           </div>
         </div>
-      </div>
+      </dialog>
 
       {/* Mobile Bottom Sheet */}
-      <div
+      <dialog
         className="md:hidden fixed inset-0 z-50"
-        role="dialog"
         aria-modal="true"
         aria-labelledby="ccm-title-mobile"
         onClick={(e) => {
@@ -460,7 +466,10 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
           </div>
           <div className="flex items-center gap-[12px] px-[20px] py-[12px_8px]">
             <div className="flex-1">
-              <div id="ccm-title-mobile" className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+              <div
+                id="ccm-title-mobile"
+                className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]"
+              >
                 Kontakt anlegen
               </div>
             </div>
@@ -488,7 +497,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             </Button>
           </div>
         </div>
-      </div>
+      </dialog>
     </>
   );
 }

@@ -202,9 +202,8 @@ export function ContactsList({
 
       <div className="lg:flex lg:gap-[16px] items-start">
         <div className="bg-white border border-[#E5E7EB] rounded-[10px] flex-1 min-w-0">
-
           {/* Desktop header (lg+) */}
-          <div role="rowgroup" className="hidden lg:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
+          <div className="hidden lg:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
             <span>Kontakt</span>
             <span>Typ</span>
             <span>Telefon</span>
@@ -214,7 +213,7 @@ export function ContactsList({
           </div>
 
           {/* Tablet header (@1024) */}
-          <div role="rowgroup" className="hidden lgMax:hidden lg:hidden xl:grid grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
+          <div className="hidden lg:max-lg:grid grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
             <span>Kontakt</span>
             <span>Typ</span>
             <span>Telefon · letzter Anruf</span>
@@ -223,8 +222,11 @@ export function ContactsList({
           </div>
 
           {/* Desktop rows */}
+          {/* biome-ignore lint/a11y/useSemanticElements: custom list widget */}
+          {/* biome-ignore lint/a11y/useFocusableInteractive: focusable via child options */}
           <div role="listbox" aria-label="Kontaktliste">
             {contacts.map((contact) => (
+              // biome-ignore lint/a11y/useSemanticElements: custom list widget, <option> not suitable
               <div key={contact.id} role="option" aria-selected={false} tabIndex={0}>
                 {/* Desktop row (lg+) */}
                 <div
@@ -251,7 +253,10 @@ export function ContactsList({
                       </div>
                     </div>
                   </div>
-                  <StatusPillContact tone={contact.tone} label={getContactTypeLabel(contact.type)} />
+                  <StatusPillContact
+                    tone={contact.tone}
+                    label={getContactTypeLabel(contact.type)}
+                  />
                   <span className="tabular-nums whitespace-nowrap">{contact.phone}</span>
                   <span className="whitespace-nowrap">{contact.lastCall}</span>
                   <span className="text-right font-medium text-[#0A0A0F] tabular-nums">
@@ -272,7 +277,7 @@ export function ContactsList({
 
                 {/* Tablet row (@1024) */}
                 <div
-                  className="hidden lgMax:hidden lg:hidden xl:grid grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
+                  className="hidden lg:max-lg:grid grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
                   onClick={() => onOpenContact?.(contact)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -289,10 +294,15 @@ export function ContactsList({
                       <div className="text-[14px] font-semibold text-[#0A0A0F] truncate">
                         {contact.name}
                       </div>
-                      <div className="text-[12px] text-[#6B7280] mt-[2px] truncate">{contact.sub}</div>
+                      <div className="text-[12px] text-[#6B7280] mt-[2px] truncate">
+                        {contact.sub}
+                      </div>
                     </div>
                   </div>
-                  <StatusPillContact tone={contact.tone} label={getContactTypeLabel(contact.type)} />
+                  <StatusPillContact
+                    tone={contact.tone}
+                    label={getContactTypeLabel(contact.type)}
+                  />
                   <div className="min-w-0">
                     <div className="tabular-nums truncate">{contact.phone}</div>
                     <div className="text-[12px] text-[#6B7280] mt-[2px] truncate">
@@ -359,23 +369,22 @@ export function ContactsList({
             ))}
           </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between px-[20px] py-[12px] border-t border-[#F3F4F6] text-[13px] text-[#6B7280]">
-          <span>
-            {contacts.length} von {totalCount} Kontakten
-          </span>
-          {hasMore && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-[28px] min-h-[44px] text-[13px]"
-              onClick={onLoadMore}
-            >
-              Mehr laden
-            </Button>
-          )}
-        </div>
-
+          {/* Footer */}
+          <div className="flex items-center justify-between px-[20px] py-[12px] border-t border-[#F3F4F6] text-[13px] text-[#6B7280]">
+            <span>
+              {contacts.length} von {totalCount} Kontakten
+            </span>
+            {hasMore && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-[28px] min-h-[44px] text-[13px]"
+                onClick={onLoadMore}
+              >
+                Mehr laden
+              </Button>
+            )}
+          </div>
         </div>
 
         {showAiHint && <ContactAiHintCard onClose={() => setShowAiHint(false)} />}

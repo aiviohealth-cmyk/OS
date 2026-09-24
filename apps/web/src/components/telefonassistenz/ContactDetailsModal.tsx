@@ -740,9 +740,8 @@ export function ContactDetailsModal({
   return (
     <>
       {/* Desktop Dialog */}
-      <div
+      <dialog
         className="hidden md:flex fixed inset-0 z-50 items-start justify-center pt-[5vh] pb-[5vh]"
-        role="dialog"
         aria-modal="true"
         aria-labelledby="cdm-title"
         onClick={(e) => {
@@ -761,7 +760,10 @@ export function ContactDetailsModal({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-[10px]">
-                <span id="cdm-title" className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+                <span
+                  id="cdm-title"
+                  className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]"
+                >
                   {contact.name}
                 </span>
                 {statusPill(contact.tone, getContactTypeLabel(contact.type))}
@@ -813,12 +815,11 @@ export function ContactDetailsModal({
             </Button>
           </div>
         </div>
-      </div>
+      </dialog>
 
       {/* Mobile Bottom Sheet */}
-      <div
+      <dialog
         className="md:hidden fixed inset-0 z-50"
-        role="dialog"
         aria-modal="true"
         aria-labelledby="cdm-title-mobile"
         onClick={(e) => {
@@ -835,7 +836,10 @@ export function ContactDetailsModal({
           </div>
           <div className="flex items-start gap-[12px] px-[20px] py-[12px_8px]">
             <div className="flex-1 min-w-0">
-              <div id="cdm-title-mobile" className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]">
+              <div
+                id="cdm-title-mobile"
+                className="text-[18px] font-semibold text-[#0A0A0F] leading-[1.3]"
+              >
                 {contact.name}
               </div>
             </div>
@@ -861,7 +865,7 @@ export function ContactDetailsModal({
             </Button>
           </div>
         </div>
-      </div>
+      </dialog>
 
       {/* Delete confirmation */}
       {showDeleteConfirm && (
