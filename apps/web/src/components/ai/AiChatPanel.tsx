@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useAiChat } from "./AiChatContext";
-import { X, Sparkles, ChevronLeft, Waves, History, Check, Edit, RotateCcw } from "lucide-react";
+import { X, Sparkles, Waves, History, Check, Edit, RotateCcw } from "lucide-react";
 import { AiStrip } from "@/components/telefonassistenz/AiStrip";
 
 type Turn = { id: string; role: "user" | "assistant"; text: string; timestamp: Date };
@@ -274,73 +274,9 @@ export function AiChatPanel() {
         </div>
       </div>
 
-      {/* Desktop: 760px docked panel */}
+      {/* Desktop: Floating card */}
       <div className="hidden md:block">
-        <div
-          className="fixed top-14 right-0 bottom-0 z-40 bg-white border-l border-gray-200 shadow-2xl flex flex-col"
-          style={{ width: "760px" }}
-        >
-          <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#ff006e] via-[#ff9900] via-[#00dd44] via-[#00bbff] to-[#7b2fff] opacity-80" />
-
-          <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 shrink-0">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowHistory(!showHistory)}
-                aria-label="Verlauf"
-                className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
-              >
-                <History className="w-4 h-4" />
-              </button>
-              <div className="flex items-center gap-0 bg-gray-100 rounded-lg p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("assistant")}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                    activeTab === "assistant"
-                      ? "bg-white text-[#0A0A0F] shadow-sm"
-                      : "text-[#6B7280] hover:text-[#0A0A0F]"
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-4 h-4 rounded-full bg-gradient-to-br from-[#ff006e] via-[#ff9900] via-[#00dd44] via-[#00bbff] to-[#7b2fff] flex items-center justify-center">
-                      <Sparkles className="w-2.5 h-2.5 text-white" />
-                    </div>
-                    Assistent
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("support")}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                    activeTab === "support"
-                      ? "bg-white text-[#0A0A0F] shadow-sm"
-                      : "text-[#6B7280] hover:text-[#0A0A0F]"
-                  }`}
-                >
-                  Support
-                </button>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                aria-label="Wellenform anzeigen"
-                className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
-              >
-                <Waves className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={closeChat}
-                aria-label="Schließen"
-                className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
+        <div className="fixed left-1/2 z-40 bg-white shadow-2xl flex flex-col rounded-[10px] -translate-x-1/2 w-[760px] bottom-6 max-h-[calc(100vh-120px)] overflow-hidden">
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
             {turns.map((turn) => (
               <div
@@ -463,7 +399,7 @@ export function AiChatPanel() {
                     handleSend();
                   }
                 }}
-                placeholder="Nachricht eingeben..."
+                placeholder="Antwort tippen oder sprechen ..."
                 rows={1}
                 className="flex-1 resize-none outline-none text-sm text-[#0A0A0F] placeholder-[#9CA3AF] leading-5"
                 style={{
@@ -480,6 +416,58 @@ export function AiChatPanel() {
                 className="h-10 min-h-[44px] px-4 rounded-lg bg-[#0A0A0F] text-white text-sm font-medium hover:bg-[#1A1A2E] transition-colors disabled:opacity-50 shrink-0"
               >
                 Senden
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between px-5 py-3 border-t border-gray-200 shrink-0 bg-white rounded-b-[12px]">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-0 bg-gray-100 rounded-lg p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("assistant")}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    activeTab === "assistant"
+                      ? "bg-white text-[#0A0A0F] shadow-sm"
+                      : "text-[#6B7280] hover:text-[#0A0A0F]"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-4 h-4 rounded-full bg-gradient-to-br from-[#ff006e] via-[#ff9900] via-[#00dd44] via-[#00bbff] to-[#7b2fff] flex items-center justify-center">
+                      <Sparkles className="w-2.5 h-2.5 text-white" />
+                    </div>
+                    Assistent
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("support")}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    activeTab === "support"
+                      ? "bg-white text-[#0A0A0F] shadow-sm"
+                      : "text-[#6B7280] hover:text-[#0A0A0F]"
+                  }`}
+                >
+                  Support
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setShowHistory(!showHistory)}
+                aria-label="Verlauf"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
+              >
+                <History className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={closeChat}
+                aria-label="Schließen"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
           </div>
