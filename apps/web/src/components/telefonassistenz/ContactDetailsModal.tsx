@@ -897,7 +897,7 @@ export function ContactDetailsModal({
 
           {renderMobileContent()}
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] py-[12px_20px_28px] border-t border-[#E5E7EB]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] pt-[12px] pb-[28px] border-t border-[#E5E7EB]">
             <Button variant="secondary" onClick={onClose} fullWidth>
               Verwerfen
             </Button>
