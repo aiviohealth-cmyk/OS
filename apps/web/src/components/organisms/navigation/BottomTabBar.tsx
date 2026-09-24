@@ -44,35 +44,43 @@ export function BottomTabBar({ onFabClick }: BottomTabBarProps) {
   return (
     <nav
       aria-label="Untere Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-gray-200 flex items-center justify-around z-40"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="md:hidden fixed bottom-0 left-0 right-0 h-20 bg-white border-t border-gray-200 z-40"
+      style={{ paddingBottom: "16px" }}
     >
-      {TAB_ITEMS.map((item) => {
-        if (item.isFab) {
+      <div className="grid h-full" style={{ gridTemplateColumns: "1fr 1fr 1fr 1fr" }}>
+        {TAB_ITEMS.map((item) => {
+          if (item.isFab) {
+            return (
+              <div key={item.label} className="relative flex items-center justify-center">
+                <div className="absolute -top-5">
+                  <AtmenderRing size="sm" onClick={onFabClick} className="animate-breathing-ring" />
+                </div>
+              </div>
+            );
+          }
+
+          const active =
+            pathname === item.href || (item.href !== "#" && pathname?.startsWith(item.href));
+
           return (
-            <div key={item.label} className="relative -top-5">
-              <AtmenderRing size="lg" onClick={onFabClick} className="animate-breathing-ring" />
-            </div>
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex flex-col items-center justify-center h-full gap-0 transition-colors ${
+                active ? "text-brand-ink" : "text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              <div className="flex items-center justify-center w-10 h-10">{item.icon}</div>
+              <span
+                className={`text-[11px] leading-none ${active ? "font-semibold" : "font-medium"}`}
+              >
+                {item.label}
+              </span>
+            </Link>
           );
-        }
-
-        const active =
-          pathname === item.href || (item.href !== "#" && pathname?.startsWith(item.href));
-
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`flex flex-col items-center justify-center flex-1 h-full gap-0.5 transition-colors ${
-              active ? "text-brand-ink" : "text-gray-500 hover:text-gray-700"
-            }`}
-          >
-            <div className="flex items-center justify-center w-10 h-10">{item.icon}</div>
-            <span className="text-xs font-medium leading-none">{item.label}</span>
-          </Link>
-        );
-      })}
+        })}
+      </div>
     </nav>
   );
 }
