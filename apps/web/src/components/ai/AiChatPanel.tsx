@@ -276,10 +276,7 @@ export function AiChatPanel() {
 
       {/* Desktop: Floating card */}
       <div className="hidden md:block">
-        <div
-          className="fixed left-1/2 z-40 bg-white shadow-2xl flex flex-col rounded-[12px] -translate-x-1/2"
-          style={{ width: "760px", bottom: "24px" }}
-        >
+        <div className="fixed left-1/2 z-40 bg-white shadow-2xl flex flex-col rounded-[10px] -translate-x-1/2 w-[760px] bottom-6 max-h-[calc(100vh-120px)] overflow-hidden">
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
             {turns.map((turn) => (
               <div
