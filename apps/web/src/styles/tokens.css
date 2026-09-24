@@ -53,6 +53,8 @@
   /* Semantic Colors — BG v1.0.12: Success #10b981, Warning #f97316 */
   --color-success: #10b981;
   --status-success: #10b981;
+  --status-success-fg: #047857;
+  --status-success-bg: #d1fae5;
   --color-danger: #dc2626;
   --color-warning: #f59e0b;
   --color-info: #2563eb;
@@ -342,6 +344,8 @@
   --status-info-text-dark: #bfdbfe;
   --status-neutral-bg-dark: #1f2937;
   --status-neutral-text-dark: #e5e7eb;
+  --status-success-fg: #bbf7d0;
+  --status-success-bg: #14532d;
 }
 
 /* Rainbow Gradient Border Button Style — for KI-Tourenplanung */

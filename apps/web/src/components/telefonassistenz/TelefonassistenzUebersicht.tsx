@@ -8,19 +8,17 @@ import { KpiHeroPanel } from "./KpiHeroPanel";
 import { OpenTicketsTable } from "./OpenTicketsTable";
 import { ActivityLog } from "./ActivityLog";
 
-export function TelefonassistenzUebersicht() {
+interface TelefonassistenzUebersichtProps {
+  showHeader?: boolean;
+}
+
+export function TelefonassistenzUebersicht({
+  showHeader = true,
+}: TelefonassistenzUebersichtProps = {}) {
   const [isActive, setIsActive] = useState(true);
 
-  return (
-    <div className="mx-auto w-full max-w-[1184px] px-8 max-md:px-4 pb-8 pt-7 max-md:pt-5">
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        <h1 className="text-[24px] font-semibold tracking-[-0.01em] text-[--text-primary]">
-          Telefonassistenz
-        </h1>
-        <StatusToggle checked={isActive} onCheckedChange={setIsActive} />
-      </div>
-
+  const content = (
+    <>
       {/* AI Hint Cards */}
       <div className="mt-5 flex flex-col gap-3">
         <AiHintCard
@@ -55,6 +53,23 @@ export function TelefonassistenzUebersicht() {
         <OpenTicketsTable />
         <ActivityLog />
       </div>
+    </>
+  );
+
+  if (!showHeader) {
+    return content;
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-[1184px] px-8 max-md:px-4 pb-8 pt-7 max-md:pt-5">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <h1 className="text-[24px] font-semibold tracking-[-0.01em] text-[--text-primary]">
+          Telefonassistenz
+        </h1>
+        <StatusToggle checked={isActive} onCheckedChange={setIsActive} />
+      </div>
+      {content}
     </div>
   );
 }
