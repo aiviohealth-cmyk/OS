@@ -264,7 +264,7 @@ export function ContactsList({
                   </span>
                   <button
                     type="button"
-                    className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
+                    className="min-w-[44px] min-h-[44px] w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
                     aria-label="Kontakt öffnen"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -314,7 +314,7 @@ export function ContactsList({
                   </span>
                   <button
                     type="button"
-                    className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
+                    className="min-w-[44px] min-h-[44px] w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
                     aria-label="Kontakt öffnen"
                     onClick={(e) => {
                       e.stopPropagation();

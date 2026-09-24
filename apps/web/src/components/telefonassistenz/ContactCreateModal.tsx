@@ -424,7 +424,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
               <button
                 type="button"
                 onClick={onClose}
-                className="w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
+                className="min-w-[44px] min-h-[44px] w-[36px] h-[36px] flex items-center justify-center rounded-md hover:bg-[#F3F4F6] transition-colors"
                 aria-label="Schließen"
               >
                 <X className="w-5 h-5 text-[#6B7280]" />
