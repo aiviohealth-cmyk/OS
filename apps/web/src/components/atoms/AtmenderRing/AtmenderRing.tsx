@@ -89,7 +89,7 @@ export function AtmenderRing({
           className="absolute inset-[11%] rounded-full"
           style={{
             background:
-              "conic-gradient(from 0deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)",
+              "conic-gradient(from 0deg, #ff006e, #ff4500, #ff9900, #ffd700, #00dd44, #00bbff, #7b2fff, #ff006e)",
             filter: "blur(28px)",
             WebkitMask:
               "radial-gradient(circle, transparent 0%, transparent 30%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.85) 85%, #000 100%)",
