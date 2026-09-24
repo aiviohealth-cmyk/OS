@@ -70,7 +70,7 @@ export function StatusToggle({ checked, onCheckedChange }: StatusToggleProps) {
         <span
           className={`
             relative inline-flex items-center w-[36px] h-[20px] rounded-[9999px] transition-colors
-            ${isActive ? "bg-[#10B981] tablet:bg-[#047857]" : "bg-[#B91C1C]"}
+            ${isActive ? "bg-[var(--status-success-fg)]" : "bg-[#B91C1C]"}
           `}
         >
           <span

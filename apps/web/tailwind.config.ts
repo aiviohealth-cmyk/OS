@@ -200,9 +200,6 @@ const config: Config = {
         lg: "1024px",
         xl: "1280px",
         "2xl": "1440px",
-        mobile: "375px",
-        tablet: "768px",
-        desktop: "1024px",
       },
       maxWidth: {
         content: "var(--content-max)",

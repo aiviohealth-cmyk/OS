@@ -29,11 +29,7 @@ import {
   TelephoneToastContainer,
   showTelephoneToast,
 } from "@/components/telefonassistenz/TelephoneToast";
-import { AiCard } from "@/components/telefonassistenz/AiCard";
-import { EinrichtungsStepper } from "@/components/telefonassistenz/EinrichtungsStepper";
-import { BilanzPanel } from "@/components/telefonassistenz/BilanzPanel";
-import { OffeneTickets } from "@/components/telefonassistenz/OffeneTickets";
-import { Aktivitaetslog } from "@/components/telefonassistenz/Aktivitaetslog";
+import { TelefonassistenzUebersicht } from "@/components/telefonassistenz/TelefonassistenzUebersicht";
 import { ContactsList } from "@/components/telefonassistenz/ContactsList";
 import { ContactCreateModal } from "@/components/telefonassistenz/ContactCreateModal";
 import { ContactDetailsModal } from "@/components/telefonassistenz/ContactDetailsModal";
@@ -1429,39 +1425,12 @@ export default function TelefonassistenzPage() {
 
         {activeTab === "overview" && (
           <>
-            <div className="flex flex-col gap-3 mt-4">
-              {hasStoerung && <AlertBanner type="stoerung" />}
-            </div>
-
-            <div className="mt-[20px] flex flex-col gap-[12px]">
-              <AiCard
-                title="3 Fragen konnte Mira diese Woche nicht beantworten."
-                description='Am häufigsten: "Bieten Sie auch Tagespflege an?" (4×). Ein Eintrag in der Wissensdatenbank würde die Frage künftig direkt klären.'
-                ctaLabel="Offene Fragen ansehen"
-                onCtaClick={() => {}}
-                onDismiss={() => {}}
-              />
-              <AiCard
-                title="WhatsApp ist noch nicht verbunden."
-                description="14 Anrufer:innen haben diese Woche nach einer Rückmeldung per WhatsApp gefragt."
-                ctaLabel="Jetzt verbinden"
-                onCtaClick={() => {}}
-                onDismiss={() => {}}
-              />
-            </div>
-
-            <div className="mt-[16px]">
-              <EinrichtungsStepper />
-            </div>
-
-            <div className="mt-[16px]">
-              <BilanzPanel />
-            </div>
-
-            <div className="mt-[16px] grid grid-cols-[1fr_440px] max-lg:grid-cols-1 gap-[16px] items-stretch">
-              <OffeneTickets />
-              <Aktivitaetslog />
-            </div>
+            {hasStoerung && (
+              <div className="flex flex-col gap-3 mt-4">
+                <AlertBanner type="stoerung" />
+              </div>
+            )}
+            <TelefonassistenzUebersicht showHeader={false} />
           </>
         )}
 

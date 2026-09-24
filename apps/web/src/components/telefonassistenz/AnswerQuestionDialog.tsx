@@ -3,7 +3,16 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { OraiDatePicker } from "@/components/ui/OraiDatePicker";
-import { X, ChevronDown, FileText, Link as LinkIcon, AlignLeft, Upload } from "lucide-react";
+import {
+  X,
+  ChevronDown,
+  FileText,
+  Link as LinkIcon,
+  AlignLeft,
+  Upload,
+  ClipboardPaste,
+} from "lucide-react";
+import { Button } from "@/components/atoms/Button";
 import { showTelephoneToast, Check } from "./TelephoneToast";
 import type { OpenQuestion, KnowledgeEntry, KnowledgeCategory } from "./wissen-types";
 
