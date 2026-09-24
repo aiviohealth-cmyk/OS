@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AtmenderRing } from "@/components/atoms/AtmenderRing/AtmenderRing";
-import { Bell, Wallet, Calendar, Globe } from "@/components/icons/lucide-compat";
+import { Bell, Wallet, Calendar } from "@/components/icons/lucide-compat";
 
 interface BottomTabBarProps {
   onFabClick?: () => void;
@@ -25,17 +25,12 @@ const TAB_ITEMS: TabItem[] = [
     label: "Wallet",
     icon: <Wallet className="w-5 h-5" aria-hidden="true" />,
   },
-  { href: "#", label: "Neu", isFab: true },
   {
     href: "/mein-kalender",
     label: "Kalender",
     icon: <Calendar className="w-5 h-5" aria-hidden="true" />,
   },
-  {
-    href: "/community",
-    label: "Community",
-    icon: <Globe className="w-5 h-5" aria-hidden="true" />,
-  },
+  { href: "#", label: "Neu", isFab: true },
 ];
 
 export function BottomTabBar({ onFabClick }: BottomTabBarProps) {
@@ -51,10 +46,12 @@ export function BottomTabBar({ onFabClick }: BottomTabBarProps) {
         {TAB_ITEMS.map((item) => {
           if (item.isFab) {
             return (
-              <div key={item.label} className="relative flex items-center justify-center">
-                <div className="absolute -top-5">
-                  <AtmenderRing size="sm" onClick={onFabClick} className="animate-breathing-ring" />
-                </div>
+              <div
+                key={item.label}
+                className="flex flex-col items-center justify-center"
+                style={{ height: "64px" }}
+              >
+                <AtmenderRing size="xs" onClick={onFabClick} />
               </div>
             );
           }
@@ -67,11 +64,11 @@ export function BottomTabBar({ onFabClick }: BottomTabBarProps) {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center justify-center h-full gap-0 transition-colors ${
+              className={`flex flex-col items-center justify-center h-full gap-1 transition-colors ${
                 active ? "text-brand-ink" : "text-gray-500 hover:text-gray-700"
               }`}
             >
-              <div className="flex items-center justify-center w-10 h-10">{item.icon}</div>
+              {item.icon}
               <span
                 className={`text-[11px] leading-none ${active ? "font-semibold" : "font-medium"}`}
               >
