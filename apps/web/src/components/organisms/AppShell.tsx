@@ -23,7 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TopBar onMenuOpen={() => setMobileDrawerOpen(true)} />
 
         {/* Main Content — pt-0 (TopBar fixed at top, Sidebar spacer handles alignment) */}
-        <main className="flex-1 overflow-y-auto pt-0 pb-16 md:pb-0 page-enter">{children}</main>
+        <main className="flex-1 overflow-y-auto pt-0 pb-20 md:pb-0 page-enter">{children}</main>
       </div>
 
       {/* Mobile Drawer */}

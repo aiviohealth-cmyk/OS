@@ -3,7 +3,7 @@
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface AtmenderRingProps {
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   darkCore?: boolean;
   onClick?: () => void;
   className?: string;
@@ -18,6 +18,7 @@ export function AtmenderRing({
   const prefersReducedMotion = useReducedMotion();
 
   const sizeClasses = {
+    xs: "w-9 h-9",
     sm: "w-8 h-8",
     md: "w-10 h-10",
     lg: "w-14 h-14",
@@ -25,6 +26,7 @@ export function AtmenderRing({
   };
 
   const shadowClasses = {
+    xs: "",
     sm: "",
     md: "",
     lg: "shadow-[0_4px_12px_rgba(128,0,255,0.35)]",
