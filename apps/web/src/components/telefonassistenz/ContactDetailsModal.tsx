@@ -113,7 +113,8 @@ export function ContactDetailsModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    const dialog = dialogRef.current ?? mobileDialogRef.current;
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    const dialog = isDesktop ? dialogRef.current : mobileDialogRef.current;
     if (!dialog) return;
     const focusable = dialog.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
