@@ -529,7 +529,7 @@ export function ContactCreateModal({ isOpen, onClose, onCreated }: ContactCreate
             {renderForm(true)}
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] pt-[12px] pb-[132px] border-t border-[#E5E7EB]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[8px] px-[20px] pt-[12px] pb-[28px] border-t border-[#E5E7EB]">
             <Button variant="secondary" onClick={onClose} fullWidth>
               Abbrechen
             </Button>
