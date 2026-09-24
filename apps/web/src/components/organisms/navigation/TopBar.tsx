@@ -26,7 +26,10 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
   return (
     <>
       {/* Mobile TopBar — 56px */}
-      <header className="h-14 px-4 bg-white border-b border-[#E5E7EB] shrink-0 flex items-center justify-between md:hidden">
+      <header
+        className="h-14 px-4 bg-white border-b border-[#E5E7EB] shrink-0 md:hidden"
+        style={{ display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center" }}
+      >
         <button
           type="button"
           aria-label="Menü öffnen"
@@ -36,26 +39,30 @@ export function TopBar({ onMenuOpen }: TopBarProps) {
           <Menu size={24} aria-hidden="true" />
         </button>
 
-        <Link href="/dashboard">
-          <img
-            src="/logo/orai-care-horizontal-light.svg"
-            alt="Orai care"
-            className="h-[26px] w-auto"
-          />
-        </Link>
+        <div className="flex justify-center">
+          <Link href="/dashboard">
+            <img
+              src="/logo/orai-care-horizontal-light.svg"
+              alt="Orai care"
+              className="h-[26px] w-auto"
+            />
+          </Link>
+        </div>
 
-        <div className="relative">
-          <button
-            type="button"
-            aria-label="Benachrichtigungen"
-            onClick={() => setNotifOpen(!notifOpen)}
-            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors relative"
-          >
-            <Bell className="w-6 h-6" aria-hidden="true" />
-            <span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-[5px] bg-[#0A0A0F] rounded-full text-[11px] font-semibold text-white flex items-center justify-center tabular-nums">
-              3
-            </span>
-          </button>
+        <div className="flex justify-end">
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Benachrichtigungen"
+              onClick={() => setNotifOpen(!notifOpen)}
+              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 transition-colors relative"
+            >
+              <Bell className="w-6 h-6" aria-hidden="true" />
+              <span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-[5px] bg-[#0A0A0F] rounded-full text-[11px] font-semibold text-white flex items-center justify-center tabular-nums">
+                3
+              </span>
+            </button>
+          </div>
         </div>
       </header>
 
