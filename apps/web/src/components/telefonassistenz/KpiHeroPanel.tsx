@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { TrendingUp, PhoneCall, Clock, DollarSign, TicketCheck, FileText } from "lucide-react";
+import { TrendingUp, PhoneCall, Clock, Euro, TicketCheck, FileText } from "lucide-react";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 interface KpiHeroPanelProps {
   className?: string;
@@ -29,18 +30,24 @@ function CountUp({ end, duration = 600 }: { end: number; duration?: number }) {
   return <span className="tabular-nums">{value.toLocaleString("de-DE")}</span>;
 }
 
-const barData = [
-  { day: "Mo", value: 28 },
-  { day: "Di", value: 34 },
-  { day: "Mi", value: 22 },
-  { day: "Do", value: 31 },
-  { day: "Fr", value: 27 },
-  { day: "Sa", value: 18 },
-  { day: "So", value: 24 },
-];
+function getRollingWeekDays(): { day: string; value: number }[] {
+  const dayNames = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const values = [24, 28, 34, 22, 31, 27, 18];
+  const today = new Date().getDay();
+  const result: { day: string; value: number }[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const idx = (today - i + 7) % 7;
+    result.push({ day: dayNames[idx] as string, value: values[idx] as number });
+  }
+  return result;
+}
+
+const barData = getRollingWeekDays();
 const maxBar = Math.max(...barData.map((b) => b.value));
 
 export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
+  const [period, setPeriod] = useState("7d");
+
   return (
     <div
       className={`bg-white border border-[#E5E7EB] rounded-[10px] p-[28px_32px] shadow-[0_4px_12px_rgba(10,10,15,0.08)] max-md:p-5 ${className ?? ""}`}
@@ -51,8 +58,19 @@ export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
           <div className="flex items-center gap-2 mb-1">
             <PhoneCall size={16} className="text-[#6B7280]" />
             <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#6B7280]">
-              Anrufe diese Woche
+              LETZTE 7 TAGE
             </span>
+            <SegmentedControl
+              aria-label="Zeitraum"
+              options={[
+                { value: "7d", label: "7d" },
+                { value: "30d", label: "30d" },
+                { value: "month", label: "Monat" },
+              ]}
+              value={period}
+              onChange={setPeriod}
+              className="ml-auto"
+            />
           </div>
 
           <div className="text-[56px] font-bold tracking-[-0.03em] text-[#0A0A0F] leading-none mt-2 max-md:text-[48px]">
@@ -60,19 +78,24 @@ export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
           </div>
 
           {/* 7-day bar chart */}
-          <div className="flex items-end gap-1.5 mt-5 h-[56px]">
-            {barData.map((bar) => (
-              <div key={bar.day} className="flex-1 flex flex-col items-center gap-1">
+          <div className="relative mt-5 h-[56px]">
+            <div className="absolute inset-0 flex items-end gap-1.5">
+              {barData.map((bar) => (
                 <div
-                  className="w-full rounded-[2px] bg-[#0A0A0F] transition-all duration-700"
-                  style={{
-                    height: `${(bar.value / maxBar) * 100}%`,
-                    maxHeight: "46px",
-                  }}
-                />
-                <span className="text-[10px] text-[#9CA3AF] tabular-nums">{bar.day}</span>
-              </div>
-            ))}
+                  key={bar.day}
+                  className="flex-1 flex flex-col items-center gap-1 h-[46px] justify-end"
+                >
+                  <div
+                    className="w-full rounded-[2px] bg-[#0A0A0F] transition-all duration-700"
+                    style={{
+                      height: `${(bar.value / maxBar) * 100}%`,
+                      maxHeight: "46px",
+                    }}
+                  />
+                  <span className="text-[10px] text-[#9CA3AF] tabular-nums">{bar.day}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Ticket Split */}
@@ -132,7 +155,7 @@ export function KpiHeroPanel({ className = "" }: KpiHeroPanelProps) {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <DollarSign size={14} className="text-[#6B7280]" />
+                <Euro size={14} className="text-[#6B7280]" />
                 <span className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#6B7280]">
                   KI-Kosten
                 </span>
