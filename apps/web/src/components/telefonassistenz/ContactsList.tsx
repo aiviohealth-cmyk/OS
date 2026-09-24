@@ -202,8 +202,8 @@ export function ContactsList({
 
       <div className="lg:flex lg:gap-[16px] items-start">
         <div className="bg-white border border-[#E5E7EB] rounded-[10px] flex-1 min-w-0">
-          {/* Desktop header (lg+) */}
-          <div className="hidden lg:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
+          {/* Desktop header (xl+) */}
+          <div className="hidden xl:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
             <span>Kontakt</span>
             <span>Typ</span>
             <span>Telefon</span>
@@ -212,8 +212,8 @@ export function ContactsList({
             <span />
           </div>
 
-          {/* Tablet header (@1024) */}
-          <div className="hidden lg:max-lg:grid grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
+          {/* Tablet header (md–xl) */}
+          <div className="hidden md:grid xl:hidden grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 px-[20px] pt-[10px] pb-[8px] text-[11px] font-semibold tracking-[.06em] uppercase text-[#9CA3AF] border-b border-[#F3F4F6]">
             <span>Kontakt</span>
             <span>Typ</span>
             <span>Telefon · letzter Anruf</span>
@@ -228,9 +228,9 @@ export function ContactsList({
             {contacts.map((contact) => (
               // biome-ignore lint/a11y/useSemanticElements: custom list widget, <option> not suitable
               <div key={contact.id} role="option" aria-selected={false} tabIndex={0}>
-                {/* Desktop row (lg+) */}
+                {/* Desktop row (xl+) */}
                 <div
-                  className="hidden lg:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
+                  className="hidden xl:grid grid-cols-[1.6fr_140px_1fr_160px_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
                   onClick={() => onOpenContact?.(contact)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -275,9 +275,9 @@ export function ContactsList({
                   </button>
                 </div>
 
-                {/* Tablet row (@1024) */}
+                {/* Tablet row (md–xl) */}
                 <div
-                  className="hidden lg:max-lg:grid grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
+                  className="hidden md:grid xl:hidden grid-cols-[1.6fr_120px_1fr_64px_36px] gap-4 items-center h-[60px] px-[20px] border-t border-[#F3F4F6] text-[13px] text-[#374151] cursor-pointer hover:bg-[#F9FAFB] transition-colors"
                   onClick={() => onOpenContact?.(contact)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {

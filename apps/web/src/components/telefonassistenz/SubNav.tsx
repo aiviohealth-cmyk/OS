@@ -97,6 +97,7 @@ export function SubNav({ segments, active, onSelect, role }: SubNavProps) {
               role="tab"
               aria-selected={isActive}
               aria-disabled={isDisabled}
+              aria-label={seg.label}
               disabled={isDisabled}
               onClick={() => onSelect(seg.id)}
               className={`
